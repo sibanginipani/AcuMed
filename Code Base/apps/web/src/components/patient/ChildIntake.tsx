@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Language } from '../../types';
-import { TRANSLATIONS } from '../../data/translations';
-import { Baby, Scale, ArrowLeft, ShieldAlert, ArrowRight } from 'lucide-react';
+import { Baby, ShieldCheck, Milk, Droplets, Moon, Thermometer, TriangleAlert, ArrowRight, CheckCircle2, Circle } from 'lucide-react';
+import { SpokenPromptBanner } from './SpokenPromptBanner';
 
 interface ChildIntakeProps {
   language: Language;
@@ -9,179 +9,178 @@ interface ChildIntakeProps {
   onBack: () => void;
 }
 
-/**
- * Pediatric / Child Mode Intake (Screen 16)
- * 
- * WHO IMCI Guidelines:
- * Captures:
- * 1. Child age (months/years).
- * 2. Weight in kilograms.
- * 3. WHO General Danger Signs check.
- */
 export const ChildIntake: React.FC<ChildIntakeProps> = ({
   language,
   onComplete,
-  onBack,
 }) => {
-  const t = TRANSLATIONS[language];
-  const [childAgeMonths, setChildAgeMonths] = useState<number>(36);
-  const [weightKg, setWeightKg] = useState<number>(14);
-  const [hasDangerSigns, setHasDangerSigns] = useState<boolean>(false);
+  const [selectedChoices, setSelectedChoices] = useState<string[]>(['feeding']);
 
-  const dangerSigns = [
-    t.child.danger1,
-    t.child.danger2,
-    t.child.danger3,
-    t.child.danger4,
+  const t = {
+    en: {
+      eyebrow: 'CAREGIVER INTAKE • 2 OF 10',
+      title: 'How is your child today?',
+      subtitle: 'Choose what you have noticed.',
+      childBadge: 'Child mode • 8 months',
+      proxyBadge: 'Parent',
+      consentNotice: 'Guardian consent recorded for this demo visit. You are answering for your child.',
+      spokenPrompt: 'Listen to the question',
+      c1: 'Feeding less than usual',
+      c2: 'Fewer wet nappies',
+      c3: 'Very sleepy / hard to wake',
+      c4: 'Fever or hot to touch',
+      feverNotice: 'Child under 2 months with fever is an immediate emergency.',
+      continueBtn: 'Continue',
+    },
+    hi: {
+      eyebrow: 'अभिभावक प्रविष्टि • 2 / 10',
+      title: 'आज आपका बच्चा कैसा है?',
+      subtitle: 'आपने जो देखा है उसे चुनें।',
+      childBadge: 'शिशु मोड • 8 महीने',
+      proxyBadge: 'माता-पिता',
+      consentNotice: 'इस विज़िट के लिए अभिभावक की सहमति दर्ज की गई है। आप अपने बच्चे के लिए उत्तर दे रहे हैं।',
+      spokenPrompt: 'प्रश्न सुनें',
+      c1: 'सामान्य से कम दूध पी रहा है',
+      c2: 'कम गीले डायपर / पेशाब कम होना',
+      c3: 'बहुत सुस्त / जगाना मुश्किल',
+      c4: 'बुखार या छूने पर गर्म',
+      feverNotice: 'बुखार से पीड़ित 2 महीने से कम उम्र का बच्चा एक तत्काल आपातकालीन स्थिति है।',
+      continueBtn: 'आगे बढ़ें',
+    },
+    or: {
+      eyebrow: 'ଅଭିଭାବକ ତଥ୍ୟ • ୨ / ୧୦',
+      title: 'ଆଜି ଆପଣଙ୍କ ପିଲା କିପରି ଅଛି?',
+      subtitle: 'ଆପଣ ଯାହା ଲକ୍ଷ୍ୟ କରିଛନ୍ତି ତାହା ବାଛନ୍ତୁ।',
+      childBadge: 'ଶିଶୁ ମୋଡ୍ • ୮ ମାସ',
+      proxyBadge: 'ବାପା-ମାଆ',
+      consentNotice: 'ଏହି ପରାମର୍ଶ ପାଇଁ ଅଭିଭାବକଙ୍କ ସମ୍ମତି ଲିପିବଦ୍ଧ ହୋଇଛି। ଆପଣ ଶିଶୁ ପାଇଁ ଉତ୍ତର ଦେଉଛନ୍ତି।',
+      spokenPrompt: 'ପ୍ରଶ୍ନ ଶୁଣନ୍ତୁ',
+      c1: 'ପୂର୍ବ ଅପେକ୍ଷା କ୍ଷୀର କମ୍ ପିଉଛି',
+      c2: 'ପରିସ୍ରା କମ୍ କରୁଛି',
+      c3: 'ଅତ୍ୟଧିକ ନିଦୁଆ / ଉଠିବା କଷ୍ଟ',
+      c4: 'ଜ୍ୱର ବା ଦେହ ତାତିବା',
+      feverNotice: '୨ ମାସରୁ କମ୍ ଶିଶୁର ଜ୍ୱର ହେଲେ ତୁରନ୍ତ ଜରୁରୀକାଳୀନ ଚିକିତ୍ସା ଆବଶ୍ୟକ।',
+      continueBtn: 'ଆଗକୁ ବଢ଼ନ୍ତୁ',
+    },
+  }[language];
+
+  const toggleChoice = (id: string) => {
+    setSelectedChoices((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const choices = [
+    { id: 'feeding', label: t.c1, icon: Milk },
+    { id: 'nappies', label: t.c2, icon: Droplets },
+    { id: 'sleepy', label: t.c3, icon: Moon },
+    { id: 'fever', label: t.c4, icon: Thermometer },
   ];
 
-  const handleSubmit = () => {
+  const handleContinue = () => {
     onComplete({
-      childAgeMonths,
-      weightKg,
-      hasDangerSigns,
+      childAgeMonths: 8,
+      weightKg: 8.4,
+      hasDangerSigns: selectedChoices.includes('sleepy') || selectedChoices.includes('fever'),
     });
   };
 
   return (
-    <div className="flex flex-col justify-between select-none max-w-4xl mx-auto p-4 sm:p-6 md:p-8 space-y-6">
+    <div className="flex flex-col space-y-4">
       {/* Header */}
       <div>
-        <div className="flex items-center justify-between mb-3">
-          <button
-            type="button"
-            onClick={onBack}
-            className="p-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 transition-colors"
-            aria-label="Back"
-          >
-            <ArrowLeft size={20} />
-          </button>
-          <span className="text-xs sm:text-sm font-semibold text-cyan-900 px-3.5 py-1.5 rounded-full bg-cyan-50 border border-cyan-200 flex items-center gap-2 shadow-xs">
-            <Baby size={16} className="text-cyan-700" />
-            {t.child.badge}
-          </span>
-        </div>
-
-        <h2 className="text-2xl sm:text-3xl font-heading font-black text-slate-900 tracking-tight">
-          {t.child.title}
+        <p className="text-[11px] font-bold tracking-wider text-[#657671] uppercase mb-1">
+          {t.eyebrow}
+        </p>
+        <h2 className="text-[26px] font-bold text-[#203B38] leading-tight mb-1">
+          {t.title}
         </h2>
-        <p className="text-xs sm:text-sm text-slate-600 font-medium mt-1">
-          {t.child.subtitle}
+        <p className="text-[13px] text-[#657671]">
+          {t.subtitle}
         </p>
       </div>
 
-      {/* Main Parameters: 2-column grid on desktop */}
-      <div className="space-y-4 py-2">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* Child Age */}
-          <div className="p-5 sm:p-6 rounded-3xl bg-white border border-slate-200 shadow-sm">
-            <div className="flex justify-between items-center mb-2">
-              <span className="text-sm font-bold text-slate-800">
-                {t.child.ageLabel}
-              </span>
-              <span className="text-sm font-bold text-teal-800 bg-teal-50 px-3 py-1 rounded-full border border-teal-200 font-mono">
-                {Math.floor(childAgeMonths / 12)} {t.common.years} ({childAgeMonths} {t.child.months})
-              </span>
-            </div>
-            <input
-              type="range"
-              min={1}
-              max={144}
-              value={childAgeMonths}
-              onChange={(e) => setChildAgeMonths(parseInt(e.target.value, 10))}
-              className="w-full accent-teal-600 bg-slate-200 h-2.5 rounded-lg cursor-pointer mt-2"
-            />
-            <div className="flex justify-between text-xs text-slate-500 mt-2 font-medium">
-              <span>1 {t.child.months}</span>
-              <span>1 {t.common.years}</span>
-              <span>5 {t.common.years}</span>
-              <span>12 {t.common.years}</span>
-            </div>
-          </div>
-
-          {/* Child Weight */}
-          <div className="p-5 sm:p-6 rounded-3xl bg-white border border-slate-200 shadow-sm">
-            <div className="flex justify-between items-center mb-2">
-              <span className="text-sm font-bold text-slate-800 flex items-center gap-2">
-                <Scale size={18} className="text-teal-700" />
-                {t.child.weightLabel}
-              </span>
-              <span className="text-sm font-bold text-teal-800 bg-teal-50 px-3 py-1 rounded-full border border-teal-200 font-mono">
-                {weightKg} kg
-              </span>
-            </div>
-            <input
-              type="range"
-              min={2}
-              max={50}
-              value={weightKg}
-              onChange={(e) => setWeightKg(parseInt(e.target.value, 10))}
-              className="w-full accent-teal-600 bg-slate-200 h-2.5 rounded-lg cursor-pointer mt-2"
-            />
-            <div className="flex justify-between text-xs text-slate-500 mt-2 font-medium">
-              <span>2 kg</span>
-              <span>15 kg</span>
-              <span>30 kg</span>
-              <span>50 kg</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Child Weight */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
-          <div className="flex justify-between items-center mb-2">
-            <span className="text-sm font-bold text-slate-800 flex items-center gap-2">
-              <Scale size={18} className="text-teal-700" />
-              {t.child.weightLabel}
-            </span>
-            <span className="text-sm font-bold text-teal-800 bg-teal-50 px-3 py-1 rounded-full border border-teal-200 font-mono">
-              {weightKg} kg
-            </span>
-          </div>
-          <input
-            type="range"
-            min={2}
-            max={50}
-            value={weightKg}
-            onChange={(e) => setWeightKg(parseInt(e.target.value, 10))}
-            className="w-full accent-teal-600 bg-slate-200 h-2.5 rounded-lg cursor-pointer mt-2"
-          />
-        </div>
-
-        {/* WHO Danger Signs Checklist */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-red-50/80 border border-red-300 space-y-2.5 shadow-xs">
-          <div className="flex items-center gap-2 text-red-950 text-sm font-bold">
-            <ShieldAlert size={18} className="text-red-600 shrink-0" />
-            <span>{t.child.dangerTitle}</span>
-          </div>
-          <ul className="text-xs sm:text-sm text-red-900 space-y-1.5 list-disc list-inside font-medium pl-1">
-            {dangerSigns.map((sign, i) => (
-              <li key={i}>{sign}</li>
-            ))}
-          </ul>
-          <label className="flex items-center gap-3 pt-3 border-t border-red-200 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={hasDangerSigns}
-              onChange={(e) => setHasDangerSigns(e.target.checked)}
-              className="accent-red-600 h-5 w-5 rounded cursor-pointer"
-            />
-            <span className="text-xs sm:text-sm font-bold text-red-950">
-              {t.child.dangerCheck}
-            </span>
-          </label>
-        </div>
+      {/* Badges */}
+      <div className="flex items-center gap-2">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E7F0E9] border border-[#DCE5DE] text-[11px] font-bold text-[#28665C]">
+          <Baby size={13} />
+          {t.childBadge}
+        </span>
+        <span className="px-3 py-1 rounded-full bg-[#E7F0E9] border border-[#DCE5DE] text-[11px] font-bold text-[#28665C]">
+          {t.proxyBadge}
+        </span>
       </div>
 
-      {/* Footer */}
-      <div className="pt-2 pb-2">
+      {/* Consent Notice Card */}
+      <div className="p-3.5 rounded-2xl bg-[#E7F0E9] border border-[#DCE5DE] flex items-start gap-2.5">
+        <ShieldCheck size={18} className="text-[#28665C] shrink-0 mt-0.5" />
+        <p className="text-[12px] text-[#203B38] leading-snug font-medium">
+          {t.consentNotice}
+        </p>
+      </div>
+
+      {/* Spoken Prompt Banner */}
+      <SpokenPromptBanner
+        text={`${t.title}. ${t.subtitle}`}
+        language={language}
+        label={t.spokenPrompt}
+      />
+
+      {/* Choices Stack */}
+      <div className="space-y-2.5">
+        {choices.map((choice) => {
+          const Icon = choice.icon;
+          const isSelected = selectedChoices.includes(choice.id);
+
+          return (
+            <div
+              key={choice.id}
+              onClick={() => toggleChoice(choice.id)}
+              className={`p-3.5 rounded-2xl cursor-pointer flex items-center justify-between transition-all border ${
+                isSelected
+                  ? 'bg-white border-[#28665C] ring-1 ring-[#28665C] shadow-sm'
+                  : 'bg-white border-[#DCE5DE] hover:border-slate-300'
+              }`}
+            >
+              <div className="flex items-center gap-3">
+                <div
+                  className={`w-9 h-9 rounded-xl flex items-center justify-center transition-colors ${
+                    isSelected ? 'bg-[#E7F0E9] text-[#28665C]' : 'bg-[#F6F7F3] text-[#657671]'
+                  }`}
+                >
+                  <Icon size={18} />
+                </div>
+                <span className="text-[14px] font-bold text-[#203B38]">
+                  {choice.label}
+                </span>
+              </div>
+
+              {isSelected ? (
+                <CheckCircle2 size={20} className="text-[#28665C]" />
+              ) : (
+                <Circle size={20} className="text-slate-300" />
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Fever Alert Notice */}
+      <div className="p-3.5 rounded-2xl bg-[#FFF8F3] border border-[#FDBA74] flex items-start gap-2.5">
+        <TriangleAlert size={18} className="text-[#C05621] shrink-0 mt-0.5" />
+        <p className="text-[12px] text-[#80500C] leading-snug font-medium">
+          {t.feverNotice}
+        </p>
+      </div>
+
+      {/* Primary CTA */}
+      <div className="pt-1">
         <button
           type="button"
-          onClick={handleSubmit}
-          className="w-full py-4 px-6 rounded-2xl bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-bold text-base shadow-lg shadow-teal-700/20 transition-all flex items-center justify-center gap-2"
+          onClick={handleContinue}
+          className="w-full h-13 rounded-2xl bg-[#28665C] hover:bg-[#20524a] active:scale-[0.99] text-white font-bold text-[15px] shadow-sm flex items-center justify-center gap-2 transition-all"
         >
-          <span>{t.child.continueBtn}</span>
-          <ArrowRight size={20} />
+          <span>{t.continueBtn}</span>
+          <ArrowRight size={18} />
         </button>
       </div>
     </div>

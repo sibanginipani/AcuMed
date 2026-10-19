@@ -1,17 +1,8 @@
 import React, { useState } from 'react';
-import { Language, TRANSLATIONS } from '../../data/translations';
-import { 
-  Thermometer, 
-  Activity, 
-  Wind, 
-  AlertCircle, 
-  Sparkles, 
-  Bandage, 
-  Stethoscope, 
-  ArrowLeft, 
-  Check,
-  ArrowRight
-} from 'lucide-react';
+import { Language } from '../../types';
+import { TRANSLATIONS } from '../../data/translations';
+import { HeartPulse, Thermometer, Activity, Wind, Baby, CircleDot, ShieldCheck, AlertCircle, ArrowRight } from 'lucide-react';
+import { SpokenPromptBanner } from './SpokenPromptBanner';
 
 interface ComplaintSelectionProps {
   language: Language;
@@ -20,177 +11,142 @@ interface ComplaintSelectionProps {
 }
 
 /**
- * Complaint Category Selection Screen (Screen 6) - Responsive Civic Layout
+ * Screen 6: Main Complaint Selection
+ * Exact 1:1 implementation of Figma 'Main complaint selection.svg'
  */
 export const ComplaintSelection: React.FC<ComplaintSelectionProps> = ({
   language,
   onSelectComplaint,
-  onBack,
 }) => {
-  const t = TRANSLATIONS[language];
-  const [selectedCategory, setSelectedCategory] = useState<string>('PAIN');
-  const [durationDays, setDurationDays] = useState<number>(2);
+  const [selectedCategory, setSelectedCategory] = useState<string>('CHEST_PAIN');
 
   const categories = [
     {
-      id: 'PAIN',
-      title: t.complaints.categories.pain.title,
-      desc: t.complaints.categories.pain.desc,
-      icon: Activity,
+      id: 'CHEST_PAIN',
+      titleEn: 'Chest pain',
+      titleOr: 'ଛାତି ଯନ୍ତ୍ରଣା',
+      titleHi: 'सीने में दर्द',
+      icon: <HeartPulse size={24} />,
     },
     {
-      id: 'FEVER',
-      title: t.complaints.categories.fever.title,
-      desc: t.complaints.categories.fever.desc,
-      icon: Thermometer,
+      id: 'FEVER_COUGH',
+      titleEn: 'Fever & cough',
+      titleOr: 'ଜ୍ୱର ଓ କାଶ',
+      titleHi: 'बुखार और खांसी',
+      icon: <Thermometer size={24} />,
     },
     {
-      id: 'RESPIRATORY',
-      title: t.complaints.categories.respiratory.title,
-      desc: t.complaints.categories.respiratory.desc,
-      icon: Wind,
+      id: 'STROKE_SIGNS',
+      titleEn: 'Stroke signs',
+      titleOr: 'ସ୍ନାୟୁ ଦୁର୍ବଳତା',
+      titleHi: 'स्ट्रोक के लक्षण',
+      icon: <Activity size={24} />,
     },
     {
-      id: 'GASTRO',
-      title: t.complaints.categories.gastro.title,
-      desc: t.complaints.categories.gastro.desc,
-      icon: AlertCircle,
+      id: 'BREATHLESSNESS',
+      titleEn: 'Breathlessness',
+      titleOr: 'ଶ୍ୱାସକଷ୍ଟ',
+      titleHi: 'सांस लेने में तकलीफ',
+      icon: <Wind size={24} />,
     },
     {
-      id: 'SKIN',
-      title: t.complaints.categories.skin.title,
-      desc: t.complaints.categories.skin.desc,
-      icon: Sparkles,
+      id: 'PREGNANCY',
+      titleEn: 'Pregnancy bleeding',
+      titleOr: 'ଗର୍ଭକାଳୀନ ସମସ୍ୟା',
+      titleHi: 'गर्भावस्था की समस्या',
+      icon: <Baby size={24} />,
     },
     {
-      id: 'TRAUMA',
-      title: t.complaints.categories.trauma.title,
-      desc: t.complaints.categories.trauma.desc,
-      icon: Bandage,
-    },
-    {
-      id: 'GENERAL',
-      title: t.complaints.categories.general.title,
-      desc: t.complaints.categories.general.desc,
-      icon: Stethoscope,
+      id: 'OTHER',
+      titleEn: 'Other',
+      titleOr: 'ଅନ୍ୟାନ୍ୟ',
+      titleHi: 'अन्य',
+      icon: <CircleDot size={24} />,
     },
   ];
 
+  const handleContinue = () => {
+    onSelectComplaint(selectedCategory, 2);
+  };
+
   return (
-    <div className="flex flex-col justify-between select-none max-w-5xl mx-auto p-4 sm:p-6 md:p-8 space-y-6">
-      {/* Header */}
+    <div className="flex flex-col justify-between flex-1 py-1">
+      
       <div>
-        <div className="flex items-center justify-between mb-3">
-          <button
-            type="button"
-            onClick={onBack}
-            className="p-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors"
-            aria-label="Back"
-          >
-            <ArrowLeft size={20} />
-          </button>
-          <span className="text-xs sm:text-sm font-bold text-slate-500 bg-slate-100 px-3.5 py-1.5 rounded-full border border-slate-200">
-            {t.common.step} 6 {t.common.of} 12
+        {/* Eyebrow & Title */}
+        <div className="mb-2">
+          <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#657671] block mb-1">
+            {language === 'or' ? 'ଆପଣଙ୍କ ରୋଗ ବିବରଣୀ' : language === 'hi' ? 'आपकी समस्या' : 'YOUR STORY'}
           </span>
+          <h1 className="text-2xl sm:text-3xl font-heading font-black text-[#203B38] tracking-tight">
+            {language === 'or' ? "ଆପଣଙ୍କ ମୁଖ୍ୟ ସମସ୍ୟା କ'ଣ?" : language === 'hi' ? 'आपकी मुख्य समस्या क्या है?' : 'What brings you in?'}
+          </h1>
+          <p className="text-xs text-[#657671] font-medium mt-1">
+            {language === 'or' ? 'ରୋଗୀଙ୍କ ପ୍ରାଥମିକ ସମସ୍ୟା ବାଛନ୍ତୁ।' : language === 'hi' ? 'मरीज की प्राथमिक चिंता चुनें।' : "Choose the patient's main concern."}
+          </p>
         </div>
 
-        <h2 className="text-2xl sm:text-3xl font-heading font-black text-slate-900 tracking-tight">
-          {t.complaints.title}
-        </h2>
-        <p className="text-xs sm:text-sm text-slate-600 font-medium mt-1">
-          {t.complaints.subtitle}
-        </p>
-      </div>
-
-      {/* Grid of Complaints (Responsive 4-Column on Desktop) */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 py-1">
-        {categories.map((cat) => {
-          const Icon = cat.icon;
-          const isSelected = selectedCategory === cat.id;
-          return (
-            <button
-              key={cat.id}
-              type="button"
-              onClick={() => setSelectedCategory(cat.id)}
-              className={`p-4 sm:p-5 rounded-3xl border-2 text-left transition-all duration-200 active:scale-[0.98] flex flex-col justify-between min-h-[130px] ${
-                isSelected
-                  ? 'bg-teal-50/80 border-teal-600 shadow-md shadow-teal-700/10 ring-2 ring-teal-600/20'
-                  : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300 hover:bg-slate-50/80 shadow-xs'
-              }`}
-            >
-              <div className="flex items-center justify-between w-full mb-3">
-                <div className={`p-2.5 rounded-2xl ${isSelected ? 'bg-teal-600 text-white shadow-xs' : 'bg-slate-100 text-slate-700'}`}>
-                  <Icon size={22} strokeWidth={2.2} />
-                </div>
-                {isSelected && (
-                  <span className="h-6 w-6 rounded-full bg-teal-600 text-white flex items-center justify-center shadow-xs">
-                    <Check size={14} strokeWidth={3} />
-                  </span>
-                )}
-              </div>
-              <div>
-                <p className={`text-sm sm:text-base font-bold leading-tight ${isSelected ? 'text-teal-950' : 'text-slate-900'}`}>
-                  {cat.title}
-                </p>
-                <p className={`text-xs mt-1 line-clamp-1 ${isSelected ? 'text-teal-800' : 'text-slate-500'}`}>
-                  {cat.desc}
-                </p>
-              </div>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Duration Slider with Quick Selection Chips */}
-      <div className="p-5 rounded-3xl bg-slate-50 border border-slate-200 space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <span className="text-sm font-bold text-slate-800">
-            {t.complaints.durationTitle}
-          </span>
-          <span className="text-sm font-bold text-teal-800 bg-white px-3.5 py-1 rounded-full border border-teal-200 w-fit shadow-xs font-mono">
-            {durationDays} {t.common.days}
-          </span>
+        {/* Safety Negative Badge (Exact Figma Tag) */}
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E7F0E9] border border-[#DCE5DE] text-[11px] font-bold text-[#203B38] my-1">
+          <ShieldCheck size={14} className="text-[#28665C]" />
+          <span>{language === 'or' ? 'ସୁରକ୍ଷା ଯାଞ୍ଚ ସଫଳ • ଉତ୍ତର ସ୍ପର୍ଶ କରନ୍ତୁ' : 'Safety screen negative • touch answers'}</span>
         </div>
 
-        <input
-          type="range"
-          min={1}
-          max={30}
-          value={durationDays}
-          onChange={(e) => setDurationDays(parseInt(e.target.value, 10))}
-          className="w-full accent-teal-600 bg-slate-200 h-2.5 rounded-lg cursor-pointer"
+        {/* Spoken Prompt Banner */}
+        <SpokenPromptBanner
+          promptText={language === 'or' ? 'ଏହା ଶୁଣନ୍ତୁ' : language === 'hi' ? 'इसे सुनें' : 'Listen to this'}
+          speechText={language === 'or' ? 'ଆପଣଙ୍କ ମୁଖ୍ୟ ଶାରୀରିକ ସମସ୍ୟା କଣ ଚୟନ କରନ୍ତୁ।' : 'Choose your primary health concern.'}
+          language={language}
         />
 
-        {/* Quick Chips */}
-        <div className="flex flex-wrap gap-2 pt-1">
-          {[1, 2, 3, 5, 7, 14, 30].map((d) => (
-            <button
-              key={d}
-              type="button"
-              onClick={() => setDurationDays(d)}
-              className={`px-3 py-1 rounded-xl text-xs font-bold border transition-colors ${
-                durationDays === d
-                  ? 'bg-teal-600 text-white border-teal-600 shadow-xs'
-                  : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
-              }`}
-            >
-              {d} {t.common.days}
-            </button>
-          ))}
+        {/* 2-Column Grid (6 Cards, Exact Figma Screen 6) */}
+        <div className="grid grid-cols-2 gap-3 my-3">
+          {categories.map((item) => {
+            const isSelected = selectedCategory === item.id;
+            const label = language === 'or' ? item.titleOr : language === 'hi' ? item.titleHi : item.titleEn;
+            return (
+              <div
+                key={item.id}
+                onClick={() => setSelectedCategory(item.id)}
+                className={`p-4 rounded-2xl flex flex-col justify-between min-h-[96px] cursor-pointer transition-all duration-200 active:scale-[0.98] ${
+                  isSelected
+                    ? 'bg-[#E8F1EC] border-2 border-[#203B38] shadow-sm'
+                    : 'bg-white border border-[#DCE5DE] hover:border-slate-300 shadow-xs'
+                }`}
+              >
+                <div className={`${isSelected ? 'text-[#203B38]' : 'text-[#28665C]'}`}>
+                  {item.icon}
+                </div>
+                <span className="text-sm font-heading font-black text-[#203B38] leading-tight">
+                  {label}
+                </span>
+              </div>
+            );
+          })}
         </div>
+
+        {/* Notice Card */}
+        <div className="p-3 rounded-2xl bg-white border border-[#DCE5DE] flex items-center gap-2.5 my-2 shadow-xs">
+          <AlertCircle size={16} className="text-[#657671] shrink-0" />
+          <span className="text-[11px] text-[#657671] font-medium leading-tight">
+            {language === 'or' ? 'ନୂତନ ନିଶ୍ୱାସ କଷ୍ଟ ବା ଛାତି ଯନ୍ତ୍ରଣା ହେଲେ ତୁରନ୍ତ କର୍ମଚାରୀଙ୍କୁ ଜଣାନ୍ତୁ।' : 'New trouble breathing or chest pain? Tell staff now.'}
+          </span>
+        </div>
+
       </div>
 
-      {/* Next Button */}
+      {/* Primary Action Button */}
       <div className="pt-2">
         <button
           type="button"
-          onClick={() => onSelectComplaint(selectedCategory, durationDays)}
-          className="w-full py-4 sm:py-5 px-6 rounded-2xl bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-heading font-bold text-base sm:text-lg shadow-lg shadow-teal-700/20 transition-all flex items-center justify-center gap-2.5"
+          onClick={handleContinue}
+          className="w-full py-4 px-6 rounded-2xl bg-[#28665C] hover:bg-[#203B38] active:scale-[0.99] text-white font-heading font-bold text-base shadow-lg shadow-[#28665C]/20 flex items-center justify-center gap-2.5 transition-all"
         >
-          <span>{t.common.continue}</span>
-          <ArrowRight size={22} />
+          <ArrowRight size={20} />
+          <span>{language === 'or' ? 'ଆଗକୁ ବଢ଼ନ୍ତୁ' : language === 'hi' ? 'आगे बढ़ें' : 'Continue'}</span>
         </button>
       </div>
+
     </div>
   );
 };

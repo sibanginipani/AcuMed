@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Language } from '../../types';
-import { TRANSLATIONS } from '../../data/translations';
-import { Volume2, ArrowLeft, Check, X } from 'lucide-react';
+import { Wind, Hand, Check, HandHelping, Volume2 } from 'lucide-react';
 
 interface ElderlyIntakeProps {
   language: Language;
@@ -9,115 +8,152 @@ interface ElderlyIntakeProps {
   onBack: () => void;
 }
 
-/**
- * Senior Citizen / Elderly High-Contrast Simplified Intake (Screen 15)
- * 
- * Geriatric Ergonomics:
- * 1. 24px+ prominent typography.
- * 2. Simplified binary (YES / NO) large tactile buttons.
- * 3. Audio prompt readout.
- * 4. Automatic triage escalation for atypical presentation.
- */
 export const ElderlyIntake: React.FC<ElderlyIntakeProps> = ({
   language,
   onComplete,
-  onBack,
 }) => {
-  const t = TRANSLATIONS[language];
-  const [currentQuestionIdx, setCurrentQuestionIdx] = useState(0);
+  const [currentIdx, setCurrentIdx] = useState<number>(0);
 
-  const questions = [
-    t.elderly.q1,
-    t.elderly.q2,
-    t.elderly.q3,
-  ];
+  const questions = {
+    en: [
+      'Are you having trouble breathing now?',
+      'Do you have severe chest pain or pressure?',
+      'Did you faint, collapse or feel unusually confused today?',
+    ],
+    hi: [
+      'क्या आपको अभी सांस लेने में तकलीफ़ हो रही है?',
+      'क्या आपको छाती में तेज़ दर्द या भारीपन महसूस हो रहा है?',
+      'क्या आप आज बेहोश हुए या अचानक भ्रमित महसूस कर रहे हैं?',
+    ],
+    or: [
+      'ଆପଣଙ୍କୁ ଏବେ ନିଶ୍ୱାସ ନେବାରେ କଷ୍ଟ ହେଉଛି କି?',
+      'ଆପଣଙ୍କ ଛାତିରେ ଭୀଷଣ ଯନ୍ତ୍ରଣା ବା ଚାପ ଅନୁଭବ ହେଉଛି କି?',
+      'ଆପଣ ଆଜି ହଠାତ୍ ମୁଣ୍ଡ ବୁଲାଇ ପଡ଼ିଯାଇଥିଲେ କି?',
+    ],
+  }[language];
 
-  const currentQ = questions[currentQuestionIdx];
+  const currentQ = questions[currentIdx];
 
-  const handleAnswer = (_ans: boolean) => {
-    if (currentQuestionIdx < questions.length - 1) {
-      setCurrentQuestionIdx((prev) => prev + 1);
-    } else {
-      onComplete();
-    }
-  };
+  const t = {
+    en: {
+      eyebrow: `SAFETY CHECK • ${currentIdx + 1} OF ${questions.length}`,
+      largeTextBadge: 'AA Large text • no auto-advance',
+      listenAgain: 'Listen again',
+      speedLabel: '0.85×',
+      yesBtn: 'Yes • get nurse',
+      noBtn: 'No',
+      askNurseBtn: 'Ask nurse to help answer',
+    },
+    hi: {
+      eyebrow: `सुरक्षा जांच • ${currentIdx + 1} / ${questions.length}`,
+      largeTextBadge: 'AA बड़े अक्षर • बिना जल्दबाज़ी',
+      listenAgain: 'दोबारा सुनें',
+      speedLabel: '0.85×',
+      yesBtn: 'हाँ • नर्स को बुलाएं',
+      noBtn: 'नहीं',
+      askNurseBtn: 'उत्तर देने के लिए नर्स की मदद लें',
+    },
+    or: {
+      eyebrow: `ସୁରକ୍ଷା ଯାଞ୍ଚ • ${currentIdx + 1} / ${questions.length}`,
+      largeTextBadge: 'AA ବଡ଼ ଅକ୍ଷର • ଧୀରେ ଧୀରେ',
+      listenAgain: 'ପୁଣି ଥରେ ଶୁଣନ୍ତୁ',
+      speedLabel: '0.85×',
+      yesBtn: 'ହଁ • ନର୍ସଙ୍କୁ ଡାକନ୍ତୁ',
+      noBtn: 'ନାହିଁ',
+      askNurseBtn: 'ଉତ୍ତର ଦେବା ପାଇଁ ନର୍ସଙ୍କ ସହାୟତା ନିଅନ୍ତୁ',
+    },
+  }[language];
 
-  const speakQuestion = () => {
+  const handleSpeak = () => {
     if ('speechSynthesis' in window) {
       const utterance = new SpeechSynthesisUtterance(currentQ);
+      utterance.rate = 0.85; // slower speed for senior citizens
       utterance.lang = language === 'or' ? 'or-IN' : language === 'hi' ? 'hi-IN' : 'en-IN';
       window.speechSynthesis.speak(utterance);
     }
   };
 
+  const handleAnswer = (isYes: boolean) => {
+    if (isYes) {
+      onComplete();
+    } else {
+      if (currentIdx < questions.length - 1) {
+        setCurrentIdx((prev) => prev + 1);
+      } else {
+        onComplete();
+      }
+    }
+  };
+
   return (
-    <div className="flex flex-col justify-between select-none max-w-4xl mx-auto p-4 sm:p-6 md:p-8 space-y-6">
+    <div className="flex flex-col space-y-5">
       {/* Header */}
       <div>
-        <div className="flex items-center justify-between mb-3">
-          <button
-            type="button"
-            onClick={onBack}
-            className="p-3 rounded-2xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 transition-colors"
-            aria-label="Back"
-          >
-            <ArrowLeft size={24} />
-          </button>
-          <span className="text-sm font-bold text-amber-900 px-4 py-1.5 rounded-full bg-amber-100 border border-amber-300 shadow-xs">
-            {t.elderly.badge}
-          </span>
-        </div>
-
-        <div className="flex items-center justify-between mt-3">
-          <span className="text-base font-bold text-slate-700">
-            {t.elderly.qPrefix} {currentQuestionIdx + 1} / {questions.length}
-          </span>
-          <button
-            type="button"
-            onClick={speakQuestion}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-sm font-bold transition-all shadow-xs"
-          >
-            <Volume2 size={18} className="text-teal-700" />
-            <span>{t.elderly.listenBtn}</span>
-          </button>
+        <p className="text-[12px] font-bold tracking-wider text-[#657671] uppercase mb-1">
+          {t.eyebrow}
+        </p>
+        <h2 className="text-[30px] font-bold text-[#203B38] leading-tight mb-2">
+          {currentQ}
+        </h2>
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E7F0E9] border border-[#DCE5DE] text-[12px] font-semibold text-[#28665C]">
+          <span>{t.largeTextBadge}</span>
         </div>
       </div>
 
-      {/* Prominent Question Hero */}
-      <div className="my-auto py-4 space-y-6">
-        <div className="p-8 rounded-3xl bg-white border-2 border-slate-300 shadow-md text-center">
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-snug">
-            {currentQ}
-          </h2>
-        </div>
-
-        {/* Large Tactile YES / NO Buttons */}
-        <div className="grid grid-cols-2 gap-4 sm:gap-6">
-          {/* YES Button */}
-          <button
-            type="button"
-            onClick={() => handleAnswer(true)}
-            className="py-10 rounded-3xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-3xl flex flex-col items-center justify-center gap-3 shadow-lg shadow-emerald-700/25 transition-all active:scale-95"
-          >
-            <Check size={44} strokeWidth={3.5} />
-            <span>{t.elderly.yes}</span>
-          </button>
-
-          {/* NO Button */}
-          <button
-            type="button"
-            onClick={() => handleAnswer(false)}
-            className="py-10 rounded-3xl bg-slate-800 hover:bg-slate-900 text-white font-extrabold text-3xl flex flex-col items-center justify-center gap-3 shadow-lg shadow-slate-900/25 transition-all active:scale-95"
-          >
-            <X size={44} strokeWidth={3.5} />
-            <span>{t.elderly.no}</span>
-          </button>
+      {/* Breathing Cue Icon & Visualizer */}
+      <div className="py-2 flex justify-center">
+        <div className="w-24 h-24 rounded-full bg-[#E7F0E9] flex items-center justify-center border border-[#DCE5DE] animate-pulse">
+          <Wind size={44} className="text-[#28665C]" />
         </div>
       </div>
 
-      {/* Footer Helper */}
-      <div className="text-center text-sm font-semibold text-slate-500 pb-2">
-        <p>{t.elderly.helper}</p>
+      {/* Slow Replay Audio Banner */}
+      <div
+        onClick={handleSpeak}
+        className="p-3.5 rounded-2xl bg-[#E7F0E9] border border-[#DCE5DE] flex items-center justify-between cursor-pointer hover:bg-[#dce9df] transition-colors"
+      >
+        <div className="flex items-center gap-2.5 text-[#203B38] font-bold text-[14px]">
+          <Volume2 size={18} className="text-[#28665C]" />
+          <span>{t.listenAgain}</span>
+        </div>
+        <span className="font-mono text-[12px] font-bold text-[#28665C] px-2 py-0.5 rounded-lg bg-white border border-[#DCE5DE]">
+          {t.speedLabel}
+        </span>
+      </div>
+
+      {/* Two Large Tactile Buttons */}
+      <div className="space-y-3 pt-2">
+        {/* Red YES CTA */}
+        <button
+          type="button"
+          onClick={() => handleAnswer(true)}
+          className="w-full h-18 rounded-2xl bg-[#D92D20] hover:bg-[#b82418] active:scale-[0.99] text-white font-bold text-[18px] shadow-sm flex items-center justify-center gap-3 transition-all"
+        >
+          <Hand size={24} />
+          <span>{t.yesBtn}</span>
+        </button>
+
+        {/* White NO CTA */}
+        <button
+          type="button"
+          onClick={() => handleAnswer(false)}
+          className="w-full h-18 rounded-2xl bg-white hover:bg-slate-50 border-2 border-[#DCE5DE] text-[#203B38] font-bold text-[18px] flex items-center justify-center gap-3 transition-all shadow-xs"
+        >
+          <Check size={24} className="text-[#28665C]" />
+          <span>{t.noBtn}</span>
+        </button>
+      </div>
+
+      {/* Ask Nurse Control */}
+      <div className="pt-2">
+        <button
+          type="button"
+          onClick={onComplete}
+          className="w-full py-3 text-center text-[13px] font-semibold text-[#657671] hover:text-[#203B38] flex items-center justify-center gap-2"
+        >
+          <HandHelping size={16} />
+          <span>{t.askNurseBtn}</span>
+        </button>
       </div>
     </div>
   );

@@ -1,178 +1,258 @@
 import React, { useState } from 'react';
 import { UserRole } from '../../types';
-import { Shield, Stethoscope, ClipboardList, Building2, LayoutDashboard, Key, CheckCircle, ArrowLeft, ShieldCheck } from 'lucide-react';
+import { Stethoscope, ClipboardList, Building2, LayoutDashboard, ShieldCheck, UserCheck, FlaskConical, LogIn, ArrowLeft, HeartPulse, FileCheck2, Activity } from 'lucide-react';
 
 interface StaffSignInProps {
   onSignInSuccess: (role: UserRole, staffName: string) => void;
   onCancel?: () => void;
 }
 
-/**
- * Staff Authentication & Role Sign-In Screen (Screen 17)
- * 
- * Clinical Security & Audit Principle:
- * Every clinical action in AcuMed (logging vitals, signing SOAP notes, overriding triage tiers)
- * is cryptographically attributed to a verified staff identity for medicolegal defensibility.
- */
 export const StaffSignIn: React.FC<StaffSignInProps> = ({ onSignInSuccess, onCancel }) => {
   const [selectedRole, setSelectedRole] = useState<UserRole>('DOCTOR');
+  const [staffId, setStaffId] = useState('D-003 • Dr. Debi Prasad Jena');
+  const [department, setDepartment] = useState('General Medicine OPD');
   const [pin, setPin] = useState('4242');
-  const [staffName, setStaffName] = useState('Dr. Debi Prasad Jena, MD');
 
-  const staffProfiles: Record<UserRole, { name: string; title: string; defaultPin: string }> = {
+  const staffProfiles: Record<UserRole, { id: string; name: string; dept: string; defaultPin: string }> = {
     DOCTOR: {
+      id: 'D-003',
       name: 'Dr. Debi Prasad Jena, MD',
-      title: 'Senior Medical Officer / Attending Physician',
+      dept: 'General Medicine OPD',
       defaultPin: '4242',
     },
     NURSE: {
+      id: 'N-007',
       name: 'Nurse Sunita Rout, RN',
-      title: 'Triage Nursing Officer (Trauma & OPD)',
+      dept: 'Triage & Acute Care',
       defaultPin: '1088',
     },
     SENIOR_NURSE: {
+      id: 'SN-002',
       name: 'Nurse Manorama Das, RN',
-      title: 'Nursing Supervisor (Emergency Resuscitation)',
+      dept: 'Emergency Resuscitation',
       defaultPin: '2044',
     },
     VOLUNTEER: {
-      name: 'Kalandi Charan Nayak',
-      title: 'Front Desk Helpdesk Assistant',
+      id: 'V-014',
+      name: 'Volunteer Kalandi Nayak',
+      dept: 'Front Desk Helpdesk',
       defaultPin: '1234',
     },
     ADMIN: {
+      id: 'A-002',
       name: 'Dr. Subhransu Sekhar Mishra',
-      title: 'Chief District Medical Officer (CDMO)',
+      dept: 'Hospital Administration',
       defaultPin: '9900',
     },
     IT_COMPLIANCE: {
+      id: 'IT-004',
       name: 'Aniket Mohanty, CISA',
-      title: 'Hospital IT Security & DPDP Data Protection Officer',
+      dept: 'IT & DPDP Compliance',
       defaultPin: '7788',
     },
     PATIENT: {
+      id: 'P-000',
       name: 'Public Kiosk',
-      title: 'General OPD Kiosk Station',
+      dept: 'Self-Service Station',
       defaultPin: '0000',
     },
   };
 
   const handleRoleSelect = (role: UserRole) => {
     setSelectedRole(role);
-    setStaffName(staffProfiles[role].name);
-    setPin(staffProfiles[role].defaultPin);
+    const p = staffProfiles[role];
+    setStaffId(`${p.id} • ${p.name}`);
+    setDepartment(p.dept);
+    setPin(p.defaultPin);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSignInSuccess(selectedRole, staffName);
+    onSignInSuccess(selectedRole, staffProfiles[selectedRole].name);
   };
 
+  const rolesList: { id: UserRole; label: string; icon: any }[] = [
+    { id: 'DOCTOR', label: 'Doctor / MO', icon: Stethoscope },
+    { id: 'NURSE', label: 'Triage Nurse', icon: ClipboardList },
+    { id: 'VOLUNTEER', label: 'Front Desk', icon: Building2 },
+    { id: 'SENIOR_NURSE', label: 'Senior Nurse', icon: UserCheck },
+    { id: 'ADMIN', label: 'Admin', icon: LayoutDashboard },
+    { id: 'IT_COMPLIANCE', label: 'IT & Audit', icon: ShieldCheck },
+  ];
+
   return (
-    <div className="flex flex-col items-center justify-center min-h-[calc(100vh-140px)] p-4 sm:p-6 select-none">
-      <div className="w-full max-w-lg p-6 sm:p-8 rounded-3xl bg-white border border-slate-200 shadow-xl space-y-6">
-        {/* Top Cancel / Back to Kiosk button */}
+    <div className="w-full min-h-[1000px] bg-[#F6F7F3] flex flex-col md:flex-row select-none">
+      {/* Left Column: Access Introduction (610px width, #E7F0E9) */}
+      <div className="w-full md:w-[500px] lg:w-[610px] bg-[#E7F0E9] p-8 sm:p-12 lg:p-16 flex flex-col justify-between shrink-0 border-r border-[#DCE5DE]">
+        <div>
+          {/* Brand */}
+          <div className="flex items-center gap-2.5 mb-12">
+            <div className="h-8 w-8 rounded-lg bg-[#28665C] flex items-center justify-center text-white font-black text-lg">
+              ✚
+            </div>
+            <span className="font-heading font-black text-2xl text-[#203B38] tracking-tight">
+              AcuMed
+            </span>
+          </div>
+
+          {/* Welcome Text */}
+          <div className="space-y-3 mb-12">
+            <h1 className="text-3xl sm:text-4xl font-black text-[#203B38] tracking-tight leading-tight">
+              Clinical tools for care teams.
+            </h1>
+            <p className="text-sm sm:text-base text-[#657671] leading-relaxed font-medium">
+              AcuMed supports triage, intake summaries, and clinical documentation for government hospitals.
+            </p>
+          </div>
+
+          {/* Workflow Steps Preview */}
+          <div className="space-y-4">
+            <div className="flex items-center gap-3.5 p-3.5 rounded-2xl bg-white/70 border border-[#DCE5DE]">
+              <div className="w-10 h-10 rounded-xl bg-[#E7F0E9] flex items-center justify-center text-[#28665C]">
+                <Activity size={20} />
+              </div>
+              <div>
+                <p className="text-[14px] font-bold text-[#203B38]">Fast triage queue</p>
+                <p className="text-[12px] text-[#657671]">Real-time acuity tiers with fail-safe rules</p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3.5 p-3.5 rounded-2xl bg-white/70 border border-[#DCE5DE]">
+              <div className="w-10 h-10 rounded-xl bg-[#E7F0E9] flex items-center justify-center text-[#28665C]">
+                <HeartPulse size={20} />
+              </div>
+              <div>
+                <p className="text-[14px] font-bold text-[#203B38]">Vitals & re-evaluation</p>
+                <p className="text-[12px] text-[#657671]">Audited nursing overrides and vital trends</p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3.5 p-3.5 rounded-2xl bg-white/70 border border-[#DCE5DE]">
+              <div className="w-10 h-10 rounded-xl bg-[#E7F0E9] flex items-center justify-center text-[#28665C]">
+                <FileCheck2 size={20} />
+              </div>
+              <div>
+                <p className="text-[14px] font-bold text-[#203B38]">Traceable SOAP notes</p>
+                <p className="text-[12px] text-[#657671]">One-click provenance back to patient voice quotes</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Footer / Cancel back */}
         {onCancel && (
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div className="pt-8 border-t border-[#DCE5DE]/60">
             <button
               type="button"
               onClick={onCancel}
-              className="flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-slate-900 transition-colors"
+              className="inline-flex items-center gap-2 text-sm font-bold text-[#657671] hover:text-[#28665C] transition-colors"
             >
               <ArrowLeft size={16} />
               <span>Back to Patient Kiosk</span>
             </button>
-            <span className="text-xs font-mono font-medium text-slate-400">Restricted Access</span>
           </div>
         )}
+      </div>
 
-        {/* Header */}
-        <div className="text-center space-y-1">
-          <div className="inline-flex p-3 rounded-2xl bg-teal-50 text-teal-700 border border-teal-200 mb-2 shadow-xs">
-            <Shield size={28} />
-          </div>
-          <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
-            Staff Portal Sign-In
-          </h2>
-          <p className="text-xs text-slate-500 font-medium">
-            District Hospital Kendrapara • AcuMed Verified Terminal
-          </p>
-        </div>
-
-        {/* Role Selector Grid */}
-        <div className="space-y-2">
-          <label className="text-xs font-bold text-slate-700 block">
-            Select Clinical Role
-          </label>
-          <div className="grid grid-cols-2 gap-2.5">
-            {[
-              { id: 'DOCTOR', label: 'Doctor / MO', icon: Stethoscope },
-              { id: 'NURSE', label: 'Triage Nurse', icon: ClipboardList },
-              { id: 'VOLUNTEER', label: 'Front Desk Kiosk', icon: Building2 },
-              { id: 'ADMIN', label: 'Hospital Admin', icon: LayoutDashboard },
-              { id: 'IT_COMPLIANCE', label: 'IT Compliance', icon: ShieldCheck },
-            ].map((r) => {
-              const Icon = r.icon;
-              const isSelected = selectedRole === r.id;
-              return (
-                <button
-                  key={r.id}
-                  type="button"
-                  onClick={() => handleRoleSelect(r.id as UserRole)}
-                  className={`p-3 rounded-2xl border-2 text-left transition-all flex items-center gap-2.5 ${
-                    isSelected
-                      ? 'bg-teal-50 border-teal-600 text-teal-950 font-bold shadow-xs'
-                      : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100 hover:border-slate-300'
-                  }`}
-                >
-                  <Icon size={18} className={isSelected ? 'text-teal-700' : 'text-slate-500'} />
-                  <span className="text-xs font-bold">{r.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Selected Staff Profile Card */}
-        <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
-          <span className="text-[10px] text-teal-800 font-mono font-bold uppercase tracking-wider block">
-            Verified Hospital Staff Profile
-          </span>
-          <p className="text-sm font-bold text-slate-900">
-            {staffProfiles[selectedRole].name}
-          </p>
-          <p className="text-xs text-slate-500 font-medium">
-            {staffProfiles[selectedRole].title}
-          </p>
-        </div>
-
-        {/* PIN Entry Form */}
-        <form onSubmit={handleSubmit} className="space-y-4">
+      {/* Right Column: Sign In Form (#F6F7F3) */}
+      <div className="flex-1 p-8 sm:p-12 lg:p-16 flex flex-col justify-center max-w-2xl mx-auto">
+        <div className="space-y-6">
+          {/* Header */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">
-              Staff Security PIN / Passcode
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E7F0E9] text-[#28665C] text-xs font-mono font-bold tracking-wider uppercase border border-[#DCE5DE] mb-3">
+              <FlaskConical size={14} />
+              <span>RESEARCH / SANDBOX</span>
+            </div>
+            <h2 className="text-3xl font-black text-[#203B38] tracking-tight mb-2">
+              Sign in to your station.
+            </h2>
+            <p className="text-sm text-[#657671]">
+              Choose your clinical role and enter your staff PIN.
+            </p>
+          </div>
+
+          {/* Role Selection Matrix (2 rows of 3) */}
+          <div className="space-y-2">
+            <label className="text-xs font-bold uppercase tracking-wider text-[#657671]">
+              Clinical Role
             </label>
-            <div className="relative flex items-center">
-              <Key size={18} className="absolute left-3.5 text-slate-400" />
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              {rolesList.map((r) => {
+                const Icon = r.icon;
+                const isSelected = selectedRole === r.id;
+
+                return (
+                  <button
+                    key={r.id}
+                    type="button"
+                    onClick={() => handleRoleSelect(r.id)}
+                    className={`p-3.5 rounded-2xl border text-left transition-all flex flex-col gap-1.5 ${
+                      isSelected
+                        ? 'bg-[#E7F0E9] border-[#28665C] ring-1 ring-[#28665C] text-[#203B38] shadow-xs'
+                        : 'bg-white border-[#DCE5DE] text-[#657671] hover:bg-slate-50 hover:border-slate-300'
+                    }`}
+                  >
+                    <Icon size={18} className={isSelected ? 'text-[#28665C]' : 'text-[#657671]'} />
+                    <span className="text-xs font-bold">{r.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Form Fields */}
+          <form onSubmit={handleSubmit} className="space-y-4 pt-2">
+            <div>
+              <label className="block text-xs font-bold text-[#657671] uppercase tracking-wider mb-1.5">
+                Staff Identity
+              </label>
+              <input
+                type="text"
+                value={staffId}
+                onChange={(e) => setStaffId(e.target.value)}
+                className="w-full px-4 py-3 rounded-xl bg-white border border-[#DCE5DE] text-[#203B38] text-sm font-semibold focus:outline-none focus:border-[#28665C] focus:ring-1 focus:ring-[#28665C]"
+                required
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-[#657671] uppercase tracking-wider mb-1.5">
+                Department
+              </label>
+              <input
+                type="text"
+                value={department}
+                onChange={(e) => setDepartment(e.target.value)}
+                className="w-full px-4 py-3 rounded-xl bg-white border border-[#DCE5DE] text-[#203B38] text-sm font-semibold focus:outline-none focus:border-[#28665C] focus:ring-1 focus:ring-[#28665C]"
+                required
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-[#657671] uppercase tracking-wider mb-1.5">
+                PIN / Passcode
+              </label>
               <input
                 type="password"
                 value={pin}
                 onChange={(e) => setPin(e.target.value)}
                 maxLength={6}
-                className="w-full pl-10 pr-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 font-mono text-center tracking-[0.5em] text-lg focus:outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100 shadow-xs"
+                className="w-full px-4 py-3 rounded-xl bg-white border border-[#DCE5DE] text-[#203B38] font-mono tracking-[0.5em] text-center text-lg focus:outline-none focus:border-[#28665C] focus:ring-1 focus:ring-[#28665C]"
                 required
               />
             </div>
-          </div>
 
-          <button
-            type="submit"
-            className="w-full py-4 px-6 rounded-2xl bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-bold text-base shadow-lg shadow-teal-700/20 flex items-center justify-center gap-2 transition-all"
-          >
-            <CheckCircle size={20} strokeWidth={2.5} />
-            <span>Open Clinical Workspace</span>
-          </button>
-        </form>
+            <div className="pt-2">
+              <button
+                type="submit"
+                className="w-full h-14 rounded-2xl bg-[#28665C] hover:bg-[#20524a] active:scale-[0.99] text-white font-bold text-base shadow-sm flex items-center justify-center gap-2.5 transition-all"
+              >
+                <LogIn size={20} />
+                <span>Sign in to workspace</span>
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
     </div>
   );

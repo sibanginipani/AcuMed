@@ -1,287 +1,201 @@
 import React, { useState } from 'react';
-import { QueueItem, ClinicalFact } from '../../types';
-import { MOCK_QUEUE_ITEMS, MOCK_CLINICAL_FACTS } from '../../data/mockData';
-import { TriageBadge } from '../common/TriageBadge';
-import { ContradictionBanner } from '../common/ContradictionBanner';
-import { 
-  FileText, 
-  Activity, 
-  Info, 
-  FileCheck, 
-  Zap,
-  Play
-} from 'lucide-react';
+import { FilePenLine, ArrowUpRight, Siren, CheckCircle2, AlertTriangle, ArrowRight, HeartPulse, Activity } from 'lucide-react';
 
 interface DoctorCockpitProps {
   activeTokenNumber?: number;
   onOpenSoapEditor: () => void;
-  onOrderStatEcg: () => void;
+  onOrderStatEcg?: () => void;
 }
 
-/**
- * Doctor One-Page Clinical Cockpit (Screen 21)
- * 
- * Cognitive Ergonomics & Zero-Scroll Principle:
- * Fits standard clinical displays without cognitive clutter.
- * High-visibility contradiction banner right below the patient header.
- * Hoverable provenance for every extracted clinical fact.
- */
 export const DoctorCockpit: React.FC<DoctorCockpitProps> = ({
-  activeTokenNumber = 42,
+  activeTokenNumber = 24,
   onOpenSoapEditor,
-  onOrderStatEcg,
 }) => {
-  const patient = MOCK_QUEUE_ITEMS.find((p) => p.tokenNumber === activeTokenNumber) || MOCK_QUEUE_ITEMS[0];
-  const [hoveredFact, setHoveredFact] = useState<ClinicalFact | null>(null);
-  const [statOrders, setStatOrders] = useState<string[]>([]);
-
-  const toggleStatOrder = (order: string) => {
-    setStatOrders((prev) =>
-      prev.includes(order) ? prev.filter((o) => o !== order) : [...prev, order]
-    );
-  };
+  const [showReviewModal, setShowReviewModal] = useState(false);
 
   return (
-    <div className="max-w-7xl mx-auto p-4 sm:p-6 space-y-5 select-none">
-      {/* Patient Header Strip */}
-      <div className="p-5 sm:p-6 rounded-3xl bg-white border border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+    <div className="space-y-6 max-w-6xl">
+      {/* Page Title & Top Action */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-black text-[#203B38] tracking-tight">
+            The story, before the consultation.
+          </h1>
+          <p className="text-sm text-[#657671] mt-1 font-medium">
+            One-page encounter view • Sources stay one click away
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={onOpenSoapEditor}
+          className="h-11 px-5 rounded-xl bg-[#28665C] hover:bg-[#20524a] active:scale-[0.99] text-white font-bold text-sm shadow-sm flex items-center gap-2 transition-all self-start sm:self-auto"
+        >
+          <FilePenLine size={16} />
+          <span>Open SOAP note</span>
+        </button>
+      </div>
+
+      {/* Patient Banner Card */}
+      <div className="p-5 rounded-3xl bg-white border border-[#DCE5DE] shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="text-center p-3 rounded-2xl bg-slate-50 border border-slate-200 shrink-0">
-            <span className="text-[10px] text-slate-500 font-bold block">TOKEN</span>
-            <span className="text-3xl font-mono font-black text-red-600">
-              #{patient.tokenNumber}
-            </span>
+          <div className="w-14 h-14 rounded-full bg-[#E7F0E9] border border-[#DCE5DE] flex items-center justify-center text-[#203B38] font-bold text-lg shrink-0">
+            AP
           </div>
-
-          <div className="space-y-1">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-xl font-bold text-slate-900">
-                {patient.name}
-              </h1>
-              <span className="text-xs text-slate-500 font-medium">
-                ({patient.age} Y • {patient.sex} • ID: {patient.patientId})
+          <div>
+            <div className="flex items-center gap-3">
+              <h2 className="text-xl font-black text-[#203B38]">
+                Anil Pradhan
+              </h2>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D92D20] text-white text-xs font-bold shadow-xs">
+                <Siren size={13} className="animate-pulse" />
+                <span>Red • Immediate</span>
               </span>
-              <TriageBadge tier={patient.tier} size="sm" pulse={patient.tier === 'RED'} />
             </div>
-
-            <p className="text-sm font-semibold text-slate-800">
-              Chief Complaint: {patient.chiefComplaint}
+            <p className="text-xs text-[#657671] font-medium mt-0.5">
+              58 years • Adult • GM-{activeTokenNumber.toString().padStart(3, '0')} • Synthetic patient
             </p>
-
-            <div className="flex items-center gap-2 text-xs text-slate-500 font-medium">
-              <span>Arrived: {patient.arrivedTime} ({patient.waitMinutes}m ago)</span>
-              <span>•</span>
-              <span className="text-teal-700 font-bold">Trigger: {patient.ruleId}</span>
-            </div>
           </div>
         </div>
 
-        {/* Quick Action Toolbar */}
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <button
-            type="button"
-            onClick={() => {
-              toggleStatOrder('ECG');
-              onOrderStatEcg();
-            }}
-            className={`px-4 py-2.5 rounded-xl text-xs font-bold border flex items-center gap-1.5 transition-all ${
-              statOrders.includes('ECG')
-                ? 'bg-red-50 text-red-800 border-red-300 shadow-xs'
-                : 'bg-white hover:bg-red-50 text-red-700 border-red-200 shadow-xs'
-            }`}
-          >
-            <Zap size={16} />
-            <span>{statOrders.includes('ECG') ? '✓ Stat ECG Ordered' : 'Order Stat ECG'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onOpenSoapEditor}
-            className="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-md shadow-teal-700/20 flex items-center gap-2 transition-all active:scale-[0.98]"
-          >
-            <FileText size={16} />
-            <span>Generate / Edit SOAP Note &rarr;</span>
-          </button>
+        <div className="text-left md:text-right border-t md:border-t-0 pt-2 md:pt-0 border-slate-100">
+          <p className="text-xs font-bold text-[#203B38]">
+            Staff-assisted after handoff
+          </p>
+          <p className="text-xs text-[#657671]">
+            Nurse assessment in progress
+          </p>
         </div>
       </div>
 
-      {/* Contradiction Alert Banner */}
-      <ContradictionBanner
-        summary="Patient denies diabetes history on intake card (F04), but uploaded prescription OCR (F05) shows active Metformin 500mg BD and recent HbA1c is 8.2% (High)."
-      />
-
-      {/* Grid: Left Column (Vitals & Labs) | Right Column (Extracted Clinical Facts & Provenance) */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        {/* Left Column: Vitals Telemetry & Lab Sparklines */}
-        <div className="space-y-4">
-          {/* Verified Vitals Panel */}
-          <div className="p-5 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-                <Activity size={16} className="text-teal-700" /> Objective Vitals (Stage 2)
-              </span>
-              <span className="text-xs text-slate-500 font-mono">17:18 by RN-8819</span>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2.5 text-xs">
-              <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
-                <span className="text-xs text-slate-500 font-medium">Oxygen Saturation</span>
-                <div className="text-lg font-bold font-mono text-red-600 flex items-center justify-between">
-                  <span>91%</span>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-red-100 text-red-800 font-bold border border-red-200">Hypoxic</span>
-                </div>
-              </div>
-
-              <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
-                <span className="text-xs text-slate-500 font-medium">Blood Pressure</span>
-                <div className="text-lg font-bold font-mono text-slate-900 flex items-center justify-between">
-                  <span>150/95</span>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold border border-amber-200">Stage 2 HTN</span>
-                </div>
-              </div>
-
-              <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
-                <span className="text-xs text-slate-500 font-medium">Heart Rate</span>
-                <div className="text-lg font-bold font-mono text-amber-700 flex items-center justify-between">
-                  <span>108 bpm</span>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold border border-amber-200">Tachy</span>
-                </div>
-              </div>
-
-              <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
-                <span className="text-xs text-slate-500 font-medium">Random Glucose</span>
-                <div className="text-lg font-bold font-mono text-slate-900 flex items-center justify-between">
-                  <span>210 mg/dL</span>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold border border-rose-200">Elevated</span>
-                </div>
-              </div>
-            </div>
+      {/* Needs Review Contradiction Banner */}
+      <div className="p-4 rounded-2xl bg-[#FFF8F3] border border-[#FDBA74] flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="flex items-start gap-3">
+          <div className="p-1.5 rounded-lg bg-orange-100 text-[#C05621] shrink-0 mt-0.5">
+            <AlertTriangle size={18} />
           </div>
-
-          {/* Historical Labs & Trends */}
-          <div className="p-5 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-3">
-            <span className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-              <FileCheck size={16} className="text-teal-700" /> Historical EHR Labs
-            </span>
-
-            <div className="space-y-2 text-xs">
-              <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
-                <div>
-                  <p className="font-bold text-slate-900">HbA1c (Glycated Hb)</p>
-                  <p className="text-xs text-slate-500">12-Mar-2026</p>
-                </div>
-                <div className="text-right">
-                  <span className="font-mono font-bold text-rose-600 text-base">8.2%</span>
-                  <span className="block text-[10px] text-slate-500">Target &lt; 7.0%</span>
-                </div>
-              </div>
-
-              <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
-                <div>
-                  <p className="font-bold text-slate-900">Serum Creatinine</p>
-                  <p className="text-xs text-slate-500">12-Mar-2026</p>
-                </div>
-                <div className="text-right">
-                  <span className="font-mono font-bold text-emerald-700 text-base">1.1 mg/dL</span>
-                  <span className="block text-[10px] text-slate-500">Normal Range</span>
-                </div>
-              </div>
+          <div>
+            <p className="text-sm font-bold text-[#80500C]">
+              Needs review • “No diabetes reported” conflicts with stored Metformin prescription
+            </p>
+            <div className="flex flex-wrap items-center gap-2 mt-1 text-xs text-[#80500C]/80 font-medium">
+              <span className="underline cursor-pointer hover:text-[#80500C]">F06 • patient touch answer ↗</span>
+              <span>•</span>
+              <span className="underline cursor-pointer hover:text-[#80500C]">F07 • prescription, 12 Apr 2026 ↗</span>
+              <span>•</span>
+              <span>No diagnosis inferred. Record unchanged.</span>
             </div>
           </div>
         </div>
 
-        {/* Right 2 Columns: Extracted Facts with Provenance Popovers */}
-        <div className="lg:col-span-2 space-y-4">
-          <div className="p-5 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-4">
-            <div className="flex items-center justify-between">
+        <button
+          type="button"
+          onClick={() => setShowReviewModal(!showReviewModal)}
+          className="px-3.5 py-1.5 rounded-xl bg-white hover:bg-orange-50 border border-[#FDBA74] text-xs font-bold text-[#80500C] shrink-0 transition-colors self-start md:self-auto"
+        >
+          Review both ↗
+        </button>
+      </div>
+
+      {/* 3 Clinical Cards Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        {/* Card 1: Presenting Concern */}
+        <div className="p-5 rounded-3xl bg-white border border-[#DCE5DE] shadow-xs flex flex-col justify-between space-y-4">
+          <div>
+            <p className="text-[11px] font-bold text-[#657671] uppercase tracking-wider mb-1.5">
+              Presenting concern
+            </p>
+            <h3 className="text-lg font-bold text-[#203B38] leading-snug">
+              Chest pain for 2 days
+            </h3>
+            <p className="text-xs text-[#657671] mt-1 leading-relaxed">
+              Radiates to left arm • sweating noted on exertion • onset while resting at home.
+            </p>
+          </div>
+
+          <div className="pt-3 border-t border-[#F6F7F3] flex items-center justify-between">
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#28665C] bg-[#E7F0E9] px-2.5 py-1 rounded-full">
+              F01 • voice quote ↗
+            </span>
+            <span className="text-[11px] text-[#657671]">10:22 IST</span>
+          </div>
+        </div>
+
+        {/* Card 2: Latest Vitals */}
+        <div className="p-5 rounded-3xl bg-white border border-[#DCE5DE] shadow-xs flex flex-col justify-between space-y-4">
+          <div>
+            <div className="flex items-center justify-between mb-2">
+              <p className="text-[11px] font-bold text-[#657671] uppercase tracking-wider">
+                Latest vitals
+              </p>
+              <span className="text-[11px] text-[#657671] font-mono">10:30 IST</span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 py-1">
               <div>
-                <h3 className="text-sm font-bold text-slate-900">
-                  Atomic Clinical Facts & Verification Provenance
-                </h3>
-                <p className="text-xs text-slate-500">
-                  Hover any fact to trace back to raw dialectal audio or prescription OCR
-                </p>
+                <p className="text-[10px] uppercase font-bold text-[#657671]">SpO₂</p>
+                <p className="text-xl font-mono font-bold text-[#203B38]">96 %</p>
               </div>
-              <span className="text-xs font-bold text-teal-800 bg-teal-50 px-2.5 py-1 rounded-full border border-teal-200">
-                {MOCK_CLINICAL_FACTS.length} Facts Linked
-              </span>
-            </div>
-
-            {/* Fact Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {MOCK_CLINICAL_FACTS.map((fact) => {
-                const isRedFlag = fact.isRedFlag;
-                return (
-                  <div
-                    key={fact.id}
-                    onMouseEnter={() => setHoveredFact(fact)}
-                    onMouseLeave={() => setHoveredFact(null)}
-                    className={`p-3.5 rounded-2xl border transition-all duration-150 cursor-pointer ${
-                      isRedFlag
-                        ? 'bg-red-50/70 border-red-200 hover:border-red-400 shadow-xs'
-                        : 'bg-slate-50 border-slate-200 hover:border-slate-300 shadow-xs'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between mb-1.5">
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-slate-200 text-slate-700 font-bold">
-                        [{fact.id}]
-                      </span>
-                      <span className="text-[10px] font-mono font-bold text-teal-800 bg-teal-100 px-2 py-0.5 rounded-full border border-teal-200">
-                        {Math.round(fact.confidence * 100)}% conf
-                      </span>
-                    </div>
-
-                    <h4 className="text-xs font-bold text-slate-900 leading-tight">
-                      {fact.displayName}
-                    </h4>
-
-                    <p className="text-xs text-slate-600 mt-1 line-clamp-2 italic font-medium">
-                      "{fact.rawValue}"
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Hovered Provenance Inspector Box */}
-            <div className="p-4 rounded-2xl bg-slate-900 text-white space-y-2 shadow-sm">
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-teal-400 font-bold flex items-center gap-1.5">
-                  <Info size={14} /> Provenance Inspector
-                </span>
-                <span className="text-xs font-mono text-slate-400">
-                  {hoveredFact ? `Inspecting ${hoveredFact.id}` : 'Hover any fact above'}
-                </span>
+              <div>
+                <p className="text-[10px] uppercase font-bold text-[#657671]">Pulse</p>
+                <p className="text-xl font-mono font-bold text-[#203B38]">94 bpm</p>
               </div>
-
-              {hoveredFact ? (
-                <div className="text-xs text-slate-300 space-y-1.5">
-                  <p>
-                    <strong className="text-white">Source Type:</strong>{' '}
-                    <span className="font-mono text-teal-300 font-semibold">{hoveredFact.sourceType}</span>
-                  </p>
-                  <p className="italic bg-black/40 p-2.5 rounded-xl border border-white/10 text-slate-200">
-                    "{hoveredFact.provenanceQuote}"
-                  </p>
-                  {hoveredFact.audioClipDuration && (
-                    <div className="flex items-center gap-2 pt-1">
-                      <button
-                        type="button"
-                        onClick={() => alert(`Playing audio clip for ${hoveredFact.id}...`)}
-                        className="px-3 py-1 rounded-lg bg-teal-500/20 text-teal-300 text-xs font-bold flex items-center gap-1.5 border border-teal-500/40 hover:bg-teal-500/30 transition-colors"
-                      >
-                        <Play size={12} /> Play Voice Snippet ({hoveredFact.audioClipDuration})
-                      </button>
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <p className="text-xs text-slate-400 italic">
-                  Move your cursor over a clinical fact above to inspect original patient quotes, confidence scores, and raw audio timestamps.
-                </p>
-              )}
+              <div>
+                <p className="text-[10px] uppercase font-bold text-[#657671]">BP</p>
+                <p className="text-xl font-mono font-bold text-[#203B38]">148 / 92</p>
+              </div>
+              <div>
+                <p className="text-[10px] uppercase font-bold text-[#657671]">Temp</p>
+                <p className="text-xl font-mono font-bold text-[#203B38]">37.2 °C</p>
+              </div>
             </div>
           </div>
+
+          <div className="pt-3 border-t border-[#F6F7F3] flex items-center justify-between text-[11px] text-[#657671]">
+            <span>Checked by Nurse Sunita</span>
+            <span className="text-[#28665C] font-semibold">Triage station</span>
+          </div>
+        </div>
+
+        {/* Card 3: Labs & Stored Meds */}
+        <div className="p-5 rounded-3xl bg-white border border-[#DCE5DE] shadow-xs flex flex-col justify-between space-y-4">
+          <div>
+            <p className="text-[11px] font-bold text-[#657671] uppercase tracking-wider mb-1.5">
+              Creatinine • mg/dL
+            </p>
+            <div className="flex items-baseline gap-2">
+              <span className="text-3xl font-mono font-black text-amber-700">1.5</span>
+              <span className="text-xs font-semibold text-amber-700">Elevated baseline</span>
+            </div>
+            <p className="text-xs text-[#657671] mt-1 font-mono">
+              Synthetic adult lab series • D02 ↗
+            </p>
+
+            <div className="mt-3 pt-2 border-t border-[#F6F7F3] space-y-1">
+              <p className="text-[10px] uppercase font-bold text-[#657671]">Stored Prescriptions</p>
+              <p className="text-xs text-[#203B38] font-mono">Tab Metformin 500mg BD</p>
+              <p className="text-xs text-[#203B38] font-mono">Tab Telmisartan 40mg OD</p>
+            </div>
+          </div>
+
+          <div className="pt-3 border-t border-[#F6F7F3]">
+            <span className="text-[11px] font-semibold text-[#28665C] hover:underline cursor-pointer">
+              Prescription crop • F07 ↗
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom Quick Links */}
+      <div className="p-4 bg-white rounded-2xl border border-[#DCE5DE] flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="flex items-center gap-4">
+          <span className="font-bold text-[#203B38]">Open original records →</span>
+          <span className="text-[#657671]">Allergies: not yet confirmed (F05 • intake not answered ↗)</span>
+        </div>
+        <div className="flex items-center gap-3 text-[#28665C] font-semibold">
+          <span className="hover:underline cursor-pointer">Lab report • D02 ↗</span>
+          <span>•</span>
+          <span className="hover:underline cursor-pointer">Audio waveform F01 ↗</span>
         </div>
       </div>
     </div>

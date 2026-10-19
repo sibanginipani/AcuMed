@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
-import { Language, TRANSLATIONS } from '../../data/translations';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { Language } from '../../types';
+import { TRANSLATIONS } from '../../data/translations';
+import { ArrowRight } from 'lucide-react';
+import { SpokenPromptBanner } from './SpokenPromptBanner';
 
 interface PainScaleProps {
   language: Language;
@@ -9,120 +11,156 @@ interface PainScaleProps {
   onBack: () => void;
 }
 
-const EMOJIS: Record<number, string> = {
-  0: '😊',
-  2: '🙂',
-  4: '😐',
-  6: '🙁',
-  8: '😣',
-  10: '😭',
-};
+interface PainLevel {
+  score: number;
+  labelEn: string;
+  labelOr: string;
+  labelHi: string;
+  mouthPath: string; // SVG path for the minimalist facial expression
+}
 
-const THEMES: Record<number, { border: string; bg: string; text: string; badge: string }> = {
-  0: { border: 'border-emerald-300', bg: 'bg-emerald-50', text: 'text-emerald-950', badge: 'bg-emerald-600' },
-  2: { border: 'border-teal-300', bg: 'bg-teal-50', text: 'text-teal-950', badge: 'bg-teal-600' },
-  4: { border: 'border-yellow-300', bg: 'bg-yellow-50', text: 'text-yellow-950', badge: 'bg-yellow-600' },
-  6: { border: 'border-orange-300', bg: 'bg-orange-50', text: 'text-orange-950', badge: 'bg-orange-600' },
-  8: { border: 'border-red-300', bg: 'bg-red-50', text: 'text-red-950', badge: 'bg-red-600' },
-  10: { border: 'border-rose-400', bg: 'bg-rose-50', text: 'text-rose-950', badge: 'bg-rose-700' },
-};
+const PAIN_LEVELS: PainLevel[] = [
+  {
+    score: 0,
+    labelEn: 'No pain',
+    labelOr: 'ଜମା କଷ୍ଟ ନାହିଁ',
+    labelHi: 'कोई दर्द नहीं',
+    mouthPath: 'M 16 28 Q 24 36 32 28', // Big Smile
+  },
+  {
+    score: 2,
+    labelEn: 'Mild',
+    labelOr: 'ଅଳ୍ପ କଷ୍ଟ',
+    labelHi: 'हल्का दर्द',
+    mouthPath: 'M 18 30 Q 24 34 30 30', // Gentle Smile
+  },
+  {
+    score: 4,
+    labelEn: 'Moderate',
+    labelOr: 'ମଧ୍ୟମ କଷ୍ଟ',
+    labelHi: 'मध्यम दर्द',
+    mouthPath: 'M 18 31 L 30 31', // Neutral Straight Line
+  },
+  {
+    score: 6,
+    labelEn: 'Bad',
+    labelOr: 'ଅଧିକ କଷ୍ଟ',
+    labelHi: 'तेज दर्द',
+    mouthPath: 'M 18 32 Q 24 27 30 32', // Slight Frown
+  },
+  {
+    score: 8,
+    labelEn: 'Very bad',
+    labelOr: 'ଭୀଷଣ କଷ୍ଟ',
+    labelHi: 'बहुत तेज दर्द',
+    mouthPath: 'M 16 34 Q 24 26 32 34', // Deep Frown
+  },
+  {
+    score: 10,
+    labelEn: 'Worst pain',
+    labelOr: 'ଅସହ୍ୟ ଯନ୍ତ୍ରଣା',
+    labelHi: 'असहनीय दर्द',
+    mouthPath: 'M 16 36 Q 24 24 32 36', // Crying / Max Frown
+  },
+];
 
 /**
- * Wong-Baker 6-Face Pain Scale (Screen 8) - Responsive Civic Layout
+ * Screen 8: Six Face Pain Scale
+ * Exact 1:1 implementation of Figma 'Six face pain scale.svg'
+ * 3-column x 2-row minimalist face cards with numeric score & pain tier labels.
  */
 export const PainScale: React.FC<PainScaleProps> = ({
   language,
-  initialScore = 8,
+  initialScore = 6,
   onSelectScore,
-  onBack,
 }) => {
-  const t = TRANSLATIONS[language];
   const [selectedScore, setSelectedScore] = useState<number>(initialScore);
 
-  const currentFace = t.painScale.faces.find((f) => f.score === selectedScore) || t.painScale.faces[4];
-  const theme = THEMES[selectedScore] || THEMES[8];
+  const handleContinue = () => {
+    onSelectScore(selectedScore);
+  };
 
   return (
-    <div className="flex flex-col justify-between select-none max-w-5xl mx-auto p-4 sm:p-6 md:p-8 space-y-6">
-      {/* Header */}
+    <div className="flex flex-col justify-between flex-1 py-1">
+      
       <div>
-        <div className="flex items-center justify-between mb-3">
-          <button
-            type="button"
-            onClick={onBack}
-            className="p-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors"
-            aria-label="Back"
-          >
-            <ArrowLeft size={20} />
-          </button>
-          <span className="text-xs sm:text-sm font-bold text-slate-500 bg-slate-100 px-3.5 py-1.5 rounded-full border border-slate-200">
-            {t.common.step} 8 {t.common.of} 12
+        {/* Eyebrow & Title */}
+        <div className="mb-2">
+          <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#657671] block mb-1">
+            {language === 'or' ? 'ଆପଣଙ୍କ ରୋଗ ବିବରଣୀ • ଯନ୍ତ୍ରଣା' : language === 'hi' ? 'आपकी समस्या • दर्द' : 'YOUR STORY • PAIN'}
           </span>
+          <h1 className="text-2xl sm:text-3xl font-heading font-black text-[#203B38] tracking-tight">
+            {language === 'or' ? 'ଯନ୍ତ୍ରଣା କେତେ ତୀବ୍ର?' : language === 'hi' ? 'दर्द कितना तीव्र है?' : 'How much does it hurt?'}
+          </h1>
+          <p className="text-xs text-[#657671] font-medium mt-1">
+            {language === 'or' ? 'ଆପଣଙ୍କ କଷ୍ଟ ସହ ମିଳୁଥିବା ଚେହେରାକୁ ବାଛନ୍ତୁ।' : language === 'hi' ? 'अपने दर्द के सबसे करीब चेहरे को चुनें।' : 'Choose the face that feels closest.'}
+          </p>
         </div>
 
-        <h2 className="text-2xl sm:text-3xl font-heading font-black text-slate-900 tracking-tight">
-          {t.painScale.title}
-        </h2>
-        <p className="text-xs sm:text-sm text-slate-600 font-medium mt-1">
-          {t.painScale.subtitle}
-        </p>
-      </div>
+        {/* Spoken Prompt Banner */}
+        <SpokenPromptBanner
+          promptText={language === 'or' ? 'ଏହା ଶୁଣନ୍ତୁ' : language === 'hi' ? 'इसे सुनें' : 'Listen to this'}
+          speechText={language === 'or' ? 'ଶୂନ ରୁ ଦଶ ମଧ୍ୟରେ ଯନ୍ତ୍ରଣାର ମାତ୍ରା ସ୍ପର୍ଶ କରନ୍ତୁ।' : 'Choose the pain score closest to what you feel.'}
+          language={language}
+        />
 
-      {/* Selected Face Hero Card */}
-      <div className={`p-6 sm:p-8 rounded-3xl border-2 text-center transition-all duration-300 ${theme.border} ${theme.bg} shadow-sm max-w-xl mx-auto w-full`}>
-        <div className="text-6xl sm:text-7xl mb-3 transform hover:scale-105 transition-transform">
-          {EMOJIS[currentFace.score]}
+        {/* 3x2 Grid of Minimalist Line-Art Faces (Exact Figma Screen 8) */}
+        <div className="grid grid-cols-3 gap-3 my-4">
+          {PAIN_LEVELS.map((item) => {
+            const isSelected = selectedScore === item.score;
+            const label = language === 'or' ? item.labelOr : language === 'hi' ? item.labelHi : item.labelEn;
+
+            return (
+              <div
+                key={item.score}
+                onClick={() => setSelectedScore(item.score)}
+                className={`p-3.5 rounded-2xl flex flex-col items-center justify-between text-center min-h-[140px] cursor-pointer transition-all duration-200 active:scale-[0.98] ${
+                  isSelected
+                    ? 'bg-[#E8F1EC] border-2 border-[#203B38] shadow-sm ring-1 ring-[#203B38]/20'
+                    : 'bg-white border border-[#DCE5DE] hover:border-slate-300 shadow-xs'
+                }`}
+              >
+                {/* Minimalist SVG Facial Expression */}
+                <div className="h-12 w-12 flex items-center justify-center mt-1">
+                  <svg viewBox="0 0 48 48" className={`h-full w-full stroke-[2.5] fill-none ${isSelected ? 'stroke-[#203B38]' : 'stroke-[#28665C]'}`}>
+                    {/* Face outline */}
+                    <circle cx="24" cy="24" r="20" />
+                    {/* Eyes */}
+                    <circle cx="17" cy="18" r="2" fill={isSelected ? '#203B38' : '#28665C'} stroke="none" />
+                    <circle cx="31" cy="18" r="2" fill={isSelected ? '#203B38' : '#28665C'} stroke="none" />
+                    {/* Dynamic Mouth Curve */}
+                    <path d={item.mouthPath} strokeLinecap="round" />
+                  </svg>
+                </div>
+
+                {/* Score Number */}
+                <div className="text-xl font-heading font-black text-[#203B38] my-1">
+                  {item.score}
+                </div>
+
+                {/* Pain Label */}
+                <span className="text-xs font-bold text-[#657671] leading-tight">
+                  {label}
+                </span>
+              </div>
+            );
+          })}
         </div>
-        <div className="inline-block px-4 py-1 rounded-full text-white font-extrabold text-sm mb-2 shadow-xs font-mono tracking-wide" style={{ backgroundColor: theme.badge.replace('bg-', '') }}>
-          {t.painScale.scorePrefix} {currentFace.score} / 10
-        </div>
-        <h3 className={`text-2xl sm:text-3xl font-extrabold ${theme.text}`}>
-          {currentFace.label}
-        </h3>
-        <p className="text-sm sm:text-base font-medium text-slate-600 mt-1">
-          {currentFace.desc}
-        </p>
+
       </div>
 
-      {/* 6-Face Touch Grid (6 Columns on Desktop) */}
-      <div className="grid grid-cols-3 md:grid-cols-6 gap-3 py-1">
-        {t.painScale.faces.map((f) => {
-          const isSelected = selectedScore === f.score;
-          const fTheme = THEMES[f.score] || THEMES[0];
-          return (
-            <button
-              key={f.score}
-              type="button"
-              onClick={() => setSelectedScore(f.score)}
-              className={`p-4 rounded-2xl border-2 transition-all active:scale-95 flex flex-col items-center justify-center gap-2 min-h-[110px] ${
-                isSelected
-                  ? `${fTheme.border} ${fTheme.bg} shadow-md ring-2 ring-teal-600/20`
-                  : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/80 shadow-xs'
-              }`}
-            >
-              <span className="text-3xl sm:text-4xl">{EMOJIS[f.score]}</span>
-              <span className={`font-mono font-bold text-sm ${isSelected ? 'text-slate-900' : 'text-slate-600'}`}>
-                {f.score}
-              </span>
-              <span className={`text-xs font-bold text-center line-clamp-1 ${isSelected ? 'text-slate-900' : 'text-slate-500'}`}>
-                {f.label}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Footer */}
+      {/* Primary Action Button (Exact Figma Screen 8 CTA) */}
       <div className="pt-2">
         <button
           type="button"
-          onClick={() => onSelectScore(selectedScore)}
-          className="w-full py-4 sm:py-5 px-6 rounded-2xl bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-heading font-bold text-base sm:text-lg shadow-lg shadow-teal-700/20 transition-all flex items-center justify-center gap-2.5"
+          onClick={handleContinue}
+          className="w-full py-4 px-6 rounded-2xl bg-[#28665C] hover:bg-[#203B38] active:scale-[0.99] text-white font-heading font-bold text-base shadow-lg shadow-[#28665C]/20 flex items-center justify-center gap-2.5 transition-all"
         >
-          <span>{t.painScale.continueBtn}</span>
-          <ArrowRight size={22} />
+          <ArrowRight size={20} />
+          <span>{language === 'or' ? 'ଆଗକୁ ବଢ଼ନ୍ତୁ' : language === 'hi' ? 'आगे बढ़ें' : 'Continue'}</span>
         </button>
       </div>
+
     </div>
   );
 };

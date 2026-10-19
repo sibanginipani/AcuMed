@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Language } from '../../types';
 import { TRANSLATIONS } from '../../data/translations';
-import { ShieldCheck, Lock, Trash2, Mic, Volume2, ArrowLeft, Check, X } from 'lucide-react';
+import { ShieldCheck, HeartHandshake, MicOff, Check, ArrowRight } from 'lucide-react';
+import { SpokenPromptBanner } from './SpokenPromptBanner';
 
 interface PrivacyConsentProps {
   language: Language;
@@ -11,135 +12,114 @@ interface PrivacyConsentProps {
 }
 
 /**
- * Screen 2: Plain-Language DPDP Privacy & Consent (Civic Light Redesign)
+ * Screen 2: Privacy and Consent
+ * Exact 1:1 implementation of Figma 'Privacy and consent.svg'
  */
 export const PrivacyConsent: React.FC<PrivacyConsentProps> = ({
   language,
   onAgree,
   onDecline,
-  onBack,
 }) => {
-  const t = TRANSLATIONS[language].consent;
-  const common = TRANSLATIONS[language].common;
-
-  const handleSpeak = () => {
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const text = `${t.title}. ${t.p1Title}. ${t.p2Title}. ${t.p3Title}.`;
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = language === 'or' ? 'or-IN' : language === 'hi' ? 'hi-IN' : 'en-IN';
-      utterance.rate = 0.9;
-      window.speechSynthesis.speak(utterance);
-    }
-  };
+  const [keepAudio, setKeepAudio] = useState(false);
 
   return (
-    <div className="flex flex-col justify-between select-none max-w-4xl mx-auto p-4 sm:p-6 md:p-8 space-y-6">
+    <div className="flex flex-col justify-between flex-1 py-1">
       
-      {/* Header */}
       <div>
-        <div className="flex items-center justify-between mb-3">
+        {/* Eyebrow & Title */}
+        <div className="mb-3">
+          <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#657671] block mb-1">
+            {language === 'or' ? 'ଆରମ୍ଭ କରିବା ପୂର୍ବରୁ' : language === 'hi' ? 'आरंभ से पहले' : 'BEFORE WE BEGIN'}
+          </span>
+          <h1 className="text-2xl sm:text-3xl font-heading font-black text-[#203B38] tracking-tight">
+            {language === 'or' ? 'ଆପଣଙ୍କ ପସନ୍ଦ। ଆପଣଙ୍କ ଗୋପନୀୟତା।' : language === 'hi' ? 'आपकी पसंद। आपकी गोपनीयता।' : 'Your choice. Your privacy.'}
+          </h1>
+        </div>
+
+        {/* Spoken Prompt Banner */}
+        <SpokenPromptBanner
+          promptText={language === 'or' ? 'ଆପଣଙ୍କ ବିକଳ୍ପଗୁଡ଼ିକ ଶୁଣନ୍ତୁ' : language === 'hi' ? 'अपने विकल्प सुनें' : 'Listen to your choices'}
+          speechText={language === 'or' ? 'ଆପଣଙ୍କ ତଥ୍ୟ କେବଳ ଏହି ଚିକିତ୍ସା ପାଇଁ ଡାକ୍ତରଙ୍କ ସହ ସେୟାର ହେବ। ଅଡିଓ ରେକର୍ଡିଂ ତୁରନ୍ତ ଡିଲିଟ ହୋଇଯିବ।' : 'Your answers are shared only with your care team for this visit. Original audio is deleted unless you opt in.'}
+          language={language}
+        />
+
+        {/* Card 1: Care Intake (Pre-selected) */}
+        <div className="p-4 rounded-2xl bg-[#E8F1EC] border-2 border-[#203B38] shadow-xs my-3 flex items-start justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <div className="p-2 rounded-xl bg-white text-[#28665C] border border-[#DCE5DE] shrink-0 mt-0.5">
+              <HeartHandshake size={20} />
+            </div>
+            <div>
+              <h3 className="text-base font-heading font-bold text-[#203B38]">
+                {language === 'or' ? 'ସ୍ୱାସ୍ଥ୍ୟ ସହାୟକ ପଞ୍ଜୀକରଣ' : language === 'hi' ? 'स्वास्थ्य देखभाल इनटेक' : 'Care intake'}
+              </h3>
+              <p className="text-xs text-[#657671] font-medium mt-0.5 leading-relaxed">
+                {language === 'or' ? 'ଏହି ଚିକିତ୍ସା ପାଇଁ ଆପଣଙ୍କ ଉତ୍ତର ଡାକ୍ତରଙ୍କ ସହିତ ସୁରକ୍ଷିତ ଭାବେ ବଣ୍ଟନ କରନ୍ତୁ।' : language === 'hi' ? 'इस मुलाकात के लिए अपनी देखभाल टीम के साथ अपने उत्तर साझा करें।' : 'Share your answers with your care team for this visit.'}
+              </p>
+            </div>
+          </div>
+          <div className="h-6 w-6 rounded-full bg-[#203B38] text-white flex items-center justify-center shrink-0 mt-1 shadow-xs">
+            <Check size={14} strokeWidth={3.5} />
+          </div>
+        </div>
+
+        {/* Card 2: Keep Original Audio Toggle */}
+        <div className="p-4 rounded-2xl bg-white border border-[#DCE5DE] shadow-xs my-3 space-y-2.5">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <MicOff size={18} className="text-[#657671]" />
+              <span className="text-sm font-heading font-bold text-[#203B38]">
+                {language === 'or' ? 'ଅସଲି ଅଡିଓ ସଂରକ୍ଷଣ କରିବେ କି?' : language === 'hi' ? 'मूल ऑडियो सुरक्षित रखें?' : 'Keep original audio?'}
+              </span>
+            </div>
+            {/* Toggle switch */}
+            <button
+              type="button"
+              onClick={() => setKeepAudio(!keepAudio)}
+              className={`w-11 h-6 flex items-center rounded-full p-1 cursor-pointer transition-colors duration-200 ${
+                keepAudio ? 'bg-[#28665C]' : 'bg-slate-300'
+              }`}
+            >
+              <div
+                className={`bg-white w-4 h-4 rounded-full shadow-md transform transition-transform duration-200 ${
+                  keepAudio ? 'translate-x-5' : 'translate-x-0'
+                }`}
+              />
+            </button>
+          </div>
+
+          <p className="text-xs text-[#657671] font-medium leading-relaxed">
+            {language === 'or' ? 'ଐଚ୍ଛିକ • ବନ୍ଦ। ଆପଣ ସ୍ୱର ବ୍ୟବହାର କରିପାରିବେ। ଆପଣ ଅନୁମତି ନଦେବା ପର୍ଯ୍ୟନ୍ତ ପ୍ରକ୍ରିୟାକରଣ ପରେ ଅସଲି ରେକର୍ଡିଂ ସ୍ୱତଃ ବିଲୋପ ହୋଇଯିବ।' : language === 'hi' ? 'वैकल्पिक • बंद। आप अभी भी आवाज का उपयोग कर सकते हैं। जब तक आप सहमति नहीं देते, मूल रिकॉर्डिंग हटा दी जाती है।' : 'Optional • Off. You can still use voice. Original recordings are deleted after processing unless you opt in.'}
+          </p>
+
           <button
             type="button"
-            onClick={onBack}
-            className="p-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors"
-            aria-label="Back"
+            onClick={onDecline}
+            className="text-xs font-bold text-[#28665C] hover:underline block pt-1"
           >
-            <ArrowLeft size={20} />
+            {language === 'or' ? 'କର୍ମଚାରୀଙ୍କ ସହିତ ଯେକୌଣସି ସମୟରେ ଏହି ପସନ୍ଦ ବଦଳାନ୍ତୁ' : language === 'hi' ? 'स्टाफ के साथ कभी भी यह विकल्प बदलें' : 'Change this choice with staff anytime'}
           </button>
-          <span className="text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200 flex items-center gap-2 shadow-xs">
-            <ShieldCheck size={16} className="text-teal-600" />
-            <span>{t.badge}</span>
+        </div>
+
+        {/* DPDP Privacy Badge Notice */}
+        <div className="p-3 rounded-2xl bg-[#E7F0E9] border border-[#DCE5DE] flex items-center gap-2.5 my-2">
+          <ShieldCheck size={18} className="text-[#28665C] shrink-0" />
+          <span className="text-[11px] font-semibold text-[#203B38] leading-tight">
+            {language === 'or' ? 'ଭାରତୀୟ DPDP ଆଇନ ଅନୁଯାୟୀ ଆପଣଙ୍କ ସମସ୍ତ ତଥ୍ୟ ସମ୍ପୂର୍ଣ୍ଣ ଏନକ୍ରିପ୍ଟେଡ୍ ଓ ସୁରକ୍ଷିତ।' : 'Compliant with India DPDP Act 2023. Privacy assured.'}
           </span>
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h2 className="text-2xl sm:text-3xl font-heading font-black text-slate-900 tracking-tight">
-              {t.title}
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-600 font-medium mt-1">
-              {t.subtitle}
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleSpeak}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-800 text-xs sm:text-sm font-bold transition-colors self-start sm:self-auto shrink-0 shadow-xs"
-          >
-            <Volume2 size={18} className="text-teal-600" />
-            <span>{t.listenBtn}</span>
-          </button>
-        </div>
       </div>
 
-      {/* 3 Clear Benefit Cards (Responsive 3-Column on Tablet/Desktop) */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 py-2">
-        {/* Card 1 */}
-        <div className="p-5 rounded-3xl bg-white border border-slate-200 shadow-sm flex flex-col justify-between space-y-3">
-          <div className="p-3 rounded-2xl bg-teal-50 text-teal-700 w-fit border border-teal-100">
-            <Mic size={22} />
-          </div>
-          <div>
-            <h4 className="text-base font-heading font-bold text-slate-900">
-              {t.p1Title}
-            </h4>
-            <p className="text-xs sm:text-sm text-slate-600 font-medium mt-1 leading-relaxed">
-              {t.p1Desc}
-            </p>
-          </div>
-        </div>
-
-        {/* Card 2 */}
-        <div className="p-5 rounded-3xl bg-white border border-slate-200 shadow-sm flex flex-col justify-between space-y-3">
-          <div className="p-3 rounded-2xl bg-blue-50 text-blue-700 w-fit border border-blue-100">
-            <Lock size={22} />
-          </div>
-          <div>
-            <h4 className="text-base font-heading font-bold text-slate-900">
-              {t.p2Title}
-            </h4>
-            <p className="text-xs sm:text-sm text-slate-600 font-medium mt-1 leading-relaxed">
-              {t.p2Desc}
-            </p>
-          </div>
-        </div>
-
-        {/* Card 3 */}
-        <div className="p-5 rounded-3xl bg-white border border-slate-200 shadow-sm flex flex-col justify-between space-y-3">
-          <div className="p-3 rounded-2xl bg-emerald-50 text-emerald-700 w-fit border border-emerald-100">
-            <Trash2 size={22} />
-          </div>
-          <div>
-            <h4 className="text-base font-heading font-bold text-slate-900">
-              {t.p3Title}
-            </h4>
-            <p className="text-xs sm:text-sm text-slate-600 font-medium mt-1 leading-relaxed">
-              {t.p3Desc}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Action Buttons */}
-      <div className="space-y-3 pt-2">
+      {/* Primary Action Button */}
+      <div className="pt-3">
         <button
           type="button"
           onClick={onAgree}
-          className="w-full py-4 sm:py-5 px-6 rounded-2xl bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-heading font-bold text-base sm:text-lg shadow-lg shadow-teal-700/20 flex items-center justify-center gap-2.5 transition-all"
+          className="w-full py-4 px-6 rounded-2xl bg-[#28665C] hover:bg-[#203B38] active:scale-[0.99] text-white font-heading font-bold text-base shadow-lg shadow-[#28665C]/20 flex items-center justify-center gap-2.5 transition-all"
         >
-          <Check size={22} strokeWidth={3} />
-          <span>{t.agreeBtn}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={onDecline}
-          className="w-full py-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors border border-slate-200"
-        >
-          <X size={16} />
-          <span>{t.declineBtn}</span>
+          <ArrowRight size={20} />
+          <span>{language === 'or' ? 'ଆଗକୁ ବଢ଼ନ୍ତୁ' : language === 'hi' ? 'आगे बढ़ें' : 'Continue'}</span>
         </button>
       </div>
 

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Language } from '../../types';
-import { Baby, Scale, AlertTriangle, ArrowLeft, CheckCircle2, ShieldAlert } from 'lucide-react';
+import { TRANSLATIONS } from '../../data/translations';
+import { Baby, Scale, ArrowLeft, ShieldAlert, ArrowRight } from 'lucide-react';
 
 interface ChildIntakeProps {
   language: Language;
@@ -11,30 +12,27 @@ interface ChildIntakeProps {
 /**
  * Pediatric / Child Mode Intake (Screen 16)
  * 
- * WHO IMCI Guidelines (Integrated Management of Childhood Illness):
- * Pediatric triage cannot use adult vital thresholds. A 3-year-old with heart rate 110 bpm is
- * normal, but respiration rate > 40 indicates severe pneumonia.
- * 
- * This screen captures:
- * 1. Child age (in months / years).
- * 2. Weight in kilograms (required for mg/kg pediatric dosing safety).
- * 3. Immediate check for WHO General Danger Signs (cannot drink, vomiting everything,
- *    convulsions, lethargic/unconscious).
+ * WHO IMCI Guidelines:
+ * Captures:
+ * 1. Child age (months/years).
+ * 2. Weight in kilograms.
+ * 3. WHO General Danger Signs check.
  */
 export const ChildIntake: React.FC<ChildIntakeProps> = ({
   language,
   onComplete,
   onBack,
 }) => {
-  const [childAgeMonths, setChildAgeMonths] = useState<number>(36); // 3 years
+  const t = TRANSLATIONS[language];
+  const [childAgeMonths, setChildAgeMonths] = useState<number>(36);
   const [weightKg, setWeightKg] = useState<number>(14);
   const [hasDangerSigns, setHasDangerSigns] = useState<boolean>(false);
 
   const dangerSigns = [
-    'Unable to breastfeed or drink liquids (କ୍ଷୀର ଖାଇପାରୁନି)',
-    'Vomits everything swallowed (ସବୁ ବାନ୍ତି କରିଦେଉଛି)',
-    'Abnormal drowsiness or unconscious (ନିସ୍ତେଜ / ଅଚେତ)',
-    'Chest sucking in while breathing (ଛାତି ଖାଲ ପଶିଯାଉଛି)',
+    t.child.danger1,
+    t.child.danger2,
+    t.child.danger3,
+    t.child.danger4,
   ];
 
   const handleSubmit = () => {
@@ -46,65 +44,97 @@ export const ChildIntake: React.FC<ChildIntakeProps> = ({
   };
 
   return (
-    <div className="flex flex-col h-full max-w-md mx-auto p-6 justify-between select-none overflow-y-auto">
+    <div className="flex flex-col justify-between select-none max-w-4xl mx-auto p-4 sm:p-6 md:p-8 space-y-6">
       {/* Header */}
       <div>
         <div className="flex items-center justify-between mb-3">
           <button
             type="button"
             onClick={onBack}
-            className="p-2 rounded-xl bg-neutral-900 border border-neutral-800 text-neutral-400 hover:text-white"
+            className="p-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 transition-colors"
+            aria-label="Back"
           >
-            <ArrowLeft size={18} />
+            <ArrowLeft size={20} />
           </button>
-          <span className="text-xs font-mono text-cyan-400 px-2.5 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 flex items-center gap-1.5">
-            <Baby size={14} /> WHO IMCI Pediatric
+          <span className="text-xs sm:text-sm font-semibold text-cyan-900 px-3.5 py-1.5 rounded-full bg-cyan-50 border border-cyan-200 flex items-center gap-2 shadow-xs">
+            <Baby size={16} className="text-cyan-700" />
+            {t.child.badge}
           </span>
         </div>
 
-        <h2 className="text-xl font-heading font-bold text-white tracking-tight">
-          ଶିଶୁ ସ୍ୱାସ୍ଥ୍ୟ ଯାଞ୍ଚ (Child Triage Intake)
+        <h2 className="text-2xl sm:text-3xl font-heading font-black text-slate-900 tracking-tight">
+          {t.child.title}
         </h2>
-        <p className="text-xs text-neutral-400 mt-1">
-          Provide child weight and age for accurate pediatric dosing
+        <p className="text-xs sm:text-sm text-slate-600 font-medium mt-1">
+          {t.child.subtitle}
         </p>
       </div>
 
-      {/* Main Parameters */}
-      <div className="my-auto py-3 space-y-4">
-        {/* Child Age */}
-        <div className="p-4 rounded-2xl bg-neutral-900/90 border border-neutral-800">
-          <div className="flex justify-between items-center mb-2">
-            <span className="text-xs font-semibold text-neutral-300">
-              ଶିଶୁର ବୟସ (Child Age)
-            </span>
-            <span className="text-sm font-bold text-teal-400 font-mono">
-              {Math.floor(childAgeMonths / 12)} Yrs ({childAgeMonths} Months)
-            </span>
+      {/* Main Parameters: 2-column grid on desktop */}
+      <div className="space-y-4 py-2">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {/* Child Age */}
+          <div className="p-5 sm:p-6 rounded-3xl bg-white border border-slate-200 shadow-sm">
+            <div className="flex justify-between items-center mb-2">
+              <span className="text-sm font-bold text-slate-800">
+                {t.child.ageLabel}
+              </span>
+              <span className="text-sm font-bold text-teal-800 bg-teal-50 px-3 py-1 rounded-full border border-teal-200 font-mono">
+                {Math.floor(childAgeMonths / 12)} {t.common.years} ({childAgeMonths} {t.child.months})
+              </span>
+            </div>
+            <input
+              type="range"
+              min={1}
+              max={144}
+              value={childAgeMonths}
+              onChange={(e) => setChildAgeMonths(parseInt(e.target.value, 10))}
+              className="w-full accent-teal-600 bg-slate-200 h-2.5 rounded-lg cursor-pointer mt-2"
+            />
+            <div className="flex justify-between text-xs text-slate-500 mt-2 font-medium">
+              <span>1 {t.child.months}</span>
+              <span>1 {t.common.years}</span>
+              <span>5 {t.common.years}</span>
+              <span>12 {t.common.years}</span>
+            </div>
           </div>
-          <input
-            type="range"
-            min={1}
-            max={144}
-            value={childAgeMonths}
-            onChange={(e) => setChildAgeMonths(parseInt(e.target.value, 10))}
-            className="w-full accent-teal-400 bg-neutral-800 h-2 rounded-lg cursor-pointer"
-          />
-          <div className="flex justify-between text-[10px] text-neutral-500 mt-1 font-mono">
-            <span>1 Mo (Infant)</span>
-            <span>1 Yr</span>
-            <span>5 Yrs</span>
-            <span>12 Yrs</span>
+
+          {/* Child Weight */}
+          <div className="p-5 sm:p-6 rounded-3xl bg-white border border-slate-200 shadow-sm">
+            <div className="flex justify-between items-center mb-2">
+              <span className="text-sm font-bold text-slate-800 flex items-center gap-2">
+                <Scale size={18} className="text-teal-700" />
+                {t.child.weightLabel}
+              </span>
+              <span className="text-sm font-bold text-teal-800 bg-teal-50 px-3 py-1 rounded-full border border-teal-200 font-mono">
+                {weightKg} kg
+              </span>
+            </div>
+            <input
+              type="range"
+              min={2}
+              max={50}
+              value={weightKg}
+              onChange={(e) => setWeightKg(parseInt(e.target.value, 10))}
+              className="w-full accent-teal-600 bg-slate-200 h-2.5 rounded-lg cursor-pointer mt-2"
+            />
+            <div className="flex justify-between text-xs text-slate-500 mt-2 font-medium">
+              <span>2 kg</span>
+              <span>15 kg</span>
+              <span>30 kg</span>
+              <span>50 kg</span>
+            </div>
           </div>
         </div>
 
         {/* Child Weight */}
-        <div className="p-4 rounded-2xl bg-neutral-900/90 border border-neutral-800">
+        <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
           <div className="flex justify-between items-center mb-2">
-            <span className="text-xs font-semibold text-neutral-300 flex items-center gap-1.5">
-              <Scale size={14} className="text-teal-400" /> ଶିଶୁର ଓଜନ (Weight in KG)
+            <span className="text-sm font-bold text-slate-800 flex items-center gap-2">
+              <Scale size={18} className="text-teal-700" />
+              {t.child.weightLabel}
             </span>
-            <span className="text-sm font-bold text-teal-400 font-mono">
+            <span className="text-sm font-bold text-teal-800 bg-teal-50 px-3 py-1 rounded-full border border-teal-200 font-mono">
               {weightKg} kg
             </span>
           </div>
@@ -114,30 +144,30 @@ export const ChildIntake: React.FC<ChildIntakeProps> = ({
             max={50}
             value={weightKg}
             onChange={(e) => setWeightKg(parseInt(e.target.value, 10))}
-            className="w-full accent-teal-400 bg-neutral-800 h-2 rounded-lg cursor-pointer"
+            className="w-full accent-teal-600 bg-slate-200 h-2.5 rounded-lg cursor-pointer mt-2"
           />
         </div>
 
         {/* WHO Danger Signs Checklist */}
-        <div className="p-4 rounded-2xl bg-red-950/20 border border-red-500/30 space-y-2">
-          <div className="flex items-center gap-2 text-red-400 text-xs font-bold">
-            <ShieldAlert size={15} />
-            <span>WHO General Danger Signs (କୌଣସି ବିପଦ ଚିହ୍ନ ଅଛି କି?)</span>
+        <div className="p-4 sm:p-5 rounded-2xl bg-red-50/80 border border-red-300 space-y-2.5 shadow-xs">
+          <div className="flex items-center gap-2 text-red-950 text-sm font-bold">
+            <ShieldAlert size={18} className="text-red-600 shrink-0" />
+            <span>{t.child.dangerTitle}</span>
           </div>
-          <ul className="text-[11px] text-neutral-300 space-y-1 list-disc list-inside">
+          <ul className="text-xs sm:text-sm text-red-900 space-y-1.5 list-disc list-inside font-medium pl-1">
             {dangerSigns.map((sign, i) => (
               <li key={i}>{sign}</li>
             ))}
           </ul>
-          <label className="flex items-center gap-2 pt-2 border-t border-red-500/20 cursor-pointer">
+          <label className="flex items-center gap-3 pt-3 border-t border-red-200 cursor-pointer">
             <input
               type="checkbox"
               checked={hasDangerSigns}
               onChange={(e) => setHasDangerSigns(e.target.checked)}
-              className="accent-red-500 h-4 w-4 rounded"
+              className="accent-red-600 h-5 w-5 rounded cursor-pointer"
             />
-            <span className="text-xs font-bold text-red-300">
-              Yes, child has 1 or more of these danger signs
+            <span className="text-xs sm:text-sm font-bold text-red-950">
+              {t.child.dangerCheck}
             </span>
           </label>
         </div>
@@ -148,9 +178,10 @@ export const ChildIntake: React.FC<ChildIntakeProps> = ({
         <button
           type="button"
           onClick={handleSubmit}
-          className="w-full py-4 rounded-2xl bg-gradient-to-r from-teal-500 to-emerald-400 hover:from-teal-400 hover:to-emerald-300 text-neutral-950 font-heading font-bold text-base shadow-[0_8px_25px_rgba(20,184,166,0.35)] transition-all active:scale-[0.98]"
+          className="w-full py-4 px-6 rounded-2xl bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-bold text-base shadow-lg shadow-teal-700/20 transition-all flex items-center justify-center gap-2"
         >
-          ପରବର୍ତ୍ତୀ ସୋପାନ / Proceed to Child Triage &rarr;
+          <span>{t.child.continueBtn}</span>
+          <ArrowRight size={20} />
         </button>
       </div>
     </div>

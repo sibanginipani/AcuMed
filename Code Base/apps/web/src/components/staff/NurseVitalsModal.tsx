@@ -13,12 +13,7 @@ interface NurseVitalsModalProps {
  * Nurse Stage-2 Vitals Entry & Dynamic Triage Modal (Screen 20)
  * 
  * Clinical Two-Stage Triage Protocol:
- * Stage 1 (Kiosk) captures subjective complaints and syndromic red flags.
- * Stage 2 (Nurse Station) logs verified objective physiology.
- * 
- * Critical Re-evaluation Rule:
- * If SpO2 <= 92% OR Systolic BP < 90 OR Respiration Rate >= 30, the engine automatically
- * escalates the patient to RED (Immediate) tier regardless of previous kiosk score.
+ * Logs verified objective physiology and dynamically escalates to RED if hypoxic or hypotensive.
  */
 export const NurseVitalsModal: React.FC<NurseVitalsModalProps> = ({
   patient,
@@ -36,7 +31,6 @@ export const NurseVitalsModal: React.FC<NurseVitalsModalProps> = ({
   const [temperatureCelsius, setTemperatureCelsius] = useState<number>(patient.vitals?.temperatureCelsius || 37.1);
   const [bloodGlucoseMgDl, setBloodGlucoseMgDl] = useState<number>(patient.vitals?.bloodGlucoseMgDl || 210);
 
-  // Dynamic physiological check
   const isHypoxic = spo2 <= 92;
   const isHypotensive = systolicBp < 90;
   const isTachycardic = heartRate > 100;
@@ -63,19 +57,19 @@ export const NurseVitalsModal: React.FC<NurseVitalsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 select-none">
-      <div className="w-full max-w-xl rounded-3xl bg-neutral-900 border border-neutral-800 shadow-[0_12px_45px_rgba(0,0,0,0.8)] overflow-hidden animate-fadeIn">
+    <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 select-none">
+      <div className="w-full max-w-xl rounded-3xl bg-white border border-slate-200 shadow-2xl overflow-hidden animate-fadeIn">
         {/* Header */}
-        <div className="px-6 py-4 border-b border-neutral-800 flex items-center justify-between">
+        <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-teal-500/10 text-teal-400 border border-teal-500/20">
-              <Activity size={20} />
+            <div className="p-2 rounded-xl bg-teal-50 text-teal-700 border border-teal-200 shadow-xs">
+              <Activity size={22} />
             </div>
             <div>
-              <h3 className="text-base font-heading font-bold text-white">
+              <h3 className="text-base font-bold text-slate-900">
                 Stage-2 Physiological Vitals Verification
               </h3>
-              <p className="text-xs text-neutral-400">
+              <p className="text-xs text-slate-500 font-medium">
                 Patient #{patient.tokenNumber}: {patient.name} ({patient.age} Y / {patient.sex})
               </p>
             </div>
@@ -84,16 +78,16 @@ export const NurseVitalsModal: React.FC<NurseVitalsModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl text-neutral-400 hover:text-white hover:bg-neutral-800 transition-colors"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
           >
-            <X size={18} />
+            <X size={20} />
           </button>
         </div>
 
-        {/* Dynamic Escalation Banner if criteria met */}
+        {/* Dynamic Escalation Banner */}
         {requiresRedEscalation && (
-          <div className="px-6 py-2.5 bg-red-500/20 border-b border-red-500/40 text-red-300 text-xs flex items-center gap-2">
-            <AlertOctagon size={16} className="text-red-400 shrink-0" />
+          <div className="px-6 py-3 bg-red-50 border-b border-red-200 text-red-900 text-xs sm:text-sm font-semibold flex items-center gap-2.5">
+            <AlertOctagon size={18} className="text-red-600 shrink-0" />
             <span>
               <strong>Stat Escalation Triggered:</strong> Hypoxia (SpO2 {spo2}%) or critical hemodynamic distress mandates immediate Tier-1 RED priority.
             </span>
@@ -104,139 +98,139 @@ export const NurseVitalsModal: React.FC<NurseVitalsModalProps> = ({
         <form onSubmit={handleSave} className="p-6 space-y-4 text-xs">
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
             {/* SpO2 */}
-            <div className="p-3 rounded-2xl bg-black/40 border border-white/5 space-y-1">
-              <div className="flex items-center justify-between text-neutral-400">
-                <span className="font-semibold flex items-center gap-1">
-                  <Wind size={13} className="text-cyan-400" /> SpO2 (%)
+            <div className={`p-3.5 rounded-2xl border ${isHypoxic ? 'bg-red-50/70 border-red-300' : 'bg-slate-50 border-slate-200'} space-y-1`}>
+              <div className="flex items-center justify-between text-slate-600">
+                <span className="font-bold flex items-center gap-1">
+                  <Wind size={14} className="text-teal-700" /> SpO2 (%)
                 </span>
-                <span className="text-[10px] text-neutral-500">Normal 95-100</span>
+                <span className="text-[10px] text-slate-400">95-100</span>
               </div>
               <input
                 type="number"
                 value={spo2}
                 onChange={(e) => setSpo2(parseInt(e.target.value, 10))}
-                className={`w-full text-xl font-heading font-bold font-mono bg-transparent border-b pb-1 focus:outline-none ${
-                  isHypoxic ? 'text-red-400 border-red-500' : 'text-white border-neutral-700'
+                className={`w-full text-xl font-mono font-bold bg-transparent border-b pb-1 focus:outline-none ${
+                  isHypoxic ? 'text-red-600 border-red-400' : 'text-slate-900 border-slate-300'
                 }`}
                 required
               />
             </div>
 
             {/* Blood Pressure Systolic / Diastolic */}
-            <div className="p-3 rounded-2xl bg-black/40 border border-white/5 space-y-1">
-              <div className="flex items-center justify-between text-neutral-400">
-                <span className="font-semibold flex items-center gap-1">
-                  <Heart size={13} className="text-rose-400" /> BP (mmHg)
+            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+              <div className="flex items-center justify-between text-slate-600">
+                <span className="font-bold flex items-center gap-1">
+                  <Heart size={14} className="text-rose-600" /> BP (mmHg)
                 </span>
-                <span className="text-[10px] text-neutral-500">Sys / Dia</span>
+                <span className="text-[10px] text-slate-400">Sys / Dia</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <input
                   type="number"
                   value={systolicBp}
                   onChange={(e) => setSystolicBp(parseInt(e.target.value, 10))}
-                  className="w-1/2 text-xl font-heading font-bold font-mono bg-transparent text-white border-b border-neutral-700 pb-1 focus:outline-none"
+                  className="w-1/2 text-xl font-mono font-bold bg-transparent text-slate-900 border-b border-slate-300 pb-1 focus:outline-none"
                   required
                 />
-                <span className="text-neutral-500 font-bold">/</span>
+                <span className="text-slate-400 font-bold">/</span>
                 <input
                   type="number"
                   value={diastolicBp}
                   onChange={(e) => setDiastolicBp(parseInt(e.target.value, 10))}
-                  className="w-1/2 text-xl font-heading font-bold font-mono bg-transparent text-white border-b border-neutral-700 pb-1 focus:outline-none"
+                  className="w-1/2 text-xl font-mono font-bold bg-transparent text-slate-900 border-b border-slate-300 pb-1 focus:outline-none"
                   required
                 />
               </div>
             </div>
 
             {/* Heart Rate */}
-            <div className="p-3 rounded-2xl bg-black/40 border border-white/5 space-y-1">
-              <div className="flex items-center justify-between text-neutral-400">
-                <span className="font-semibold flex items-center gap-1">
-                  <Activity size={13} className="text-teal-400" /> Pulse (bpm)
+            <div className={`p-3.5 rounded-2xl border ${isTachycardic ? 'bg-amber-50/70 border-amber-300' : 'bg-slate-50 border-slate-200'} space-y-1`}>
+              <div className="flex items-center justify-between text-slate-600">
+                <span className="font-bold flex items-center gap-1">
+                  <Activity size={14} className="text-teal-700" /> Pulse (bpm)
                 </span>
-                <span className="text-[10px] text-neutral-500">60-100</span>
+                <span className="text-[10px] text-slate-400">60-100</span>
               </div>
               <input
                 type="number"
                 value={heartRate}
                 onChange={(e) => setHeartRate(parseInt(e.target.value, 10))}
-                className={`w-full text-xl font-heading font-bold font-mono bg-transparent border-b pb-1 focus:outline-none ${
-                  isTachycardic ? 'text-amber-400 border-amber-500' : 'text-white border-neutral-700'
+                className={`w-full text-xl font-mono font-bold bg-transparent border-b pb-1 focus:outline-none ${
+                  isTachycardic ? 'text-amber-800 border-amber-400' : 'text-slate-900 border-slate-300'
                 }`}
                 required
               />
             </div>
 
             {/* Respiration Rate */}
-            <div className="p-3 rounded-2xl bg-black/40 border border-white/5 space-y-1">
-              <div className="flex items-center justify-between text-neutral-400">
-                <span className="font-semibold flex items-center gap-1">
-                  <Wind size={13} className="text-teal-400" /> RR (/min)
+            <div className={`p-3.5 rounded-2xl border ${isTachypneic ? 'bg-orange-50/70 border-orange-300' : 'bg-slate-50 border-slate-200'} space-y-1`}>
+              <div className="flex items-center justify-between text-slate-600">
+                <span className="font-bold flex items-center gap-1">
+                  <Wind size={14} className="text-teal-700" /> RR (/min)
                 </span>
-                <span className="text-[10px] text-neutral-500">12-20</span>
+                <span className="text-[10px] text-slate-400">12-20</span>
               </div>
               <input
                 type="number"
                 value={respirationRate}
                 onChange={(e) => setRespirationRate(parseInt(e.target.value, 10))}
-                className={`w-full text-xl font-heading font-bold font-mono bg-transparent border-b pb-1 focus:outline-none ${
-                  isTachypneic ? 'text-orange-400 border-orange-500' : 'text-white border-neutral-700'
+                className={`w-full text-xl font-mono font-bold bg-transparent border-b pb-1 focus:outline-none ${
+                  isTachypneic ? 'text-orange-800 border-orange-400' : 'text-slate-900 border-slate-300'
                 }`}
                 required
               />
             </div>
 
             {/* Temperature */}
-            <div className="p-3 rounded-2xl bg-black/40 border border-white/5 space-y-1">
-              <div className="flex items-center justify-between text-neutral-400">
-                <span className="font-semibold flex items-center gap-1">
-                  <Thermometer size={13} className="text-yellow-400" /> Temp (°C)
+            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+              <div className="flex items-center justify-between text-slate-600">
+                <span className="font-bold flex items-center gap-1">
+                  <Thermometer size={14} className="text-amber-600" /> Temp (°C)
                 </span>
-                <span className="text-[10px] text-neutral-500">36.5-37.5</span>
+                <span className="text-[10px] text-slate-400">36.5-37.5</span>
               </div>
               <input
                 type="number"
                 step="0.1"
                 value={temperatureCelsius}
                 onChange={(e) => setTemperatureCelsius(parseFloat(e.target.value))}
-                className="w-full text-xl font-heading font-bold font-mono bg-transparent text-white border-b border-neutral-700 pb-1 focus:outline-none"
+                className="w-full text-xl font-mono font-bold bg-transparent text-slate-900 border-b border-slate-300 pb-1 focus:outline-none"
                 required
               />
             </div>
 
             {/* Blood Glucose */}
-            <div className="p-3 rounded-2xl bg-black/40 border border-white/5 space-y-1">
-              <div className="flex items-center justify-between text-neutral-400">
-                <span className="font-semibold flex items-center gap-1">
-                  <Droplet size={13} className="text-rose-400" /> RBS (mg/dL)
+            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+              <div className="flex items-center justify-between text-slate-600">
+                <span className="font-bold flex items-center gap-1">
+                  <Droplet size={14} className="text-rose-600" /> RBS (mg/dL)
                 </span>
-                <span className="text-[10px] text-neutral-500">Random</span>
+                <span className="text-[10px] text-slate-400">Random</span>
               </div>
               <input
                 type="number"
                 value={bloodGlucoseMgDl}
                 onChange={(e) => setBloodGlucoseMgDl(parseInt(e.target.value, 10))}
-                className="w-full text-xl font-heading font-bold font-mono bg-transparent text-white border-b border-neutral-700 pb-1 focus:outline-none"
+                className="w-full text-xl font-mono font-bold bg-transparent text-slate-900 border-b border-slate-300 pb-1 focus:outline-none"
               />
             </div>
           </div>
 
           {/* Modal Actions */}
-          <div className="pt-4 flex items-center justify-end gap-3 border-t border-neutral-800">
+          <div className="pt-4 flex items-center justify-end gap-3 border-t border-slate-200">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-neutral-300 font-medium transition-colors"
+              className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-400 hover:from-teal-400 hover:to-emerald-300 text-neutral-950 font-heading font-bold flex items-center gap-2 shadow-lg transition-all active:scale-[0.98]"
+              className="px-6 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-bold flex items-center gap-2 shadow-md shadow-teal-700/20 transition-all"
             >
-              <CheckCircle2 size={16} />
-              <span>Commit Vitals to Chart &rarr;</span>
+              <CheckCircle2 size={16} strokeWidth={2.5} />
+              <span>Commit Vitals to Chart</span>
             </button>
           </div>
         </form>

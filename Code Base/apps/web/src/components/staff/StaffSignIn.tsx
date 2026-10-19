@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { UserRole } from '../../types';
-import { Shield, Lock, Stethoscope, ClipboardList, Building2, LayoutDashboard, Key, CheckCircle } from 'lucide-react';
+import { Shield, Stethoscope, ClipboardList, Building2, LayoutDashboard, Key, CheckCircle, ArrowLeft, ShieldCheck } from 'lucide-react';
 
 interface StaffSignInProps {
   onSignInSuccess: (role: UserRole, staffName: string) => void;
+  onCancel?: () => void;
 }
 
 /**
@@ -13,7 +14,7 @@ interface StaffSignInProps {
  * Every clinical action in AcuMed (logging vitals, signing SOAP notes, overriding triage tiers)
  * is cryptographically attributed to a verified staff identity for medicolegal defensibility.
  */
-export const StaffSignIn: React.FC<StaffSignInProps> = ({ onSignInSuccess }) => {
+export const StaffSignIn: React.FC<StaffSignInProps> = ({ onSignInSuccess, onCancel }) => {
   const [selectedRole, setSelectedRole] = useState<UserRole>('DOCTOR');
   const [pin, setPin] = useState('4242');
   const [staffName, setStaffName] = useState('Dr. Debi Prasad Jena, MD');
@@ -68,32 +69,48 @@ export const StaffSignIn: React.FC<StaffSignInProps> = ({ onSignInSuccess }) => 
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-[calc(100vh-120px)] p-6 select-none">
-      <div className="w-full max-w-md p-8 rounded-3xl bg-neutral-900/90 border border-neutral-800 shadow-[0_12px_45px_rgba(0,0,0,0.6)] backdrop-blur-md space-y-6">
+    <div className="flex flex-col items-center justify-center min-h-[calc(100vh-140px)] p-4 sm:p-6 select-none">
+      <div className="w-full max-w-lg p-6 sm:p-8 rounded-3xl bg-white border border-slate-200 shadow-xl space-y-6">
+        {/* Top Cancel / Back to Kiosk button */}
+        {onCancel && (
+          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+            <button
+              type="button"
+              onClick={onCancel}
+              className="flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-slate-900 transition-colors"
+            >
+              <ArrowLeft size={16} />
+              <span>Back to Patient Kiosk</span>
+            </button>
+            <span className="text-xs font-mono font-medium text-slate-400">Restricted Access</span>
+          </div>
+        )}
+
         {/* Header */}
         <div className="text-center space-y-1">
-          <div className="inline-flex p-3 rounded-2xl bg-teal-500/10 text-teal-400 border border-teal-500/20 mb-2">
+          <div className="inline-flex p-3 rounded-2xl bg-teal-50 text-teal-700 border border-teal-200 mb-2 shadow-xs">
             <Shield size={28} />
           </div>
-          <h2 className="text-2xl font-heading font-extrabold text-white">
-            Staff Secure Sign-In
+          <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
+            Staff Portal Sign-In
           </h2>
-          <p className="text-xs text-neutral-400">
-            District Hospital Kendrapara • AcuMed Clinical Terminal
+          <p className="text-xs text-slate-500 font-medium">
+            District Hospital Kendrapara • AcuMed Verified Terminal
           </p>
         </div>
 
         {/* Role Selector Grid */}
         <div className="space-y-2">
-          <label className="text-xs font-semibold text-neutral-300">
-            Select Your Assigned Clinical Role
+          <label className="text-xs font-bold text-slate-700 block">
+            Select Clinical Role
           </label>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-2.5">
             {[
               { id: 'DOCTOR', label: 'Doctor / MO', icon: Stethoscope },
               { id: 'NURSE', label: 'Triage Nurse', icon: ClipboardList },
-              { id: 'VOLUNTEER', label: 'Front Desk', icon: Building2 },
+              { id: 'VOLUNTEER', label: 'Front Desk Kiosk', icon: Building2 },
               { id: 'ADMIN', label: 'Hospital Admin', icon: LayoutDashboard },
+              { id: 'IT_COMPLIANCE', label: 'IT Compliance', icon: ShieldCheck },
             ].map((r) => {
               const Icon = r.icon;
               const isSelected = selectedRole === r.id;
@@ -102,13 +119,13 @@ export const StaffSignIn: React.FC<StaffSignInProps> = ({ onSignInSuccess }) => 
                   key={r.id}
                   type="button"
                   onClick={() => handleRoleSelect(r.id as UserRole)}
-                  className={`p-3 rounded-2xl border text-left transition-all flex items-center gap-2.5 ${
+                  className={`p-3 rounded-2xl border-2 text-left transition-all flex items-center gap-2.5 ${
                     isSelected
-                      ? 'bg-teal-500/20 border-teal-400 text-teal-300 shadow-[0_0_15px_rgba(20,184,166,0.2)]'
-                      : 'bg-neutral-950/60 border-neutral-800 text-neutral-400 hover:text-white'
+                      ? 'bg-teal-50 border-teal-600 text-teal-950 font-bold shadow-xs'
+                      : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100 hover:border-slate-300'
                   }`}
                 >
-                  <Icon size={18} />
+                  <Icon size={18} className={isSelected ? 'text-teal-700' : 'text-slate-500'} />
                   <span className="text-xs font-bold">{r.label}</span>
                 </button>
               );
@@ -117,14 +134,14 @@ export const StaffSignIn: React.FC<StaffSignInProps> = ({ onSignInSuccess }) => 
         </div>
 
         {/* Selected Staff Profile Card */}
-        <div className="p-3.5 rounded-2xl bg-black/40 border border-white/5 space-y-1">
-          <span className="text-[10px] text-teal-400 font-mono uppercase tracking-wider">
-            Verified Hospital ID
+        <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+          <span className="text-[10px] text-teal-800 font-mono font-bold uppercase tracking-wider block">
+            Verified Hospital Staff Profile
           </span>
-          <p className="text-sm font-heading font-bold text-white">
+          <p className="text-sm font-bold text-slate-900">
             {staffProfiles[selectedRole].name}
           </p>
-          <p className="text-xs text-neutral-400">
+          <p className="text-xs text-slate-500 font-medium">
             {staffProfiles[selectedRole].title}
           </p>
         </div>
@@ -132,17 +149,17 @@ export const StaffSignIn: React.FC<StaffSignInProps> = ({ onSignInSuccess }) => 
         {/* PIN Entry Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-neutral-300 mb-1">
-              Staff Security PIN / Smart Card Passcode
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              Staff Security PIN / Passcode
             </label>
             <div className="relative flex items-center">
-              <Key size={16} className="absolute left-3.5 text-neutral-500" />
+              <Key size={18} className="absolute left-3.5 text-slate-400" />
               <input
                 type="password"
                 value={pin}
                 onChange={(e) => setPin(e.target.value)}
                 maxLength={6}
-                className="w-full pl-10 pr-4 py-3 rounded-xl bg-neutral-950 border border-neutral-800 text-white font-mono text-center tracking-[0.5em] text-lg focus:outline-none focus:border-teal-500"
+                className="w-full pl-10 pr-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 font-mono text-center tracking-[0.5em] text-lg focus:outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100 shadow-xs"
                 required
               />
             </div>
@@ -150,10 +167,10 @@ export const StaffSignIn: React.FC<StaffSignInProps> = ({ onSignInSuccess }) => 
 
           <button
             type="submit"
-            className="w-full py-4 rounded-2xl bg-gradient-to-r from-teal-500 to-emerald-400 hover:from-teal-400 hover:to-emerald-300 text-neutral-950 font-heading font-bold text-base shadow-[0_8px_25px_rgba(20,184,166,0.35)] flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
+            className="w-full py-4 px-6 rounded-2xl bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-bold text-base shadow-lg shadow-teal-700/20 flex items-center justify-center gap-2 transition-all"
           >
-            <CheckCircle size={18} />
-            <span>Open Clinical Workspace &rarr;</span>
+            <CheckCircle size={20} strokeWidth={2.5} />
+            <span>Open Clinical Workspace</span>
           </button>
         </form>
       </div>

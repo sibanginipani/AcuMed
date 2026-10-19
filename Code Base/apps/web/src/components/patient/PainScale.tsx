@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Language } from '../../types';
-import { ArrowLeft, Volume2, Check } from 'lucide-react';
+import { Language, TRANSLATIONS } from '../../data/translations';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 
 interface PainScaleProps {
   language: Language;
@@ -9,15 +9,26 @@ interface PainScaleProps {
   onBack: () => void;
 }
 
+const EMOJIS: Record<number, string> = {
+  0: '😊',
+  2: '🙂',
+  4: '😐',
+  6: '🙁',
+  8: '😣',
+  10: '😭',
+};
+
+const THEMES: Record<number, { border: string; bg: string; text: string; badge: string }> = {
+  0: { border: 'border-emerald-300', bg: 'bg-emerald-50', text: 'text-emerald-950', badge: 'bg-emerald-600' },
+  2: { border: 'border-teal-300', bg: 'bg-teal-50', text: 'text-teal-950', badge: 'bg-teal-600' },
+  4: { border: 'border-yellow-300', bg: 'bg-yellow-50', text: 'text-yellow-950', badge: 'bg-yellow-600' },
+  6: { border: 'border-orange-300', bg: 'bg-orange-50', text: 'text-orange-950', badge: 'bg-orange-600' },
+  8: { border: 'border-red-300', bg: 'bg-red-50', text: 'text-red-950', badge: 'bg-red-600' },
+  10: { border: 'border-rose-400', bg: 'bg-rose-50', text: 'text-rose-950', badge: 'bg-rose-700' },
+};
+
 /**
- * Wong-Baker 6-Face Pain Scale (Screen 8)
- * 
- * Clinical & Cognitive Context:
- * Validated internationally by WHO and pediatric/geriatric societies, the 6-face scale
- * allows patients of any literacy level or age to map internal physical agony onto
- * culturally universal facial expressions.
- * 
- * Severe pain (>= 7/10) dynamically increments Manchester Triage System priority score.
+ * Wong-Baker 6-Face Pain Scale (Screen 8) - Responsive Civic Layout
  */
 export const PainScale: React.FC<PainScaleProps> = ({
   language,
@@ -25,137 +36,91 @@ export const PainScale: React.FC<PainScaleProps> = ({
   onSelectScore,
   onBack,
 }) => {
+  const t = TRANSLATIONS[language];
   const [selectedScore, setSelectedScore] = useState<number>(initialScore);
 
-  const faces = [
-    {
-      score: 0,
-      emoji: '😊',
-      labelOdia: 'ଜମା କଷ୍ଟ ନାହିଁ',
-      labelEnglish: 'No Hurt',
-      color: 'border-emerald-500/40 text-emerald-400 bg-emerald-950/20',
-      activeBg: 'bg-emerald-500 text-neutral-950',
-    },
-    {
-      score: 2,
-      emoji: '🙂',
-      labelOdia: 'ଅଳ୍ପ କଷ୍ଟ ହେଉଛି',
-      labelEnglish: 'Hurts Little Bit',
-      color: 'border-teal-500/40 text-teal-400 bg-teal-950/20',
-      activeBg: 'bg-teal-500 text-neutral-950',
-    },
-    {
-      score: 4,
-      emoji: '😐',
-      labelOdia: 'ଟିକେ ଅଧିକ କଷ୍ଟ',
-      labelEnglish: 'Hurts Little More',
-      color: 'border-yellow-500/40 text-yellow-400 bg-yellow-950/20',
-      activeBg: 'bg-yellow-500 text-neutral-950',
-    },
-    {
-      score: 6,
-      emoji: '🙁',
-      labelOdia: 'ବେଶି ଯନ୍ତ୍ରଣା',
-      labelEnglish: 'Hurts Even More',
-      color: 'border-orange-500/40 text-orange-400 bg-orange-950/20',
-      activeBg: 'bg-orange-500 text-neutral-950',
-    },
-    {
-      score: 8,
-      emoji: '😣',
-      labelOdia: 'ପ୍ରବଳ ଯନ୍ତ୍ରଣା',
-      labelEnglish: 'Hurts Whole Lot',
-      color: 'border-red-500/60 text-red-400 bg-red-950/30',
-      activeBg: 'bg-red-500 text-neutral-950',
-    },
-    {
-      score: 10,
-      emoji: '😭',
-      labelOdia: 'ଅସହ୍ୟ କଷ୍ଟ',
-      labelEnglish: 'Hurts Worst Possible',
-      color: 'border-rose-600 text-rose-400 bg-rose-950/40',
-      activeBg: 'bg-rose-600 text-white',
-    },
-  ];
-
-  const currentFace = faces.find((f) => f.score === selectedScore) || faces[4];
+  const currentFace = t.painScale.faces.find((f) => f.score === selectedScore) || t.painScale.faces[4];
+  const theme = THEMES[selectedScore] || THEMES[8];
 
   return (
-    <div className="flex flex-col h-full max-w-md mx-auto p-6 justify-between select-none overflow-y-auto">
+    <div className="flex flex-col justify-between select-none max-w-5xl mx-auto p-4 sm:p-6 md:p-8 space-y-6">
       {/* Header */}
       <div>
         <div className="flex items-center justify-between mb-3">
           <button
             type="button"
             onClick={onBack}
-            className="p-2 rounded-xl bg-neutral-900 border border-neutral-800 text-neutral-400 hover:text-white transition-colors"
+            className="p-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors"
+            aria-label="Back"
           >
-            <ArrowLeft size={18} />
+            <ArrowLeft size={20} />
           </button>
-          <span className="text-xs font-mono text-neutral-500">Step 8 of 10</span>
+          <span className="text-xs sm:text-sm font-bold text-slate-500 bg-slate-100 px-3.5 py-1.5 rounded-full border border-slate-200">
+            {t.common.step} 8 {t.common.of} 12
+          </span>
         </div>
 
-        <h2 className="text-xl font-heading font-bold text-white tracking-tight">
-          ଯନ୍ତ୍ରଣାର ମାତ୍ରା କେତେ? (Pain Scale)
+        <h2 className="text-2xl sm:text-3xl font-heading font-black text-slate-900 tracking-tight">
+          {t.painScale.title}
         </h2>
-        <p className="text-xs text-neutral-400 mt-1">
-          Wong-Baker 6-Face Scale • Touch the face that matches your feeling
+        <p className="text-xs sm:text-sm text-slate-600 font-medium mt-1">
+          {t.painScale.subtitle}
         </p>
       </div>
 
       {/* Selected Face Hero Card */}
-      <div className="my-auto py-4">
-        <div className={`p-6 rounded-3xl border-2 text-center transition-all duration-300 ${currentFace.color} shadow-[0_0_30px_rgba(239,68,68,0.2)]`}>
-          <div className="text-6xl mb-3 animate-bounce">
-            {currentFace.emoji}
-          </div>
-          <div className="text-3xl font-heading font-extrabold text-white">
-            Score: {currentFace.score} / 10
-          </div>
-          <p className="text-lg font-bold text-neutral-200 mt-1">
-            {currentFace.labelOdia}
-          </p>
-          <p className="text-xs text-neutral-400 font-medium">
-            {currentFace.labelEnglish}
-          </p>
+      <div className={`p-6 sm:p-8 rounded-3xl border-2 text-center transition-all duration-300 ${theme.border} ${theme.bg} shadow-sm max-w-xl mx-auto w-full`}>
+        <div className="text-6xl sm:text-7xl mb-3 transform hover:scale-105 transition-transform">
+          {EMOJIS[currentFace.score]}
         </div>
+        <div className="inline-block px-4 py-1 rounded-full text-white font-extrabold text-sm mb-2 shadow-xs font-mono tracking-wide" style={{ backgroundColor: theme.badge.replace('bg-', '') }}>
+          {t.painScale.scorePrefix} {currentFace.score} / 10
+        </div>
+        <h3 className={`text-2xl sm:text-3xl font-extrabold ${theme.text}`}>
+          {currentFace.label}
+        </h3>
+        <p className="text-sm sm:text-base font-medium text-slate-600 mt-1">
+          {currentFace.desc}
+        </p>
+      </div>
 
-        {/* 6-Face Touch Grid */}
-        <div className="grid grid-cols-3 gap-2.5 mt-5">
-          {faces.map((f) => {
-            const isSelected = selectedScore === f.score;
-            return (
-              <button
-                key={f.score}
-                type="button"
-                onClick={() => setSelectedScore(f.score)}
-                className={`p-3 rounded-2xl border-2 transition-all active:scale-95 flex flex-col items-center justify-center gap-1 ${
-                  isSelected
-                    ? `${f.color} border-current shadow-[0_0_15px_rgba(20,184,166,0.3)]`
-                    : 'bg-neutral-900/60 border-neutral-800 opacity-60 hover:opacity-100 hover:border-neutral-700'
-                }`}
-              >
-                <span className="text-2xl">{f.emoji}</span>
-                <span className="font-heading font-bold text-sm text-white">
-                  {f.score}
-                </span>
-                <span className="text-[10px] text-neutral-400 line-clamp-1">
-                  {f.labelEnglish}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+      {/* 6-Face Touch Grid (6 Columns on Desktop) */}
+      <div className="grid grid-cols-3 md:grid-cols-6 gap-3 py-1">
+        {t.painScale.faces.map((f) => {
+          const isSelected = selectedScore === f.score;
+          const fTheme = THEMES[f.score] || THEMES[0];
+          return (
+            <button
+              key={f.score}
+              type="button"
+              onClick={() => setSelectedScore(f.score)}
+              className={`p-4 rounded-2xl border-2 transition-all active:scale-95 flex flex-col items-center justify-center gap-2 min-h-[110px] ${
+                isSelected
+                  ? `${fTheme.border} ${fTheme.bg} shadow-md ring-2 ring-teal-600/20`
+                  : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/80 shadow-xs'
+              }`}
+            >
+              <span className="text-3xl sm:text-4xl">{EMOJIS[f.score]}</span>
+              <span className={`font-mono font-bold text-sm ${isSelected ? 'text-slate-900' : 'text-slate-600'}`}>
+                {f.score}
+              </span>
+              <span className={`text-xs font-bold text-center line-clamp-1 ${isSelected ? 'text-slate-900' : 'text-slate-500'}`}>
+                {f.label}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Footer */}
-      <div className="pt-2 pb-2">
+      <div className="pt-2">
         <button
           type="button"
           onClick={() => onSelectScore(selectedScore)}
-          className="w-full py-4 rounded-2xl bg-gradient-to-r from-teal-500 to-emerald-400 hover:from-teal-400 hover:to-emerald-300 text-neutral-950 font-heading font-bold text-base shadow-[0_8px_25px_rgba(20,184,166,0.35)] transition-all duration-200 active:scale-[0.98]"
+          className="w-full py-4 sm:py-5 px-6 rounded-2xl bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-heading font-bold text-base sm:text-lg shadow-lg shadow-teal-700/20 transition-all flex items-center justify-center gap-2.5"
         >
-          ନିଜ ଭାଷାରେ କୁହନ୍ତୁ / Describe in Voice &rarr;
+          <span>{t.painScale.continueBtn}</span>
+          <ArrowRight size={22} />
         </button>
       </div>
     </div>

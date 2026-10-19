@@ -1,6 +1,7 @@
 import React from 'react';
 import { Language } from '../../types';
-import { Volume2, Sparkles, Check } from 'lucide-react';
+import { TRANSLATIONS } from '../../data/translations';
+import { Volume2, Sparkles, Check, ArrowRight } from 'lucide-react';
 
 interface WelcomeLanguageProps {
   currentLanguage: Language;
@@ -9,146 +10,144 @@ interface WelcomeLanguageProps {
 }
 
 /**
- * Welcome & Language Selection Screen (Screen 1)
+ * Screen 1: Welcome & Pure Language Selection
  * 
- * Design & Accessibility Goals:
- * 1. Dimensions tuned for 430×986 mobile kiosk display.
- * 2. Visual prominence on native script typography (Odia, Devanagari, English).
- * 3. Audio preview affordance (speaker icon) so non-literate patients can tap to hear
- *    the prompt in their regional tongue.
+ * Design Standard:
+ * - Clean, spacious civic healthcare style (Varun Mayya Gov Redesign aesthetic)
+ * - Pure language representation per card: Odia in Odia, Hindi in Hindi, English in English.
+ * - Big, tactile, finger-friendly touch cards.
  */
 export const WelcomeLanguage: React.FC<WelcomeLanguageProps> = ({
   currentLanguage,
   onSelectLanguage,
   onNext,
 }) => {
-  const languages: Array<{
-    code: Language;
-    title: string;
-    script: string;
-    sub: string;
-    samplePrompt: string;
-    audioVoice: string;
-  }> = [
+  const t = TRANSLATIONS[currentLanguage].welcome;
+
+  const languages = [
     {
-      code: 'or',
-      title: 'ଓଡ଼ିଆ',
-      script: 'Odia',
-      sub: 'ସ୍ୱାଗତମ୍! ଆପଣଙ୍କ ସ୍ୱାସ୍ଥ୍ୟ ସହାୟକ',
-      samplePrompt: 'ନମସ୍କାର! ଆପଣଙ୍କ ସମସ୍ୟା ଜଣାଇବାକୁ ଏଠାରେ ସ୍ପର୍ଶ କରନ୍ତୁ।',
-      audioVoice: 'Odia Voice AI (ସମ୍ବଲପୁରୀ/କୋଶଳୀ ସମର୍ଥିତ)',
+      code: 'or' as Language,
+      scriptTitle: 'ଓଡ଼ିଆ',
+      tagline: 'ଓଡ଼ିଆରେ କଥା ହୁଅନ୍ତୁ ଓ ପରାମର୍ଶ ନିଅନ୍ତୁ',
+      badge: 'ଆଞ୍ଚଳିକ ଭାଷା',
+      audioPrompt: 'ନମସ୍କାର! ଓଡ଼ିଆ ଭାଷା ଚୟନ କରିବା ପାଇଁ ଏଠାରେ ସ୍ପର୍ଶ କରନ୍ତୁ।',
     },
     {
-      code: 'hi',
-      title: 'हिंदी',
-      script: 'Hindi',
-      sub: 'नमस्ते! आपकी स्वास्थ्य सेवा में',
-      samplePrompt: 'नमस्ते! अपने स्वास्थ्य संबंधी विवरण साझा करने के लिए कार्ड दबाएं।',
-      audioVoice: 'Hindi Voice Assistant',
+      code: 'hi' as Language,
+      scriptTitle: 'हिन्दी',
+      tagline: 'सरल हिन्दी में अपनी स्वास्थ्य जांच कराएं',
+      badge: 'राष्ट्रभाषा',
+      audioPrompt: 'नमस्ते! हिन्दी भाषा में आगे बढ़ने के लिए यहाँ स्पर्श करें।',
     },
     {
-      code: 'en',
-      title: 'English',
-      script: 'English',
-      sub: 'Welcome to District Hospital Kiosk',
-      samplePrompt: 'Welcome! Touch this card to begin clinical pre-consultation.',
-      audioVoice: 'Standard Indian English',
+      code: 'en' as Language,
+      scriptTitle: 'English',
+      tagline: 'Proceed in clear, simple English',
+      badge: 'Standard',
+      audioPrompt: 'Welcome! Touch this card to proceed in English.',
     },
   ];
 
+  const handlePlayAudio = (e: React.MouseEvent, text: string, langCode: Language) => {
+    e.stopPropagation();
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = langCode === 'or' ? 'or-IN' : langCode === 'hi' ? 'hi-IN' : 'en-IN';
+      utterance.rate = 0.9;
+      window.speechSynthesis.speak(utterance);
+    }
+  };
+
   return (
-    <div className="flex flex-col h-full max-w-md mx-auto p-6 justify-between select-none">
-      {/* Top Hospital Branding Header */}
-      <div className="text-center pt-4">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/10 border border-teal-500/20 text-teal-400 text-xs font-semibold mb-3">
-          <Sparkles size={14} />
-          <span>ଜିଲ୍ଲା ମୁଖ୍ୟ ଚିକିତ୍ସାଳୟ କେନ୍ଦ୍ରାପଡ଼ା</span>
+    <div className="flex flex-col justify-between select-none max-w-4xl mx-auto p-4 sm:p-6 md:p-8 space-y-6">
+      
+      {/* Top Welcome Crest */}
+      <div className="text-center pt-2">
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-xs sm:text-sm font-bold mb-3 shadow-xs">
+          <Sparkles size={16} className="text-teal-600" />
+          <span>{t.badge}</span>
         </div>
-        <h1 className="text-2xl font-heading font-bold text-white tracking-tight">
-          Welcome to AcuMed
+        <h1 className="text-3xl sm:text-4xl font-heading font-black text-slate-900 tracking-tight">
+          {t.heading}
         </h1>
-        <p className="text-sm text-neutral-400 mt-1">
-          କେଉଁ ଭାଷାରେ କଥା ହେବାକୁ ଚାହାନ୍ତି? / Choose your language
+        <p className="text-sm sm:text-base text-slate-600 font-medium mt-2 max-w-lg mx-auto">
+          {t.subheading}
         </p>
       </div>
 
-      {/* Language Card Options */}
-      <div className="space-y-3.5 my-6">
+      {/* Language Selection Cards (Responsive 3-Column on Tablet/Desktop, 1-col on Mobile) */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 py-2">
         {languages.map((item) => {
           const isSelected = currentLanguage === item.code;
           return (
             <div
               key={item.code}
               onClick={() => onSelectLanguage(item.code)}
-              className={`relative p-5 rounded-2xl border-2 cursor-pointer transition-all duration-200 transform active:scale-[0.98] ${
+              className={`relative p-5 sm:p-6 rounded-3xl border-2 cursor-pointer transition-all duration-200 transform active:scale-[0.99] flex flex-col justify-between min-h-[160px] ${
                 isSelected
-                  ? 'bg-teal-950/40 border-teal-500 shadow-[0_0_24px_rgba(20,184,166,0.25)]'
-                  : 'bg-neutral-900/60 border-neutral-800 hover:border-neutral-700'
+                  ? 'bg-teal-50/80 border-teal-600 shadow-md shadow-teal-700/10 ring-2 ring-teal-600/20'
+                  : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/70 shadow-xs'
               }`}
             >
-              <div className="flex items-center justify-between">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-3xl font-heading font-bold text-white tracking-wide">
-                      {item.title}
-                    </span>
-                    <span className="text-xs text-neutral-400 font-mono">
-                      ({item.script})
-                    </span>
-                  </div>
-                  <p className="text-xs text-teal-300/90 mt-1 font-medium">
-                    {item.sub}
-                  </p>
-                  <p className="text-[11px] text-neutral-400 mt-2 italic bg-black/30 p-1.5 rounded border border-white/5">
-                    "{item.samplePrompt}"
-                  </p>
+              <div className="flex items-center justify-between w-full mb-3">
+                <div
+                  className={`h-12 w-12 rounded-2xl flex items-center justify-center font-heading font-black text-lg transition-colors ${
+                    isSelected
+                      ? 'bg-teal-600 text-white shadow-sm'
+                      : 'bg-slate-100 text-slate-700'
+                  }`}
+                >
+                  {item.code.toUpperCase()}
                 </div>
-
-                <div className="flex flex-col items-center gap-2 shrink-0 ml-3">
+                
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    title="Audio pronunciation"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      // Audio feedback trigger
-                      if ('speechSynthesis' in window) {
-                        const utterance = new SpeechSynthesisUtterance(item.samplePrompt);
-                        utterance.lang = item.code === 'or' ? 'or-IN' : item.code === 'hi' ? 'hi-IN' : 'en-IN';
-                        window.speechSynthesis.speak(utterance);
-                      }
-                    }}
-                    className="p-3 rounded-xl bg-teal-500/10 hover:bg-teal-500/20 text-teal-300 border border-teal-500/20 transition-colors"
+                    title={t.previewSpeech}
+                    onClick={(e) => handlePlayAudio(e, item.audioPrompt, item.code)}
+                    className="p-2.5 rounded-xl bg-slate-100 hover:bg-teal-100 text-slate-600 hover:text-teal-800 transition-colors"
                   >
-                    <Volume2 size={20} />
+                    <Volume2 size={18} />
                   </button>
-
                   {isSelected && (
-                    <div className="h-6 w-6 rounded-full bg-teal-500 text-neutral-950 flex items-center justify-center font-bold">
-                      <Check size={14} strokeWidth={3} />
+                    <div className="h-7 w-7 rounded-full bg-teal-600 text-white flex items-center justify-center shadow-xs">
+                      <Check size={16} strokeWidth={3} />
                     </div>
                   )}
                 </div>
+              </div>
+
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="text-2xl sm:text-3xl font-heading font-black text-slate-900">
+                    {item.scriptTitle}
+                  </span>
+                  <span className="text-xs font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">
+                    {item.badge}
+                  </span>
+                </div>
+                <p className="text-xs sm:text-sm text-slate-600 font-medium">
+                  {item.tagline}
+                </p>
               </div>
             </div>
           );
         })}
       </div>
 
-      {/* Audio Helper Note & Next Action */}
-      <div className="space-y-4 pb-4">
-        <div className="flex items-center justify-center gap-2 text-xs text-neutral-400">
-          <Volume2 size={14} className="text-teal-400" />
-          <span>କାର୍ଡ ଉପରେ ଚିପି ଶୁଣନ୍ତୁ • Touch card to preview voice</span>
-        </div>
-
+      {/* Big Tactile Action Button */}
+      <div className="pt-2">
         <button
           type="button"
           onClick={onNext}
-          className="w-full py-4 rounded-2xl bg-gradient-to-r from-teal-500 to-emerald-400 hover:from-teal-400 hover:to-emerald-300 text-neutral-950 font-heading font-bold text-base shadow-[0_8px_25px_rgba(20,184,166,0.35)] transition-all duration-200 active:scale-[0.98]"
+          className="w-full py-4 sm:py-5 px-6 rounded-2xl bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-heading font-bold text-base sm:text-lg shadow-lg shadow-teal-700/20 flex items-center justify-center gap-2.5 transition-all"
         >
-          ଆଗକୁ ଯାଆନ୍ତୁ / Continue &rarr;
+          <span>{t.continueBtn}</span>
+          <ArrowRight size={22} />
         </button>
       </div>
+
     </div>
   );
 };

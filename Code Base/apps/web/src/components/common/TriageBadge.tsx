@@ -2,10 +2,6 @@ import React from 'react';
 import { TriageTier } from '../../types';
 import { AlertOctagon, AlertTriangle, Clock, CheckCircle2 } from 'lucide-react';
 
-/**
- * Props for TriageBadge component.
- * Supports multiple sizing, interactive animations, and optional clinical metadata displays.
- */
 interface TriageBadgeProps {
   tier: TriageTier;
   size?: 'sm' | 'md' | 'lg';
@@ -16,19 +12,14 @@ interface TriageBadgeProps {
 }
 
 /**
- * TriageBadge Component (Color-Blind Safe)
+ * TriageBadge Component (Color-Blind Safe, Clean Civic Healthcare Style)
  * 
- * Clinical Safety Rule:
- * In accordance with WHO/MTS guidelines and accessibility standards, triage tier MUST NOT
- * rely on color alone. Every badge incorporates:
- * 1. Semantic Color (Red / Orange / Yellow / Green)
- * 2. Distinct Icon Geometry:
- *    - RED: Octagon (Stop / Critical)
- *    - ORANGE: Warning Triangle (Urgent hazard)
- *    - YELLOW: Clock / Timer (Prompt observation needed)
- *    - GREEN: Check Circle (Stable / Routine)
- * 3. High-Contrast Border and explicit Text Label
- * 4. Distinct tactile text indicator for screen readers (aria-label)
+ * Clinical & Accessibility Guarantee:
+ * Every badge combines:
+ * 1. High-contrast semantic color (Red, Orange, Amber/Yellow, Green)
+ * 2. Distinct geometric icon (Octagon, Triangle, Clock, Circle)
+ * 3. Explicit text label and clear border
+ * 4. High accessibility ratio (WCAG AAA)
  */
 export const TriageBadge: React.FC<TriageBadgeProps> = ({
   tier,
@@ -38,65 +29,63 @@ export const TriageBadge: React.FC<TriageBadgeProps> = ({
   score,
   className = '',
 }) => {
-  // Mapping configuration for visual and accessibility indicators
   const config = {
     RED: {
       label: 'RED (Immediate)',
       shortLabel: 'RED',
       icon: AlertOctagon,
-      bg: 'bg-red-500/15',
-      text: 'text-red-400',
-      border: 'border-red-500/40',
-      glow: 'shadow-[0_0_15px_rgba(239,68,68,0.35)]',
-      dotColor: 'bg-red-500',
+      bg: 'bg-red-50',
+      text: 'text-red-700',
+      border: 'border-red-300',
+      dotColor: 'bg-red-600',
+      ringColor: 'ring-red-400',
       ariaDescription: 'Tier 1 Red: Life-threatening emergency, immediate doctor attention required.',
     },
     ORANGE: {
       label: 'ORANGE (Very Urgent)',
       shortLabel: 'ORANGE',
       icon: AlertTriangle,
-      bg: 'bg-orange-500/15',
-      text: 'text-orange-400',
-      border: 'border-orange-500/40',
-      glow: 'shadow-[0_0_15px_rgba(249,115,22,0.3)]',
-      dotColor: 'bg-orange-500',
+      bg: 'bg-orange-50',
+      text: 'text-orange-800',
+      border: 'border-orange-300',
+      dotColor: 'bg-orange-600',
+      ringColor: 'ring-orange-400',
       ariaDescription: 'Tier 2 Orange: Very urgent condition, doctor attention within 10 minutes.',
     },
     YELLOW: {
       label: 'YELLOW (Urgent)',
       shortLabel: 'YELLOW',
       icon: Clock,
-      bg: 'bg-amber-500/15',
-      text: 'text-amber-400',
-      border: 'border-amber-500/40',
-      glow: 'shadow-[0_0_12px_rgba(245,158,11,0.25)]',
-      dotColor: 'bg-amber-400',
+      bg: 'bg-amber-50',
+      text: 'text-amber-800',
+      border: 'border-amber-300',
+      dotColor: 'bg-amber-600',
+      ringColor: 'ring-amber-400',
       ariaDescription: 'Tier 3 Yellow: Urgent condition, doctor attention within 60 minutes.',
     },
     GREEN: {
       label: 'GREEN (Standard)',
       shortLabel: 'GREEN',
       icon: CheckCircle2,
-      bg: 'bg-emerald-500/15',
-      text: 'text-emerald-400',
-      border: 'border-emerald-500/40',
-      glow: '',
-      dotColor: 'bg-emerald-500',
-      ariaDescription: 'Tier 4 Green: Non-urgent / routine care.',
+      bg: 'bg-emerald-50',
+      text: 'text-emerald-800',
+      border: 'border-emerald-300',
+      dotColor: 'bg-emerald-600',
+      ringColor: 'ring-emerald-400',
+      ariaDescription: 'Tier 4 Green: Non-urgent standard outpatient care.',
     },
   }[tier];
 
   const Icon = config.icon;
 
-  // Size variations
   const sizeClasses = {
-    sm: 'text-xs px-2 py-0.5 gap-1.5 font-medium',
-    md: 'text-sm px-3 py-1 gap-2 font-semibold',
-    lg: 'text-base px-4 py-2 gap-2.5 font-bold',
+    sm: 'text-xs px-2.5 py-1 gap-1.5 font-bold',
+    md: 'text-sm px-3.5 py-1.5 gap-2 font-bold',
+    lg: 'text-base px-5 py-2.5 gap-2.5 font-extrabold shadow-sm',
   }[size];
 
   const iconSizes = {
-    sm: 13,
+    sm: 14,
     md: 16,
     lg: 20,
   }[size];
@@ -107,11 +96,9 @@ export const TriageBadge: React.FC<TriageBadgeProps> = ({
       aria-label={config.ariaDescription}
       className={`inline-flex items-center rounded-full border transition-all duration-200 select-none ${
         config.bg
-      } ${config.text} ${config.border} ${pulse ? 'animate-pulse' : ''} ${
-        config.glow
-      } ${sizeClasses} ${className}`}
+      } ${config.text} ${config.border} ${pulse ? 'animate-pulse' : ''} ${sizeClasses} ${className}`}
     >
-      {/* Pulsing indicator dot for high-acuity tiers */}
+      {/* High-acuity pulsing indicator dot */}
       {(tier === 'RED' || tier === 'ORANGE') && (
         <span className="relative flex h-2 w-2">
           <span
@@ -123,20 +110,20 @@ export const TriageBadge: React.FC<TriageBadgeProps> = ({
         </span>
       )}
 
-      {/* Distinct Shape Icon */}
+      {/* Distinct geometry icon */}
       <Icon size={iconSizes} className="shrink-0" strokeWidth={2.5} />
 
-      {/* Readable text label */}
+      {/* Human-readable label */}
       {showLabel && (
         <span className="tracking-wide">
           {size === 'sm' ? config.shortLabel : config.label}
         </span>
       )}
 
-      {/* Optional priority score badge */}
+      {/* Priority score chip */}
       {score !== undefined && (
-        <span className="ml-1 text-[10px] font-mono opacity-80 bg-black/30 px-1.5 py-0.5 rounded border border-white/10">
-          Score: {score}
+        <span className="ml-1 text-[10px] font-mono font-bold bg-white/80 px-1.5 py-0.5 rounded-full border border-current opacity-80">
+          #{score}
         </span>
       )}
     </span>

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Language } from '../../types';
-import { ArrowLeft, RotateCw, Check, AlertCircle } from 'lucide-react';
+import { Language, TRANSLATIONS } from '../../data/translations';
+import { ArrowLeft, RotateCw, Check, AlertCircle, ArrowRight } from 'lucide-react';
 
 interface BodyRegionMapProps {
   language: Language;
@@ -8,62 +8,52 @@ interface BodyRegionMapProps {
   onBack: () => void;
 }
 
-interface AnatomicalRegion {
+interface AnatomicalRegionDef {
   id: string;
-  nameOdia: string;
-  nameEnglish: string;
   view: 'FRONT' | 'BACK';
   category: 'HEAD_NECK' | 'CHEST' | 'ABDOMEN' | 'EXTREMITY' | 'BACK';
   isRedFlagAcuity?: boolean;
 }
 
+const REGION_DEFINITIONS: AnatomicalRegionDef[] = [
+  // Front View Regions
+  { id: 'HEAD_FOREHEAD', view: 'FRONT', category: 'HEAD_NECK' },
+  { id: 'FACE_JAW', view: 'FRONT', category: 'HEAD_NECK', isRedFlagAcuity: true },
+  { id: 'NECK_THROAT', view: 'FRONT', category: 'HEAD_NECK' },
+  { id: 'CHEST_LEFT', view: 'FRONT', category: 'CHEST', isRedFlagAcuity: true },
+  { id: 'CHEST_RIGHT', view: 'FRONT', category: 'CHEST' },
+  { id: 'ABDOMEN_UPPER', view: 'FRONT', category: 'ABDOMEN' },
+  { id: 'ABDOMEN_LOWER', view: 'FRONT', category: 'ABDOMEN' },
+  { id: 'PELVIS_GROIN', view: 'FRONT', category: 'ABDOMEN' },
+  { id: 'SHOULDER_LEFT', view: 'FRONT', category: 'EXTREMITY', isRedFlagAcuity: true },
+  { id: 'ARM_LEFT', view: 'FRONT', category: 'EXTREMITY', isRedFlagAcuity: true },
+  { id: 'SHOULDER_RIGHT', view: 'FRONT', category: 'EXTREMITY' },
+  { id: 'ARM_RIGHT', view: 'FRONT', category: 'EXTREMITY' },
+  { id: 'KNEE_LEFT', view: 'FRONT', category: 'EXTREMITY' },
+  { id: 'KNEE_RIGHT', view: 'FRONT', category: 'EXTREMITY' },
+  { id: 'FOOT_LEFT', view: 'FRONT', category: 'EXTREMITY' },
+  { id: 'FOOT_RIGHT', view: 'FRONT', category: 'EXTREMITY' },
+
+  // Back View Regions
+  { id: 'BACK_UPPER', view: 'BACK', category: 'BACK' },
+  { id: 'BACK_LOWER', view: 'BACK', category: 'BACK' },
+  { id: 'SPINE_CERVICAL', view: 'BACK', category: 'BACK' },
+  { id: 'GLUTEAL', view: 'BACK', category: 'BACK' },
+  { id: 'CALF_LEFT', view: 'BACK', category: 'EXTREMITY' },
+  { id: 'CALF_RIGHT', view: 'BACK', category: 'EXTREMITY' },
+];
+
 /**
- * 24-Region Anatomical Pain Locator (Screen 7)
- * 
- * Diagnostic & Clinical Intent:
- * Non-literate patients frequently cannot articulate complex medical terms like "substernal"
- * or "epigastric". A touchable anatomogram bridges the language gap.
- * 
- * Clinical Safety Rule:
- * If a patient taps "Left Chest" + "Left Arm/Jaw", AcuMed immediately flags acute radiation
- * of ischemic cardiac pain (Angina / Myocardial Infarction) rather than localized chest wall pain.
+ * 24-Region Anatomical Pain Locator (Screen 7) - Responsive Civic Layout
  */
 export const BodyRegionMap: React.FC<BodyRegionMapProps> = ({
   language,
   onSelectRegions,
   onBack,
 }) => {
+  const t = TRANSLATIONS[language];
   const [activeView, setActiveView] = useState<'FRONT' | 'BACK'>('FRONT');
-  // Default selected: Left Chest and Left Arm for Token #42 (Ramesh Patel)
   const [selectedRegions, setSelectedRegions] = useState<string[]>(['CHEST_LEFT', 'ARM_LEFT']);
-
-  const regions: AnatomicalRegion[] = [
-    // Front View Regions
-    { id: 'HEAD_FOREHEAD', nameOdia: 'ମୁଣ୍ଡ / କପାଳ', nameEnglish: 'Head / Forehead', view: 'FRONT', category: 'HEAD_NECK' },
-    { id: 'FACE_JAW', nameOdia: 'ମୁହଁ ଓ ବାମ ମାଢ଼ି', nameEnglish: 'Face / Left Jaw', view: 'FRONT', category: 'HEAD_NECK', isRedFlagAcuity: true },
-    { id: 'NECK_THROAT', nameOdia: 'ବେକ ଓ ତଣ୍ଟି', nameEnglish: 'Neck / Throat', view: 'FRONT', category: 'HEAD_NECK' },
-    { id: 'CHEST_LEFT', nameOdia: 'ବାମ ଛାତି (ହୃତପିଣ୍ଡ)', nameEnglish: 'Left Chest (Precordium)', view: 'FRONT', category: 'CHEST', isRedFlagAcuity: true },
-    { id: 'CHEST_RIGHT', nameOdia: 'ଡାହାଣ ଛାତି', nameEnglish: 'Right Chest', view: 'FRONT', category: 'CHEST' },
-    { id: 'ABDOMEN_UPPER', nameOdia: 'ଉପର ପେଟ (କଲିଜା/ଗ୍ୟାସ୍)', nameEnglish: 'Upper Abdomen (Epigastric)', view: 'FRONT', category: 'ABDOMEN' },
-    { id: 'ABDOMEN_LOWER', nameOdia: 'ତଳ ପେଟ / ନାଭି', nameEnglish: 'Lower Abdomen / Umbilical', view: 'FRONT', category: 'ABDOMEN' },
-    { id: 'PELVIS_GROIN', nameOdia: 'ଜଙ୍ଘ ଓ କଟି', nameEnglish: 'Pelvis / Groin', view: 'FRONT', category: 'ABDOMEN' },
-    { id: 'SHOULDER_LEFT', nameOdia: 'ବାମ କାନ୍ଧ', nameEnglish: 'Left Shoulder', view: 'FRONT', category: 'EXTREMITY', isRedFlagAcuity: true },
-    { id: 'ARM_LEFT', nameOdia: 'ବାମ ହାତ ଓ କଚଟି', nameEnglish: 'Left Arm & Forearm', view: 'FRONT', category: 'EXTREMITY', isRedFlagAcuity: true },
-    { id: 'SHOULDER_RIGHT', nameOdia: 'ଡାହାଣ କାନ୍ଧ', nameEnglish: 'Right Shoulder', view: 'FRONT', category: 'EXTREMITY' },
-    { id: 'ARM_RIGHT', nameOdia: 'ଡାହାଣ ହାତ', nameEnglish: 'Right Arm', view: 'FRONT', category: 'EXTREMITY' },
-    { id: 'KNEE_LEFT', nameOdia: 'ବାମ ଆଣ୍ଠୁ', nameEnglish: 'Left Knee', view: 'FRONT', category: 'EXTREMITY' },
-    { id: 'KNEE_RIGHT', nameOdia: 'ଡାହାଣ ଆଣ୍ଠୁ', nameEnglish: 'Right Knee', view: 'FRONT', category: 'EXTREMITY' },
-    { id: 'FOOT_LEFT', nameOdia: 'ବାମ ପାଦ ଓ ଗୋଇଠି', nameEnglish: 'Left Foot & Ankle', view: 'FRONT', category: 'EXTREMITY' },
-    { id: 'FOOT_RIGHT', nameOdia: 'ଡାହାଣ ପାଦ', nameEnglish: 'Right Foot & Ankle', view: 'FRONT', category: 'EXTREMITY' },
-
-    // Back View Regions
-    { id: 'BACK_UPPER', nameOdia: 'ଉପର ପିଠି / କାନ୍ଧପଟି', nameEnglish: 'Upper Back / Scapula', view: 'BACK', category: 'BACK' },
-    { id: 'BACK_LOWER', nameOdia: 'ତଳ ପିଠି / ଅଣ୍ଟା', nameEnglish: 'Lower Back / Lumbar', view: 'BACK', category: 'BACK' },
-    { id: 'SPINE_CERVICAL', nameOdia: 'ବେକ ପଛପଟ ହାଡ଼', nameEnglish: 'Cervical Spine', view: 'BACK', category: 'BACK' },
-    { id: 'GLUTEAL', nameOdia: 'ନିତମ୍ବ', nameEnglish: 'Gluteal / Hip', view: 'BACK', category: 'BACK' },
-    { id: 'CALF_LEFT', nameOdia: 'ବାମ ଗୋଡ଼ ପିଣ୍ଡୁଳା', nameEnglish: 'Left Calf', view: 'BACK', category: 'EXTREMITY' },
-    { id: 'CALF_RIGHT', nameOdia: 'ଡାହାଣ ଗୋଡ଼ ପିଣ୍ଡୁଳା', nameEnglish: 'Right Calf', view: 'BACK', category: 'EXTREMITY' },
-  ];
 
   const toggleRegion = (id: string) => {
     setSelectedRegions((prev) =>
@@ -71,35 +61,37 @@ export const BodyRegionMap: React.FC<BodyRegionMapProps> = ({
     );
   };
 
-  const currentRegions = regions.filter((r) => r.view === activeView);
+  const currentRegions = REGION_DEFINITIONS.filter((r) => r.view === activeView);
 
-  // Check if chest + arm are selected together for cardiac alert
   const hasCardiacPattern =
     selectedRegions.includes('CHEST_LEFT') &&
     (selectedRegions.includes('ARM_LEFT') || selectedRegions.includes('FACE_JAW') || selectedRegions.includes('SHOULDER_LEFT'));
 
   return (
-    <div className="flex flex-col h-full max-w-md mx-auto p-6 justify-between select-none overflow-y-auto">
+    <div className="flex flex-col justify-between select-none max-w-5xl mx-auto p-4 sm:p-6 md:p-8 space-y-6">
       {/* Header */}
       <div>
         <div className="flex items-center justify-between mb-3">
           <button
             type="button"
             onClick={onBack}
-            className="p-2 rounded-xl bg-neutral-900 border border-neutral-800 text-neutral-400 hover:text-white transition-colors"
+            className="p-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors"
+            aria-label="Back"
           >
-            <ArrowLeft size={18} />
+            <ArrowLeft size={20} />
           </button>
-          <span className="text-xs font-mono text-neutral-500">Step 7 of 10</span>
+          <span className="text-xs sm:text-sm font-bold text-slate-500 bg-slate-100 px-3.5 py-1.5 rounded-full border border-slate-200">
+            {t.common.step} 7 {t.common.of} 12
+          </span>
         </div>
 
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 className="text-xl font-heading font-bold text-white tracking-tight">
-              କେଉଁଠାରେ ଯନ୍ତ୍ରଣା ହେଉଛି?
+            <h2 className="text-2xl sm:text-3xl font-heading font-black text-slate-900 tracking-tight">
+              {t.bodyMap.title}
             </h2>
-            <p className="text-xs text-neutral-400 mt-0.5">
-              Touch body regions where you feel pain or discomfort
+            <p className="text-xs sm:text-sm text-slate-600 font-medium mt-1">
+              {t.bodyMap.subtitle}
             </p>
           </div>
 
@@ -107,62 +99,60 @@ export const BodyRegionMap: React.FC<BodyRegionMapProps> = ({
           <button
             type="button"
             onClick={() => setActiveView(activeView === 'FRONT' ? 'BACK' : 'FRONT')}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-500/10 hover:bg-teal-500/20 text-teal-300 border border-teal-500/30 text-xs font-semibold transition-colors"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs sm:text-sm font-bold transition-all shadow-xs self-start sm:self-auto shrink-0"
           >
-            <RotateCw size={14} />
-            <span>{activeView === 'FRONT' ? 'ପଛପଟ (Back)' : 'ଆଗପଟ (Front)'}</span>
+            <RotateCw size={16} />
+            <span>{activeView === 'FRONT' ? t.bodyMap.back : t.bodyMap.front}</span>
           </button>
         </div>
       </div>
 
       {/* Cardiac Radiation Alert if detected */}
       {hasCardiacPattern && (
-        <div className="my-2 p-2.5 rounded-xl bg-red-500/15 border border-red-500/30 text-red-300 text-xs flex items-center gap-2">
-          <AlertCircle size={16} className="text-red-400 shrink-0" />
-          <span>
-            <strong>Radiation Pattern Detected:</strong> Left chest pain radiating to arm/jaw is flagged for Acute Coronary Syndrome.
+        <div className="p-4 rounded-3xl bg-amber-50 border border-amber-300 text-amber-950 text-xs sm:text-sm flex items-start gap-3 shadow-xs">
+          <AlertCircle size={22} className="text-amber-700 shrink-0 mt-0.5" />
+          <span className="font-semibold leading-relaxed">
+            {t.bodyMap.cardiacAlert}
           </span>
         </div>
       )}
 
-      {/* Interactive Anatomical Grid / Body Map Silhouette */}
-      <div className="my-2 p-3 rounded-2xl bg-neutral-900/80 border border-neutral-800">
-        <div className="flex items-center justify-between text-xs text-neutral-400 mb-2 px-1">
-          <span className="font-semibold text-neutral-200">
-            {activeView === 'FRONT' ? 'ଆଗ ପଟ (Anterior View)' : 'ପଛ ପଟ (Posterior View)'}
+      {/* Interactive Anatomical Grid */}
+      <div className="p-5 sm:p-6 rounded-3xl bg-slate-50 border border-slate-200 space-y-4">
+        <div className="flex items-center justify-between text-xs sm:text-sm text-slate-600">
+          <span className="font-bold text-slate-900">
+            {activeView === 'FRONT' ? t.bodyMap.front : t.bodyMap.back}
           </span>
-          <span className="font-mono text-teal-400 text-[11px]">
-            {selectedRegions.length} Regions Selected
+          <span className="font-bold text-teal-800 bg-white px-3 py-1 rounded-full border border-teal-200 shadow-xs">
+            {selectedRegions.length} {t.bodyMap.selectedCount}
           </span>
         </div>
 
-        {/* Region Chips */}
-        <div className="grid grid-cols-2 gap-2 max-h-64 overflow-y-auto pr-1">
+        {/* Region Chips: 4 Columns on Desktop */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
           {currentRegions.map((region) => {
             const isSelected = selectedRegions.includes(region.id);
+            const localizedName = t.bodyMap.regions[region.id] || region.id;
             return (
               <button
                 key={region.id}
                 type="button"
                 onClick={() => toggleRegion(region.id)}
-                className={`p-3 rounded-xl border text-left transition-all active:scale-95 flex items-start justify-between gap-1.5 ${
+                className={`p-3.5 rounded-2xl border-2 text-left transition-all active:scale-[0.98] flex items-center justify-between gap-2 min-h-[58px] ${
                   isSelected
                     ? region.isRedFlagAcuity
-                      ? 'bg-red-500/20 border-red-500/60 text-red-300 shadow-[0_0_12px_rgba(239,68,68,0.25)]'
-                      : 'bg-teal-500/20 border-teal-400 text-teal-300 shadow-[0_0_12px_rgba(20,184,166,0.2)]'
-                    : 'bg-neutral-950/60 border-neutral-800 text-neutral-400 hover:text-white hover:border-neutral-700'
+                      ? 'bg-red-50 border-red-500 text-red-950 font-bold shadow-xs'
+                      : 'bg-teal-50 border-teal-600 text-teal-950 font-bold shadow-xs'
+                    : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100 hover:border-slate-300'
                 }`}
               >
-                <div>
-                  <p className="text-xs font-heading font-bold leading-tight">
-                    {region.nameOdia}
-                  </p>
-                  <p className="text-[10px] opacity-80 mt-0.5">
-                    {region.nameEnglish}
-                  </p>
-                </div>
+                <p className="text-xs sm:text-sm font-semibold leading-snug">
+                  {localizedName}
+                </p>
                 {isSelected && (
-                  <Check size={14} className={region.isRedFlagAcuity ? 'text-red-400' : 'text-teal-400'} />
+                  <span className={`p-1 rounded-full text-white shrink-0 ${region.isRedFlagAcuity ? 'bg-red-600' : 'bg-teal-600'}`}>
+                    <Check size={12} strokeWidth={3} />
+                  </span>
                 )}
               </button>
             );
@@ -171,13 +161,14 @@ export const BodyRegionMap: React.FC<BodyRegionMapProps> = ({
       </div>
 
       {/* Action Footer */}
-      <div className="pt-2 pb-2">
+      <div className="pt-2">
         <button
           type="button"
           onClick={() => onSelectRegions(selectedRegions)}
-          className="w-full py-4 rounded-2xl bg-gradient-to-r from-teal-500 to-emerald-400 hover:from-teal-400 hover:to-emerald-300 text-neutral-950 font-heading font-bold text-base shadow-[0_8px_25px_rgba(20,184,166,0.35)] transition-all duration-200 active:scale-[0.98]"
+          className="w-full py-4 sm:py-5 px-6 rounded-2xl bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-heading font-bold text-base sm:text-lg shadow-lg shadow-teal-700/20 transition-all flex items-center justify-center gap-2.5"
         >
-          ଯନ୍ତ୍ରଣାର ତୀବ୍ରତା ଦର୍ଶାନ୍ତୁ / Rate Pain Severity &rarr;
+          <span>{t.bodyMap.continueBtn}</span>
+          <ArrowRight size={22} />
         </button>
       </div>
     </div>

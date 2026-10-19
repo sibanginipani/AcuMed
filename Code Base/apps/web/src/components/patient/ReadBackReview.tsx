@@ -1,5 +1,6 @@
 import React from 'react';
 import { Language, PatientProfile } from '../../types';
+import { TRANSLATIONS } from '../../data/translations';
 import { ArrowLeft, Volume2, CheckCircle2, Edit3, ShieldCheck } from 'lucide-react';
 
 interface ReadBackReviewProps {
@@ -12,15 +13,7 @@ interface ReadBackReviewProps {
 }
 
 /**
- * Read-Back & Patient Verification Screen (Screen 12)
- * 
- * Clinical Safety Mandate:
- * Aviation and high-reliability clinical operations use "closed-loop read-back" to eliminate
- * transcription errors.
- * 
- * Before minting a tamper-evident encounter record, AcuMed reads back the synthesized facts
- * to the patient in their native tongue so they can affirm: "Yes, this accurately describes
- * my condition" or tap Edit if something was misunderstood.
+ * Read-Back & Patient Verification Screen (Screen 12) - Responsive Civic Layout
  */
 export const ReadBackReview: React.FC<ReadBackReviewProps> = ({
   language,
@@ -30,7 +23,8 @@ export const ReadBackReview: React.FC<ReadBackReviewProps> = ({
   onConfirm,
   onEdit,
 }) => {
-  const summaryText = `${patient.fullName || 'Patient'}, ${patient.age || 58} ବର୍ଷ। ମୁଖ୍ୟ ସମସ୍ୟା: ${chiefComplaint}। ଯନ୍ତ୍ରଣା ସ୍କୋର: ${painScore}/10।`;
+  const t = TRANSLATIONS[language];
+  const summaryText = `${patient.fullName || 'Patient'}, ${patient.age || 58} ${t.common.years}। ${chiefComplaint}। ${painScore}/10।`;
 
   const speakSummary = () => {
     if ('speechSynthesis' in window) {
@@ -40,96 +34,104 @@ export const ReadBackReview: React.FC<ReadBackReviewProps> = ({
     }
   };
 
+  const localizedSex = 
+    patient.sex === 'FEMALE' 
+      ? t.registration.female 
+      : patient.sex === 'OTHER' 
+        ? t.registration.otherSex 
+        : t.registration.male;
+
   return (
-    <div className="flex flex-col h-full max-w-md mx-auto p-6 justify-between select-none overflow-y-auto">
+    <div className="flex flex-col justify-between select-none max-w-4xl mx-auto p-4 sm:p-6 md:p-8 space-y-6">
       {/* Header */}
       <div>
         <div className="flex items-center justify-between mb-3">
           <button
             type="button"
             onClick={onEdit}
-            className="p-2 rounded-xl bg-neutral-900 border border-neutral-800 text-neutral-400 hover:text-white transition-colors"
+            className="p-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors"
+            aria-label="Back"
           >
-            <ArrowLeft size={18} />
+            <ArrowLeft size={20} />
           </button>
-          <span className="text-xs font-mono text-teal-400 flex items-center gap-1">
-            <ShieldCheck size={14} /> Closed-Loop Verification
+          <span className="text-xs sm:text-sm font-bold text-teal-800 bg-teal-50 px-3.5 py-1.5 rounded-full border border-teal-200 flex items-center gap-2 shadow-xs">
+            <ShieldCheck size={16} className="text-teal-700" />
+            {t.common.verified}
           </span>
         </div>
 
-        <h2 className="text-xl font-heading font-bold text-white tracking-tight">
-          ବିବରଣୀ ଯାଞ୍ଚ କରନ୍ତୁ (Review Read-Back)
-        </h2>
-        <p className="text-xs text-neutral-400 mt-1">
-          Verify your reported clinical facts before OPD token generation
-        </p>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 className="text-2xl sm:text-3xl font-heading font-black text-slate-900 tracking-tight">
+              {t.readBack.title}
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-600 font-medium mt-1">
+              {t.readBack.subtitle}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={speakSummary}
+            className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-800 text-xs sm:text-sm font-bold transition-colors self-start sm:self-auto shrink-0 shadow-xs"
+          >
+            <Volume2 size={18} className="text-teal-700" />
+            <span>{t.readBack.listenBtn}</span>
+          </button>
+        </div>
       </div>
 
       {/* Main Review Summary Card */}
-      <div className="my-auto py-3 space-y-3">
-        {/* Audio Listen Aloud Button */}
-        <button
-          type="button"
-          onClick={speakSummary}
-          className="w-full flex items-center justify-between p-3.5 rounded-xl bg-teal-950/40 border border-teal-500/30 text-teal-300 text-xs font-semibold hover:bg-teal-900/30 transition-colors"
-        >
-          <span className="flex items-center gap-2">
-            <Volume2 size={16} />
-            <span>ଏହି ସାରାଂଶ ଶୁଣନ୍ତୁ (Listen Aloud in Odia)</span>
-          </span>
-          <span className="text-[11px] underline">Play Audio</span>
-        </button>
-
-        {/* Structured Fact Summary */}
-        <div className="p-4 rounded-3xl bg-neutral-900/90 border border-neutral-800 space-y-3 text-xs">
-          <div className="flex justify-between pb-2 border-b border-neutral-800">
-            <span className="text-neutral-400">Patient:</span>
-            <span className="font-bold text-white">
-              {patient.fullName || 'Ramesh Patel'} ({patient.age || 58} Y / {patient.sex || 'MALE'})
+      <div className="p-6 sm:p-8 rounded-3xl bg-slate-50 border border-slate-200 space-y-4 shadow-xs">
+        <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 space-y-3.5 text-sm sm:text-base">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+            <span className="text-slate-500 font-medium">{t.readBack.patientLabel}</span>
+            <span className="font-bold text-slate-900">
+              {patient.fullName || 'ରମେଶ ପଟେଲ'} ({patient.age || 58} {t.common.years} / {localizedSex})
             </span>
           </div>
 
-          <div className="flex justify-between pb-2 border-b border-neutral-800">
-            <span className="text-neutral-400">Chief Complaint:</span>
-            <span className="font-semibold text-white text-right max-w-[200px]">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+            <span className="text-slate-500 font-medium">{t.readBack.complaintLabel}</span>
+            <span className="font-bold text-slate-900 text-right max-w-sm">
               {chiefComplaint}
             </span>
           </div>
 
-          <div className="flex justify-between pb-2 border-b border-neutral-800">
-            <span className="text-neutral-400">Pain Severity:</span>
-            <span className="font-bold text-red-400 font-mono">
-              {painScore} / 10 (Severe Pain)
+          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+            <span className="text-slate-500 font-medium">{t.readBack.painLabel}</span>
+            <span className="font-mono font-bold text-red-600 bg-red-50 px-3 py-1 rounded-xl border border-red-200">
+              {painScore} / 10
             </span>
           </div>
 
-          <div className="flex justify-between">
-            <span className="text-neutral-400">Prescription Scan:</span>
-            <span className="font-medium text-emerald-400">
-              Verified (Tab Metformin 500mg)
+          <div className="flex items-center justify-between">
+            <span className="text-slate-500 font-medium">{t.readBack.rxLabel}</span>
+            <span className="font-bold text-emerald-800 bg-emerald-50 px-3 py-1 rounded-xl border border-emerald-200 text-xs sm:text-sm">
+              {t.readBack.rxValue}
             </span>
           </div>
         </div>
       </div>
 
       {/* Action Buttons */}
-      <div className="space-y-2.5 pb-2">
+      <div className="space-y-3 pt-2">
         <button
           type="button"
           onClick={onConfirm}
-          className="w-full py-4 rounded-2xl bg-gradient-to-r from-teal-500 to-emerald-400 hover:from-teal-400 hover:to-emerald-300 text-neutral-950 font-heading font-bold text-base flex items-center justify-center gap-2 shadow-[0_8px_25px_rgba(20,184,166,0.35)] transition-all duration-200 active:scale-[0.98]"
+          className="w-full py-4 sm:py-5 px-6 rounded-2xl bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-heading font-bold text-base sm:text-lg flex items-center justify-center gap-2.5 shadow-lg shadow-teal-700/20 transition-all"
         >
-          <CheckCircle2 size={18} />
-          <span>✓ ଏହା ସମ୍ପୂର୍ଣ୍ଣ ସଠିକ୍ (Confirm & Print Token)</span>
+          <CheckCircle2 size={22} strokeWidth={2.5} />
+          <span>{t.readBack.confirmBtn}</span>
         </button>
 
         <button
           type="button"
           onClick={onEdit}
-          className="w-full py-3 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-neutral-300 font-medium text-xs flex items-center justify-center gap-1.5 border border-neutral-800 transition-colors"
+          className="w-full py-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors border border-slate-200"
         >
-          <Edit3 size={14} />
-          <span>କିଛି ଭୁଲ୍ ଅଛି? ସଂଶୋଧନ କରନ୍ତୁ (Edit Details)</span>
+          <Edit3 size={16} />
+          <span>{t.readBack.editBtn}</span>
         </button>
       </div>
     </div>

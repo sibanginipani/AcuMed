@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Language, ClinicalFact } from '../../types';
-import { ArrowLeft, Camera, UploadCloud, FileText, Check, AlertCircle, Sparkles } from 'lucide-react';
+import { TRANSLATIONS } from '../../data/translations';
+import { ArrowLeft, Camera, UploadCloud, FileText, AlertCircle, Sparkles, ArrowRight } from 'lucide-react';
 
 interface DocumentUploadProps {
   language: Language;
@@ -10,13 +11,7 @@ interface DocumentUploadProps {
 }
 
 /**
- * Past Prescription & Document OCR Intake (Screen 10)
- * 
- * Clinical Safety Relevance:
- * Patients frequently misremember the exact dosage, chemical name, or frequency of their
- * chronic medications. Capturing prescription slips via camera OCR allows the clinical engine
- * to detect high-risk pharmacological contradictions (e.g. patient taking Metformin despite
- * reporting "No diabetes" verbally).
+ * Past Prescription & Document OCR Intake (Screen 10) - Responsive Civic Layout
  */
 export const DocumentUpload: React.FC<DocumentUploadProps> = ({
   language,
@@ -24,6 +19,7 @@ export const DocumentUpload: React.FC<DocumentUploadProps> = ({
   onSkip,
   onBack,
 }) => {
+  const t = TRANSLATIONS[language];
   const [isScanning, setIsScanning] = useState(false);
   const [isScanned, setIsScanned] = useState(false);
 
@@ -37,7 +33,7 @@ export const DocumentUpload: React.FC<DocumentUploadProps> = ({
     isRedFlag: false,
     confidence: 0.92,
     hasPrescriptionCrop: true,
-    provenanceQuote: 'Prescription OCR (12-Apr-2026): "Tab Metformin 500mg - 1 tab twice daily"',
+    provenanceQuote: 'Prescription OCR: "Tab Metformin 500mg - 1 tab twice daily"',
   };
 
   const handleSimulateScan = () => {
@@ -53,105 +49,114 @@ export const DocumentUpload: React.FC<DocumentUploadProps> = ({
   };
 
   return (
-    <div className="flex flex-col h-full max-w-md mx-auto p-6 justify-between select-none overflow-y-auto">
+    <div className="flex flex-col justify-between select-none max-w-5xl mx-auto p-4 sm:p-6 md:p-8 space-y-6">
       {/* Header */}
       <div>
         <div className="flex items-center justify-between mb-3">
           <button
             type="button"
             onClick={onBack}
-            className="p-2 rounded-xl bg-neutral-900 border border-neutral-800 text-neutral-400 hover:text-white transition-colors"
+            className="p-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors"
+            aria-label="Back"
           >
-            <ArrowLeft size={18} />
+            <ArrowLeft size={20} />
           </button>
-          <span className="text-xs font-mono text-neutral-500">Step 10 of 10</span>
+          <span className="text-xs sm:text-sm font-bold text-slate-500 bg-slate-100 px-3.5 py-1.5 rounded-full border border-slate-200">
+            {t.common.step} 10 {t.common.of} 12
+          </span>
         </div>
 
-        <h2 className="text-xl font-heading font-bold text-white tracking-tight">
-          ପୁରୁଣା ଔଷଧ କାଗଜ / ଫାଇଲ୍ (Upload Rx)
+        <h2 className="text-2xl sm:text-3xl font-heading font-black text-slate-900 tracking-tight">
+          {t.document.title}
         </h2>
-        <p className="text-xs text-neutral-400 mt-1">
-          Scan previous prescription or discharge paper for AI verification
+        <p className="text-xs sm:text-sm text-slate-600 font-medium mt-1">
+          {t.document.subtitle}
         </p>
       </div>
 
       {/* Main Upload / Scan Area */}
-      <div className="my-auto py-4 space-y-4">
+      <div className="py-2">
         {!isScanned ? (
           <div
             onClick={handleSimulateScan}
-            className={`p-6 rounded-3xl border-2 border-dashed cursor-pointer transition-all duration-200 flex flex-col items-center justify-center text-center ${
+            className={`p-8 sm:p-12 rounded-3xl border-2 border-dashed cursor-pointer transition-all duration-200 flex flex-col items-center justify-center text-center ${
               isScanning
-                ? 'border-teal-500 bg-teal-950/30 animate-pulse'
-                : 'border-neutral-700 bg-neutral-900/50 hover:border-teal-500/60 hover:bg-neutral-900/80'
+                ? 'border-teal-500 bg-teal-50/70 animate-pulse'
+                : 'border-teal-300 bg-teal-50/40 hover:bg-teal-50/80 hover:border-teal-400'
             }`}
           >
-            <div className="h-16 w-16 rounded-2xl bg-teal-500/10 text-teal-300 border border-teal-500/20 flex items-center justify-center mb-3">
-              {isScanning ? <Sparkles className="animate-spin" size={28} /> : <Camera size={28} />}
+            <div className="h-24 w-24 rounded-3xl bg-teal-100 text-teal-800 border border-teal-200 flex items-center justify-center mb-4 shadow-sm">
+              {isScanning ? <Sparkles className="animate-spin text-teal-700" size={38} /> : <Camera size={44} />}
             </div>
 
-            <h3 className="text-sm font-heading font-bold text-white">
-              {isScanning ? 'ଡକ୍ୟୁମେଣ୍ଟ୍ ସ୍କାନ୍ ଚାଲିଛି... (Analyzing OCR)' : 'କ୍ୟାମେରା ଆଗରେ କାଗଜ ଦେଖାନ୍ତୁ'}
+            <h3 className="text-lg sm:text-xl font-heading font-black text-slate-900">
+              {isScanning ? t.document.scanning : t.document.tapToScan}
             </h3>
-            <p className="text-xs text-neutral-400 mt-1 max-w-xs">
-              Hold previous doctor prescription in front of scanner or tap to load demo sample
+            <p className="text-xs sm:text-sm text-slate-600 mt-1.5 max-w-md font-medium">
+              {t.document.scanPrompt}
             </p>
 
-            <span className="mt-4 px-3 py-1 rounded-full bg-neutral-800 text-neutral-300 text-[11px] font-mono border border-white/5 flex items-center gap-1.5">
-              <UploadCloud size={14} /> Tap to Capture Demo Rx
+            <span className="mt-5 px-5 py-2.5 rounded-full bg-white text-teal-800 text-xs sm:text-sm font-bold border border-teal-200 shadow-xs flex items-center gap-2">
+              <UploadCloud size={18} /> {t.document.tapToScan}
             </span>
           </div>
         ) : (
-          <div className="p-4 rounded-3xl bg-neutral-900/90 border border-teal-500/40 space-y-3 animate-fadeIn">
+          <div className="p-6 sm:p-8 rounded-3xl bg-slate-50 border border-teal-200 shadow-sm space-y-4 animate-fadeIn">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-teal-300 flex items-center gap-1.5">
-                <FileText size={15} /> Prescription Recognized
+              <span className="text-base sm:text-lg font-bold text-teal-900 flex items-center gap-2">
+                <FileText size={22} className="text-teal-700" /> {t.document.rxFound}
               </span>
-              <span className="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
-                Confidence 92%
+              <span className="text-xs sm:text-sm font-bold text-emerald-800 bg-emerald-100 px-3 py-1 rounded-full border border-emerald-200">
+                {t.document.confidence}: 92%
               </span>
             </div>
 
-            {/* Simulated Prescription OCR Extract */}
-            <div className="p-3 rounded-2xl bg-black/60 border border-white/10 space-y-2 text-xs">
-              <div className="flex justify-between text-neutral-400 text-[11px] pb-1 border-b border-white/5">
-                <span>District Hospital Kendrapara (OPD Slip)</span>
-                <span>Date: 12-Apr-2026</span>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* Simulated Prescription OCR Extract */}
+              <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 space-y-2.5 text-xs sm:text-sm shadow-xs">
+                <div className="flex justify-between text-slate-500 font-semibold pb-2 border-b border-slate-100">
+                  <span>{t.common.hospitalName}</span>
+                  <span>12/04/2026</span>
+                </div>
+                <p className="text-slate-900 font-mono font-bold text-sm sm:text-base">
+                  Rx: Tab Metformin 500mg — 1-0-1 (After Food)
+                </p>
+                <p className="text-slate-900 font-mono font-bold text-sm sm:text-base">
+                  Rx: Tab Telmisartan 40mg — 1-0-0 (Morning)
+                </p>
               </div>
-              <p className="text-white font-mono font-semibold">
-                Rx: Tab Metformin 500mg — 1-0-1 (After Food)
-              </p>
-              <p className="text-white font-mono font-semibold">
-                Rx: Tab Telmisartan 40mg — 1-0-0 (Morning)
-              </p>
-            </div>
 
-            <div className="p-2.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs flex items-start gap-2">
-              <AlertCircle size={15} className="shrink-0 mt-0.5" />
-              <span>
-                <strong>Cross-Reference Alert:</strong> Detected Metformin 500mg indicates diabetes therapy, conflicting with "No diabetes" report.
-              </span>
+              <div className="p-4 sm:p-5 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 text-xs sm:text-sm flex flex-col justify-center gap-2 shadow-xs">
+                <div className="flex items-center gap-2 font-bold text-amber-900">
+                  <AlertCircle size={20} className="text-amber-700 shrink-0" />
+                  <span>Clinical Contradiction Alert</span>
+                </div>
+                <p className="leading-relaxed font-medium">
+                  {t.document.contradictionAlert}
+                </p>
+              </div>
             </div>
           </div>
         )}
       </div>
 
       {/* Footer Navigation */}
-      <div className="space-y-3 pb-2">
+      <div className="space-y-3 pt-2">
         <button
           type="button"
           onClick={isScanned ? handleProceed : handleSimulateScan}
-          className="w-full py-4 rounded-2xl bg-gradient-to-r from-teal-500 to-emerald-400 hover:from-teal-400 hover:to-emerald-300 text-neutral-950 font-heading font-bold text-base shadow-[0_8px_25px_rgba(20,184,166,0.35)] transition-all duration-200 active:scale-[0.98]"
+          className="w-full py-4 sm:py-5 px-6 rounded-2xl bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-heading font-bold text-base sm:text-lg shadow-lg shadow-teal-700/20 transition-all flex items-center justify-center gap-2.5"
         >
-          {isScanned ? 'ଫଳାଫଳ ଯାଞ୍ଚ କରନ୍ତୁ / Review Summary &rarr;' : 'କାଗଜ ସ୍କାନ୍ କରନ୍ତୁ / Scan Paper'}
+          <span>{isScanned ? t.document.continueBtn : t.document.tapToScan}</span>
+          <ArrowRight size={22} />
         </button>
 
         <button
           type="button"
           onClick={onSkip}
-          className="w-full py-2.5 rounded-xl text-neutral-400 hover:text-white text-xs font-medium transition-colors"
+          className="w-full py-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition-colors border border-slate-200"
         >
-          ମୋ ପାଖରେ କୌଣସି ପୁରୁଣା କାଗଜ ନାହିଁ (Skip & Proceed)
+          {t.document.skipBtn}
         </button>
       </div>
     </div>

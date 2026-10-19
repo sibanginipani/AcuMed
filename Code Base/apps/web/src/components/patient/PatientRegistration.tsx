@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Language, PatientProfile } from '../../types';
-import { ArrowLeft, Mic, User, Calendar, Phone, Check } from 'lucide-react';
+import { TRANSLATIONS } from '../../data/translations';
+import { ArrowLeft, Mic, User, Phone, Check, ArrowRight } from 'lucide-react';
 
 interface PatientRegistrationProps {
   language: Language;
@@ -9,22 +10,17 @@ interface PatientRegistrationProps {
 }
 
 /**
- * Patient Registration Screen (Screen 4)
- * 
- * Touchscreen Kiosk Optimization:
- * Many rural patients or elderly individuals struggle with tiny on-screen QWERTY keyboards.
- * This screen provides:
- * 1. Large, finger-friendly touch targets.
- * 2. Voice-assisted name dictation button.
- * 3. Year of birth quick chips (e.g., 1968, 1975, 1990, 2005) or direct age slider.
- * 4. Dedicated numeric keypad for the 10-digit mobile number.
+ * Screen 4: Patient Demographic Registration (Responsive Civic Layout)
  */
 export const PatientRegistration: React.FC<PatientRegistrationProps> = ({
   language,
   onComplete,
   onBack,
 }) => {
-  const [fullName, setFullName] = useState('Ramesh Patel');
+  const t = TRANSLATIONS[language].registration;
+  const common = TRANSLATIONS[language].common;
+
+  const [fullName, setFullName] = useState('ରମେଶ ପଟେଲ');
   const [age, setAge] = useState<number>(58);
   const [sex, setSex] = useState<'MALE' | 'FEMALE' | 'OTHER'>('MALE');
   const [phone, setPhone] = useState('9876543210');
@@ -32,7 +28,6 @@ export const PatientRegistration: React.FC<PatientRegistrationProps> = ({
 
   const handleDictateName = () => {
     setIsDictatingName(true);
-    // Voice recognition simulation or Web Speech API
     if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
       // @ts-ignore
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -62,8 +57,8 @@ export const PatientRegistration: React.FC<PatientRegistrationProps> = ({
     setPhone((prev) => prev.slice(0, -1));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
     const currentYear = new Date().getFullYear();
     const isChild = age <= 12;
     const isElderly = age >= 60;
@@ -81,134 +76,141 @@ export const PatientRegistration: React.FC<PatientRegistrationProps> = ({
   };
 
   return (
-    <div className="flex flex-col h-full max-w-md mx-auto p-6 justify-between select-none overflow-y-auto">
+    <div className="flex flex-col justify-between select-none max-w-4xl mx-auto p-4 sm:p-6 md:p-8 space-y-6">
+      
       {/* Header */}
       <div>
         <div className="flex items-center justify-between mb-3">
           <button
             type="button"
             onClick={onBack}
-            className="p-2 rounded-xl bg-neutral-900 border border-neutral-800 text-neutral-400 hover:text-white transition-colors"
+            className="p-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors"
+            aria-label="Back"
           >
-            <ArrowLeft size={18} />
+            <ArrowLeft size={20} />
           </button>
-          <span className="text-xs font-mono text-neutral-500">Step 4 of 10</span>
+          <span className="text-xs sm:text-sm font-bold text-slate-500 bg-slate-100 px-3.5 py-1.5 rounded-full border border-slate-200">
+            {common.step} 4 {common.of} 12
+          </span>
         </div>
 
-        <h2 className="text-xl font-heading font-bold text-white tracking-tight">
-          ରୋଗୀ ପଞ୍ଜୀକରଣ (Patient Registration)
+        <h2 className="text-2xl sm:text-3xl font-heading font-black text-slate-900 tracking-tight">
+          {t.title}
         </h2>
-        <p className="text-xs text-neutral-400 mt-1">
-          ଆପଣଙ୍କ ନାମ, ବୟସ ଓ ମୋବାଇଲ୍ ନମ୍ବର ଦିଅନ୍ତୁ • Basic Patient Profile
+        <p className="text-xs sm:text-sm text-slate-600 font-medium mt-1">
+          {t.subtitle}
         </p>
       </div>
 
-      {/* Form Fields */}
-      <form onSubmit={handleSubmit} className="my-auto space-y-4 py-3">
-        {/* Full Name Field with Voice Dictation */}
-        <div>
-          <label className="block text-xs font-semibold text-neutral-300 mb-1.5">
-            ପୂରା ନାମ / Full Name
-          </label>
-          <div className="relative flex items-center">
-            <User size={16} className="absolute left-3.5 text-neutral-500" />
-            <input
-              type="text"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              placeholder="e.g. Ramesh Patel"
-              className="w-full pl-10 pr-12 py-3 rounded-xl bg-neutral-900 border border-neutral-800 text-white text-sm focus:outline-none focus:border-teal-500 transition-colors"
-              required
-            />
-            <button
-              type="button"
-              onClick={handleDictateName}
-              title="Dictate your name"
-              className={`absolute right-2 p-2 rounded-lg transition-colors ${
-                isDictatingName
-                  ? 'bg-red-500/20 text-red-400 animate-pulse'
-                  : 'bg-teal-500/10 text-teal-300 hover:bg-teal-500/20'
-              }`}
-            >
-              <Mic size={16} />
-            </button>
-          </div>
-        </div>
-
-        {/* Age Selector & Quick Slider */}
-        <div>
-          <div className="flex justify-between items-center mb-1.5">
-            <label className="text-xs font-semibold text-neutral-300">
-              ବୟସ / Age
+      {/* Form Fields: 2 Columns on Tablet/Desktop */}
+      <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-6 py-2">
+        {/* Left Column: Name, Age, Sex */}
+        <div className="space-y-4">
+          {/* Full Name Field */}
+          <div>
+            <label className="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">
+              {t.nameLabel}
             </label>
-            <span className="text-sm font-bold text-teal-400 font-mono">
-              {age} Years ({58 >= 60 ? 'Senior' : 'Adult'})
-            </span>
-          </div>
-          <input
-            type="range"
-            min={1}
-            max={100}
-            value={age}
-            onChange={(e) => setAge(parseInt(e.target.value, 10))}
-            className="w-full accent-teal-400 bg-neutral-800 h-2 rounded-lg cursor-pointer"
-          />
-          <div className="flex justify-between text-[10px] text-neutral-500 mt-1 font-mono">
-            <span>1 yr</span>
-            <span>18 yrs</span>
-            <span>45 yrs</span>
-            <span>60+ yrs (Senior)</span>
-            <span>100 yrs</span>
-          </div>
-        </div>
-
-        {/* Sex Selection */}
-        <div>
-          <label className="block text-xs font-semibold text-neutral-300 mb-1.5">
-            ଲିଙ୍ଗ / Sex
-          </label>
-          <div className="grid grid-cols-3 gap-2">
-            {[
-              { id: 'MALE', label: 'ପୁରୁଷ (Male)' },
-              { id: 'FEMALE', label: 'ମହିଳା (Female)' },
-              { id: 'OTHER', label: 'ଅନ୍ୟାନ୍ୟ (Other)' },
-            ].map((option) => (
+            <div className="relative flex items-center">
+              <User size={20} className="absolute left-3.5 text-slate-400" />
+              <input
+                type="text"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder={t.namePlaceholder}
+                className="w-full pl-11 pr-12 py-3.5 rounded-2xl bg-white border border-slate-300 text-slate-900 text-sm font-semibold focus:outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100 shadow-xs"
+                required
+              />
               <button
-                key={option.id}
                 type="button"
-                onClick={() => setSex(option.id as any)}
-                className={`py-2.5 px-2 rounded-xl text-xs font-semibold border transition-all ${
-                  sex === option.id
-                    ? 'bg-teal-500/20 border-teal-400 text-teal-300 shadow-[0_0_12px_rgba(20,184,166,0.2)]'
-                    : 'bg-neutral-900 border-neutral-800 text-neutral-400 hover:text-white'
+                onClick={handleDictateName}
+                title="Dictate Name"
+                className={`absolute right-2 p-2 rounded-xl transition-colors ${
+                  isDictatingName
+                    ? 'bg-red-100 text-red-600 animate-pulse'
+                    : 'bg-slate-100 text-slate-600 hover:bg-teal-50 hover:text-teal-700'
                 }`}
               >
-                {option.label}
+                <Mic size={18} />
               </button>
-            ))}
+            </div>
+          </div>
+
+          {/* Age Selector Slider */}
+          <div className="p-4 sm:p-5 rounded-3xl bg-slate-50 border border-slate-200 space-y-2">
+            <div className="flex justify-between items-center">
+              <label className="text-xs sm:text-sm font-bold text-slate-700">
+                {t.ageLabel}
+              </label>
+              <span className="text-sm font-bold text-teal-800 bg-teal-50 px-3 py-1 rounded-full border border-teal-200">
+                {age} {common.years} ({age >= 60 ? t.seniorBadge : age <= 12 ? t.childBadge : t.adultBadge})
+              </span>
+            </div>
+            <input
+              type="range"
+              min={1}
+              max={100}
+              value={age}
+              onChange={(e) => setAge(parseInt(e.target.value, 10))}
+              className="w-full accent-teal-600 bg-slate-200 h-2.5 rounded-lg cursor-pointer"
+            />
+            <div className="flex justify-between text-xs text-slate-500 font-bold">
+              <span>1</span>
+              <span>18</span>
+              <span>45</span>
+              <span>60+</span>
+              <span>100</span>
+            </div>
+          </div>
+
+          {/* Sex Selection */}
+          <div>
+            <label className="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">
+              {t.sexLabel}
+            </label>
+            <div className="grid grid-cols-3 gap-2.5">
+              {[
+                { id: 'MALE', label: t.male },
+                { id: 'FEMALE', label: t.female },
+                { id: 'OTHER', label: t.otherSex },
+              ].map((option) => (
+                <button
+                  key={option.id}
+                  type="button"
+                  onClick={() => setSex(option.id as any)}
+                  className={`py-3.5 px-3 rounded-2xl text-xs sm:text-sm font-bold border-2 transition-all ${
+                    sex === option.id
+                      ? 'bg-teal-50 border-teal-600 text-teal-900 shadow-xs'
+                      : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300'
+                  }`}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
-        {/* Mobile Phone Number */}
-        <div>
-          <label className="block text-xs font-semibold text-neutral-300 mb-1.5">
-            ମୋବାଇଲ୍ ନମ୍ବର / Mobile Phone (SMS OPD Token)
+        {/* Right Column: Mobile Phone with Keypad */}
+        <div className="space-y-3">
+          <label className="block text-xs sm:text-sm font-bold text-slate-700 mb-1">
+            {t.phoneLabel}
           </label>
           <div className="relative flex items-center mb-2">
-            <span className="absolute left-3.5 text-xs text-neutral-400 font-mono">
+            <span className="absolute left-3.5 text-xs text-slate-500 font-mono font-bold">
               +91
             </span>
             <input
               type="tel"
               value={phone}
               readOnly
-              placeholder="Enter 10-digit number"
-              className="w-full pl-14 pr-4 py-3 rounded-xl bg-neutral-900 border border-neutral-800 text-white font-mono text-base tracking-widest focus:outline-none focus:border-teal-500"
+              placeholder={t.phonePlaceholder}
+              className="w-full pl-14 pr-4 py-3.5 rounded-2xl bg-white border border-slate-300 text-slate-900 font-mono text-lg font-bold tracking-widest shadow-xs"
             />
           </div>
 
-          {/* Quick On-Screen Keypad for Kiosk */}
-          <div className="grid grid-cols-3 gap-1.5 max-w-xs mx-auto">
+          {/* Clean Kiosk Keypad */}
+          <div className="grid grid-cols-3 gap-2 max-w-sm mx-auto">
             {['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', '⌫'].map((k) => (
               <button
                 key={k}
@@ -218,7 +220,7 @@ export const PatientRegistration: React.FC<PatientRegistrationProps> = ({
                   else if (k === '⌫') handleKeypadBackspace();
                   else handleKeypadPress(k);
                 }}
-                className="py-2.5 rounded-lg bg-neutral-800/80 hover:bg-neutral-700 text-white font-mono font-bold text-sm border border-white/5 active:scale-95 transition-transform"
+                className="py-3 rounded-2xl bg-white hover:bg-slate-100 active:scale-95 text-slate-900 font-mono font-bold text-base border border-slate-200 shadow-xs transition-all"
               >
                 {k}
               </button>
@@ -228,15 +230,17 @@ export const PatientRegistration: React.FC<PatientRegistrationProps> = ({
       </form>
 
       {/* Submit Button */}
-      <div className="pt-3 pb-2">
+      <div className="pt-2">
         <button
           type="button"
-          onClick={handleSubmit}
-          className="w-full py-4 rounded-2xl bg-gradient-to-r from-teal-500 to-emerald-400 hover:from-teal-400 hover:to-emerald-300 text-neutral-950 font-heading font-bold text-base shadow-[0_8px_25px_rgba(20,184,166,0.35)] transition-all duration-200 active:scale-[0.98]"
+          onClick={() => handleSubmit()}
+          className="w-full py-4 sm:py-5 px-6 rounded-2xl bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-heading font-bold text-base sm:text-lg shadow-lg shadow-teal-700/20 flex items-center justify-center gap-2.5 transition-all"
         >
-          ପରବର୍ତ୍ତୀ ସୋପାନ / Proceed to Safety Screen &rarr;
+          <span>{t.continueBtn}</span>
+          <ArrowRight size={22} />
         </button>
       </div>
+
     </div>
   );
 };

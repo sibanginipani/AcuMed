@@ -1,6 +1,6 @@
 import React from 'react';
 import { Language } from '../../types';
-import { I18N_STRINGS } from '../../data/mockData';
+import { TRANSLATIONS } from '../../data/translations';
 import { ShieldCheck, Lock, Trash2, Mic, Volume2, ArrowLeft, Check, X } from 'lucide-react';
 
 interface PrivacyConsentProps {
@@ -11,20 +11,7 @@ interface PrivacyConsentProps {
 }
 
 /**
- * Privacy & DPDP Consent Screen (Screen 2)
- * 
- * Statutory & Ethical Mandate:
- * Under India's Digital Personal Data Protection (DPDP) Act 2023 and Section 43A of the IT Act,
- * recording biometric voice data in a public hospital kiosk requires explicit, informed,
- * freely given consent before capturing audio.
- * 
- * This screen provides:
- * 1. Plain-language explanation in the chosen tongue.
- * 2. Visual icons clarifying the 3 data guarantees:
- *    - Purpose Limitation: Only used for OPD triage.
- *    - Cryptographic Security: Encrypted at rest.
- *    - Guaranteed Erasure: Raw audio auto-purged after doctor signs SOAP.
- * 3. Text-to-speech option for non-literate patients.
+ * Screen 2: Plain-Language DPDP Privacy & Consent (Civic Light Redesign)
  */
 export const PrivacyConsent: React.FC<PrivacyConsentProps> = ({
   language,
@@ -32,105 +19,130 @@ export const PrivacyConsent: React.FC<PrivacyConsentProps> = ({
   onDecline,
   onBack,
 }) => {
-  const strings = I18N_STRINGS[language];
+  const t = TRANSLATIONS[language].consent;
+  const common = TRANSLATIONS[language].common;
 
-  const handleSpeakConsent = () => {
+  const handleSpeak = () => {
     if ('speechSynthesis' in window) {
-      const utterance = new SpeechSynthesisUtterance(strings.consentBody);
+      window.speechSynthesis.cancel();
+      const text = `${t.title}. ${t.p1Title}. ${t.p2Title}. ${t.p3Title}.`;
+      const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = language === 'or' ? 'or-IN' : language === 'hi' ? 'hi-IN' : 'en-IN';
+      utterance.rate = 0.9;
       window.speechSynthesis.speak(utterance);
     }
   };
 
   return (
-    <div className="flex flex-col h-full max-w-md mx-auto p-6 justify-between select-none">
-      {/* Navigation & Header */}
+    <div className="flex flex-col justify-between select-none max-w-4xl mx-auto p-4 sm:p-6 md:p-8 space-y-6">
+      
+      {/* Header */}
       <div>
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center justify-between mb-3">
           <button
             type="button"
             onClick={onBack}
-            className="p-2 rounded-xl bg-neutral-900 border border-neutral-800 text-neutral-400 hover:text-white transition-colors"
+            className="p-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors"
+            aria-label="Back"
           >
-            <ArrowLeft size={18} />
+            <ArrowLeft size={20} />
           </button>
-          <span className="text-xs font-mono px-2.5 py-1 rounded-full bg-teal-500/10 text-teal-400 border border-teal-500/20 flex items-center gap-1.5">
-            <ShieldCheck size={14} /> DPDP Act 2023
+          <span className="text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200 flex items-center gap-2 shadow-xs">
+            <ShieldCheck size={16} className="text-teal-600" />
+            <span>{t.badge}</span>
           </span>
         </div>
 
-        <h2 className="text-xl font-heading font-bold text-white tracking-tight">
-          {strings.consentTitle}
-        </h2>
-        <p className="text-xs text-neutral-400 mt-1">
-          ସୂଚନା ସୁରକ୍ଷା ଓ ଗୋପନୀୟତା ନିୟମାବଳୀ • Data Privacy & Rights
-        </p>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 className="text-2xl sm:text-3xl font-heading font-black text-slate-900 tracking-tight">
+              {t.title}
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-600 font-medium mt-1">
+              {t.subtitle}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleSpeak}
+            className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-800 text-xs sm:text-sm font-bold transition-colors self-start sm:self-auto shrink-0 shadow-xs"
+          >
+            <Volume2 size={18} className="text-teal-600" />
+            <span>{t.listenBtn}</span>
+          </button>
+        </div>
       </div>
 
-      {/* Main Consent Container */}
-      <div className="my-auto space-y-4 py-4">
-        {/* Audio helper button */}
-        <button
-          type="button"
-          onClick={handleSpeakConsent}
-          className="w-full flex items-center justify-between p-3.5 rounded-xl bg-teal-950/40 border border-teal-500/30 text-teal-300 text-xs font-medium hover:bg-teal-900/30 transition-colors"
-        >
-          <span className="flex items-center gap-2">
-            <Volume2 size={16} />
-            <span>ଏହି ନିୟମ ଶୁଣିବା ପାଇଁ ଚିପନ୍ତୁ (Listen in {language.toUpperCase()})</span>
-          </span>
-          <span className="text-[11px] underline">Play Audio</span>
-        </button>
+      {/* 3 Clear Benefit Cards (Responsive 3-Column on Tablet/Desktop) */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 py-2">
+        {/* Card 1 */}
+        <div className="p-5 rounded-3xl bg-white border border-slate-200 shadow-sm flex flex-col justify-between space-y-3">
+          <div className="p-3 rounded-2xl bg-teal-50 text-teal-700 w-fit border border-teal-100">
+            <Mic size={22} />
+          </div>
+          <div>
+            <h4 className="text-base font-heading font-bold text-slate-900">
+              {t.p1Title}
+            </h4>
+            <p className="text-xs sm:text-sm text-slate-600 font-medium mt-1 leading-relaxed">
+              {t.p1Desc}
+            </p>
+          </div>
+        </div>
 
-        {/* Legal body explanation */}
-        <div className="p-4 rounded-2xl bg-neutral-900/80 border border-neutral-800 text-neutral-300 text-xs leading-relaxed space-y-3">
-          <p>{strings.consentBody}</p>
+        {/* Card 2 */}
+        <div className="p-5 rounded-3xl bg-white border border-slate-200 shadow-sm flex flex-col justify-between space-y-3">
+          <div className="p-3 rounded-2xl bg-blue-50 text-blue-700 w-fit border border-blue-100">
+            <Lock size={22} />
+          </div>
+          <div>
+            <h4 className="text-base font-heading font-bold text-slate-900">
+              {t.p2Title}
+            </h4>
+            <p className="text-xs sm:text-sm text-slate-600 font-medium mt-1 leading-relaxed">
+              {t.p2Desc}
+            </p>
+          </div>
+        </div>
 
-          <div className="pt-2 border-t border-neutral-800 space-y-2.5">
-            <div className="flex items-start gap-2.5 text-neutral-400">
-              <Mic size={15} className="text-teal-400 shrink-0 mt-0.5" />
-              <span>
-                <strong className="text-neutral-200">Voice Transcription:</strong> Spoken answers are translated into doctor notes for faster OPD triage.
-              </span>
-            </div>
-
-            <div className="flex items-start gap-2.5 text-neutral-400">
-              <Lock size={15} className="text-cyan-400 shrink-0 mt-0.5" />
-              <span>
-                <strong className="text-neutral-200">Encrypted Storage:</strong> Encrypted using SHA-256 and AES-256 on secure hospital premises.
-              </span>
-            </div>
-
-            <div className="flex items-start gap-2.5 text-neutral-400">
-              <Trash2 size={15} className="text-amber-400 shrink-0 mt-0.5" />
-              <span>
-                <strong className="text-neutral-200">Automatic Audio Erasure:</strong> Audio recordings are permanently deleted upon prescription completion.
-              </span>
-            </div>
+        {/* Card 3 */}
+        <div className="p-5 rounded-3xl bg-white border border-slate-200 shadow-sm flex flex-col justify-between space-y-3">
+          <div className="p-3 rounded-2xl bg-emerald-50 text-emerald-700 w-fit border border-emerald-100">
+            <Trash2 size={22} />
+          </div>
+          <div>
+            <h4 className="text-base font-heading font-bold text-slate-900">
+              {t.p3Title}
+            </h4>
+            <p className="text-xs sm:text-sm text-slate-600 font-medium mt-1 leading-relaxed">
+              {t.p3Desc}
+            </p>
           </div>
         </div>
       </div>
 
-      {/* Action Buttons: Explicit Agreement / Decline */}
-      <div className="space-y-3 pb-4">
+      {/* Action Buttons */}
+      <div className="space-y-3 pt-2">
         <button
           type="button"
           onClick={onAgree}
-          className="w-full py-4 rounded-2xl bg-gradient-to-r from-teal-500 to-emerald-400 hover:from-teal-400 hover:to-emerald-300 text-neutral-950 font-heading font-bold text-base flex items-center justify-center gap-2 shadow-[0_8px_25px_rgba(20,184,166,0.35)] transition-all duration-200 active:scale-[0.98]"
+          className="w-full py-4 sm:py-5 px-6 rounded-2xl bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-heading font-bold text-base sm:text-lg shadow-lg shadow-teal-700/20 flex items-center justify-center gap-2.5 transition-all"
         >
-          <Check size={18} strokeWidth={3} />
-          <span>{strings.consentAgree}</span>
+          <Check size={22} strokeWidth={3} />
+          <span>{t.agreeBtn}</span>
         </button>
 
         <button
           type="button"
           onClick={onDecline}
-          className="w-full py-3 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-neutral-400 hover:text-white font-medium text-xs flex items-center justify-center gap-2 border border-neutral-800 transition-colors"
+          className="w-full py-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors border border-slate-200"
         >
-          <X size={15} />
-          <span>{strings.consentDecline} (Manual Paper Slip Desk)</span>
+          <X size={16} />
+          <span>{t.declineBtn}</span>
         </button>
       </div>
+
     </div>
   );
 };

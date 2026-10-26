@@ -9,7 +9,6 @@ import { VisitProxy } from './components/patient/VisitProxy';
 import { PatientRegistration } from './components/patient/PatientRegistration';
 import { UniversalSafety } from './components/patient/UniversalSafety';
 import { ComplaintSelection } from './components/patient/ComplaintSelection';
-import { BodyRegionMap } from './components/patient/BodyRegionMap';
 import { PainScale } from './components/patient/PainScale';
 import { VoiceStory } from './components/patient/VoiceStory';
 import { DocumentUpload } from './components/patient/DocumentUpload';
@@ -126,10 +125,8 @@ export function App() {
         return () => setPatientStep('REGISTRATION');
       case 'COMPLAINT':
         return () => setPatientStep('SAFETY');
-      case 'BODY_MAP':
-        return () => setPatientStep('COMPLAINT');
       case 'PAIN_SCALE':
-        return () => setPatientStep('BODY_MAP');
+        return () => setPatientStep('COMPLAINT');
       case 'VOICE':
         return () => setPatientStep('PAIN_SCALE');
       case 'DOCUMENT':
@@ -312,20 +309,9 @@ export function App() {
             language={currentLanguage}
             onSelectComplaint={(cat, dur) => {
               setChiefComplaint(`${cat} (${dur})`);
-              setPatientStep('BODY_MAP');
-            }}
-            onBack={() => setPatientStep('SAFETY')}
-          />
-        )}
-
-        {patientStep === 'BODY_MAP' && (
-          <BodyRegionMap
-            language={currentLanguage}
-            onSelectRegions={(regions) => {
-              setSelectedBodyRegions(regions);
               setPatientStep('PAIN_SCALE');
             }}
-            onBack={() => setPatientStep('COMPLAINT')}
+            onBack={() => setPatientStep('SAFETY')}
           />
         )}
 
@@ -337,7 +323,7 @@ export function App() {
               setPainScore(score);
               setPatientStep('VOICE');
             }}
-            onBack={() => setPatientStep('BODY_MAP')}
+            onBack={() => setPatientStep('COMPLAINT')}
           />
         )}
 
@@ -463,16 +449,15 @@ export function App() {
                 { step: 'REGISTRATION', name: '4. Quick Patient Registration' },
                 { step: 'SAFETY', name: '5. Universal Safety Screening' },
                 { step: 'COMPLAINT', name: '6. Main Complaint Selection' },
-                { step: 'BODY_MAP', name: '7. Body Region Selection' },
-                { step: 'PAIN_SCALE', name: '8. Six Face Pain Scale' },
-                { step: 'VOICE', name: '9. Symptom Duration & Voice' },
-                { step: 'DOCUMENT', name: '10. Optional Document Upload' },
-                { step: 'EMERGENCY', name: '11. Emergency Nurse Handoff' },
-                { step: 'READ_BACK', name: '12. Read-Back & Review' },
-                { step: 'QUEUE', name: '13. Private Patient Queue Status' },
-                { step: 'WALLET', name: '14. Patient Wallet & After Visit' },
-                { step: 'ELDERLY', name: '15. Large Text Assisted Intake' },
-                { step: 'CHILD', name: '16. Child Caregiver Intake' },
+                { step: 'PAIN_SCALE', name: '7. Six Face Pain Scale' },
+                { step: 'VOICE', name: '8. Symptom Duration & Voice' },
+                { step: 'DOCUMENT', name: '9. Optional Document Upload' },
+                { step: 'EMERGENCY', name: '10. Emergency Nurse Handoff' },
+                { step: 'READ_BACK', name: '11. Read-Back & Review' },
+                { step: 'QUEUE', name: '12. Private Patient Queue Status' },
+                { step: 'WALLET', name: '13. Patient Wallet & After Visit' },
+                { step: 'ELDERLY', name: '14. Large Text Assisted Intake' },
+                { step: 'CHILD', name: '15. Child Caregiver Intake' },
               ].map((item) => (
                 <button
                   key={item.step}

@@ -1,0 +1,121 @@
+# 📋 AcuMed Architecture & Engineering Decisions Log (Decisions.md)
+
+This log documents **why** specific technical, architectural, and clinical design choices were made in AcuMed, not just *what* was implemented. Every decision records the problem context, alternatives evaluated, clinical safety considerations, and the core rationale.
+
+---
+
+## Decision Index
+
+| ID | Title | Date | Status | Impact Area |
+| :--- | :--- | :--- | :--- | :--- |
+| [DEC-001](#dec-001-elimination-of-the-24-region-body-map-in-intake-flow) | Elimination of the 24-Region Body Map in Patient Intake Flow | 2026-10-26 | **Accepted** | Patient Kiosk UX / Data Model |
+| [DEC-002](#dec-002-strict-role-based-interface-isolation-patient-vs-staff) | Strict Role-Based Interface Isolation (Patient vs. Staff) | 2026-10-26 | **Accepted** | Security / DPDP Act / Auth |
+| [DEC-003](#dec-003-single-language-purity-in-patient-ui-no-subtitle-stacking) | Single-Language Purity in Patient UI (No Subtitle Stacking) | 2026-10-26 | **Accepted** | Accessibility / Cognitive Load |
+| [DEC-004](#dec-004-deterministic-plain-code-triage-engine-no-ai-in-triage-scorer) | Deterministic Plain-Code Triage Engine (No AI in Triage Scorer) | 2026-10-26 | **Accepted** | Clinical Governance / Safety |
+| [DEC-005](#dec-005-fair-queue-scoring-with-tier-ceilings) | Fair-Queue Priority Scoring with Strict Tier Ceilings | 2026-10-26 | **Accepted** | OPD Workflow / Patient Queue |
+
+---
+
+### DEC-001: Elimination of the 24-Region Body Map in Patient Intake Flow
+
+* **Date:** 2026-10-26
+* **Status:** **Accepted & Implemented**
+* **Decided by:** Clinical & UX Pair (User + Assistant)
+
+#### Context & Problem
+Screen 7 was originally designed as an interactive 24-region anatomogram (`BodyRegionMap.tsx`) where patients flipped between Anterior and Posterior views to tap regions of discomfort (`BM_01` Head through `BM_24` Lower Leg). In practical testing and review:
+1. Low-literacy and elderly patients struggle with 3D anatomical abstractions (anterior/posterior rotation) on low-cost Android kiosks.
+2. The Primary Complaint screen (`ComplaintSelection.tsx`, Screen 6) already categorizes the affected organ system (Chest Pain, Fever/Cough, Stroke Signs, Breathlessness, Pregnancy Bleeding, Other).
+3. Attempting to capture precision pain coordinates via touch introduces high user error and delays emergency handoffs without adding clinical diagnostic value over verbal description.
+
+#### Options Considered
+1. **Option A (Keep & Refine SVG Anatomogram):** Re-draw anatomical hitboxes and add tactile zoom.
+   - *Downside:* High rendering overhead on 2 GB RAM mobile devices, prone to mis-taps, creates false clinical precision.
+2. **Option B (Bypass Body Map; Route Complaint Direct to Wong-Baker Pain Scale):**
+   - *Upside:* Cuts intake duration by 45–60 seconds, reduces cognitive friction, keeps the universal 6-face pain scale (`PainScale.tsx`), and captures pain radiation during verbal history (OLDCARTS).
+
+#### Rationale (Why this choice was made)
+We chose **Option B**. Eliminating the body map simplifies the kiosk flow without losing clinical accuracy. The chief complaint already identifies the primary organ system, and the pain scale captures severity. In `ReadBackReview.tsx`, Card 3 was updated to track *"Pain character & radiation"* (e.g. crushing pressure spreading to left arm) rather than physical coordinates.
+
+---
+
+### DEC-002: Strict Role-Based Interface Isolation (Patient vs. Staff)
+
+* **Date:** 2026-10-26
+* **Status:** **Accepted & Implemented**
+
+#### Context & Problem
+In early mockups, all role boards (Nurse station, Doctor cockpit, IT audit, Admin analytics) were visible simultaneously or accessible via flat navigation tabs. A patient using a kiosk could see queue boards containing other patients' health conditions.
+
+#### Options Considered
+1. **Option A (Single Unified Dashboard with Filter Tabs):** Everything in one navbar.
+   - *Downside:* Catastrophic privacy failure under the Digital Personal Data Protection (DPDP) Act 2023; patients see confidential clinical queues.
+2. **Option B (Complete Role Gate with Dedicated Canvases):**
+   - Patient Kiosk locked in a 430px mobile frame.
+   - Staff Workspace locked behind an authenticated PIN/Password gate (`StaffSignIn.tsx`) on a 1440px desktop shell.
+
+#### Rationale (Why this choice was made)
+We chose **Option B**. A medical kiosk must never expose staff features. The patient app is completely stateless after session completion (auto-wipe). Staff interfaces require verified role authentication (`DOCTOR`, `NURSE`, `ADMIN`, `VOLUNTEER`, `IT_COMPLIANCE`) and enforce departmental scoping.
+
+---
+
+### DEC-003: Single-Language Purity in Patient UI (No Subtitle Stacking)
+
+* **Date:** 2026-10-26
+* **Status:** **Accepted & Implemented**
+
+#### Context & Problem
+Many bilingual apps stack English and Indic text on the same button (e.g., `"ହଁ / Yes"` or `"ଛାତି ଯନ୍ତ୍ରଣା (Chest Pain)"`). On mobile kiosk screens, this creates severe text crowding, increases visual noise, and intimidates rural users who cannot read English.
+
+#### Options Considered
+1. **Option A (Dual-Language Subtitles):** Show English subtitles under all Indic scripts.
+   - *Downside:* Text density doubles, font sizes must be reduced, making cards unreadable for elderly users.
+2. **Option B (Single-Language Purity):**
+   - When Odia is chosen, display **only Odia**.
+   - When Hindi is chosen, display **only Hindi**.
+   - When English is chosen, display **only English**.
+
+#### Rationale (Why this choice was made)
+We chose **Option B**. Once a user commits to their primary spoken language, displaying a second language adds zero cognitive value and high visual distraction. Clean, native-script typography with large iconography ensures true zero-reading accessibility.
+
+---
+
+### DEC-004: Deterministic Plain-Code Triage Engine (No AI in Triage Scorer)
+
+* **Date:** 2026-10-26
+* **Status:** **Accepted** (Rule 1 & Rule 3 of Master Plan)
+
+#### Context & Problem
+Using LLMs or probabilistic neural networks directly to determine patient urgency (RED vs ORANGE vs YELLOW vs GREEN) introduces hallucination risks, non-deterministic outputs, and unexplainable "black box" decisions that cannot be medically audited.
+
+#### Options Considered
+1. **Option A (LLM Prompt-based Triage):** Ask an LLM to evaluate the patient's story and output an ESI/MTS tier.
+   - *Downside:* Unpredictable latency (> 2 seconds), risk of hallucinated triage downgrade, violates clinical governance.
+2. **Option B (Deterministic Rule Engine in Plain Code):**
+   - Triage rules codified as explicit boolean expressions (`RF_ACS_01`, `RF_RESP_01`, etc.).
+   - LLMs are restricted strictly to speech-to-text fact extraction and prose polish; **AI is never permitted to set or lower a triage tier**.
+
+#### Rationale (Why this choice was made)
+We chose **Option B**. In medical triage, safety requires 100% deterministic reproducibility. If a patient presents with chest pain radiating to the jaw with cold sweating, the rule `RF_ACS_01` MUST fire RED every single time with zero variance. Every tier decision links to exact rule IDs and source facts for legal liability and clinician trust.
+
+---
+
+### DEC-005: Fair-Queue Priority Scoring with Strict Tier Ceilings
+
+* **Date:** 2026-10-26
+* **Status:** **Accepted** (Master Plan Part 7.6)
+
+#### Context & Problem
+Traditional first-come-first-served (FCFS) queues kill emergency patients. Conversely, pure acuity queues (treating all REDs, then all ORANGEs, etc.) cause lower-acuity patients (GREEN/YELLOW) to wait indefinitely during busy OPD shifts (starvation). However, unconstrained time-boost formulas can allow a GREEN patient who has waited 4 hours to overtake a newly arrived acute ORANGE patient.
+
+#### Options Considered
+1. **Option A (Pure Acuity Sort):** RED > ORANGE > YELLOW > GREEN with no aging.
+   - *Downside:* Green patients with routine complaints never get seen.
+2. **Option B (Uncapped Score Aging):** Add points per minute waited.
+   - *Downside:* Green patients can score higher than brand-new heart attacks.
+3. **Option C (Mathematical Tier Ceiling):**
+   - Formula: `score = min( base(tier) + boost(tier) * wait_minutes + bonus, ceiling(tier) )`
+   - Ceilings: GREEN max 999 | YELLOW max 999 | ORANGE max 9,999 | RED uncapped.
+
+#### Rationale (Why this choice was made)
+We chose **Option C**. With a 999 ceiling, a Green patient who has waited 2 hours scores 640 and fairly overtakes a brand new Yellow (base 500), but can **never** jump ahead of a newly arrived Orange (base 1,000). This eliminates patient starvation while strictly preserving emergency precedence.

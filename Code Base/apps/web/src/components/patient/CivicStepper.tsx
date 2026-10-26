@@ -18,7 +18,7 @@ const STAGES: CivicStage[] = [
   { id: 1, labelKey: 'language', steps: ['WELCOME'] },
   { id: 2, labelKey: 'consentIdentity', steps: ['CONSENT', 'PROXY', 'REGISTRATION', 'ELDERLY', 'CHILD'] },
   { id: 3, labelKey: 'safetyCheck', steps: ['SAFETY', 'EMERGENCY'] },
-  { id: 4, labelKey: 'symptomsPain', steps: ['COMPLAINT', 'BODY_MAP', 'PAIN_SCALE'] },
+  { id: 4, labelKey: 'symptomsPain', steps: ['COMPLAINT', 'PAIN_SCALE'] },
   { id: 5, labelKey: 'voiceStory', steps: ['VOICE', 'DOCUMENT', 'READ_BACK'] },
   { id: 6, labelKey: 'queueToken', steps: ['QUEUE', 'WALLET'] },
 ];

@@ -15,7 +15,6 @@ export type PatientStep =
   | 'REGISTRATION'
   | 'SAFETY'
   | 'COMPLAINT'
-  | 'BODY_MAP'
   | 'PAIN_SCALE'
   | 'VOICE'
   | 'DOCUMENT'

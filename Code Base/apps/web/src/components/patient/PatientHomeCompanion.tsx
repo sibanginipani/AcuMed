@@ -311,13 +311,21 @@ export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
   };
 
   return (
-    <div className="w-full max-w-[430px] mx-auto bg-[#F6F7F3] min-h-[780px] flex flex-col justify-between rounded-3xl shadow-2xl border border-slate-300 overflow-hidden relative font-sans select-none">
+    <div className="w-full max-w-[430px] mx-auto bg-[#F8F9FA] min-h-[890px] flex flex-col justify-between rounded-[48px] shadow-[0_20px_60px_-15px_rgba(0,0,0,0.12),0_0_0_1px_rgba(0,0,0,0.06)] ring-8 ring-slate-900/5 overflow-hidden relative font-sans select-none transition-all">
       
+      {/* Sleek Apple Dynamic Island Capsule */}
+      <div className="pt-3 pb-1 flex justify-center shrink-0">
+        <div className="w-28 h-6 bg-black/90 rounded-full flex items-center justify-between px-2.5 shadow-xs">
+          <span className="w-2 h-2 rounded-full bg-emerald-500/80 animate-pulse" />
+          <div className="w-2.5 h-2.5 rounded-full bg-[#1c1c1e] ring-1 ring-white/10" />
+        </div>
+      </div>
+
       {/* Scrollable Content Container */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4 pb-24">
+      <div className="flex-1 overflow-y-auto px-4 py-2 space-y-4 pb-24">
         
         {/* Top Header Card */}
-        <div className="bg-[#203B38] text-white p-4 rounded-3xl shadow-sm space-y-3">
+        <div className="bg-gradient-to-br from-[#203B38] to-[#172D2B] text-white p-4.5 rounded-3xl shadow-[0_8px_24px_-4px_rgba(32,59,56,0.3)] space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold uppercase tracking-wider text-teal-300">
               {t.appName}

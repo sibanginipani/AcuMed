@@ -34,6 +34,7 @@ All automated agents, contributors, and team members must strictly adhere to the
 | [DEC-005](#dec-005-fair-queue-scoring-with-tier-ceilings) | Fair-Queue Priority Scoring with Strict Tier Ceilings | 2026-10-26 | **Accepted** | OPD Workflow / Patient Queue |
 | [DEC-006](#dec-006-separation-of-patient-kiosk-app-from-hospital-staff-portal) | Separation of Patient Kiosk App from Hospital Staff Portal | 2026-10-26 | **Accepted** | Architecture / Security / Sync |
 | [DEC-007](#dec-007-patient-app-dual-mode-daily-health-companion-vs-on-demand-hospital-check-in-gateway) | Patient App Dual-Mode: Daily Health Companion vs. On-Demand Hospital Check-In Gateway | 2026-10-26 | **Accepted** | Patient UX / Chronic Care / Triage Gateway |
+| [DEC-008](#dec-008-elimination-of-simulated-hardware-status-bar--transition-to-apple-ios-squircle-design-system) | Elimination of Simulated Hardware Status Bar & Transition to Apple iOS Squircle Design System | 2026-10-26 | **Accepted** | Patient UI / iOS Design Aesthetic |
 
 ---
 
@@ -195,4 +196,28 @@ A patient does not visit the hospital every day. Launching directly into the reg
 
 #### Rationale (Why this choice was made)
 We chose **Option C**. It transforms AcuMed from a one-off episodic hospital intake kiosk into an indispensable lifelong healthcare companion. Routine daily engagement ensures chronic disease adherence (diabetes and hypertension control), while the prominent `+` button ensures zero-latency access to emergency triage and OPD registration when physical care is needed.
+
+---
+
+### DEC-008: Elimination of Simulated Hardware Status Bar & Transition to Apple iOS Squircle Design System
+
+* **Date:** 2026-10-26
+* **Status:** **Accepted & Implemented**
+* **Decided by:** Design & Engineering Lead (User + Assistant)
+
+#### Context & Problem
+Early mockups contained simulated hardware status bars with hardcoded device clocks (`19:29`), cellular signal bars, wifi, and battery icons inside `KioskFrame.tsx`. In real-world usage on personal smartphones and hospital kiosks:
+1. Drawing fake battery percentages and clocks inside the application body looks artificial, redundant with the host operating system's native status bar, and cheapens the product into looking like a child's toy.
+2. The UI used rigid 1px boxy borders (`border border-[#DCE5DE]`), flat button styling, and clunky badges ("RESEARCH DEMO 🔒") that lacked the premium tactile fluidity expected of modern healthcare applications.
+
+#### Options Considered
+1. **Option A (Keep Simulated Hardware Clock & Battery):** Retain status bar icons at top of frame.
+   - *Downside:* Gimmicky, distracting, conflicting time displays, poor aesthetic perception.
+2. **Option B (Native Apple iOS Continuous Squircle Design Language):**
+   - Completely remove the fake status bar (time, wifi, battery).
+   - Introduce an authentic, minimalist Apple Dynamic Island capsule at the top.
+   - Apply continuous squircle curvature (`rounded-[48px]`), layered multi-stop ambient shadows, frosted glass navigation (`backdrop-blur-xl bg-white/75`), vibrant segmented medication cards (Sun/Moon), and subtle pastel system alert banners.
+
+#### Rationale (Why this choice was made)
+We chose **Option B**. Eliminating the fake status bar and adopting Apple's human interface principles (squircles, frosted glass, vibrant micro-badges, and refined typographic contrast) elevates AcuMed to the visual standard of world-class consumer health applications like Apple Health.
 

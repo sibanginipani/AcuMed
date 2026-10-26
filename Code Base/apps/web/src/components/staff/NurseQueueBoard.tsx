@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { QueueItem } from '../../types';
 import { fetchQueueFromSupabase, supabase, isSupabaseConfigured } from '../../lib/supabase';
-import { HeartPulse, WifiOff, Siren, Clock, AlertOctagon, CheckCircle2 } from 'lucide-react';
+import { clinicalStore, ClinicalEvent } from '../../services/clinicalStore';
+import { HeartPulse, Siren, Clock, ArrowRight, ArrowUpRight, Volume2, AlertOctagon, CheckCircle2 } from 'lucide-react';
 
 interface NurseQueueBoardProps {
   onOpenVitalsModal: (patient: QueueItem) => void;
@@ -18,128 +19,47 @@ interface NurseQueueBoardProps {
  * 1. Live sorting by acuity (RED > ORANGE > YELLOW > GREEN) and wait time.
  * 2. Visual color-blind safe badges (Color + Geometry Icon + Text).
  * 3. Provenance deep-link previews (e.g. `RF_ACS_01 · F01, F02 ↗`).
- * 4. Automatic Supabase Realtime sync when kiosk encounters or vitals are updated.
- * 5. Fail-safe offline/polling banner indicator.
+ * 4. Dual Realtime Synchronization:
+ *    - Cloud: Supabase Realtime WebSocket replication when configured.
+ *    - Local: BroadcastChannel live bus across browser tabs/windows.
+ * 5. Instant emergency red flag audio-visual incoming banner.
  */
 export const NurseQueueBoard: React.FC<NurseQueueBoardProps> = ({
   onOpenVitalsModal,
   onSelectPatientForDoctor,
 }) => {
-  const initialPatients: Array<{
-    token: string;
-    tokenNumber: number;
-    name: string;
-    age: number;
-    sex: string;
-    tier: 'Red' | 'Orange' | 'Yellow' | 'Green';
-    note: string;
-    provenance: string;
-    wait: string;
-    waitMinutes: number;
-    isOverdue?: boolean;
-    actionLabel: string;
-    isUrgentRow?: boolean;
-    vitalsLogged: boolean;
-  }> = [
-    {
-      token: 'GM-042',
-      tokenNumber: 42,
-      name: 'Ramesh Patel',
-      age: 58,
-      sex: 'MALE',
-      tier: 'Red',
-      note: 'Crushing chest pain → left arm & jaw + diaphoresis',
-      provenance: 'RF_ACS_01 · F01, F02 ↗',
-      wait: '2 min',
-      waitMinutes: 2,
-      actionLabel: 'Acknowledge →',
-      isUrgentRow: true,
-      vitalsLogged: true,
-    },
-    {
-      token: 'GM-038',
-      tokenNumber: 38,
-      name: 'Sunita Das',
-      age: 44,
-      sex: 'FEMALE',
-      tier: 'Orange',
-      note: 'Breathless at rest · SpO2 93% on room air',
-      provenance: 'RF_RESP_01 · View source ↗',
-      wait: '8 min',
-      waitMinutes: 8,
-      isOverdue: false,
-      actionLabel: 'Enter vitals →',
-      vitalsLogged: true,
-    },
-    {
-      token: 'GM-035',
-      tokenNumber: 35,
-      name: 'Bijay Jena',
-      age: 62,
-      sex: 'MALE',
-      tier: 'Yellow',
-      note: 'Chronic knee swelling & pain · mobility limited',
-      provenance: 'URG_JOINT_01 ↗',
-      wait: '24 min',
-      waitMinutes: 24,
-      isOverdue: false,
-      actionLabel: 'Waiting →',
-      vitalsLogged: true,
-    },
-    {
-      token: 'GM-031',
-      tokenNumber: 31,
-      name: 'Priyanka Nayak',
-      age: 26,
-      sex: 'FEMALE',
-      tier: 'Green',
-      note: 'Mild contact dermatitis / rash on forearm',
-      provenance: 'STD_DERM_01 ↗',
-      wait: '42 min',
-      waitMinutes: 42,
-      actionLabel: 'Waiting →',
-      vitalsLogged: true,
-    },
-    {
-      token: 'GM-029',
-      tokenNumber: 29,
-      name: 'Manoj Mohapatra',
-      age: 35,
-      sex: 'MALE',
-      tier: 'Green',
-      note: 'Routine post-surgical suture removal',
-      provenance: 'STD_ROUTINE_01 ↗',
-      wait: '48 min',
-      waitMinutes: 48,
-      actionLabel: 'Waiting →',
-      vitalsLogged: true,
-    },
-  ];
+  const [queue, setQueue] = useState<QueueItem[]>(clinicalStore.getQueue());
+  const [liveAlert, setLiveAlert] = useState<{ tokenNumber: number; patientName: string; rule: string } | null>(null);
 
-  const [patientsList, setPatientsList] = useState(initialPatients);
-
-  // Supabase Realtime synchronization loop
+  // Subscribe to clinicalStore broadcast bus
   useEffect(() => {
+    const unsub = clinicalStore.subscribe((event: ClinicalEvent) => {
+      if (
+        event.type === 'QUEUE_UPDATED' || 
+        event.type === 'PATIENT_INTAKE_SUBMITTED' || 
+        event.type === 'VITALS_LOGGED'
+      ) {
+        setQueue(clinicalStore.getQueue());
+      }
+
+      if (event.type === 'RED_FLAG_ALERT') {
+        setLiveAlert({
+          tokenNumber: event.payload.tokenNumber,
+          patientName: event.payload.patientName || 'Emergency Patient',
+          rule: event.payload.rule || 'Severe Red-Flag Condition',
+        });
+        if ('speechSynthesis' in window) {
+          const u = new SpeechSynthesisUtterance(`Emergency Red Flag alert for Token number ${event.payload.tokenNumber}`);
+          window.speechSynthesis.speak(u);
+        }
+      }
+    });
+
+    // Cloud Supabase Realtime synchronization (if configured)
     if (isSupabaseConfigured) {
       fetchQueueFromSupabase().then((items) => {
         if (items && items.length > 0) {
-          const mapped = items.map((it) => ({
-            token: `GM-${it.tokenNumber.toString().padStart(3, '0')}`,
-            tokenNumber: it.tokenNumber,
-            name: it.name,
-            age: it.age,
-            sex: it.sex,
-            tier: (it.tier.charAt(0) + it.tier.slice(1).toLowerCase()) as 'Red' | 'Orange' | 'Yellow' | 'Green',
-            note: it.chiefComplaint,
-            provenance: `${it.ruleId || 'MTS'} ↗`,
-            wait: `${it.waitMinutes} min`,
-            waitMinutes: it.waitMinutes,
-            isOverdue: it.isOverdue,
-            actionLabel: it.vitalsLogged ? 'Doctor Cockpit →' : 'Enter vitals →',
-            isUrgentRow: it.tier === 'RED',
-            vitalsLogged: it.vitalsLogged,
-          }));
-          setPatientsList(mapped);
+          setQueue(items);
         }
       });
 
@@ -147,88 +67,66 @@ export const NurseQueueBoard: React.FC<NurseQueueBoardProps> = ({
         .channel('public:encounters')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'encounters' }, () => {
           fetchQueueFromSupabase().then((items) => {
-            if (items && items.length > 0) {
-              const mapped = items.map((it) => ({
-                token: `GM-${it.tokenNumber.toString().padStart(3, '0')}`,
-                tokenNumber: it.tokenNumber,
-                name: it.name,
-                age: it.age,
-                sex: it.sex,
-                tier: (it.tier.charAt(0) + it.tier.slice(1).toLowerCase()) as 'Red' | 'Orange' | 'Yellow' | 'Green',
-                note: it.chiefComplaint,
-                provenance: `${it.ruleId || 'MTS'} ↗`,
-                wait: `${it.waitMinutes} min`,
-                waitMinutes: it.waitMinutes,
-                isOverdue: it.isOverdue,
-                actionLabel: it.vitalsLogged ? 'Doctor Cockpit →' : 'Enter vitals →',
-                isUrgentRow: it.tier === 'RED',
-                vitalsLogged: it.vitalsLogged,
-              }));
-              setPatientsList(mapped);
-            }
+            if (items && items.length > 0) setQueue(items);
           });
         })
         .subscribe();
 
       return () => {
+        unsub();
         supabase.removeChannel(channel);
       };
     }
+
+    return () => {
+      unsub();
+    };
   }, []);
 
-  // Color-blind safe badges (Shape Icon + Border + High Contrast Text)
+  // Color-blind safe badges (Color + Distinct Shape Icon + High-Contrast Text)
   const tierBadge = (tier: string) => {
-    switch (tier.toLowerCase()) {
-      case 'red':
+    const t = tier.toUpperCase();
+    switch (t) {
+      case 'RED':
         return (
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D92D20] text-white text-[11px] font-bold shadow-xs">
-            <AlertOctagon size={12} className="animate-pulse" />
-            <span>Red (Immediate)</span>
+            <AlertOctagon size={11} className="animate-pulse" />
+            <span>Red • Immediate</span>
           </span>
         );
-      case 'orange':
+      case 'ORANGE':
         return (
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EA580C] text-white text-[11px] font-bold shadow-xs">
-            <Siren size={12} />
-            <span>Orange (Very Urgent)</span>
+            <Siren size={11} />
+            <span>Orange • Very Urgent</span>
           </span>
         );
-      case 'yellow':
+      case 'YELLOW':
         return (
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF3E8] border border-[#FDBA74] text-[#80500C] text-[11px] font-bold">
-            <Clock size={12} />
-            <span>Yellow (Urgent)</span>
+            <Clock size={11} />
+            <span>Yellow • Urgent</span>
           </span>
         );
-      case 'green':
+      case 'GREEN':
       default:
         return (
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E7F0E9] border border-[#DCE5DE] text-[#28665C] text-[11px] font-bold">
-            <CheckCircle2 size={12} />
-            <span>Green (Routine)</span>
+            <CheckCircle2 size={11} />
+            <span>Green • Standard</span>
           </span>
         );
     }
   };
 
-  const handleRowClick = (tokenNum: number) => {
-    const patientObj = patientsList.find((p) => p.tokenNumber === tokenNum) || patientsList[0];
-    onOpenVitalsModal({
-      tokenNumber: patientObj.tokenNumber,
-      patientId: `MED-${patientObj.tokenNumber}`,
-      name: patientObj.name,
-      age: patientObj.age,
-      sex: patientObj.sex,
-      chiefComplaint: patientObj.note,
-      tier: patientObj.tier.toUpperCase() as any,
-      waitMinutes: patientObj.waitMinutes,
-      arrivedTime: '17:16',
-      vitalsLogged: patientObj.vitalsLogged,
-      ruleId: 'RF_ACS_01',
-      ruleDescription: 'Acute coronary signs',
-      score: 100000,
-      isOverdue: false,
-    });
+  const handleRowClick = (patient: QueueItem) => {
+    onOpenVitalsModal(patient);
+  };
+
+  const handleCallPatient = (e: React.MouseEvent, tokenNumber: number) => {
+    e.stopPropagation();
+    clinicalStore.callPatient(tokenNumber, 'Room 3');
+    alert(`Calling Token #${tokenNumber} to Room 3. Broadcast sent to patient app.`);
   };
 
   return (
@@ -246,8 +144,8 @@ export const NurseQueueBoard: React.FC<NurseQueueBoardProps> = ({
                 Supabase Realtime Live
               </span>
             ) : (
-              <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20">
-                Demo Snapshot
+              <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-teal-500/10 text-teal-300 border border-teal-500/20">
+                BroadcastBus Active
               </span>
             )}
           </div>
@@ -258,13 +156,40 @@ export const NurseQueueBoard: React.FC<NurseQueueBoardProps> = ({
 
         <button
           type="button"
-          onClick={() => handleRowClick(42)}
-          className="h-11 px-5 rounded-xl bg-teal-600 hover:bg-teal-500 active:scale-[0.99] text-white font-bold text-sm shadow-sm flex items-center gap-2 transition-all self-start sm:self-auto"
+          onClick={() => {
+            const target = queue.find((q) => q.tokenNumber === 42) || queue[0];
+            if (target) handleRowClick(target);
+          }}
+          className="h-11 px-5 rounded-xl bg-[#28665C] hover:bg-[#20524a] active:scale-[0.99] text-white font-bold text-sm shadow-sm flex items-center gap-2 transition-all self-start sm:self-auto"
         >
           <HeartPulse size={16} />
           <span>Enter vitals</span>
         </button>
       </div>
+
+      {/* Emergency Live Alert Banner */}
+      {liveAlert && (
+        <div className="p-4 rounded-2xl bg-[#D92D20] text-white flex items-center justify-between shadow-lg animate-pulse">
+          <div className="flex items-center gap-3">
+            <Siren size={22} className="animate-spin" />
+            <div>
+              <p className="font-bold text-sm">
+                EMERGENCY RED FLAG INCOMING: Token #{liveAlert.tokenNumber} ({liveAlert.patientName})
+              </p>
+              <p className="text-xs text-red-100">
+                {liveAlert.rule} • Immediate nurse assessment required at Resuscitation Bay
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setLiveAlert(null)}
+            className="px-3.5 py-1.5 rounded-xl bg-white text-[#D92D20] text-xs font-bold hover:bg-slate-100 transition-colors shadow-xs"
+          >
+            Acknowledge
+          </button>
+        </div>
+      )}
 
       {/* Connection Status Banner */}
       <div className="p-3.5 rounded-2xl bg-neutral-900 border border-neutral-800 flex items-center justify-between text-xs text-neutral-300 font-medium">
@@ -276,12 +201,12 @@ export const NurseQueueBoard: React.FC<NurseQueueBoardProps> = ({
             </>
           ) : (
             <>
-              <WifiOff size={16} className="text-amber-400" />
-              <span>Offline / Local Fallback • Automatic Polling Active</span>
+              <span className="h-2 w-2 rounded-full bg-teal-400" />
+              <span>Real-time clinical sync active • BroadcastChannel live bus</span>
             </>
           )}
         </div>
-        <span className="font-mono text-neutral-400">WebSocket SLA: &lt; 50ms</span>
+        <span className="font-mono text-neutral-400">Connected to Patient Kiosk</span>
       </div>
 
       {/* Queue Table */}
@@ -299,44 +224,66 @@ export const NurseQueueBoard: React.FC<NurseQueueBoardProps> = ({
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-800/60 text-xs">
-              {patientsList.map((p) => (
-                <tr
-                  key={p.token}
-                  onClick={() => handleRowClick(p.tokenNumber)}
-                  className={`cursor-pointer transition-colors ${
-                    p.isUrgentRow
-                      ? 'bg-red-950/20 hover:bg-red-950/30 border-l-4 border-l-red-500'
-                      : 'hover:bg-neutral-800/40'
-                  }`}
-                >
-                  <td className="py-4 px-5 font-mono font-black text-white text-sm">
-                    {p.token}
-                  </td>
-                  <td className="py-4 px-5">
-                    <p className="font-bold text-white text-[13px]">{p.name}</p>
-                    <p className="text-[11px] text-neutral-400">{p.age} years • {p.sex}</p>
-                  </td>
-                  <td className="py-4 px-4 whitespace-nowrap">
-                    {tierBadge(p.tier)}
-                  </td>
-                  <td className="py-4 px-5">
-                    <p className="font-medium text-neutral-200">{p.note}</p>
-                    <p className="text-[11px] text-teal-400 font-semibold hover:underline mt-0.5">
-                      {p.provenance}
-                    </p>
-                  </td>
-                  <td className="py-4 px-4 font-mono whitespace-nowrap">
-                    <span className={p.isOverdue ? 'font-bold text-red-400' : 'font-medium text-neutral-300'}>
-                      {p.wait}
-                    </span>
-                  </td>
-                  <td className="py-4 px-5 text-right whitespace-nowrap">
-                    <span className="font-bold text-teal-400 hover:text-teal-300 hover:underline">
-                      {p.actionLabel}
-                    </span>
-                  </td>
-                </tr>
-              ))}
+              {queue.map((p) => {
+                const isRed = p.tier.toUpperCase() === 'RED';
+                return (
+                  <tr
+                    key={p.tokenNumber}
+                    onClick={() => handleRowClick(p)}
+                    className={`cursor-pointer transition-colors ${
+                      isRed
+                        ? 'bg-red-950/20 hover:bg-red-950/30 border-l-4 border-l-[#D92D20]'
+                        : 'hover:bg-neutral-800/40'
+                    }`}
+                  >
+                    <td className="py-4 px-5 font-mono font-black text-white text-sm">
+                      #{p.tokenNumber}
+                    </td>
+                    <td className="py-4 px-5">
+                      <p className="font-bold text-white text-[13px]">{p.name}</p>
+                      <p className="text-[11px] text-neutral-400">{p.age} years • {p.sex}</p>
+                    </td>
+                    <td className="py-4 px-4 whitespace-nowrap">
+                      {tierBadge(p.tier)}
+                    </td>
+                    <td className="py-4 px-5">
+                      <p className="font-medium text-neutral-200 line-clamp-1">{p.chiefComplaint}</p>
+                      <p className="text-[11px] text-teal-400 font-semibold hover:underline mt-0.5 flex items-center gap-1">
+                        <span>{p.ruleId || 'MTS Rule'}</span>
+                        <ArrowUpRight size={12} />
+                      </p>
+                    </td>
+                    <td className="py-4 px-4 font-mono whitespace-nowrap">
+                      <span className={p.isOverdue ? 'font-bold text-red-400' : 'font-medium text-neutral-300'}>
+                        {p.waitMinutes} min
+                      </span>
+                    </td>
+                    <td className="py-4 px-5 text-right whitespace-nowrap">
+                      <div className="flex items-center justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={(e) => handleCallPatient(e, p.tokenNumber)}
+                          className="p-1.5 rounded-lg bg-neutral-800 hover:bg-teal-500/20 text-neutral-300 hover:text-teal-300 transition-colors"
+                          title="Call Patient via Audio Chime"
+                        >
+                          <Volume2 size={14} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onSelectPatientForDoctor(p.tokenNumber);
+                          }}
+                          className="font-bold text-teal-400 hover:text-teal-300 hover:underline flex items-center gap-1"
+                        >
+                          <span>Doctor Cockpit</span>
+                          <ArrowRight size={13} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

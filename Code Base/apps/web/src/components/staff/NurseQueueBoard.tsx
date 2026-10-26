@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { QueueItem, TriageTier } from '../../types';
 import { MOCK_QUEUE_ITEMS } from '../../data/mockData';
 import { TriageBadge } from '../common/TriageBadge';
+import { fetchQueueFromSupabase, supabase, isSupabaseConfigured } from '../../lib/supabase';
 import { 
   ClipboardList, 
   Activity, 
@@ -11,7 +12,8 @@ import {
   HeartHandshake, 
   PhoneForwarded, 
   Filter,
-  ArrowUpDown
+  ArrowUpDown,
+  Database
 } from 'lucide-react';
 
 interface NurseQueueBoardProps {
@@ -31,6 +33,7 @@ interface NurseQueueBoardProps {
  * 2. Stage-2 vital sign verification status indicators.
  * 3. Color-blind safe badges with distinct geometries.
  * 4. High-contrast flash alerts for overdue red/orange cases.
+ * 5. Supabase Realtime synchronization with live kiosk submissions.
  */
 export const NurseQueueBoard: React.FC<NurseQueueBoardProps> = ({
   onOpenVitalsModal,
@@ -38,6 +41,34 @@ export const NurseQueueBoard: React.FC<NurseQueueBoardProps> = ({
 }) => {
   const [filterTier, setFilterTier] = useState<string>('ALL');
   const [queueItems, setQueueItems] = useState<QueueItem[]>(MOCK_QUEUE_ITEMS);
+
+  // Supabase Realtime Sync Loop
+  useEffect(() => {
+    if (isSupabaseConfigured) {
+      fetchQueueFromSupabase().then((items) => {
+        if (items && items.length > 0) {
+          setQueueItems(items);
+        }
+      });
+
+      const channel = supabase
+        .channel('public:encounters')
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'encounters' },
+          () => {
+            fetchQueueFromSupabase().then((items) => {
+              if (items && items.length > 0) setQueueItems(items);
+            });
+          }
+        )
+        .subscribe();
+
+      return () => {
+        supabase.removeChannel(channel);
+      };
+    }
+  }, []);
 
   const filteredQueue = queueItems.filter((item) => {
     if (filterTier === 'ALL') return true;
@@ -56,6 +87,16 @@ export const NurseQueueBoard: React.FC<NurseQueueBoardProps> = ({
             <h1 className="text-2xl font-heading font-extrabold text-white">
               Nurse Triage & Resuscitation Board
             </h1>
+            {isSupabaseConfigured ? (
+              <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center gap-1.5 ml-2">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-ping" />
+                Supabase Live
+              </span>
+            ) : (
+              <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20 ml-2">
+                Demo Mock Queue
+              </span>
+            )}
           </div>
           <p className="text-xs text-neutral-400 mt-0.5">
             Stage-2 Physiological Triage & Queue Escalation • District Hospital Kendrapara

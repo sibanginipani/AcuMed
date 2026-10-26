@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Language } from '../../types';
-import { ArrowLeft, RotateCw, Check, AlertCircle } from 'lucide-react';
+import { TRANSLATIONS } from '../../data/translations';
+import { ArrowRight, Check } from 'lucide-react';
+import { SpokenPromptBanner } from './SpokenPromptBanner';
 
 interface BodyRegionMapProps {
   language: Language;
@@ -8,178 +10,187 @@ interface BodyRegionMapProps {
   onBack: () => void;
 }
 
-interface AnatomicalRegion {
+interface RegionItem {
   id: string;
-  nameOdia: string;
-  nameEnglish: string;
-  view: 'FRONT' | 'BACK';
-  category: 'HEAD_NECK' | 'CHEST' | 'ABDOMEN' | 'EXTREMITY' | 'BACK';
-  isRedFlagAcuity?: boolean;
+  code: string;
+  nameEn: string;
+  nameOr: string;
+  nameHi: string;
 }
 
+const FRONT_REGIONS: RegionItem[] = [
+  { id: 'HEAD', code: 'BM_01', nameEn: 'Head', nameOr: 'ମୁଣ୍ଡ', nameHi: 'सिर' },
+  { id: 'FACE', code: 'BM_02', nameEn: 'Face', nameOr: 'ମୁହଁ', nameHi: 'चेहरा' },
+  { id: 'NECK', code: 'BM_03', nameEn: 'Neck', nameOr: 'ବେକ', nameHi: 'गर्दन' },
+  { id: 'CHEST', code: 'BM_04', nameEn: 'Chest', nameOr: 'ଛାତି', nameHi: 'सीना' },
+  { id: 'BELLY', code: 'BM_05', nameEn: 'Belly', nameOr: 'ପେଟ', nameHi: 'पेट' },
+  { id: 'PELVIS', code: 'BM_06', nameEn: 'Pelvis', nameOr: 'କଟି / ନାଭି', nameHi: 'कमर' },
+  { id: 'SHOULDER', code: 'BM_07', nameEn: 'Shoulder', nameOr: 'କାନ୍ଧ', nameHi: 'कंधा' },
+  { id: 'UPPER_ARM', code: 'BM_08', nameEn: 'Upper arm', nameOr: 'ଉପର ବାହୁ', nameHi: 'ऊपरी बांह' },
+  { id: 'FOREARM', code: 'BM_09', nameEn: 'Forearm', nameOr: 'ବାହୁ', nameHi: 'अग्रबाहु' },
+  { id: 'HAND', code: 'BM_10', nameEn: 'Hand', nameOr: 'ହାତ', nameHi: 'हाथ' },
+  { id: 'THIGH', code: 'BM_11', nameEn: 'Thigh', nameOr: 'ଜଙ୍ଘ', nameHi: 'जांघ' },
+  { id: 'LOWER_LEG', code: 'BM_12', nameEn: 'Lower leg', nameOr: 'ଗୋଡ଼', nameHi: 'निचला पैर' },
+];
+
+const BACK_REGIONS: RegionItem[] = [
+  { id: 'BACK_HEAD', code: 'BM_13', nameEn: 'Head', nameOr: 'ମୁଣ୍ଡ ପଛ', nameHi: 'सिर का पिछला भाग' },
+  { id: 'BACK_NECK', code: 'BM_14', nameEn: 'Neck', nameOr: 'ବେକ ପଛ', nameHi: 'गर्दन का पिछला भाग' },
+  { id: 'UPPER_BACK', code: 'BM_15', nameEn: 'Upper back', nameOr: 'ଉପର ପିଠି', nameHi: 'ऊपरी पीठ' },
+  { id: 'LOWER_BACK', code: 'BM_16', nameEn: 'Lower back', nameOr: 'ତଳ ପିଠି / କମର', nameHi: 'निचली पीठ' },
+  { id: 'BACK_SHOULDER', code: 'BM_17', nameEn: 'Shoulder', nameOr: 'କାନ୍ଧ ପଛ', nameHi: 'कंधा' },
+  { id: 'BACK_UPPER_ARM', code: 'BM_18', nameEn: 'Upper arm', nameOr: 'ବାହୁ ପଛ', nameHi: 'बांह' },
+  { id: 'ELBOW', code: 'BM_19', nameEn: 'Elbow', nameOr: 'କହୁଣୀ', nameHi: 'कोहनी' },
+  { id: 'BACK_FOREARM', code: 'BM_20', nameEn: 'Forearm', nameOr: 'ଅଗ୍ରବାହୁ ପଛ', nameHi: 'अग्रबाहु' },
+  { id: 'BACK_HAND', code: 'BM_21', nameEn: 'Hand', nameOr: 'ହାତ ପଛ', nameHi: 'हाथ' },
+  { id: 'BUTTOCK', code: 'BM_22', nameEn: 'Buttock', nameOr: 'ନିତମ୍ବ', nameHi: 'कूल्हा' },
+  { id: 'BACK_THIGH', code: 'BM_23', nameEn: 'Thigh', nameOr: 'ଜଙ୍ଘ ପଛ', nameHi: 'जांघ' },
+  { id: 'BACK_LOWER_LEG', code: 'BM_24', nameEn: 'Lower leg', nameOr: 'ଗୋଇଠି / ପିଣ୍ଡୁଳା', nameHi: 'पिंडली' },
+];
+
 /**
- * 24-Region Anatomical Pain Locator (Screen 7)
- * 
- * Diagnostic & Clinical Intent:
- * Non-literate patients frequently cannot articulate complex medical terms like "substernal"
- * or "epigastric". A touchable anatomogram bridges the language gap.
- * 
- * Clinical Safety Rule:
- * If a patient taps "Left Chest" + "Left Arm/Jaw", AcuMed immediately flags acute radiation
- * of ischemic cardiac pain (Angina / Myocardial Infarction) rather than localized chest wall pain.
+ * Screen 7: Body Region Selection
+ * Exact 1:1 implementation of Figma 'Body region selection.svg'
  */
 export const BodyRegionMap: React.FC<BodyRegionMapProps> = ({
   language,
   onSelectRegions,
-  onBack,
 }) => {
-  const [activeView, setActiveView] = useState<'FRONT' | 'BACK'>('FRONT');
-  // Default selected: Left Chest and Left Arm for Token #42 (Ramesh Patel)
-  const [selectedRegions, setSelectedRegions] = useState<string[]>(['CHEST_LEFT', 'ARM_LEFT']);
+  const [viewSide, setViewSide] = useState<'FRONT' | 'BACK'>('FRONT');
+  const [selectedRegionId, setSelectedRegionId] = useState<string>('CHEST');
 
-  const regions: AnatomicalRegion[] = [
-    // Front View Regions
-    { id: 'HEAD_FOREHEAD', nameOdia: 'ମୁଣ୍ଡ / କପାଳ', nameEnglish: 'Head / Forehead', view: 'FRONT', category: 'HEAD_NECK' },
-    { id: 'FACE_JAW', nameOdia: 'ମୁହଁ ଓ ବାମ ମାଢ଼ି', nameEnglish: 'Face / Left Jaw', view: 'FRONT', category: 'HEAD_NECK', isRedFlagAcuity: true },
-    { id: 'NECK_THROAT', nameOdia: 'ବେକ ଓ ତଣ୍ଟି', nameEnglish: 'Neck / Throat', view: 'FRONT', category: 'HEAD_NECK' },
-    { id: 'CHEST_LEFT', nameOdia: 'ବାମ ଛାତି (ହୃତପିଣ୍ଡ)', nameEnglish: 'Left Chest (Precordium)', view: 'FRONT', category: 'CHEST', isRedFlagAcuity: true },
-    { id: 'CHEST_RIGHT', nameOdia: 'ଡାହାଣ ଛାତି', nameEnglish: 'Right Chest', view: 'FRONT', category: 'CHEST' },
-    { id: 'ABDOMEN_UPPER', nameOdia: 'ଉପର ପେଟ (କଲିଜା/ଗ୍ୟାସ୍)', nameEnglish: 'Upper Abdomen (Epigastric)', view: 'FRONT', category: 'ABDOMEN' },
-    { id: 'ABDOMEN_LOWER', nameOdia: 'ତଳ ପେଟ / ନାଭି', nameEnglish: 'Lower Abdomen / Umbilical', view: 'FRONT', category: 'ABDOMEN' },
-    { id: 'PELVIS_GROIN', nameOdia: 'ଜଙ୍ଘ ଓ କଟି', nameEnglish: 'Pelvis / Groin', view: 'FRONT', category: 'ABDOMEN' },
-    { id: 'SHOULDER_LEFT', nameOdia: 'ବାମ କାନ୍ଧ', nameEnglish: 'Left Shoulder', view: 'FRONT', category: 'EXTREMITY', isRedFlagAcuity: true },
-    { id: 'ARM_LEFT', nameOdia: 'ବାମ ହାତ ଓ କଚଟି', nameEnglish: 'Left Arm & Forearm', view: 'FRONT', category: 'EXTREMITY', isRedFlagAcuity: true },
-    { id: 'SHOULDER_RIGHT', nameOdia: 'ଡାହାଣ କାନ୍ଧ', nameEnglish: 'Right Shoulder', view: 'FRONT', category: 'EXTREMITY' },
-    { id: 'ARM_RIGHT', nameOdia: 'ଡାହାଣ ହାତ', nameEnglish: 'Right Arm', view: 'FRONT', category: 'EXTREMITY' },
-    { id: 'KNEE_LEFT', nameOdia: 'ବାମ ଆଣ୍ଠୁ', nameEnglish: 'Left Knee', view: 'FRONT', category: 'EXTREMITY' },
-    { id: 'KNEE_RIGHT', nameOdia: 'ଡାହାଣ ଆଣ୍ଠୁ', nameEnglish: 'Right Knee', view: 'FRONT', category: 'EXTREMITY' },
-    { id: 'FOOT_LEFT', nameOdia: 'ବାମ ପାଦ ଓ ଗୋଇଠି', nameEnglish: 'Left Foot & Ankle', view: 'FRONT', category: 'EXTREMITY' },
-    { id: 'FOOT_RIGHT', nameOdia: 'ଡାହାଣ ପାଦ', nameEnglish: 'Right Foot & Ankle', view: 'FRONT', category: 'EXTREMITY' },
+  const activeRegions = viewSide === 'FRONT' ? FRONT_REGIONS : BACK_REGIONS;
+  const currentSelection = [...FRONT_REGIONS, ...BACK_REGIONS].find((r) => r.id === selectedRegionId) || FRONT_REGIONS[3];
 
-    // Back View Regions
-    { id: 'BACK_UPPER', nameOdia: 'ଉପର ପିଠି / କାନ୍ଧପଟି', nameEnglish: 'Upper Back / Scapula', view: 'BACK', category: 'BACK' },
-    { id: 'BACK_LOWER', nameOdia: 'ତଳ ପିଠି / ଅଣ୍ଟା', nameEnglish: 'Lower Back / Lumbar', view: 'BACK', category: 'BACK' },
-    { id: 'SPINE_CERVICAL', nameOdia: 'ବେକ ପଛପଟ ହାଡ଼', nameEnglish: 'Cervical Spine', view: 'BACK', category: 'BACK' },
-    { id: 'GLUTEAL', nameOdia: 'ନିତମ୍ବ', nameEnglish: 'Gluteal / Hip', view: 'BACK', category: 'BACK' },
-    { id: 'CALF_LEFT', nameOdia: 'ବାମ ଗୋଡ଼ ପିଣ୍ଡୁଳା', nameEnglish: 'Left Calf', view: 'BACK', category: 'EXTREMITY' },
-    { id: 'CALF_RIGHT', nameOdia: 'ଡାହାଣ ଗୋଡ଼ ପିଣ୍ଡୁଳା', nameEnglish: 'Right Calf', view: 'BACK', category: 'EXTREMITY' },
-  ];
-
-  const toggleRegion = (id: string) => {
-    setSelectedRegions((prev) =>
-      prev.includes(id) ? prev.filter((r) => r !== id) : [...prev, id]
-    );
+  const handleContinue = () => {
+    onSelectRegions([selectedRegionId]);
   };
 
-  const currentRegions = regions.filter((r) => r.view === activeView);
-
-  // Check if chest + arm are selected together for cardiac alert
-  const hasCardiacPattern =
-    selectedRegions.includes('CHEST_LEFT') &&
-    (selectedRegions.includes('ARM_LEFT') || selectedRegions.includes('FACE_JAW') || selectedRegions.includes('SHOULDER_LEFT'));
-
   return (
-    <div className="flex flex-col h-full max-w-md mx-auto p-6 justify-between select-none overflow-y-auto">
-      {/* Header */}
+    <div className="flex flex-col justify-between flex-1 py-1">
+      
       <div>
-        <div className="flex items-center justify-between mb-3">
-          <button
-            type="button"
-            onClick={onBack}
-            className="p-2 rounded-xl bg-neutral-900 border border-neutral-800 text-neutral-400 hover:text-white transition-colors"
-          >
-            <ArrowLeft size={18} />
-          </button>
-          <span className="text-xs font-mono text-neutral-500">Step 7 of 10</span>
+        {/* Eyebrow & Title */}
+        <div className="mb-2">
+          <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#657671] block mb-1">
+            {language === 'or' ? 'ଆପଣଙ୍କ ରୋଗ ବିବରଣୀ • ସ୍ଥାନ' : language === 'hi' ? 'आपकी समस्या • स्थान' : 'YOUR STORY • LOCATION'}
+          </span>
+          <h1 className="text-2xl sm:text-3xl font-heading font-black text-[#203B38] tracking-tight">
+            {language === 'or' ? 'ଶରୀରର କେଉଁଠି ଯନ୍ତ୍ରଣା ହେଉଛି?' : language === 'hi' ? 'दर्द कहाँ हो रहा है?' : 'Where does it hurt?'}
+          </h1>
+          <p className="text-xs text-[#657671] font-medium mt-1">
+            {language === 'or' ? 'ଶରୀରର ଅଙ୍ଗ ସ୍ପର୍ଶ କରନ୍ତୁ କିମ୍ବା ତଳେ ବାଛନ୍ତୁ।' : language === 'hi' ? 'एक क्षेत्र को स्पर्श करें या नीचे चुनें।' : 'Tap a region or choose below.'}
+          </p>
         </div>
 
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-xl font-heading font-bold text-white tracking-tight">
-              କେଉଁଠାରେ ଯନ୍ତ୍ରଣା ହେଉଛି?
-            </h2>
-            <p className="text-xs text-neutral-400 mt-0.5">
-              Touch body regions where you feel pain or discomfort
-            </p>
+        {/* Spoken Prompt Banner */}
+        <SpokenPromptBanner
+          promptText={language === 'or' ? 'ଏହା ଶୁଣନ୍ତୁ' : language === 'hi' ? 'इसे सुनें' : 'Listen to this'}
+          speechText={language === 'or' ? 'ଶରୀରର କେଉଁ ଅଙ୍ଗରେ କଷ୍ଟ ହେଉଛି ବାଛନ୍ତୁ।' : 'Select the area of pain on the body.'}
+          language={language}
+        />
+
+        {/* Front / Back Toggle Tabs (Exact Figma Switcher) */}
+        <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-200/60 border border-[#DCE5DE] my-3">
+          <button
+            type="button"
+            onClick={() => setViewSide('FRONT')}
+            className={`py-2 px-3 rounded-xl text-xs font-bold transition-all ${
+              viewSide === 'FRONT'
+                ? 'bg-[#28665C] text-white shadow-xs font-black'
+                : 'text-[#203B38] hover:bg-white/60'
+            }`}
+          >
+            {language === 'or' ? 'ଆଗ ପଟ (Front)' : language === 'hi' ? 'आगे (Front)' : 'Front'}
+          </button>
+          <button
+            type="button"
+            onClick={() => setViewSide('BACK')}
+            className={`py-2 px-3 rounded-xl text-xs font-bold transition-all ${
+              viewSide === 'BACK'
+                ? 'bg-[#28665C] text-white shadow-xs font-black'
+                : 'text-[#203B38] hover:bg-white/60'
+            }`}
+          >
+            {language === 'or' ? 'ପଛ ପଟ (Back)' : language === 'hi' ? 'पीछे (Back)' : 'Back'}
+          </button>
+        </div>
+
+        {/* Body Visual Guide & Active Info Card (Exact Figma Side-by-Side Diagram) */}
+        <div className="p-4 rounded-2xl bg-white border border-[#DCE5DE] shadow-xs my-3 flex items-center justify-between gap-4">
+          {/* Human Outline SVG (Clean stroke figure matching Figma) */}
+          <div className="relative h-32 w-20 shrink-0 flex items-center justify-center">
+            <svg viewBox="0 0 100 200" className="h-full w-full stroke-[#28665C] fill-none stroke-[3] stroke-linecap-round stroke-linejoin-round">
+              {/* Head */}
+              <circle cx="50" cy="22" r="16" />
+              {/* Neck & Torso */}
+              <path d="M50 38 L50 48 M30 52 L70 52 L64 120 L36 120 Z" />
+              {/* Arms */}
+              <path d="M30 52 L14 110 M70 52 L86 110" />
+              {/* Legs */}
+              <path d="M42 120 L34 190 M58 120 L66 190" />
+            </svg>
+            {/* Active Pain Hotspot (Solid green circle on chest) */}
+            <div className="absolute top-10 left-1/2 -translate-x-1/2 h-5 w-5 rounded-full bg-[#28665C] border-2 border-white shadow-md animate-ping opacity-75" />
+            <div className="absolute top-10 left-1/2 -translate-x-1/2 h-5 w-5 rounded-full bg-[#203B38] border-2 border-white shadow-sm flex items-center justify-center text-[8px] text-white font-bold">
+              ●
+            </div>
           </div>
 
-          {/* Front / Back Flip Button */}
-          <button
-            type="button"
-            onClick={() => setActiveView(activeView === 'FRONT' ? 'BACK' : 'FRONT')}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-500/10 hover:bg-teal-500/20 text-teal-300 border border-teal-500/30 text-xs font-semibold transition-colors"
-          >
-            <RotateCw size={14} />
-            <span>{activeView === 'FRONT' ? 'ପଛପଟ (Back)' : 'ଆଗପଟ (Front)'}</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Cardiac Radiation Alert if detected */}
-      {hasCardiacPattern && (
-        <div className="my-2 p-2.5 rounded-xl bg-red-500/15 border border-red-500/30 text-red-300 text-xs flex items-center gap-2">
-          <AlertCircle size={16} className="text-red-400 shrink-0" />
-          <span>
-            <strong>Radiation Pattern Detected:</strong> Left chest pain radiating to arm/jaw is flagged for Acute Coronary Syndrome.
-          </span>
-        </div>
-      )}
-
-      {/* Interactive Anatomical Grid / Body Map Silhouette */}
-      <div className="my-2 p-3 rounded-2xl bg-neutral-900/80 border border-neutral-800">
-        <div className="flex items-center justify-between text-xs text-neutral-400 mb-2 px-1">
-          <span className="font-semibold text-neutral-200">
-            {activeView === 'FRONT' ? 'ଆଗ ପଟ (Anterior View)' : 'ପଛ ପଟ (Posterior View)'}
-          </span>
-          <span className="font-mono text-teal-400 text-[11px]">
-            {selectedRegions.length} Regions Selected
-          </span>
+          {/* Region Details Box */}
+          <div className="flex-1 space-y-1">
+            <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#E7F0E9] text-[#203B38] text-[10px] font-bold uppercase border border-[#DCE5DE]">
+              {language === 'or' ? 'ଚୟନ କରାଗଲା' : language === 'hi' ? 'चयनित' : 'Selected'}
+            </span>
+            <h3 className="text-lg font-heading font-black text-[#203B38]">
+              {language === 'or' ? currentSelection.nameOr : language === 'hi' ? currentSelection.nameHi : currentSelection.nameEn}
+            </h3>
+            <span className="text-xs font-mono font-bold text-[#657671] block">
+              {currentSelection.code} • {language === 'or' ? 'ଆପଣଙ୍କ ଚୟନ' : 'Your selection'}
+            </span>
+            <p className="text-[10px] text-[#657671] leading-tight pt-1">
+              {language === 'or' ? 'ସାଧାରଣ ଶରୀର ଗାଇଡ୍, କୌଣସି ନିର୍ଦ୍ଦିଷ୍ଟ ରୋଗ ନିର୍ଣ୍ଣୟ ନୁହେଁ।' : 'Simple body guide, not a diagnosis.'}
+            </p>
+          </div>
         </div>
 
-        {/* Region Chips */}
-        <div className="grid grid-cols-2 gap-2 max-h-64 overflow-y-auto pr-1">
-          {currentRegions.map((region) => {
-            const isSelected = selectedRegions.includes(region.id);
+        {/* Region Quick Selection Chips (Exact Figma 4-column chip matrix) */}
+        <div className="grid grid-cols-4 gap-1.5 my-2">
+          {activeRegions.map((r) => {
+            const isSelected = selectedRegionId === r.id;
+            const label = language === 'or' ? r.nameOr : language === 'hi' ? r.nameHi : r.nameEn;
             return (
               <button
-                key={region.id}
+                key={r.id}
                 type="button"
-                onClick={() => toggleRegion(region.id)}
-                className={`p-3 rounded-xl border text-left transition-all active:scale-95 flex items-start justify-between gap-1.5 ${
+                onClick={() => setSelectedRegionId(r.id)}
+                className={`p-2 rounded-xl text-center border transition-all ${
                   isSelected
-                    ? region.isRedFlagAcuity
-                      ? 'bg-red-500/20 border-red-500/60 text-red-300 shadow-[0_0_12px_rgba(239,68,68,0.25)]'
-                      : 'bg-teal-500/20 border-teal-400 text-teal-300 shadow-[0_0_12px_rgba(20,184,166,0.2)]'
-                    : 'bg-neutral-950/60 border-neutral-800 text-neutral-400 hover:text-white hover:border-neutral-700'
+                    ? 'bg-[#E8F1EC] border-2 border-[#203B38] text-[#203B38] font-black shadow-xs'
+                    : 'bg-white border-[#DCE5DE] text-[#203B38] hover:bg-slate-50 text-xs font-medium'
                 }`}
               >
-                <div>
-                  <p className="text-xs font-heading font-bold leading-tight">
-                    {region.nameOdia}
-                  </p>
-                  <p className="text-[10px] opacity-80 mt-0.5">
-                    {region.nameEnglish}
-                  </p>
-                </div>
-                {isSelected && (
-                  <Check size={14} className={region.isRedFlagAcuity ? 'text-red-400' : 'text-teal-400'} />
-                )}
+                <div className="text-[10px] font-mono text-[#657671] leading-none mb-0.5">{r.code}</div>
+                <div className="text-xs font-bold leading-tight truncate">{label}</div>
               </button>
             );
           })}
         </div>
+
       </div>
 
-      {/* Action Footer */}
-      <div className="pt-2 pb-2">
+      {/* Primary Action Button (Exact Figma Screen 7 CTA) */}
+      <div className="pt-2">
         <button
           type="button"
-          onClick={() => onSelectRegions(selectedRegions)}
-          className="w-full py-4 rounded-2xl bg-gradient-to-r from-teal-500 to-emerald-400 hover:from-teal-400 hover:to-emerald-300 text-neutral-950 font-heading font-bold text-base shadow-[0_8px_25px_rgba(20,184,166,0.35)] transition-all duration-200 active:scale-[0.98]"
+          onClick={handleContinue}
+          className="w-full py-4 px-6 rounded-2xl bg-[#28665C] hover:bg-[#203B38] active:scale-[0.99] text-white font-heading font-bold text-base shadow-lg shadow-[#28665C]/20 flex items-center justify-center gap-2.5 transition-all"
         >
-          ଯନ୍ତ୍ରଣାର ତୀବ୍ରତା ଦର୍ଶାନ୍ତୁ / Rate Pain Severity &rarr;
+          <ArrowRight size={20} />
+          <span>{language === 'or' ? 'ଏହି ଅଙ୍ଗ ଚୟନ କରନ୍ତୁ' : language === 'hi' ? 'यह क्षेत्र चुनें' : 'Use selected region'}</span>
         </button>
       </div>
+
     </div>
   );
 };

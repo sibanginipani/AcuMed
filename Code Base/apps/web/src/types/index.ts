@@ -8,6 +8,24 @@ export type TriageTier = 'RED' | 'ORANGE' | 'YELLOW' | 'GREEN';
 
 export type UserRole = 'PATIENT' | 'DOCTOR' | 'NURSE' | 'SENIOR_NURSE' | 'ADMIN' | 'VOLUNTEER' | 'IT_COMPLIANCE';
 
+export type PatientStep =
+  | 'WELCOME'
+  | 'CONSENT'
+  | 'PROXY'
+  | 'REGISTRATION'
+  | 'SAFETY'
+  | 'COMPLAINT'
+  | 'BODY_MAP'
+  | 'PAIN_SCALE'
+  | 'VOICE'
+  | 'DOCUMENT'
+  | 'READ_BACK'
+  | 'EMERGENCY'
+  | 'QUEUE'
+  | 'WALLET'
+  | 'ELDERLY'
+  | 'CHILD';
+
 export interface PatientProfile {
   id: string;
   tokenNumber: number;

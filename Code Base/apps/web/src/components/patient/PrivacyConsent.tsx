@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Language } from '../../types';
-import { I18N_STRINGS } from '../../data/mockData';
-import { ShieldCheck, Lock, Trash2, Mic, Volume2, ArrowLeft, Check, X } from 'lucide-react';
+import { TRANSLATIONS } from '../../data/translations';
+import { ShieldCheck, HeartHandshake, MicOff, Check, ArrowRight } from 'lucide-react';
+import { SpokenPromptBanner } from './SpokenPromptBanner';
 
 interface PrivacyConsentProps {
   language: Language;
@@ -11,126 +12,117 @@ interface PrivacyConsentProps {
 }
 
 /**
- * Privacy & DPDP Consent Screen (Screen 2)
- * 
- * Statutory & Ethical Mandate:
- * Under India's Digital Personal Data Protection (DPDP) Act 2023 and Section 43A of the IT Act,
- * recording biometric voice data in a public hospital kiosk requires explicit, informed,
- * freely given consent before capturing audio.
- * 
- * This screen provides:
- * 1. Plain-language explanation in the chosen tongue.
- * 2. Visual icons clarifying the 3 data guarantees:
- *    - Purpose Limitation: Only used for OPD triage.
- *    - Cryptographic Security: Encrypted at rest.
- *    - Guaranteed Erasure: Raw audio auto-purged after doctor signs SOAP.
- * 3. Text-to-speech option for non-literate patients.
+ * Screen 2: Privacy and Consent
+ * Exact 1:1 implementation of Figma 'Privacy and consent.svg'
  */
 export const PrivacyConsent: React.FC<PrivacyConsentProps> = ({
   language,
   onAgree,
   onDecline,
-  onBack,
 }) => {
-  const strings = I18N_STRINGS[language];
-
-  const handleSpeakConsent = () => {
-    if ('speechSynthesis' in window) {
-      const utterance = new SpeechSynthesisUtterance(strings.consentBody);
-      utterance.lang = language === 'or' ? 'or-IN' : language === 'hi' ? 'hi-IN' : 'en-IN';
-      window.speechSynthesis.speak(utterance);
-    }
-  };
+  const [keepAudio, setKeepAudio] = useState(false);
 
   return (
-    <div className="flex flex-col h-full max-w-md mx-auto p-6 justify-between select-none">
-      {/* Navigation & Header */}
+    <div className="flex flex-col justify-between flex-1 py-1">
+      
       <div>
-        <div className="flex items-center justify-between mb-4">
-          <button
-            type="button"
-            onClick={onBack}
-            className="p-2 rounded-xl bg-neutral-900 border border-neutral-800 text-neutral-400 hover:text-white transition-colors"
-          >
-            <ArrowLeft size={18} />
-          </button>
-          <span className="text-xs font-mono px-2.5 py-1 rounded-full bg-teal-500/10 text-teal-400 border border-teal-500/20 flex items-center gap-1.5">
-            <ShieldCheck size={14} /> DPDP Act 2023
+        {/* Eyebrow & Title */}
+        <div className="mb-3">
+          <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#657671] block mb-1">
+            {language === 'or' ? 'ଆରମ୍ଭ କରିବା ପୂର୍ବରୁ' : language === 'hi' ? 'आरंभ से पहले' : 'BEFORE WE BEGIN'}
           </span>
+          <h1 className="text-2xl sm:text-3xl font-heading font-black text-[#203B38] tracking-tight">
+            {language === 'or' ? 'ଆପଣଙ୍କ ପସନ୍ଦ। ଆପଣଙ୍କ ଗୋପନୀୟତା।' : language === 'hi' ? 'आपकी पसंद। आपकी गोपनीयता।' : 'Your choice. Your privacy.'}
+          </h1>
         </div>
 
-        <h2 className="text-xl font-heading font-bold text-white tracking-tight">
-          {strings.consentTitle}
-        </h2>
-        <p className="text-xs text-neutral-400 mt-1">
-          ସୂଚନା ସୁରକ୍ଷା ଓ ଗୋପନୀୟତା ନିୟମାବଳୀ • Data Privacy & Rights
-        </p>
-      </div>
+        {/* Spoken Prompt Banner */}
+        <SpokenPromptBanner
+          promptText={language === 'or' ? 'ଆପଣଙ୍କ ବିକଳ୍ପଗୁଡ଼ିକ ଶୁଣନ୍ତୁ' : language === 'hi' ? 'अपने विकल्प सुनें' : 'Listen to your choices'}
+          speechText={language === 'or' ? 'ଆପଣଙ୍କ ତଥ୍ୟ କେବଳ ଏହି ଚିକିତ୍ସା ପାଇଁ ଡାକ୍ତରଙ୍କ ସହ ସେୟାର ହେବ। ଅଡିଓ ରେକର୍ଡିଂ ତୁରନ୍ତ ଡିଲିଟ ହୋଇଯିବ।' : 'Your answers are shared only with your care team for this visit. Original audio is deleted unless you opt in.'}
+          language={language}
+        />
 
-      {/* Main Consent Container */}
-      <div className="my-auto space-y-4 py-4">
-        {/* Audio helper button */}
-        <button
-          type="button"
-          onClick={handleSpeakConsent}
-          className="w-full flex items-center justify-between p-3.5 rounded-xl bg-teal-950/40 border border-teal-500/30 text-teal-300 text-xs font-medium hover:bg-teal-900/30 transition-colors"
-        >
-          <span className="flex items-center gap-2">
-            <Volume2 size={16} />
-            <span>ଏହି ନିୟମ ଶୁଣିବା ପାଇଁ ଚିପନ୍ତୁ (Listen in {language.toUpperCase()})</span>
-          </span>
-          <span className="text-[11px] underline">Play Audio</span>
-        </button>
-
-        {/* Legal body explanation */}
-        <div className="p-4 rounded-2xl bg-neutral-900/80 border border-neutral-800 text-neutral-300 text-xs leading-relaxed space-y-3">
-          <p>{strings.consentBody}</p>
-
-          <div className="pt-2 border-t border-neutral-800 space-y-2.5">
-            <div className="flex items-start gap-2.5 text-neutral-400">
-              <Mic size={15} className="text-teal-400 shrink-0 mt-0.5" />
-              <span>
-                <strong className="text-neutral-200">Voice Transcription:</strong> Spoken answers are translated into doctor notes for faster OPD triage.
-              </span>
+        {/* Card 1: Care Intake (Pre-selected) */}
+        <div className="p-4 rounded-2xl bg-[#E8F1EC] border-2 border-[#203B38] shadow-xs my-3 flex items-start justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <div className="p-2 rounded-xl bg-white text-[#28665C] border border-[#DCE5DE] shrink-0 mt-0.5">
+              <HeartHandshake size={20} />
             </div>
-
-            <div className="flex items-start gap-2.5 text-neutral-400">
-              <Lock size={15} className="text-cyan-400 shrink-0 mt-0.5" />
-              <span>
-                <strong className="text-neutral-200">Encrypted Storage:</strong> Encrypted using SHA-256 and AES-256 on secure hospital premises.
-              </span>
-            </div>
-
-            <div className="flex items-start gap-2.5 text-neutral-400">
-              <Trash2 size={15} className="text-amber-400 shrink-0 mt-0.5" />
-              <span>
-                <strong className="text-neutral-200">Automatic Audio Erasure:</strong> Audio recordings are permanently deleted upon prescription completion.
-              </span>
+            <div>
+              <h3 className="text-base font-heading font-bold text-[#203B38]">
+                {language === 'or' ? 'ସ୍ୱାସ୍ଥ୍ୟ ସହାୟକ ପଞ୍ଜୀକରଣ' : language === 'hi' ? 'स्वास्थ्य देखभाल इनटेक' : 'Care intake'}
+              </h3>
+              <p className="text-xs text-[#657671] font-medium mt-0.5 leading-relaxed">
+                {language === 'or' ? 'ଏହି ଚିକିତ୍ସା ପାଇଁ ଆପଣଙ୍କ ଉତ୍ତର ଡାକ୍ତରଙ୍କ ସହିତ ସୁରକ୍ଷିତ ଭାବେ ବଣ୍ଟନ କରନ୍ତୁ।' : language === 'hi' ? 'इस मुलाकात के लिए अपनी देखभाल टीम के साथ अपने उत्तर साझा करें।' : 'Share your answers with your care team for this visit.'}
+              </p>
             </div>
           </div>
+          <div className="h-6 w-6 rounded-full bg-[#203B38] text-white flex items-center justify-center shrink-0 mt-1 shadow-xs">
+            <Check size={14} strokeWidth={3.5} />
+          </div>
         </div>
+
+        {/* Card 2: Keep Original Audio Toggle */}
+        <div className="p-4 rounded-2xl bg-white border border-[#DCE5DE] shadow-xs my-3 space-y-2.5">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <MicOff size={18} className="text-[#657671]" />
+              <span className="text-sm font-heading font-bold text-[#203B38]">
+                {language === 'or' ? 'ଅସଲି ଅଡିଓ ସଂରକ୍ଷଣ କରିବେ କି?' : language === 'hi' ? 'मूल ऑडियो सुरक्षित रखें?' : 'Keep original audio?'}
+              </span>
+            </div>
+            {/* Toggle switch */}
+            <button
+              type="button"
+              onClick={() => setKeepAudio(!keepAudio)}
+              className={`w-11 h-6 flex items-center rounded-full p-1 cursor-pointer transition-colors duration-200 ${
+                keepAudio ? 'bg-[#28665C]' : 'bg-slate-300'
+              }`}
+            >
+              <div
+                className={`bg-white w-4 h-4 rounded-full shadow-md transform transition-transform duration-200 ${
+                  keepAudio ? 'translate-x-5' : 'translate-x-0'
+                }`}
+              />
+            </button>
+          </div>
+
+          <p className="text-xs text-[#657671] font-medium leading-relaxed">
+            {language === 'or' ? 'ଐଚ୍ଛିକ • ବନ୍ଦ। ଆପଣ ସ୍ୱର ବ୍ୟବହାର କରିପାରିବେ। ଆପଣ ଅନୁମତି ନଦେବା ପର୍ଯ୍ୟନ୍ତ ପ୍ରକ୍ରିୟାକରଣ ପରେ ଅସଲି ରେକର୍ଡିଂ ସ୍ୱତଃ ବିଲୋପ ହୋଇଯିବ।' : language === 'hi' ? 'वैकल्पिक • बंद। आप अभी भी आवाज का उपयोग कर सकते हैं। जब तक आप सहमति नहीं देते, मूल रिकॉर्डिंग हटा दी जाती है।' : 'Optional • Off. You can still use voice. Original recordings are deleted after processing unless you opt in.'}
+          </p>
+
+          <button
+            type="button"
+            onClick={onDecline}
+            className="text-xs font-bold text-[#28665C] hover:underline block pt-1"
+          >
+            {language === 'or' ? 'କର୍ମଚାରୀଙ୍କ ସହିତ ଯେକୌଣସି ସମୟରେ ଏହି ପସନ୍ଦ ବଦଳାନ୍ତୁ' : language === 'hi' ? 'स्टाफ के साथ कभी भी यह विकल्प बदलें' : 'Change this choice with staff anytime'}
+          </button>
+        </div>
+
+        {/* DPDP Privacy Badge Notice */}
+        <div className="p-3 rounded-2xl bg-[#E7F0E9] border border-[#DCE5DE] flex items-center gap-2.5 my-2">
+          <ShieldCheck size={18} className="text-[#28665C] shrink-0" />
+          <span className="text-[11px] font-semibold text-[#203B38] leading-tight">
+            {language === 'or' ? 'ଭାରତୀୟ DPDP ଆଇନ ଅନୁଯାୟୀ ଆପଣଙ୍କ ସମସ୍ତ ତଥ୍ୟ ସମ୍ପୂର୍ଣ୍ଣ ଏନକ୍ରିପ୍ଟେଡ୍ ଓ ସୁରକ୍ଷିତ।' : 'Compliant with India DPDP Act 2023. Privacy assured.'}
+          </span>
+        </div>
+
       </div>
 
-      {/* Action Buttons: Explicit Agreement / Decline */}
-      <div className="space-y-3 pb-4">
+      {/* Primary Action Button */}
+      <div className="pt-3">
         <button
           type="button"
           onClick={onAgree}
-          className="w-full py-4 rounded-2xl bg-gradient-to-r from-teal-500 to-emerald-400 hover:from-teal-400 hover:to-emerald-300 text-neutral-950 font-heading font-bold text-base flex items-center justify-center gap-2 shadow-[0_8px_25px_rgba(20,184,166,0.35)] transition-all duration-200 active:scale-[0.98]"
+          className="w-full py-4 px-6 rounded-2xl bg-[#28665C] hover:bg-[#203B38] active:scale-[0.99] text-white font-heading font-bold text-base shadow-lg shadow-[#28665C]/20 flex items-center justify-center gap-2.5 transition-all"
         >
-          <Check size={18} strokeWidth={3} />
-          <span>{strings.consentAgree}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={onDecline}
-          className="w-full py-3 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-neutral-400 hover:text-white font-medium text-xs flex items-center justify-center gap-2 border border-neutral-800 transition-colors"
-        >
-          <X size={15} />
-          <span>{strings.consentDecline} (Manual Paper Slip Desk)</span>
+          <ArrowRight size={20} />
+          <span>{language === 'or' ? 'ଆଗକୁ ବଢ଼ନ୍ତୁ' : language === 'hi' ? 'आगे बढ़ें' : 'Continue'}</span>
         </button>
       </div>
+
     </div>
   );
 };

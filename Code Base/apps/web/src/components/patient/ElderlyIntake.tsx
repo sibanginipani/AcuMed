@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Language } from '../../types';
-import { Volume2, ArrowLeft, Check, AlertCircle, Heart } from 'lucide-react';
+import { Wind, Hand, Check, HandHelping, Volume2 } from 'lucide-react';
 
 interface ElderlyIntakeProps {
   language: Language;
@@ -8,135 +8,152 @@ interface ElderlyIntakeProps {
   onBack: () => void;
 }
 
-/**
- * Senior Citizen / Elderly High-Contrast Simplified Intake (Screen 15)
- * 
- * Geriatric Ergonomics:
- * Elderly rural patients frequently suffer from presbyopia, cataracts, and digital hesitation.
- * 
- * Features:
- * 1. 24px+ prominent typography with stark dark-contrast backdrops.
- * 2. Simplified binary (YES / NO) tactile buttons.
- * 3. Constant audio prompt readout on tap.
- * 4. Automatic escalation for geriatric atypical ACS presentations (e.g. shortness of breath
- *    without classic severe chest pain).
- */
 export const ElderlyIntake: React.FC<ElderlyIntakeProps> = ({
   language,
   onComplete,
-  onBack,
 }) => {
-  const [currentQuestionIdx, setCurrentQuestionIdx] = useState(0);
+  const [currentIdx, setCurrentIdx] = useState<number>(0);
 
-  const questions = [
-    {
-      id: 'Q1',
-      odia: 'ଆପଣଙ୍କ ଛାତିରେ ଭାରୀ ଲାଗୁଛି ବା ଯନ୍ତ୍ରଣା ହେଉଛି କି?',
-      english: 'Do you feel heavy pressure or pain in your chest?',
-      highAcuityIfYes: true,
+  const questions = {
+    en: [
+      'Are you having trouble breathing now?',
+      'Do you have severe chest pain or pressure?',
+      'Did you faint, collapse or feel unusually confused today?',
+    ],
+    hi: [
+      'क्या आपको अभी सांस लेने में तकलीफ़ हो रही है?',
+      'क्या आपको छाती में तेज़ दर्द या भारीपन महसूस हो रहा है?',
+      'क्या आप आज बेहोश हुए या अचानक भ्रमित महसूस कर रहे हैं?',
+    ],
+    or: [
+      'ଆପଣଙ୍କୁ ଏବେ ନିଶ୍ୱାସ ନେବାରେ କଷ୍ଟ ହେଉଛି କି?',
+      'ଆପଣଙ୍କ ଛାତିରେ ଭୀଷଣ ଯନ୍ତ୍ରଣା ବା ଚାପ ଅନୁଭବ ହେଉଛି କି?',
+      'ଆପଣ ଆଜି ହଠାତ୍ ମୁଣ୍ଡ ବୁଲାଇ ପଡ଼ିଯାଇଥିଲେ କି?',
+    ],
+  }[language];
+
+  const currentQ = questions[currentIdx];
+
+  const t = {
+    en: {
+      eyebrow: `SAFETY CHECK • ${currentIdx + 1} OF ${questions.length}`,
+      largeTextBadge: 'AA Large text • no auto-advance',
+      listenAgain: 'Listen again',
+      speedLabel: '0.85×',
+      yesBtn: 'Yes • get nurse',
+      noBtn: 'No',
+      askNurseBtn: 'Ask nurse to help answer',
     },
-    {
-      id: 'Q2',
-      odia: 'ଆପଣଙ୍କ ମୁଣ୍ଡ ବୁଲାଉଛି ବା ବସିରହିବାକୁ କଷ୍ଟ ହେଉଛି କି?',
-      english: 'Are you feeling dizzy or unsteady on your feet?',
-      highAcuityIfYes: true,
+    hi: {
+      eyebrow: `सुरक्षा जांच • ${currentIdx + 1} / ${questions.length}`,
+      largeTextBadge: 'AA बड़े अक्षर • बिना जल्दबाज़ी',
+      listenAgain: 'दोबारा सुनें',
+      speedLabel: '0.85×',
+      yesBtn: 'हाँ • नर्स को बुलाएं',
+      noBtn: 'नहीं',
+      askNurseBtn: 'उत्तर देने के लिए नर्स की मदद लें',
     },
-    {
-      id: 'Q3',
-      odia: 'ଆଜି ସକାଳେ ନିଜ ନିୟମିତ ଔଷଧ ଖାଇଛନ୍ତି କି?',
-      english: 'Did you take your prescribed morning medicines today?',
-      highAcuityIfYes: false,
+    or: {
+      eyebrow: `ସୁରକ୍ଷା ଯାଞ୍ଚ • ${currentIdx + 1} / ${questions.length}`,
+      largeTextBadge: 'AA ବଡ଼ ଅକ୍ଷର • ଧୀରେ ଧୀରେ',
+      listenAgain: 'ପୁଣି ଥରେ ଶୁଣନ୍ତୁ',
+      speedLabel: '0.85×',
+      yesBtn: 'ହଁ • ନର୍ସଙ୍କୁ ଡାକନ୍ତୁ',
+      noBtn: 'ନାହିଁ',
+      askNurseBtn: 'ଉତ୍ତର ଦେବା ପାଇଁ ନର୍ସଙ୍କ ସହାୟତା ନିଅନ୍ତୁ',
     },
-  ];
+  }[language];
 
-  const currentQ = questions[currentQuestionIdx];
-
-  const handleAnswer = (ans: boolean) => {
-    if (currentQuestionIdx < questions.length - 1) {
-      setCurrentQuestionIdx((prev) => prev + 1);
-    } else {
-      onComplete();
-    }
-  };
-
-  const speakQuestion = () => {
+  const handleSpeak = () => {
     if ('speechSynthesis' in window) {
-      const utterance = new SpeechSynthesisUtterance(currentQ.odia);
-      utterance.lang = 'or-IN';
+      const utterance = new SpeechSynthesisUtterance(currentQ);
+      utterance.rate = 0.85; // slower speed for senior citizens
+      utterance.lang = language === 'or' ? 'or-IN' : language === 'hi' ? 'hi-IN' : 'en-IN';
       window.speechSynthesis.speak(utterance);
     }
   };
 
+  const handleAnswer = (isYes: boolean) => {
+    if (isYes) {
+      onComplete();
+    } else {
+      if (currentIdx < questions.length - 1) {
+        setCurrentIdx((prev) => prev + 1);
+      } else {
+        onComplete();
+      }
+    }
+  };
+
   return (
-    <div className="flex flex-col h-full max-w-md mx-auto p-6 justify-between select-none overflow-y-auto">
+    <div className="flex flex-col space-y-5">
       {/* Header */}
       <div>
-        <div className="flex items-center justify-between mb-3">
-          <button
-            type="button"
-            onClick={onBack}
-            className="p-3 rounded-2xl bg-neutral-900 border border-neutral-800 text-neutral-300 hover:text-white"
-          >
-            <ArrowLeft size={22} />
-          </button>
-          <span className="text-sm font-bold text-amber-400 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-500/30">
-            ବରିଷ୍ଠ ନାଗରିକ ସହାୟକ (Senior Citizen Mode)
-          </span>
-        </div>
-
-        <div className="flex items-center justify-between mt-2">
-          <span className="text-sm text-neutral-400 font-mono">
-            ପ୍ରଶ୍ନ {currentQuestionIdx + 1} / {questions.length}
-          </span>
-          <button
-            type="button"
-            onClick={speakQuestion}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-teal-500/20 text-teal-300 border border-teal-500/40 text-xs font-bold"
-          >
-            <Volume2 size={16} />
-            <span>ଶୁଣନ୍ତୁ (Listen)</span>
-          </button>
+        <p className="text-[12px] font-bold tracking-wider text-[#657671] uppercase mb-1">
+          {t.eyebrow}
+        </p>
+        <h2 className="text-[30px] font-bold text-[#203B38] leading-tight mb-2">
+          {currentQ}
+        </h2>
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E7F0E9] border border-[#DCE5DE] text-[12px] font-semibold text-[#28665C]">
+          <span>{t.largeTextBadge}</span>
         </div>
       </div>
 
-      {/* Prominent Question Hero */}
-      <div className="my-auto py-4 space-y-6">
-        <div className="p-6 rounded-3xl bg-neutral-900 border-2 border-neutral-700 shadow-2xl text-center space-y-3">
-          <h2 className="text-2xl md:text-3xl font-heading font-extrabold text-white leading-relaxed">
-            {currentQ.odia}
-          </h2>
-          <p className="text-sm text-neutral-400 font-medium">
-            {currentQ.english}
-          </p>
-        </div>
-
-        {/* Large Tactile YES / NO Buttons */}
-        <div className="grid grid-cols-2 gap-4">
-          {/* YES Button */}
-          <button
-            type="button"
-            onClick={() => handleAnswer(true)}
-            className="py-8 rounded-3xl bg-emerald-600 hover:bg-emerald-500 text-white font-heading font-extrabold text-2xl flex flex-col items-center justify-center gap-2 shadow-[0_8px_30px_rgba(16,185,129,0.35)] transition-all active:scale-95"
-          >
-            <Check size={36} strokeWidth={3} />
-            <span>ହଁ (YES)</span>
-          </button>
-
-          {/* NO Button */}
-          <button
-            type="button"
-            onClick={() => handleAnswer(false)}
-            className="py-8 rounded-3xl bg-neutral-800 hover:bg-neutral-700 text-white font-heading font-extrabold text-2xl flex flex-col items-center justify-center gap-2 border-2 border-neutral-600 transition-all active:scale-95"
-          >
-            <span className="text-3xl font-bold leading-none">✕</span>
-            <span>ନା (NO)</span>
-          </button>
+      {/* Breathing Cue Icon & Visualizer */}
+      <div className="py-2 flex justify-center">
+        <div className="w-24 h-24 rounded-full bg-[#E7F0E9] flex items-center justify-center border border-[#DCE5DE] animate-pulse">
+          <Wind size={44} className="text-[#28665C]" />
         </div>
       </div>
 
-      {/* Footer Helper */}
-      <div className="text-center text-xs text-neutral-500 pb-2">
-        <p>ଚିପିବା ପାଇଁ ବଡ଼ ବୋତାମ ବ୍ୟବହାର କରନ୍ତୁ • Large touch targets active</p>
+      {/* Slow Replay Audio Banner */}
+      <div
+        onClick={handleSpeak}
+        className="p-3.5 rounded-2xl bg-[#E7F0E9] border border-[#DCE5DE] flex items-center justify-between cursor-pointer hover:bg-[#dce9df] transition-colors"
+      >
+        <div className="flex items-center gap-2.5 text-[#203B38] font-bold text-[14px]">
+          <Volume2 size={18} className="text-[#28665C]" />
+          <span>{t.listenAgain}</span>
+        </div>
+        <span className="font-mono text-[12px] font-bold text-[#28665C] px-2 py-0.5 rounded-lg bg-white border border-[#DCE5DE]">
+          {t.speedLabel}
+        </span>
+      </div>
+
+      {/* Two Large Tactile Buttons */}
+      <div className="space-y-3 pt-2">
+        {/* Red YES CTA */}
+        <button
+          type="button"
+          onClick={() => handleAnswer(true)}
+          className="w-full h-18 rounded-2xl bg-[#D92D20] hover:bg-[#b82418] active:scale-[0.99] text-white font-bold text-[18px] shadow-sm flex items-center justify-center gap-3 transition-all"
+        >
+          <Hand size={24} />
+          <span>{t.yesBtn}</span>
+        </button>
+
+        {/* White NO CTA */}
+        <button
+          type="button"
+          onClick={() => handleAnswer(false)}
+          className="w-full h-18 rounded-2xl bg-white hover:bg-slate-50 border-2 border-[#DCE5DE] text-[#203B38] font-bold text-[18px] flex items-center justify-center gap-3 transition-all shadow-xs"
+        >
+          <Check size={24} className="text-[#28665C]" />
+          <span>{t.noBtn}</span>
+        </button>
+      </div>
+
+      {/* Ask Nurse Control */}
+      <div className="pt-2">
+        <button
+          type="button"
+          onClick={onComplete}
+          className="w-full py-3 text-center text-[13px] font-semibold text-[#657671] hover:text-[#203B38] flex items-center justify-center gap-2"
+        >
+          <HandHelping size={16} />
+          <span>{t.askNurseBtn}</span>
+        </button>
       </div>
     </div>
   );

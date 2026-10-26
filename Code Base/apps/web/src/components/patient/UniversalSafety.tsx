@@ -1,18 +1,8 @@
 import React, { useState } from 'react';
 import { Language } from '../../types';
-import { I18N_STRINGS } from '../../data/mockData';
-import { 
-  HeartCrack, 
-  Wind, 
-  BrainCircuit, 
-  Droplet, 
-  Biohazard, 
-  Zap, 
-  ShieldAlert, 
-  CheckCircle2, 
-  ArrowLeft,
-  Volume2
-} from 'lucide-react';
+import { TRANSLATIONS } from '../../data/translations';
+import { Wind, Heart, Zap, Flame, Baby, Skull, ShieldAlert, Check, ArrowRight } from 'lucide-react';
+import { SpokenPromptBanner } from './SpokenPromptBanner';
 
 interface UniversalSafetyProps {
   language: Language;
@@ -21,163 +11,183 @@ interface UniversalSafetyProps {
   onBack: () => void;
 }
 
+interface SafetyQuestion {
+  id: string;
+  ruleId: string;
+  ruleName: string;
+  questionEn: string;
+  questionOr: string;
+  questionHi: string;
+  icon: React.ReactNode;
+}
+
+const SAFETY_QUESTIONS: SafetyQuestion[] = [
+  {
+    id: 'BREATHING',
+    ruleId: 'RF_RESP_01',
+    ruleName: 'Acute Respiratory Distress',
+    questionEn: 'Are you having trouble breathing right now?',
+    questionOr: 'ଆପଣଙ୍କର ଏବେ ନିଶ୍ୱାସ ନେବାରେ ଭୀଷଣ କଷ୍ଟ ହେଉଛି କି?',
+    questionHi: 'क्या आपको अभी सांस लेने में गंभीर तकलीफ हो रही है?',
+    icon: <Wind size={36} strokeWidth={2.2} />,
+  },
+  {
+    id: 'CHEST_PRESSURE',
+    ruleId: 'RF_ACS_01',
+    ruleName: 'Acute Coronary Syndrome',
+    questionEn: 'Are you feeling heavy chest pressure or crushing pain?',
+    questionOr: 'ଛାତିରେ ଭୀଷଣ ଚାପ ବା ପ୍ରବଳ ଯନ୍ତ୍ରଣା ହେଉଛି କି?',
+    questionHi: 'क्या सीने में भारी दबाव या तीव्र दर्द महसूस हो रहा है?',
+    icon: <Heart size={36} strokeWidth={2.2} />,
+  },
+  {
+    id: 'STROKE_SIGNS',
+    ruleId: 'RF_STROKE_01',
+    ruleName: 'Acute Neurological Deficit',
+    questionEn: 'Is there sudden face drooping, slurred speech, or arm weakness?',
+    questionOr: 'ହଠାତ୍ ମୁହଁ ବଙ୍କା ହେବା, କଥା ଅସ୍ପଷ୍ଟ ହେବା ବା ହାତ ଦୁର୍ବଳ ଲାଗୁଛି କି?',
+    questionHi: 'क्या अचानक चेहरा झुकना, आवाज लड़खड़ाना या हाथ में कमजोरी है?',
+    icon: <Zap size={36} strokeWidth={2.2} />,
+  },
+  {
+    id: 'SEVERE_BLEEDING',
+    ruleId: 'RF_HEM_01',
+    ruleName: 'Active Hemorrhage',
+    questionEn: 'Is there continuous heavy bleeding or vomiting blood?',
+    questionOr: 'ଲଗାତାର ପ୍ରବଳ ରକ୍ତସ୍ରାବ ବା ରକ୍ତ ବାନ୍ତି ହେଉଛି କି?',
+    questionHi: 'क्या लगातार भारी रक्तस्राव या खून की उल्टी हो रही है?',
+    icon: <Flame size={36} strokeWidth={2.2} />,
+  },
+  {
+    id: 'SNAKE_BITE',
+    ruleId: 'RF_TOX_01',
+    ruleName: 'Suspected Envenomation',
+    questionEn: 'Has there been a snake bite or suspected poisoning?',
+    questionOr: 'ସାପ କାମୁଡ଼ା ବା କୌଣସି ବିଷାକ୍ତ ଦ୍ରବ୍ୟ ଖାଇଛନ୍ତି କି?',
+    questionHi: 'क्या सांप का काटना या संदिग्ध विषाक्तता की घटना हुई है?',
+    icon: <Skull size={36} strokeWidth={2.2} />,
+  },
+  {
+    id: 'UNCONSCIOUS',
+    ruleId: 'RF_NEURO_02',
+    ruleName: 'Altered Mental Status',
+    questionEn: 'Has the patient fainted, had a seizure, or become unresponsive?',
+    questionOr: 'ରୋଗୀ ଅଚେତ ହୋଇପଡ଼ିଛନ୍ତି କିମ୍ବା ବାତ ମାରୁଛି କି?',
+    questionHi: 'क्या मरीज बेहोश हो गया है या दौरा पड़ा है?',
+    icon: <ShieldAlert size={36} strokeWidth={2.2} />,
+  },
+  {
+    id: 'MATERNAL_DANGER',
+    ruleId: 'RF_OB_01',
+    ruleName: 'Obstetric Emergency',
+    questionEn: 'If pregnant, is there severe bleeding or intense belly pain?',
+    questionOr: 'ଗର୍ଭବତୀ ଥିଲେ, ପ୍ରବଳ ରକ୍ତସ୍ରାବ ବା ଅସହ୍ୟ ପେଟ କଷ୍ଟ ହେଉଛି କି?',
+    questionHi: 'यदि गर्भवती हैं, तो क्या भारी रक्तस्राव या गंभीर पेट दर्द है?',
+    icon: <Baby size={36} strokeWidth={2.2} />,
+  },
+  {
+    id: 'SEVERE_BURNS',
+    ruleId: 'RF_TRAUMA_01',
+    ruleName: 'Major Burn or Trauma',
+    questionEn: 'Has there been a major burn, fall from height, or severe crash?',
+    questionOr: 'ଭୀଷଣ ନିଆଁ ପୋଡ଼ା, ଉଚ୍ଚରୁ ପଡ଼ିଯିବା ବା ଗୁରୁତର ଦୁର୍ଘଟଣା ଘଟିଛି କି?',
+    questionHi: 'क्या गंभीर जलना, ऊंचाई से गिरना या भारी दुर्घटना हुई है?',
+    icon: <ShieldAlert size={36} strokeWidth={2.2} />,
+  },
+];
+
 /**
- * Universal Red-Flag Safety Screen (Screen 5)
- * 
- * Life-Critical Clinical Gate:
- * In overcrowded hospital waiting queues, patients experiencing hyperacute myocardial
- * infarction, pulmonary embolism, stroke, or severe snakebite envenomation cannot wait 45+
- * minutes for routine OPD consultation.
- * 
- * Safety Rule:
- * If ANY red-flag card is selected, AcuMed instantly terminates regular intake questionnaire,
- * triggers an immediate visual and acoustic alert at the Nurse Triage Station, and transfers
- * the patient to the Emergency Handoff screen.
+ * Screen 5: Universal Safety Screening
+ * Exact 1:1 implementation of Figma 'Universal safety screening.svg'
+ * 8-step segmented progress bar, breathing cue emblem, red STAT CTA & white Safe CTA.
  */
 export const UniversalSafety: React.FC<UniversalSafetyProps> = ({
   language,
   onRedFlagTriggered,
   onClear,
-  onBack,
 }) => {
-  const strings = I18N_STRINGS[language];
-  const [selectedFlag, setSelectedFlag] = useState<string | null>(null);
+  const [currentIdx, setCurrentIdx] = useState(0);
+  const currentQ = SAFETY_QUESTIONS[currentIdx];
+  const total = SAFETY_QUESTIONS.length;
 
-  const redFlags = [
-    {
-      id: 'RF_ACS_01',
-      title: strings.rfChestPain,
-      sub: 'Crushing chest pain, arm/jaw pain, or cold sweats',
-      icon: HeartCrack,
-      color: 'border-red-500/50 hover:bg-red-950/40 text-red-400',
-    },
-    {
-      id: 'RF_RESP_01',
-      title: strings.rfBreathing,
-      sub: 'Gasping for air, blue lips, or unable to speak sentences',
-      icon: Wind,
-      color: 'border-orange-500/50 hover:bg-orange-950/40 text-orange-400',
-    },
-    {
-      id: 'RF_STROKE_01',
-      title: strings.rfStroke,
-      sub: 'Sudden one-sided weakness, face drooping, or slurred speech',
-      icon: BrainCircuit,
-      color: 'border-red-500/50 hover:bg-red-950/40 text-red-400',
-    },
-    {
-      id: 'RF_BLEED_01',
-      title: strings.rfBleeding,
-      sub: 'Pumping wound blood, vomiting dark blood, or severe trauma',
-      icon: Droplet,
-      color: 'border-red-500/50 hover:bg-red-950/40 text-red-400',
-    },
-    {
-      id: 'RF_TOX_01',
-      title: strings.rfPoison,
-      sub: 'Suspected venomous snakebite, pesticide, or toxic ingestion',
-      icon: Biohazard,
-      color: 'border-amber-500/50 hover:bg-amber-950/40 text-amber-400',
-    },
-    {
-      id: 'RF_SEIZURE_01',
-      title: strings.rfSeizure,
-      sub: 'Active uncontrollable shaking, fits, or sudden blackout',
-      icon: Zap,
-      color: 'border-purple-500/50 hover:bg-purple-950/40 text-purple-400',
-    },
-  ];
+  const questionText = language === 'or' ? currentQ.questionOr : language === 'hi' ? currentQ.questionHi : currentQ.questionEn;
 
-  const handleSelectRedFlag = (id: string, name: string) => {
-    setSelectedFlag(id);
-    // Instant emergency breakout
-    onRedFlagTriggered(id, name);
+  const handleYesDanger = () => {
+    onRedFlagTriggered(currentQ.ruleId, currentQ.ruleName);
   };
 
-  const speakEmergencyPrompt = () => {
-    if ('speechSynthesis' in window) {
-      const utterance = new SpeechSynthesisUtterance(
-        `${strings.emergencyTitle}. ${strings.emergencySubtitle}`
-      );
-      utterance.lang = language === 'or' ? 'or-IN' : language === 'hi' ? 'hi-IN' : 'en-IN';
-      window.speechSynthesis.speak(utterance);
+  const handleNoSafe = () => {
+    if (currentIdx < total - 1) {
+      setCurrentIdx((prev) => prev + 1);
+    } else {
+      onClear();
     }
   };
 
   return (
-    <div className="flex flex-col h-full max-w-md mx-auto p-6 justify-between select-none overflow-y-auto">
-      {/* Header */}
+    <div className="flex flex-col justify-between flex-1 py-1">
+      
       <div>
-        <div className="flex items-center justify-between mb-3">
-          <button
-            type="button"
-            onClick={onBack}
-            className="p-2 rounded-xl bg-neutral-900 border border-neutral-800 text-neutral-400 hover:text-white transition-colors"
-          >
-            <ArrowLeft size={18} />
-          </button>
-          <span className="text-xs font-mono text-red-400 font-bold px-2 py-0.5 rounded bg-red-500/10 border border-red-500/20 flex items-center gap-1">
-            <ShieldAlert size={13} /> Emergency Triage Gate
+        {/* Eyebrow & Step Count */}
+        <div className="mb-2">
+          <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#657671] block mb-1">
+            {language === 'or' ? `ସୁରକ୍ଷା ଯାଞ୍ଚ • ${currentIdx + 1} / ${total}` : language === 'hi' ? `सुरक्षा जांच • ${currentIdx + 1} / ${total}` : `SAFETY CHECK • ${currentIdx + 1} OF ${total}`}
           </span>
+          <h1 className="text-2xl sm:text-3xl font-heading font-black text-[#203B38] tracking-tight leading-snug">
+            {questionText}
+          </h1>
         </div>
 
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <h2 className="text-xl font-heading font-bold text-white tracking-tight">
-              {strings.emergencyTitle}
-            </h2>
-            <p className="text-xs text-neutral-400 mt-1">
-              {strings.emergencySubtitle}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={speakEmergencyPrompt}
-            title="Listen to emergency symptoms"
-            className="p-2.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-teal-400 border border-neutral-800 shrink-0"
-          >
-            <Volume2 size={18} />
-          </button>
-        </div>
-      </div>
-
-      {/* Red-Flag Cards Grid */}
-      <div className="space-y-2.5 my-4">
-        {redFlags.map((flag) => {
-          const Icon = flag.icon;
-          return (
+        {/* 8-Segment Progress Bar (Exact Figma pill dashes) */}
+        <div className="grid grid-cols-8 gap-1.5 my-3">
+          {SAFETY_QUESTIONS.map((_, i) => (
             <div
-              key={flag.id}
-              onClick={() => handleSelectRedFlag(flag.id, flag.title)}
-              className={`p-3.5 rounded-2xl border-2 bg-neutral-900/80 cursor-pointer transition-all duration-200 active:scale-[0.98] flex items-center gap-3.5 ${flag.color}`}
-            >
-              <div className="p-2.5 rounded-xl bg-black/40 border border-white/5 shrink-0">
-                <Icon size={24} />
-              </div>
-              <div className="flex-1">
-                <h4 className="text-sm font-heading font-bold text-white leading-tight">
-                  {flag.title}
-                </h4>
-                <p className="text-[11px] text-neutral-400 mt-0.5 line-clamp-1">
-                  {flag.sub}
-                </p>
-              </div>
-            </div>
-          );
-        })}
+              key={i}
+              className={`h-1.5 rounded-full transition-all ${
+                i <= currentIdx ? 'bg-[#28665C]' : 'bg-[#DCE5DE]'
+              }`}
+            />
+          ))}
+        </div>
+
+        {/* Hero Visual Icon Emblem (Soft mint circle) */}
+        <div className="flex justify-center my-6">
+          <div className="h-28 w-28 rounded-full bg-[#E7F0E9] border border-[#DCE5DE] flex items-center justify-center text-[#28665C] shadow-sm animate-pulse">
+            {currentQ.icon}
+          </div>
+        </div>
+
+        {/* Spoken Prompt Banner */}
+        <SpokenPromptBanner
+          promptText={language === 'or' ? 'ପ୍ରଶ୍ନଟି ପୁଣି ଶୁଣନ୍ତୁ' : language === 'hi' ? 'प्रश्न फिर से सुनें' : 'Hear the question again'}
+          speechText={questionText}
+          language={language}
+        />
       </div>
 
-      {/* Safety Clearance Option (Normal Triage Path) */}
-      <div className="pt-2 pb-4">
+      {/* Primary Action Buttons (Exact Figma Screen 5: Red Yes CTA & White No CTA) */}
+      <div className="space-y-2.5 pt-3">
+        {/* Red Immediate Emergency Button */}
         <button
           type="button"
-          onClick={onClear}
-          className="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white font-heading font-bold text-sm flex items-center justify-center gap-2.5 shadow-[0_8px_25px_rgba(16,185,129,0.3)] transition-all duration-200 active:scale-[0.98]"
+          onClick={handleYesDanger}
+          className="w-full py-4 px-6 rounded-2xl bg-[#DC2626] hover:bg-[#b91c1c] active:scale-[0.99] text-white font-heading font-bold text-base shadow-lg shadow-red-600/25 flex items-center justify-center gap-2.5 transition-all"
         >
-          <CheckCircle2 size={18} strokeWidth={2.5} />
-          <span>{strings.noneOfThese}</span>
+          <span>✋</span>
+          <span>{language === 'or' ? 'ହଁ • ମୋତେ ତୁରନ୍ତ ସାହାଯ୍ୟ ଦରକାର' : language === 'hi' ? 'हाँ • मुझे तुरंत मदद चाहिए' : 'Yes • I need help now'}</span>
+        </button>
+
+        {/* White Safe Button */}
+        <button
+          type="button"
+          onClick={handleNoSafe}
+          className="w-full py-3.5 px-6 rounded-2xl bg-white hover:bg-slate-50 active:scale-[0.99] border-2 border-[#DCE5DE] hover:border-[#203B38] text-[#203B38] font-heading font-bold text-base shadow-xs flex items-center justify-center gap-2 transition-all"
+        >
+          <Check size={18} strokeWidth={3} className="text-[#28665C]" />
+          <span>{language === 'or' ? 'ନାହିଁ • ମୁଁ ଠିକ୍ ଅଛି' : language === 'hi' ? 'नहीं • मैं ठीक हूँ' : 'No'}</span>
         </button>
       </div>
+
     </div>
   );
 };

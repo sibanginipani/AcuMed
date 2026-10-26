@@ -1,6 +1,8 @@
 import React from 'react';
 import { Language } from '../../types';
-import { Volume2, Sparkles, Check } from 'lucide-react';
+import { TRANSLATIONS } from '../../data/translations';
+import { Volume2, Check, ArrowRight, Languages, HeartHandshake } from 'lucide-react';
+import { SpokenPromptBanner } from './SpokenPromptBanner';
 
 interface WelcomeLanguageProps {
   currentLanguage: Language;
@@ -9,146 +11,136 @@ interface WelcomeLanguageProps {
 }
 
 /**
- * Welcome & Language Selection Screen (Screen 1)
- * 
- * Design & Accessibility Goals:
- * 1. Dimensions tuned for 430×986 mobile kiosk display.
- * 2. Visual prominence on native script typography (Odia, Devanagari, English).
- * 3. Audio preview affordance (speaker icon) so non-literate patients can tap to hear
- *    the prompt in their regional tongue.
+ * Screen 1: Welcome & Language Selection
+ * Exact 1:1 implementation of Figma 'Welcome and language.svg'
  */
 export const WelcomeLanguage: React.FC<WelcomeLanguageProps> = ({
   currentLanguage,
   onSelectLanguage,
   onNext,
 }) => {
-  const languages: Array<{
-    code: Language;
-    title: string;
-    script: string;
-    sub: string;
-    samplePrompt: string;
-    audioVoice: string;
-  }> = [
+  const t = TRANSLATIONS[currentLanguage].welcome;
+
+  const languages = [
     {
-      code: 'or',
-      title: 'ଓଡ଼ିଆ',
-      script: 'Odia',
-      sub: 'ସ୍ୱାଗତମ୍! ଆପଣଙ୍କ ସ୍ୱାସ୍ଥ୍ୟ ସହାୟକ',
-      samplePrompt: 'ନମସ୍କାର! ଆପଣଙ୍କ ସମସ୍ୟା ଜଣାଇବାକୁ ଏଠାରେ ସ୍ପର୍ଶ କରନ୍ତୁ।',
-      audioVoice: 'Odia Voice AI (ସମ୍ବଲପୁରୀ/କୋଶଳୀ ସମର୍ଥିତ)',
+      code: 'or' as Language,
+      nativeName: 'ଓଡ଼ିଆ',
+      speech: 'ନମସ୍କାର! ଓଡ଼ିଆ ଭାଷାରେ ଆଗକୁ ବଢ଼ିବା ପାଇଁ ଏଠାରେ ସ୍ପର୍ଶ କରନ୍ତୁ।',
     },
     {
-      code: 'hi',
-      title: 'हिंदी',
-      script: 'Hindi',
-      sub: 'नमस्ते! आपकी स्वास्थ्य सेवा में',
-      samplePrompt: 'नमस्ते! अपने स्वास्थ्य संबंधी विवरण साझा करने के लिए कार्ड दबाएं।',
-      audioVoice: 'Hindi Voice Assistant',
+      code: 'hi' as Language,
+      nativeName: 'हिन्दी',
+      speech: 'नमस्ते! हिन्दी भाषा में आगे बढ़ने के लिए यहाँ स्पर्श करें।',
     },
     {
-      code: 'en',
-      title: 'English',
-      script: 'English',
-      sub: 'Welcome to District Hospital Kiosk',
-      samplePrompt: 'Welcome! Touch this card to begin clinical pre-consultation.',
-      audioVoice: 'Standard Indian English',
+      code: 'en' as Language,
+      nativeName: 'English',
+      speech: 'Welcome! Touch here to continue in English.',
     },
   ];
 
-  return (
-    <div className="flex flex-col h-full max-w-md mx-auto p-6 justify-between select-none">
-      {/* Top Hospital Branding Header */}
-      <div className="text-center pt-4">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/10 border border-teal-500/20 text-teal-400 text-xs font-semibold mb-3">
-          <Sparkles size={14} />
-          <span>ଜିଲ୍ଲା ମୁଖ୍ୟ ଚିକିତ୍ସାଳୟ କେନ୍ଦ୍ରାପଡ଼ା</span>
-        </div>
-        <h1 className="text-2xl font-heading font-bold text-white tracking-tight">
-          Welcome to AcuMed
-        </h1>
-        <p className="text-sm text-neutral-400 mt-1">
-          କେଉଁ ଭାଷାରେ କଥା ହେବାକୁ ଚାହାନ୍ତି? / Choose your language
-        </p>
-      </div>
+  const handleSpeakerClick = (e: React.MouseEvent, speech: string, langCode: Language) => {
+    e.stopPropagation();
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(speech);
+      utterance.lang = langCode === 'or' ? 'or-IN' : langCode === 'hi' ? 'hi-IN' : 'en-IN';
+      utterance.rate = 0.9;
+      window.speechSynthesis.speak(utterance);
+    }
+  };
 
-      {/* Language Card Options */}
-      <div className="space-y-3.5 my-6">
-        {languages.map((item) => {
-          const isSelected = currentLanguage === item.code;
-          return (
-            <div
-              key={item.code}
-              onClick={() => onSelectLanguage(item.code)}
-              className={`relative p-5 rounded-2xl border-2 cursor-pointer transition-all duration-200 transform active:scale-[0.98] ${
-                isSelected
-                  ? 'bg-teal-950/40 border-teal-500 shadow-[0_0_24px_rgba(20,184,166,0.25)]'
-                  : 'bg-neutral-900/60 border-neutral-800 hover:border-neutral-700'
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-3xl font-heading font-bold text-white tracking-wide">
-                      {item.title}
-                    </span>
-                    <span className="text-xs text-neutral-400 font-mono">
-                      ({item.script})
-                    </span>
-                  </div>
-                  <p className="text-xs text-teal-300/90 mt-1 font-medium">
-                    {item.sub}
-                  </p>
-                  <p className="text-[11px] text-neutral-400 mt-2 italic bg-black/30 p-1.5 rounded border border-white/5">
-                    "{item.samplePrompt}"
-                  </p>
+  return (
+    <div className="flex flex-col justify-between flex-1 py-1">
+      
+      {/* Top Header & Care Emblem */}
+      <div>
+        <div className="mb-4">
+          <h1 className="text-2xl sm:text-3xl font-heading font-black text-[#203B38] tracking-tight leading-tight">
+            {currentLanguage === 'or' ? 'ଆପଣଙ୍କ ସ୍ୱାସ୍ଥ୍ୟ ଆମର ପ୍ରାଥମିକତା।' : currentLanguage === 'hi' ? 'स्वास्थ्य सेवा आपसे शुरू होती है।' : 'Care starts with you.'}
+          </h1>
+          <p className="text-sm text-[#657671] font-medium mt-1">
+            {currentLanguage === 'or' ? 'ଆପଣଙ୍କ ଭାଷା ବାଛନ୍ତୁ। ଆମେ ଆପଣଙ୍କୁ ସାହାଯ୍ୟ କରିବୁ।' : currentLanguage === 'hi' ? 'अपनी भाषा चुनें। हम आपका मार्गदर्शन करेंगे।' : 'Choose your language. We’ll guide you.'}
+          </p>
+        </div>
+
+        {/* Hero Care Symbol (Soft rounded mint square with care icon) */}
+        <div className="flex justify-center my-3">
+          <div className="h-16 w-16 rounded-3xl bg-[#E7F0E9] border border-[#DCE5DE] flex items-center justify-center text-[#28665C] shadow-xs">
+            <HeartHandshake size={32} strokeWidth={2.2} />
+          </div>
+        </div>
+
+        {/* Vertical Stack of 3 Language Cards (Exact Figma Screen 1) */}
+        <div className="space-y-3 my-3">
+          {languages.map((item) => {
+            const isSelected = currentLanguage === item.code;
+            return (
+              <div
+                key={item.code}
+                onClick={() => onSelectLanguage(item.code)}
+                className={`w-full p-4 rounded-2xl flex items-center justify-between cursor-pointer transition-all duration-200 active:scale-[0.99] ${
+                  isSelected
+                    ? 'bg-[#E8F1EC] border-2 border-[#203B38] shadow-sm'
+                    : 'bg-white border border-[#DCE5DE] hover:border-slate-300 shadow-xs'
+                }`}
+              >
+                {/* Left: Translation icon & Language Name */}
+                <div className="flex items-center gap-3">
+                  <span className="text-base font-bold text-[#657671]">
+                    <Languages size={20} className={isSelected ? 'text-[#203B38]' : 'text-[#657671]'} />
+                  </span>
+                  <span className="text-lg font-heading font-black text-[#203B38]">
+                    {item.nativeName}
+                  </span>
                 </div>
 
-                <div className="flex flex-col items-center gap-2 shrink-0 ml-3">
+                {/* Right: Speaker audio prompt or Checkmark */}
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    title="Audio pronunciation"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      // Audio feedback trigger
-                      if ('speechSynthesis' in window) {
-                        const utterance = new SpeechSynthesisUtterance(item.samplePrompt);
-                        utterance.lang = item.code === 'or' ? 'or-IN' : item.code === 'hi' ? 'hi-IN' : 'en-IN';
-                        window.speechSynthesis.speak(utterance);
-                      }
-                    }}
-                    className="p-3 rounded-xl bg-teal-500/10 hover:bg-teal-500/20 text-teal-300 border border-teal-500/20 transition-colors"
+                    onClick={(e) => handleSpeakerClick(e, item.speech, item.code)}
+                    className="p-2 rounded-xl text-[#657671] hover:text-[#28665C] hover:bg-[#E7F0E9] transition-colors"
+                    title="Listen pronunciation"
                   >
                     <Volume2 size={20} />
                   </button>
-
                   {isSelected && (
-                    <div className="h-6 w-6 rounded-full bg-teal-500 text-neutral-950 flex items-center justify-center font-bold">
-                      <Check size={14} strokeWidth={3} />
+                    <div className="h-6 w-6 rounded-full bg-[#203B38] text-white flex items-center justify-center shadow-xs">
+                      <Check size={14} strokeWidth={3.5} />
                     </div>
                   )}
                 </div>
               </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Audio Helper Note & Next Action */}
-      <div className="space-y-4 pb-4">
-        <div className="flex items-center justify-center gap-2 text-xs text-neutral-400">
-          <Volume2 size={14} className="text-teal-400" />
-          <span>କାର୍ଡ ଉପରେ ଚିପି ଶୁଣନ୍ତୁ • Touch card to preview voice</span>
+            );
+          })}
         </div>
 
+        {/* Spoken Prompt Banner */}
+        <SpokenPromptBanner
+          promptText={currentLanguage === 'or' ? 'ଏହି ନିୟମ ଶୁଣନ୍ତୁ' : currentLanguage === 'hi' ? 'ऑडियो सुनें' : 'Listen / replay'}
+          speechText={currentLanguage === 'or' ? 'ନମସ୍କାର! ଓଡ଼ିଆ ଭାଷାରେ ଆଗକୁ ବଢ଼ିବା ପାଇଁ ଆରମ୍ଭ କରନ୍ତୁ।' : 'Choose your preferred language to proceed.'}
+          language={currentLanguage}
+        />
+
+        {/* Helper Note */}
+        <p className="text-xs text-[#657671] text-center font-medium my-2">
+          {currentLanguage === 'or' ? 'ସ୍ପର୍ଶ କରନ୍ତୁ କିମ୍ବା ସହାୟକଙ୍କୁ ପଚାରନ୍ତୁ। ମାଇକ୍ରୋଫୋନ ବନ୍ଦ ଅଛି।' : currentLanguage === 'hi' ? 'स्पर्श करें या सहायक से पूछें। माइक्रोफ़ोन बंद है।' : 'Touch or ask a helper. No microphone is on.'}
+        </p>
+      </div>
+
+      {/* Primary Action Button (Exact Figma CTA: #28665C with arrow) */}
+      <div className="pt-3">
         <button
           type="button"
           onClick={onNext}
-          className="w-full py-4 rounded-2xl bg-gradient-to-r from-teal-500 to-emerald-400 hover:from-teal-400 hover:to-emerald-300 text-neutral-950 font-heading font-bold text-base shadow-[0_8px_25px_rgba(20,184,166,0.35)] transition-all duration-200 active:scale-[0.98]"
+          className="w-full py-4 px-6 rounded-2xl bg-[#28665C] hover:bg-[#203B38] active:scale-[0.99] text-white font-heading font-bold text-base shadow-lg shadow-[#28665C]/20 flex items-center justify-center gap-2.5 transition-all"
         >
-          ଆଗକୁ ଯାଆନ୍ତୁ / Continue &rarr;
+          <ArrowRight size={20} />
+          <span>{currentLanguage === 'or' ? 'ଆରମ୍ଭ କରନ୍ତୁ' : currentLanguage === 'hi' ? 'शुरू करें' : 'Start'}</span>
         </button>
       </div>
+
     </div>
   );
 };

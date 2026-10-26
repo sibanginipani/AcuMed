@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Language, ClinicalFact } from '../../types';
-import { AudioVisualizer } from '../common/AudioVisualizer';
-import { ArrowLeft, Mic, Square, Play, RotateCcw, Sparkles, CheckCircle2 } from 'lucide-react';
+import { TRANSLATIONS } from '../../data/translations';
+import { Clock, Calendar, CalendarRange, Mic, MicOff, Square, ShieldCheck, ArrowRight } from 'lucide-react';
+import { SpokenPromptBanner } from './SpokenPromptBanner';
 
 interface VoiceStoryProps {
   language: Language;
@@ -10,210 +11,187 @@ interface VoiceStoryProps {
 }
 
 /**
- * Voice Story & Dialectal Intake Screen (Screen 9)
- * 
- * Clinical & Technological Core:
- * Under WHO guidelines, forcing rural patients into rigid multiple-choice forms misses
- * critical contextual nuances (e.g., pain occurring when climbing stairs, sensation of
- * heaviness like an elephant sitting on chest).
- * 
- * This screen provides:
- * 1. Push-to-talk voice recording with acoustic visualizer biofeedback.
- * 2. 30-second bounded intake to prevent rambling while capturing complete narrative.
- * 3. Real-time dialectal Odia/Hindi transcription and clinical fact extraction preview.
+ * Screen 9: Symptom Duration and Voice Story
+ * Exact 1:1 implementation of Figma 'Symptom duration and voice story.svg'
+ * 3-pill duration choices, animated waveform soundbars, 30s audio timer, and live transcript.
  */
 export const VoiceStory: React.FC<VoiceStoryProps> = ({
   language,
   onVoiceRecorded,
-  onBack,
 }) => {
+  const [durationMode, setDurationMode] = useState<'TODAY' | 'DAYS' | 'WEEKS'>('DAYS');
   const [isRecording, setIsRecording] = useState(false);
-  const [secondsElapsed, setSecondsElapsed] = useState(0);
-  const [hasRecorded, setHasRecorded] = useState(false);
+  const [seconds, setSeconds] = useState(18);
 
-  // Simulated transcription & extraction based on Token #42 (Ramesh Patel)
-  const simulatedTranscriptOdia =
-    'ମୋ ଛାତିରେ ଦୁଇ ଦିନ ହେଲା ପ୍ରବଳ ଯନ୍ତ୍ରଣା ହେଉଛି, ବାମ ହାତକୁ ଯାଉଛି। ସାଙ୍ଗରେ ଝାଳ ବୋହୁଛି ଏବଂ ନିଶ୍ୱାସ ନେବାରେ କଷ୍ଟ ହେଉଛି।';
-  const simulatedTranscriptEnglish =
-    'I have severe crushing chest pain since two days, radiating down my left arm. I am sweating profusely and having shortness of breath.';
+  // Simulated transcription matching Figma sample
+  const transcriptOr = 'ମୋ ଛାତିରେ ଦୁଇ ଦିନ ହେଲା ପ୍ରବଳ ଯନ୍ତ୍ରଣା ହେଉଛି ଏବଂ ବାମ ହାତକୁ ଛୁଙ୍କି ମାରିଲା ପରି ବିନ୍ଧୁଛି। ପ୍ରବଳ ଝାଳ ମଧ୍ୟ ବାହାରୁଛି।';
+  const transcriptHi = 'मेरे सीने में दो दिनों से तेज दर्द है और पसीना आ रहा है। दर्द बाएं हाथ तक जा रहा है।';
+  const transcriptEn = 'I have had crushing chest pain for two days. It is spreading down my left arm and I am sweating heavily.';
 
-  const extractedFacts: ClinicalFact[] = [
-    {
-      id: 'F01',
-      sourceType: 'VOICE_EXTRACTED',
-      category: 'SYMPTOM',
-      displayName: 'Crushing Retrosternal Pain (2 Days)',
-      rawValue: 'ଛାତି ଯନ୍ତ୍ରଣା (ଦୁଇ ଦିନ)',
-      numericValue: 2,
-      unit: 'days',
-      isNegated: false,
-      isRedFlag: true,
-      confidence: 0.94,
-      provenanceQuote: 'ମୋ ଛାତିରେ ଦୁଇ ଦିନ ହେଲା ପ୍ରବଳ ଯନ୍ତ୍ରଣା ହେଉଛି',
-      audioClipDuration: '0:04',
-    },
-    {
-      id: 'F02',
-      sourceType: 'VOICE_EXTRACTED',
-      category: 'SYMPTOM',
-      displayName: 'Cold Diaphoresis & Dyspnea',
-      rawValue: 'ଝାଳ ବୋହୁଛି ଓ ନିଶ୍ୱାସ କଷ୍ଟ',
-      isNegated: false,
-      isRedFlag: true,
-      confidence: 0.91,
-      provenanceQuote: 'ସାଙ୍ଗରେ ଝାଳ ବୋହୁଛି ଏବଂ ନିଶ୍ୱାସ ନେବାରେ କଷ୍ଟ ହେଉଛି',
-      audioClipDuration: '0:03',
-    },
-  ];
+  const activeTranscript = language === 'or' ? transcriptOr : language === 'hi' ? transcriptHi : transcriptEn;
 
-  // Timer loop when recording
   useEffect(() => {
-    let interval: any = null;
+    let timer: any;
     if (isRecording) {
-      interval = setInterval(() => {
-        setSecondsElapsed((prev) => {
-          if (prev >= 29) {
-            setIsRecording(false);
-            setHasRecorded(true);
-            return 30;
-          }
-          return prev + 1;
-        });
+      timer = setInterval(() => {
+        setSeconds((prev) => (prev < 30 ? prev + 1 : 30));
       }, 1000);
-    } else {
-      clearInterval(interval);
     }
-    return () => clearInterval(interval);
+    return () => clearInterval(timer);
   }, [isRecording]);
 
-  const toggleRecording = () => {
-    if (isRecording) {
-      setIsRecording(false);
-      setHasRecorded(true);
-    } else {
-      setSecondsElapsed(0);
-      setIsRecording(true);
-      setHasRecorded(false);
-    }
-  };
-
-  const handleReset = () => {
-    setIsRecording(false);
-    setHasRecorded(false);
-    setSecondsElapsed(0);
+  const handleContinue = () => {
+    onVoiceRecorded(
+      [
+        {
+          id: 'F01',
+          sourceType: 'VOICE_EXTRACTED',
+          category: 'CHIEF_COMPLAINT',
+          displayName: 'Crushing Chest Pain',
+          rawValue: activeTranscript,
+          isNegated: false,
+          isRedFlag: true,
+          confidence: 0.94,
+          provenanceQuote: 'Crushing chest pain spreading to left arm with diaphoresis',
+          audioClipDuration: `00:${seconds < 10 ? '0' + seconds : seconds}`,
+        },
+      ],
+      activeTranscript
+    );
   };
 
   return (
-    <div className="flex flex-col h-full max-w-md mx-auto p-6 justify-between select-none overflow-y-auto">
-      {/* Header */}
+    <div className="flex flex-col justify-between flex-1 py-1">
+      
       <div>
-        <div className="flex items-center justify-between mb-3">
-          <button
-            type="button"
-            onClick={onBack}
-            className="p-2 rounded-xl bg-neutral-900 border border-neutral-800 text-neutral-400 hover:text-white transition-colors"
-          >
-            <ArrowLeft size={18} />
-          </button>
-          <span className="text-xs font-mono text-neutral-500">Step 9 of 10</span>
+        {/* Eyebrow & Title */}
+        <div className="mb-2">
+          <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#657671] block mb-1">
+            {language === 'or' ? 'ଆପଣଙ୍କ ରୋଗ ବିବରଣୀ • ସର୍ବାଧିକ ୧୦ ପ୍ରଶ୍ନ' : language === 'hi' ? 'आपकी समस्या • कुल 10 प्रश्न' : 'YOUR STORY • UP TO 10 QUESTIONS TOTAL'}
+          </span>
+          <h1 className="text-2xl sm:text-3xl font-heading font-black text-[#203B38] tracking-tight">
+            {language === 'or' ? 'ଏହା କେବେଠାରୁ ଆରମ୍ଭ ହୋଇଛି?' : language === 'hi' ? 'यह कब से शुरू हुआ?' : 'When did it start?'}
+          </h1>
         </div>
 
-        <h2 className="text-xl font-heading font-bold text-white tracking-tight">
-          ନିଜ ଭାଷାରେ କୁହନ୍ତୁ (Voice Story)
-        </h2>
-        <p className="text-xs text-neutral-400 mt-1">
-          Tell your symptoms naturally in Odia, Sambalpuri, or Hindi (Max 30s)
-        </p>
-      </div>
-
-      {/* Center Waveform & Push-to-Talk Mic */}
-      <div className="my-auto py-4 space-y-4">
-        {/* Audio Visualizer Component */}
-        <AudioVisualizer
-          isRecording={isRecording}
-          durationSeconds={secondsElapsed}
-          maxDurationSeconds={30}
+        {/* Spoken Prompt Banner */}
+        <SpokenPromptBanner
+          promptText={language === 'or' ? 'ଏହା ଶୁଣନ୍ତୁ' : language === 'hi' ? 'इसे सुनें' : 'Listen to this'}
+          speechText={language === 'or' ? 'ଏହି ଯନ୍ତ୍ରଣା ଆଜିଠାରୁ, କିଛି ଦିନରୁ କିମ୍ବା କିଛି ସପ୍ତାହରୁ ହେଉଛି ଚୟନ କରନ୍ତୁ।' : 'Choose when your symptoms started.'}
+          language={language}
         />
 
-        {/* Big Mic Button */}
-        <div className="flex flex-col items-center justify-center pt-2">
+        {/* 3 Duration Cards (Exact Figma Screen 9: Today, Days, Weeks) */}
+        <div className="grid grid-cols-3 gap-2.5 my-3">
+          {/* Today */}
           <button
             type="button"
-            onClick={toggleRecording}
-            className={`h-24 w-24 rounded-full flex items-center justify-center shadow-2xl transition-all duration-300 transform active:scale-95 ${
-              isRecording
-                ? 'bg-red-500 hover:bg-red-600 text-white shadow-[0_0_40px_rgba(239,68,68,0.5)] animate-pulse'
-                : 'bg-gradient-to-tr from-teal-500 to-emerald-400 hover:from-teal-400 hover:to-emerald-300 text-neutral-950 shadow-[0_0_35px_rgba(20,184,166,0.35)]'
+            onClick={() => setDurationMode('TODAY')}
+            className={`p-3 rounded-2xl flex flex-col items-center justify-center gap-1.5 border transition-all ${
+              durationMode === 'TODAY'
+                ? 'bg-[#E8F1EC] border-2 border-[#203B38] text-[#203B38] font-black shadow-xs'
+                : 'bg-white border-[#DCE5DE] text-[#657671] hover:bg-slate-50'
             }`}
           >
-            {isRecording ? <Square size={32} /> : <Mic size={38} strokeWidth={2.5} />}
+            <Clock size={20} className={durationMode === 'TODAY' ? 'text-[#203B38]' : 'text-[#657671]'} />
+            <span className="text-xs font-bold">{language === 'or' ? 'ଆଜି' : language === 'hi' ? 'आज' : 'Today'}</span>
           </button>
-          <p className="text-xs font-semibold text-neutral-300 mt-3">
-            {isRecording ? 'ଚିପି ରେକର୍ଡ ବନ୍ଦ କରନ୍ତୁ (Tap to Stop)' : 'ମାଇକ୍ ଚିପି କହିବା ଆରମ୍ଭ କରନ୍ତୁ (Tap to Speak)'}
-          </p>
+
+          {/* Days */}
+          <button
+            type="button"
+            onClick={() => setDurationMode('DAYS')}
+            className={`p-3 rounded-2xl flex flex-col items-center justify-center gap-1.5 border transition-all ${
+              durationMode === 'DAYS'
+                ? 'bg-[#E8F1EC] border-2 border-[#203B38] text-[#203B38] font-black shadow-xs'
+                : 'bg-white border-[#DCE5DE] text-[#657671] hover:bg-slate-50'
+            }`}
+          >
+            <Calendar size={20} className={durationMode === 'DAYS' ? 'text-[#203B38]' : 'text-[#657671]'} />
+            <span className="text-xs font-bold">{language === 'or' ? 'କିଛି ଦିନ' : language === 'hi' ? 'कुछ दिन' : 'Days'}</span>
+          </button>
+
+          {/* Weeks */}
+          <button
+            type="button"
+            onClick={() => setDurationMode('WEEKS')}
+            className={`p-3 rounded-2xl flex flex-col items-center justify-center gap-1.5 border transition-all ${
+              durationMode === 'WEEKS'
+                ? 'bg-[#E8F1EC] border-2 border-[#203B38] text-[#203B38] font-black shadow-xs'
+                : 'bg-white border-[#DCE5DE] text-[#657671] hover:bg-slate-50'
+            }`}
+          >
+            <CalendarRange size={20} className={durationMode === 'WEEKS' ? 'text-[#203B38]' : 'text-[#657671]'} />
+            <span className="text-xs font-bold">{language === 'or' ? 'କିଛି ସପ୍ତାହ' : language === 'hi' ? 'कुछ सप्ताह' : 'Weeks'}</span>
+          </button>
         </div>
 
-        {/* Live / Simulated AI Extraction Preview */}
-        {hasRecorded && (
-          <div className="p-4 rounded-2xl bg-neutral-900/90 border border-teal-500/30 space-y-3 animate-fadeIn">
-            <div className="flex items-center justify-between text-xs">
-              <span className="flex items-center gap-1.5 text-teal-300 font-semibold">
-                <Sparkles size={14} /> AI Speech Transcribed
-              </span>
-              <button
-                type="button"
-                onClick={handleReset}
-                className="text-neutral-400 hover:text-white flex items-center gap-1 text-[11px]"
-              >
-                <RotateCcw size={12} /> Record Again
-              </button>
-            </div>
-
-            {/* Transcript text */}
-            <div className="text-xs bg-black/40 p-2.5 rounded-xl border border-white/5 space-y-1">
-              <p className="text-white font-medium leading-relaxed font-heading">
-                "{simulatedTranscriptOdia}"
-              </p>
-              <p className="text-[11px] text-neutral-400 italic">
-                Translation: "{simulatedTranscriptEnglish}"
-              </p>
-            </div>
-
-            {/* Extracted Clinical Fact Chips */}
-            <div>
-              <p className="text-[10px] text-neutral-400 uppercase tracking-wider font-semibold mb-1.5">
-                Extracted Clinical Facts:
-              </p>
-              <div className="flex flex-wrap gap-1.5">
-                {extractedFacts.map((fact) => (
-                  <span
-                    key={fact.id}
-                    className="text-[11px] px-2.5 py-1 rounded-lg bg-red-500/15 border border-red-500/30 text-red-300 flex items-center gap-1 font-medium"
-                  >
-                    <CheckCircle2 size={12} /> {fact.displayName}
-                  </span>
-                ))}
-              </div>
-            </div>
+        {/* Voice Story Section (Exact Figma Audio Waveform Card) */}
+        <div className="p-4 rounded-2xl bg-white border border-[#DCE5DE] shadow-xs my-3 space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-[#203B38]">
+              {language === 'or' ? 'ନିଜ ଭାଷାରେ ବର୍ଣ୍ଣନା କରନ୍ତୁ' : language === 'hi' ? 'अपने शब्दों में बताएं' : 'Tell us in your own words'}
+            </span>
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#E7F0E9] text-[10px] font-bold text-[#203B38] border border-[#DCE5DE]">
+              <ShieldCheck size={12} className="text-[#28665C]" />
+              <span>{language === 'or' ? 'ଅଡିଓ ବିଲୋପ ହେବ' : 'Original audio off'}</span>
+            </span>
           </div>
-        )}
+
+          {/* Soundwave Bars Visualizer (Exact Figma 8-bar waveform) */}
+          <div className="flex items-center justify-center gap-1.5 h-12 py-1">
+            {[18, 28, 42, 22, 38, 46, 24, 16].map((h, i) => (
+              <div
+                key={i}
+                className="w-1.5 bg-[#28665C] rounded-full transition-all duration-300"
+                style={{
+                  height: isRecording ? `${Math.max(10, (h * Math.sin(Date.now() / 200 + i) + 30))}px` : `${h}px`,
+                }}
+              />
+            ))}
+          </div>
+
+          {/* Audio Timer */}
+          <div className="text-center font-mono font-black text-lg text-[#203B38]">
+            00:{seconds < 10 ? '0' + seconds : seconds} / 00:30
+          </div>
+
+          {/* Record Button */}
+          <div className="flex justify-center pt-1">
+            <button
+              type="button"
+              onClick={() => setIsRecording(!isRecording)}
+              className={`p-3.5 rounded-2xl flex items-center gap-2 font-bold text-xs transition-all ${
+                isRecording
+                  ? 'bg-red-600 text-white shadow-md animate-pulse'
+                  : 'bg-[#E7F0E9] hover:bg-[#d8e6db] text-[#203B38] border border-[#DCE5DE]'
+              }`}
+            >
+              {isRecording ? <Square size={16} /> : <Mic size={16} className="text-[#28665C]" />}
+              <span>{isRecording ? 'Stop recording' : 'Tap to speak'}</span>
+            </button>
+          </div>
+
+          {/* Live Transcript Preview */}
+          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-[#203B38] leading-relaxed italic">
+            "{activeTranscript}"
+          </div>
+        </div>
+
       </div>
 
-      {/* Footer Continue Action */}
-      <div className="pt-2 pb-2">
+      {/* Primary Action Button */}
+      <div className="pt-2">
         <button
           type="button"
-          disabled={!hasRecorded && !isRecording}
-          onClick={() => onVoiceRecorded(extractedFacts, simulatedTranscriptOdia)}
-          className={`w-full py-4 rounded-2xl font-heading font-bold text-base transition-all duration-200 ${
-            hasRecorded || isRecording
-              ? 'bg-gradient-to-r from-teal-500 to-emerald-400 text-neutral-950 shadow-[0_8px_25px_rgba(20,184,166,0.35)] active:scale-[0.98]'
-              : 'bg-neutral-800 text-neutral-500 cursor-not-allowed'
-          }`}
+          onClick={handleContinue}
+          className="w-full py-4 px-6 rounded-2xl bg-[#28665C] hover:bg-[#203B38] active:scale-[0.99] text-white font-heading font-bold text-base shadow-lg shadow-[#28665C]/20 flex items-center justify-center gap-2.5 transition-all"
         >
-          {hasRecorded ? 'ପୁରୁଣା ପ୍ରେସକ୍ରିପ୍ସନ୍ ଅପଲୋଡ୍ / Next &rarr;' : 'କଥା କହିବା ପରେ ଆଗକୁ ଯାଆନ୍ତୁ'}
+          <ArrowRight size={20} />
+          <span>{language === 'or' ? 'ଆଗକୁ ବଢ଼ନ୍ତୁ' : language === 'hi' ? 'आगे बढ़ें' : 'Continue'}</span>
         </button>
       </div>
+
     </div>
   );
 };

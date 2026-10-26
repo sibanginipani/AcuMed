@@ -9,28 +9,29 @@ export default {
     extend: {
       colors: {
         brand: {
-          teal: '#28665C',
-          darkTeal: '#203B38',
+          teal: '#28665C',          // Figma Primary Action
+          darkTeal: '#203B38',      // Figma Primary Dark / Text
           lightTeal: '#0D9488',
-          cyan: '#06B6D4',
-          bgLight: '#F6F7F3',
-          cardLight: '#FFFFFF',
-          bgDark: '#0B0F19',
-          cardDark: '#111827',
-          surfaceDark: '#1E293B',
-          borderDark: '#334155',
+          mintLight: '#E7F0E9',     // Figma Soft Pill / Replay Banner
+          mintSelected: '#E8F1EC',  // Figma Selected Card Fill
+          mintBorder: '#DCE5DE',    // Figma Card Border
+          bgPaper: '#F6F7F3',       // Figma Canvas Background
+          textMuted: '#657671',     // Figma Secondary Text
+          cardWhite: '#FFFFFF',
         },
         triage: {
           red: '#DC2626',
-          redLight: '#FEE2E2',
-          redBorder: '#B91C1C',
+          redDeep: '#A01D1D',
+          redLight: '#FFF1EF',
           orange: '#EA580C',
           orangeLight: '#FFEDD5',
           yellow: '#CA8A04',
-          yellowLight: '#FEF9C3',
+          yellowLight: '#FFF3E8',
+          yellowBorder: '#FDBA74',
+          yellowText: '#80500C',
           green: '#16A34A',
           greenLight: '#DCFCE7',
-          amber: '#D97706',
+          greenBorder: '#28665C',
         }
       },
       fontFamily: {

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Language, PatientProfile } from '../../types';
-import { ArrowLeft, Volume2, CheckCircle2, Edit3, ShieldCheck } from 'lucide-react';
+import { HeartPulse, CalendarDays, MapPin, Smile, Pencil, Check, Mic, UserCheck } from 'lucide-react';
+import { SpokenPromptBanner } from './SpokenPromptBanner';
 
 interface ReadBackReviewProps {
   language: Language;
@@ -11,17 +12,6 @@ interface ReadBackReviewProps {
   onEdit: () => void;
 }
 
-/**
- * Read-Back & Patient Verification Screen (Screen 12)
- * 
- * Clinical Safety Mandate:
- * Aviation and high-reliability clinical operations use "closed-loop read-back" to eliminate
- * transcription errors.
- * 
- * Before minting a tamper-evident encounter record, AcuMed reads back the synthesized facts
- * to the patient in their native tongue so they can affirm: "Yes, this accurately describes
- * my condition" or tap Edit if something was misunderstood.
- */
 export const ReadBackReview: React.FC<ReadBackReviewProps> = ({
   language,
   patient,
@@ -30,106 +20,213 @@ export const ReadBackReview: React.FC<ReadBackReviewProps> = ({
   onConfirm,
   onEdit,
 }) => {
-  const summaryText = `${patient.fullName || 'Patient'}, ${patient.age || 58} ବର୍ଷ। ମୁଖ୍ୟ ସମସ୍ୟା: ${chiefComplaint}। ଯନ୍ତ୍ରଣା ସ୍କୋର: ${painScore}/10।`;
+  const t = {
+    en: {
+      eyebrow: 'CHECK YOUR STORY',
+      title: 'Did we get it right?',
+      subtitle: 'Listen, then confirm or change an answer.',
+      assistedNotice: 'Staff-assisted after emergency handoff. A nurse has allowed the intake review.',
+      spokenPrompt: 'Listen to my story',
+      c1Title: chiefComplaint || 'Chest discomfort',
+      c1Sub: 'Spreads to left arm • sweating',
+      c2Title: 'Started 2 days ago',
+      c2Sub: "Patient's answer",
+      c3Title: 'Chest region',
+      c3Sub: 'Front • upper left',
+      c4Title: `Pain level ${painScore || 8}`,
+      c4Sub: painScore >= 8 ? 'Very severe' : painScore >= 4 ? 'Moderate' : 'Mild',
+      confirmBtn: 'Everything looks right',
+      recordCorrectionBtn: 'Record a correction',
+    },
+    hi: {
+      eyebrow: 'अपनी जानकारी जांचें',
+      title: 'क्या यह सही है?',
+      subtitle: 'सुनें, फिर उत्तर की पुष्टि करें या बदलाव करें।',
+      assistedNotice: 'आपातकालीन सहायता के बाद स्टाफ द्वारा संचालित। नर्स ने समीक्षा की अनुमति दी है।',
+      spokenPrompt: 'मेरी पूरी कहानी सुनें',
+      c1Title: chiefComplaint || 'छाती में बेचैनी',
+      c1Sub: 'बाएं हाथ में दर्द • पसीना आना',
+      c2Title: '2 दिन पहले शुरू हुआ',
+      c2Sub: 'मरीज़ का उत्तर',
+      c3Title: 'छाती का क्षेत्र',
+      c3Sub: 'सामने • ऊपर बायां',
+      c4Title: `दर्द का स्तर ${painScore || 8}`,
+      c4Sub: painScore >= 8 ? 'अति तीव्र' : painScore >= 4 ? 'मध्यम' : 'हल्का',
+      confirmBtn: 'सब कुछ सही है',
+      recordCorrectionBtn: 'सुधार रिकॉर्ड करें',
+    },
+    or: {
+      eyebrow: 'ତଥ୍ୟ ଯାଞ୍ଚ କରନ୍ତୁ',
+      title: 'ଆମେ ଠିକ୍ ଲେଖିଛୁ କି?',
+      subtitle: 'ଶୁଣନ୍ତୁ, ତା’ପରେ ନିଶ୍ଚିତ କରନ୍ତୁ ବା ସଂଶୋଧନ କରନ୍ତୁ।',
+      assistedNotice: 'ଜରୁରୀ ସହାୟତା ପରେ ନର୍ସଙ୍କ ତତ୍ତ୍ୱାବଧାନରେ ତଥ୍ୟ ସମୀକ୍ଷା।',
+      spokenPrompt: 'ମୋର ସମ୍ପୂର୍ଣ୍ଣ କଥା ଶୁଣନ୍ତୁ',
+      c1Title: chiefComplaint || 'ଛାତିରେ ଯନ୍ତ୍ରଣା',
+      c1Sub: 'ବାମ ହାତକୁ ଯନ୍ତ୍ରଣା ବ୍ୟାପିବା • ଝାଳ ବାହାରିବା',
+      c2Title: '୨ ଦିନ ହେବ ଆରମ୍ଭ ହୋଇଛି',
+      c2Sub: 'ରୋଗୀଙ୍କ ଉତ୍ତର',
+      c3Title: 'ଛାତି ଅଞ୍ଚଳ',
+      c3Sub: 'ଆଗ ପାଖ • ଉପର ବାମ',
+      c4Title: `ଯନ୍ତ୍ରଣା ମାତ୍ରା ${painScore || 8}`,
+      c4Sub: painScore >= 8 ? 'ଅତ୍ୟଧିକ କଷ୍ଟ' : painScore >= 4 ? 'ମଧ୍ୟମ' : 'ସାମାନ୍ୟ',
+      confirmBtn: 'ସବୁ ଠିକ୍ ଅଛି',
+      recordCorrectionBtn: 'ସଂଶୋଧନ ରେକର୍ଡ କରନ୍ତୁ',
+    },
+  }[language];
 
-  const speakSummary = () => {
-    if ('speechSynthesis' in window) {
-      const utterance = new SpeechSynthesisUtterance(summaryText);
-      utterance.lang = language === 'or' ? 'or-IN' : language === 'hi' ? 'hi-IN' : 'en-IN';
-      window.speechSynthesis.speak(utterance);
-    }
-  };
+  const fullSpokenStory = `${patient.fullName || 'Patient'}, ${t.c1Title}. ${t.c1Sub}. ${t.c2Title}. ${t.c3Title}. ${t.c4Title}.`;
 
   return (
-    <div className="flex flex-col h-full max-w-md mx-auto p-6 justify-between select-none overflow-y-auto">
+    <div className="flex flex-col space-y-4">
       {/* Header */}
       <div>
-        <div className="flex items-center justify-between mb-3">
-          <button
-            type="button"
-            onClick={onEdit}
-            className="p-2 rounded-xl bg-neutral-900 border border-neutral-800 text-neutral-400 hover:text-white transition-colors"
-          >
-            <ArrowLeft size={18} />
-          </button>
-          <span className="text-xs font-mono text-teal-400 flex items-center gap-1">
-            <ShieldCheck size={14} /> Closed-Loop Verification
-          </span>
-        </div>
-
-        <h2 className="text-xl font-heading font-bold text-white tracking-tight">
-          ବିବରଣୀ ଯାଞ୍ଚ କରନ୍ତୁ (Review Read-Back)
+        <p className="text-[11px] font-bold tracking-wider text-[#657671] uppercase mb-1">
+          {t.eyebrow}
+        </p>
+        <h2 className="text-[26px] font-bold text-[#203B38] leading-tight mb-1.5">
+          {t.title}
         </h2>
-        <p className="text-xs text-neutral-400 mt-1">
-          Verify your reported clinical facts before OPD token generation
+        <p className="text-[13px] text-[#657671] leading-relaxed">
+          {t.subtitle}
         </p>
       </div>
 
-      {/* Main Review Summary Card */}
-      <div className="my-auto py-3 space-y-3">
-        {/* Audio Listen Aloud Button */}
-        <button
-          type="button"
-          onClick={speakSummary}
-          className="w-full flex items-center justify-between p-3.5 rounded-xl bg-teal-950/40 border border-teal-500/30 text-teal-300 text-xs font-semibold hover:bg-teal-900/30 transition-colors"
-        >
-          <span className="flex items-center gap-2">
-            <Volume2 size={16} />
-            <span>ଏହି ସାରାଂଶ ଶୁଣନ୍ତୁ (Listen Aloud in Odia)</span>
-          </span>
-          <span className="text-[11px] underline">Play Audio</span>
-        </button>
+      {/* Staff Assisted Notice */}
+      <div className="p-3.5 rounded-2xl bg-[#E7F0E9] border border-[#DCE5DE] flex items-center gap-2.5">
+        <UserCheck size={18} className="text-[#28665C] shrink-0" />
+        <p className="text-[12px] text-[#203B38] font-medium leading-snug">
+          {t.assistedNotice}
+        </p>
+      </div>
 
-        {/* Structured Fact Summary */}
-        <div className="p-4 rounded-3xl bg-neutral-900/90 border border-neutral-800 space-y-3 text-xs">
-          <div className="flex justify-between pb-2 border-b border-neutral-800">
-            <span className="text-neutral-400">Patient:</span>
-            <span className="font-bold text-white">
-              {patient.fullName || 'Ramesh Patel'} ({patient.age || 58} Y / {patient.sex || 'MALE'})
-            </span>
-          </div>
+      {/* Spoken Prompt Banner */}
+      <SpokenPromptBanner
+        text={fullSpokenStory}
+        language={language}
+        label={t.spokenPrompt}
+      />
 
-          <div className="flex justify-between pb-2 border-b border-neutral-800">
-            <span className="text-neutral-400">Chief Complaint:</span>
-            <span className="font-semibold text-white text-right max-w-[200px]">
-              {chiefComplaint}
-            </span>
+      {/* 4 Review Cards with Edit Pencil */}
+      <div className="space-y-2.5">
+        {/* Card 1: Complaint */}
+        <div className="p-3.5 bg-white rounded-2xl border border-[#DCE5DE] flex items-center justify-between hover:border-slate-300 transition-all">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[#E7F0E9] flex items-center justify-center shrink-0">
+              <HeartPulse size={20} className="text-[#28665C]" />
+            </div>
+            <div>
+              <p className="text-[14px] font-bold text-[#203B38] leading-tight">
+                {t.c1Title}
+              </p>
+              <p className="text-[12px] text-[#657671]">
+                {t.c1Sub}
+              </p>
+            </div>
           </div>
+          <button
+            type="button"
+            onClick={onEdit}
+            className="p-2 text-[#657671] hover:text-[#28665C] hover:bg-slate-100 rounded-lg transition-colors"
+            title="Edit"
+          >
+            <Pencil size={16} />
+          </button>
+        </div>
 
-          <div className="flex justify-between pb-2 border-b border-neutral-800">
-            <span className="text-neutral-400">Pain Severity:</span>
-            <span className="font-bold text-red-400 font-mono">
-              {painScore} / 10 (Severe Pain)
-            </span>
+        {/* Card 2: Duration */}
+        <div className="p-3.5 bg-white rounded-2xl border border-[#DCE5DE] flex items-center justify-between hover:border-slate-300 transition-all">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[#E7F0E9] flex items-center justify-center shrink-0">
+              <CalendarDays size={20} className="text-[#28665C]" />
+            </div>
+            <div>
+              <p className="text-[14px] font-bold text-[#203B38] leading-tight">
+                {t.c2Title}
+              </p>
+              <p className="text-[12px] text-[#657671]">
+                {t.c2Sub}
+              </p>
+            </div>
           </div>
+          <button
+            type="button"
+            onClick={onEdit}
+            className="p-2 text-[#657671] hover:text-[#28665C] hover:bg-slate-100 rounded-lg transition-colors"
+            title="Edit"
+          >
+            <Pencil size={16} />
+          </button>
+        </div>
 
-          <div className="flex justify-between">
-            <span className="text-neutral-400">Prescription Scan:</span>
-            <span className="font-medium text-emerald-400">
-              Verified (Tab Metformin 500mg)
-            </span>
+        {/* Card 3: Body Region */}
+        <div className="p-3.5 bg-white rounded-2xl border border-[#DCE5DE] flex items-center justify-between hover:border-slate-300 transition-all">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[#E7F0E9] flex items-center justify-center shrink-0">
+              <MapPin size={20} className="text-[#28665C]" />
+            </div>
+            <div>
+              <p className="text-[14px] font-bold text-[#203B38] leading-tight">
+                {t.c3Title}
+              </p>
+              <p className="text-[12px] text-[#657671]">
+                {t.c3Sub}
+              </p>
+            </div>
           </div>
+          <button
+            type="button"
+            onClick={onEdit}
+            className="p-2 text-[#657671] hover:text-[#28665C] hover:bg-slate-100 rounded-lg transition-colors"
+            title="Edit"
+          >
+            <Pencil size={16} />
+          </button>
+        </div>
+
+        {/* Card 4: Pain Score */}
+        <div className="p-3.5 bg-white rounded-2xl border border-[#DCE5DE] flex items-center justify-between hover:border-slate-300 transition-all">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[#E7F0E9] flex items-center justify-center shrink-0">
+              <Smile size={20} className="text-[#28665C]" />
+            </div>
+            <div>
+              <p className="text-[14px] font-bold text-[#203B38] leading-tight">
+                {t.c4Title}
+              </p>
+              <p className="text-[12px] text-[#657671]">
+                {t.c4Sub}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onEdit}
+            className="p-2 text-[#657671] hover:text-[#28665C] hover:bg-slate-100 rounded-lg transition-colors"
+            title="Edit"
+          >
+            <Pencil size={16} />
+          </button>
         </div>
       </div>
 
-      {/* Action Buttons */}
-      <div className="space-y-2.5 pb-2">
+      {/* Primary Actions */}
+      <div className="space-y-2.5 pt-1">
         <button
           type="button"
           onClick={onConfirm}
-          className="w-full py-4 rounded-2xl bg-gradient-to-r from-teal-500 to-emerald-400 hover:from-teal-400 hover:to-emerald-300 text-neutral-950 font-heading font-bold text-base flex items-center justify-center gap-2 shadow-[0_8px_25px_rgba(20,184,166,0.35)] transition-all duration-200 active:scale-[0.98]"
+          className="w-full h-13 rounded-2xl bg-[#28665C] hover:bg-[#20524a] active:scale-[0.99] text-white font-bold text-[15px] shadow-sm flex items-center justify-center gap-2 transition-all"
         >
-          <CheckCircle2 size={18} />
-          <span>✓ ଏହା ସମ୍ପୂର୍ଣ୍ଣ ସଠିକ୍ (Confirm & Print Token)</span>
+          <Check size={18} />
+          <span>{t.confirmBtn}</span>
         </button>
 
         <button
           type="button"
           onClick={onEdit}
-          className="w-full py-3 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-neutral-300 font-medium text-xs flex items-center justify-center gap-1.5 border border-neutral-800 transition-colors"
+          className="w-full h-11 rounded-xl bg-white hover:bg-slate-50 border border-[#DCE5DE] text-[#203B38] font-semibold text-[13px] flex items-center justify-center gap-2 transition-all"
         >
-          <Edit3 size={14} />
-          <span>କିଛି ଭୁଲ୍ ଅଛି? ସଂଶୋଧନ କରନ୍ତୁ (Edit Details)</span>
+          <Mic size={16} className="text-[#28665C]" />
+          <span>{t.recordCorrectionBtn}</span>
         </button>
       </div>
     </div>

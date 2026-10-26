@@ -1,177 +1,170 @@
 import React, { useState } from 'react';
 import { Language } from '../../types';
-import { I18N_STRINGS } from '../../data/mockData';
-import { User, Users, Baby, HeartHandshake, ArrowLeft, CheckCircle } from 'lucide-react';
+import { TRANSLATIONS } from '../../data/translations';
+import { User, Users, Heart, HelpingHand, ShieldAlert, ArrowRight, Check } from 'lucide-react';
+import { SpokenPromptBanner } from './SpokenPromptBanner';
 
 interface VisitProxyProps {
   language: Language;
-  onSelect: (isProxy: boolean, proxyRelation?: string) => void;
+  onSelect: (isProxy: boolean, relationship?: string) => void;
   onBack: () => void;
 }
 
 /**
- * Visit Proxy Screen (Screen 3)
- * 
- * Clinical & Legal Purpose:
- * In Indian public district hospitals, over 40% of kiosk interactions are conducted by family
- * members on behalf of an ailing elder or young child.
- * 
- * Medical and safety algorithms must know whether symptoms are reported firsthand or secondhand:
- * 1. Pediatric encounters automatically route to pediatric emergency thresholds.
- * 2. Secondhand symptom reports carry lower epistemic certainty, requiring nurse bedside confirmation.
+ * Screen 3: Visit and Proxy Selection
+ * Exact 1:1 implementation of Figma 'Visit and proxy selection.svg'
  */
 export const VisitProxy: React.FC<VisitProxyProps> = ({
   language,
   onSelect,
-  onBack,
 }) => {
-  const strings = I18N_STRINGS[language];
-  const [selectedProxy, setSelectedProxy] = useState<boolean | null>(null);
-  const [proxyRelation, setProxyRelation] = useState<string>('CHILD');
-
-  const relations = [
-    { id: 'CHILD', label: 'My Child / ଶିଶୁ', icon: Baby, description: 'Pediatric dosing protocols active' },
-    { id: 'PARENT', label: 'Elderly Parent / ବାପା-ମା', icon: HeartHandshake, description: 'Senior citizen priority screening' },
-    { id: 'SPOUSE', label: 'Spouse / ଜୀବନସାଥୀ', icon: Users, description: 'Family member escort' },
-    { id: 'OTHER', label: 'Other Relative / Patient Escort', icon: User, description: 'Guardian or neighbor' },
-  ];
+  const [isProxy, setIsProxy] = useState(false);
+  const [relationship, setRelationship] = useState<'FAMILY' | 'HELPER' | 'PARENT' | 'CHILD'>('FAMILY');
 
   const handleContinue = () => {
-    if (selectedProxy === false) {
-      onSelect(false);
-    } else if (selectedProxy === true) {
-      onSelect(true, proxyRelation);
-    }
+    onSelect(isProxy, isProxy ? relationship : undefined);
   };
 
   return (
-    <div className="flex flex-col h-full max-w-md mx-auto p-6 justify-between select-none">
-      {/* Header */}
+    <div className="flex flex-col justify-between flex-1 py-1">
+      
       <div>
-        <div className="flex items-center justify-between mb-4">
-          <button
-            type="button"
-            onClick={onBack}
-            className="p-2 rounded-xl bg-neutral-900 border border-neutral-800 text-neutral-400 hover:text-white transition-colors"
-          >
-            <ArrowLeft size={18} />
-          </button>
-          <span className="text-xs font-mono text-neutral-500">Step 3 of 10</span>
+        {/* Eyebrow & Title */}
+        <div className="mb-3">
+          <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#657671] block mb-1">
+            {language === 'or' ? 'ସ୍ୱାସ୍ଥ୍ୟ ଯାଞ୍ଚ ବିଷୟରେ' : language === 'hi' ? 'मुलाकात के बारे में' : 'ABOUT THE VISIT'}
+          </span>
+          <h1 className="text-2xl sm:text-3xl font-heading font-black text-[#203B38] tracking-tight">
+            {language === 'or' ? 'ଏହି ସ୍ୱାସ୍ଥ୍ୟ ଯାଞ୍ଚ କାହା ପାଇଁ?' : language === 'hi' ? 'यह मुलाकात किसके लिए है?' : 'Who is this visit for?'}
+          </h1>
         </div>
 
-        <h2 className="text-xl font-heading font-bold text-white tracking-tight">
-          {strings.whoIsThisFor}
-        </h2>
-        <p className="text-xs text-neutral-400 mt-1">
-          କାହା ପାଇଁ ଡାକ୍ତରୀ ପରାମର୍ଶ ନିଆଯାଉଛି? • Select patient recipient
-        </p>
-      </div>
+        {/* Spoken Prompt Banner */}
+        <SpokenPromptBanner
+          promptText={language === 'or' ? 'ଏହା ଶୁଣନ୍ତୁ' : language === 'hi' ? 'इसे सुनें' : 'Listen to this'}
+          speechText={language === 'or' ? 'ଏହି ଯାଞ୍ଚ ଆପଣ ନିଜ ପାଇଁ କରୁଛନ୍ତି ନା ପରିବାରର ଅନ୍ୟ କାହା ପାଇଁ କରୁଛନ୍ତି ଚୟନ କରନ୍ତୁ।' : 'Choose if this visit is for yourself or someone you care for.'}
+          language={language}
+        />
 
-      {/* Main Selection Cards */}
-      <div className="space-y-4 my-auto py-2">
-        {/* For Myself */}
+        {/* Option 1: Myself */}
         <div
-          onClick={() => setSelectedProxy(false)}
-          className={`p-5 rounded-2xl border-2 cursor-pointer transition-all duration-200 active:scale-[0.98] ${
-            selectedProxy === false
-              ? 'bg-teal-950/40 border-teal-500 shadow-[0_0_20px_rgba(20,184,166,0.25)]'
-              : 'bg-neutral-900/70 border-neutral-800 hover:border-neutral-700'
+          onClick={() => setIsProxy(false)}
+          className={`w-full p-4 rounded-2xl flex items-center justify-between cursor-pointer transition-all duration-200 active:scale-[0.99] my-3 ${
+            !isProxy
+              ? 'bg-[#E8F1EC] border-2 border-[#203B38] shadow-sm'
+              : 'bg-white border border-[#DCE5DE] hover:border-slate-300 shadow-xs'
           }`}
         >
-          <div className="flex items-center gap-4">
-            <div className={`p-3.5 rounded-xl ${selectedProxy === false ? 'bg-teal-500 text-neutral-950' : 'bg-neutral-800 text-neutral-300'}`}>
-              <User size={28} />
+          <div className="flex items-center gap-3">
+            <div className={`p-2 rounded-xl ${!isProxy ? 'bg-[#28665C] text-white' : 'bg-slate-100 text-[#657671]'}`}>
+              <User size={20} />
             </div>
-            <div className="flex-1">
-              <h3 className="text-base font-heading font-bold text-white">
-                {strings.forMyself}
+            <div>
+              <h3 className="text-base font-heading font-bold text-[#203B38]">
+                {language === 'or' ? 'ମୋ ନିଜ ପାଇଁ' : language === 'hi' ? 'मेरे स्वयं के लिए' : 'Myself'}
               </h3>
-              <p className="text-xs text-neutral-400 mt-0.5">
-                ମୁଁ ନିଜେ ଡାକ୍ତରଙ୍କୁ ଦେଖାଇବାକୁ ଆସିଛି • Patient is present
-              </p>
             </div>
-            {selectedProxy === false && (
-              <CheckCircle size={22} className="text-teal-400 shrink-0" />
-            )}
+          </div>
+          <div className={`h-6 w-6 rounded-full flex items-center justify-center border ${
+            !isProxy ? 'bg-[#203B38] border-[#203B38] text-white' : 'border-slate-300'
+          }`}>
+            {!isProxy && <Check size={14} strokeWidth={3.5} />}
           </div>
         </div>
 
-        {/* For Someone Else */}
+        {/* Option 2: Someone I care for */}
         <div
-          onClick={() => setSelectedProxy(true)}
-          className={`p-5 rounded-2xl border-2 cursor-pointer transition-all duration-200 active:scale-[0.98] ${
-            selectedProxy === true
-              ? 'bg-teal-950/40 border-teal-500 shadow-[0_0_20px_rgba(20,184,166,0.25)]'
-              : 'bg-neutral-900/70 border-neutral-800 hover:border-neutral-700'
+          onClick={() => setIsProxy(true)}
+          className={`w-full p-4 rounded-2xl flex items-center justify-between cursor-pointer transition-all duration-200 active:scale-[0.99] my-3 ${
+            isProxy
+              ? 'bg-[#E8F1EC] border-2 border-[#203B38] shadow-sm'
+              : 'bg-white border border-[#DCE5DE] hover:border-slate-300 shadow-xs'
           }`}
         >
-          <div className="flex items-center gap-4">
-            <div className={`p-3.5 rounded-xl ${selectedProxy === true ? 'bg-teal-500 text-neutral-950' : 'bg-neutral-800 text-neutral-300'}`}>
-              <Users size={28} />
+          <div className="flex items-center gap-3">
+            <div className={`p-2 rounded-xl ${isProxy ? 'bg-[#28665C] text-white' : 'bg-slate-100 text-[#657671]'}`}>
+              <Users size={20} />
             </div>
-            <div className="flex-1">
-              <h3 className="text-base font-heading font-bold text-white">
-                {strings.forOther}
+            <div>
+              <h3 className="text-base font-heading font-bold text-[#203B38]">
+                {language === 'or' ? 'ଅନ୍ୟ କାହା ପାଇଁ' : language === 'hi' ? 'किसी अन्य के लिए' : 'Someone I care for'}
               </h3>
-              <p className="text-xs text-neutral-400 mt-0.5">
-                ପରିବାର ସଦସ୍ୟ ବା ଶିଶୁ ପାଇଁ • Accompanying family or dependent
+              <p className="text-xs text-[#657671] font-medium mt-0.5">
+                {language === 'or' ? 'ମୁଁ ରୋଗୀଙ୍କ ତରଫରୁ ଉତ୍ତର ଦେଉଛି' : language === 'hi' ? 'मैं मरीज की ओर से जवाब दे रहा हूँ' : "I'm answering for the patient"}
               </p>
             </div>
-            {selectedProxy === true && (
-              <CheckCircle size={22} className="text-teal-400 shrink-0" />
-            )}
+          </div>
+          <div className={`h-6 w-6 rounded-full flex items-center justify-center border ${
+            isProxy ? 'bg-[#203B38] border-[#203B38] text-white' : 'border-slate-300'
+          }`}>
+            {isProxy && <Check size={14} strokeWidth={3.5} />}
           </div>
         </div>
 
-        {/* Proxy Sub-options if 'For Someone Else' is picked */}
-        {selectedProxy === true && (
-          <div className="mt-4 p-3 rounded-2xl bg-neutral-900/90 border border-teal-500/30 space-y-2 animate-fadeIn">
-            <p className="text-xs font-semibold text-teal-300 px-1">
-              ରୋଗୀଙ୍କ ସହିତ ଆପଣଙ୍କ ସମ୍ପର୍କ କ’ଣ? / Relationship:
-            </p>
-            <div className="grid grid-cols-2 gap-2">
-              {relations.map((rel) => {
-                const Icon = rel.icon;
-                const isRelSelected = proxyRelation === rel.id;
-                return (
-                  <button
-                    key={rel.id}
-                    type="button"
-                    onClick={() => setProxyRelation(rel.id)}
-                    className={`p-2.5 rounded-xl border text-left transition-colors flex flex-col gap-1 ${
-                      isRelSelected
-                        ? 'bg-teal-500/20 border-teal-400 text-teal-200'
-                        : 'bg-neutral-950/50 border-neutral-800 text-neutral-400 hover:text-white'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <Icon size={16} />
-                      <span className="text-xs font-bold">{rel.label}</span>
-                    </div>
-                    <span className="text-[10px] text-neutral-500">{rel.description}</span>
-                  </button>
-                );
-              })}
+        {/* Relationship Selector (Visible if Proxy selected) */}
+        {isProxy && (
+          <div className="mt-4 pt-3 border-t border-[#DCE5DE]">
+            <span className="text-xs font-bold text-[#203B38] block mb-2">
+              {language === 'or' ? 'ରୋଗୀଙ୍କ ସହ ଆପଣଙ୍କ ସମ୍ପର୍କ' : language === 'hi' ? 'मरीज से आपका रिश्ता' : 'My relationship to the patient'}
+            </span>
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => setRelationship('FAMILY')}
+                className={`p-3 rounded-2xl flex items-center justify-between border cursor-pointer transition-all ${
+                  relationship === 'FAMILY'
+                    ? 'bg-[#E8F1EC] border-2 border-[#203B38] text-[#203B38] font-bold'
+                    : 'bg-white border-[#DCE5DE] text-[#657671]'
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  <Heart size={18} className={relationship === 'FAMILY' ? 'text-[#28665C]' : ''} />
+                  <span className="text-sm">{language === 'or' ? 'ପରିବାର' : language === 'hi' ? 'परिवार' : 'Family'}</span>
+                </div>
+                {relationship === 'FAMILY' && <Check size={16} strokeWidth={3} className="text-[#203B38]" />}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setRelationship('HELPER')}
+                className={`p-3 rounded-2xl flex items-center justify-between border cursor-pointer transition-all ${
+                  relationship === 'HELPER'
+                    ? 'bg-[#E8F1EC] border-2 border-[#203B38] text-[#203B38] font-bold'
+                    : 'bg-white border-[#DCE5DE] text-[#657671]'
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  <HelpingHand size={18} className={relationship === 'HELPER' ? 'text-[#28665C]' : ''} />
+                  <span className="text-sm">{language === 'or' ? 'ସହାୟକ' : language === 'hi' ? 'सहायक' : 'Helper'}</span>
+                </div>
+                {relationship === 'HELPER' && <Check size={16} strokeWidth={3} className="text-[#203B38]" />}
+              </button>
             </div>
           </div>
         )}
+
+        {/* Notice Card */}
+        <div className="p-3 rounded-2xl bg-white border border-[#DCE5DE] flex items-start gap-2.5 my-3 shadow-xs">
+          <ShieldAlert size={16} className="text-[#657671] shrink-0 mt-0.5" />
+          <p className="text-[11px] text-[#657671] font-medium leading-relaxed">
+            {language === 'or' ? 'ଶିଶୁ ପାଇଁ ପିତାମାତା କିମ୍ବା ଅଭିଭାବକଙ୍କ ସମ୍ମତି ଆବଶ୍ୟକ। ପ୍ରଶ୍ନଗୁଡ଼ିକ "ରୋଗୀ"ଙ୍କୁ ସୂଚିତ କରିବ।' : 'For a child, a parent or guardian must consent. Questions will refer to "the patient".'}
+          </p>
+        </div>
+
       </div>
 
-      {/* Footer Next Button */}
-      <div className="pb-4">
+      {/* Primary Action Button */}
+      <div className="pt-3">
         <button
           type="button"
-          disabled={selectedProxy === null}
           onClick={handleContinue}
-          className={`w-full py-4 rounded-2xl font-heading font-bold text-base transition-all duration-200 ${
-            selectedProxy !== null
-              ? 'bg-gradient-to-r from-teal-500 to-emerald-400 text-neutral-950 shadow-[0_8px_25px_rgba(20,184,166,0.35)] active:scale-[0.98]'
-              : 'bg-neutral-800 text-neutral-500 cursor-not-allowed'
-          }`}
+          className="w-full py-4 px-6 rounded-2xl bg-[#28665C] hover:bg-[#203B38] active:scale-[0.99] text-white font-heading font-bold text-base shadow-lg shadow-[#28665C]/20 flex items-center justify-center gap-2.5 transition-all"
         >
-          {selectedProxy === null ? 'Select an option' : 'ଆଗକୁ ଯାଆନ୍ତୁ / Continue &rarr;'}
+          <ArrowRight size={20} />
+          <span>{language === 'or' ? 'ଆଗକୁ ବଢ଼ନ୍ତୁ' : language === 'hi' ? 'आगे बढ़ें' : 'Continue'}</span>
         </button>
       </div>
+
     </div>
   );
 };

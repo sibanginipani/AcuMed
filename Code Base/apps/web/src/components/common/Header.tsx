@@ -1,16 +1,18 @@
 import React from 'react';
 import { Language, UserRole } from '../../types';
+import { TRANSLATIONS } from '../../data/translations';
 import { 
   Activity, 
-  ShieldCheck, 
   Languages, 
-  User, 
+  PhoneCall, 
+  Lock, 
+  LogOut, 
+  UserCheck, 
   Stethoscope, 
   ClipboardList, 
   LayoutDashboard, 
-  Lock, 
+  ShieldCheck,
   Building2,
-  PhoneCall,
   Accessibility
 } from 'lucide-react';
 
@@ -22,22 +24,18 @@ interface HeaderProps {
   isElderlyMode?: boolean;
   onToggleElderlyMode?: () => void;
   activePatientToken?: number;
+  onOpenStaffPortal?: () => void;
+  onSignOutStaff?: () => void;
 }
 
 /**
- * Universal Header & Clinical Command Navigation Bar
+ * Clean, Trustworthy Clinical Command Header (Gov & Healthcare Redesign Style)
  * 
- * Clinical & Operational Context:
- * In a real hospital environment, staff often jump between roles (e.g. nurse logging vitals
- * at bedside vs doctor reviewing in OPD room). For administrative transparency and testing,
- * this header allows seamless switching between all 6 primary operating workspaces:
- * 
- * 1. PATIENT: Public Touchscreen Kiosk (Intake, Consent, Red-flag, Pain map, Voice story)
- * 2. VOLUNTEER (Front Desk): Quick manual registration & paper token assistance
- * 3. NURSE: Stage-2 Physiological Vitals Verification & Dynamic MTS Queue
- * 4. DOCTOR: One-Page Clinical Cockpit & Verified SOAP Generator with Provenance
- * 5. ADMIN: Hospital Throughput, Queue Times & Syndromic Surveillance
- * 6. IT_COMPLIANCE: SHA-256 Tamper-Proof Audit Trail & DPDP 2023 Compliance
+ * Role Isolation Rules:
+ * - When in PATIENT mode: ONLY hospital branding, language selector, emergency hotline,
+ *   and a discrete "Staff Access 🔒" link are visible. Patients CANNOT see doctor/nurse boards.
+ * - When in STAFF mode: Displays active staff identity, verified license, role switch,
+ *   and a "Sign Out to Kiosk" button.
  */
 export const Header: React.FC<HeaderProps> = ({
   currentRole,
@@ -47,127 +45,188 @@ export const Header: React.FC<HeaderProps> = ({
   isElderlyMode = false,
   onToggleElderlyMode,
   activePatientToken = 42,
+  onOpenStaffPortal,
+  onSignOutStaff,
 }) => {
-  const roles: Array<{ id: UserRole; label: string; icon: React.ElementType }> = [
-    { id: 'PATIENT', label: 'Patient Kiosk', icon: User },
-    { id: 'VOLUNTEER', label: 'Front Desk', icon: Building2 },
-    { id: 'NURSE', label: 'Nurse Station', icon: ClipboardList },
-    { id: 'DOCTOR', label: 'Doctor Cockpit', icon: Stethoscope },
-    { id: 'ADMIN', label: 'Hospital Admin', icon: LayoutDashboard },
-    { id: 'IT_COMPLIANCE', label: 'IT & Audit', icon: Lock },
-  ];
+  const t = TRANSLATIONS[currentLanguage].common;
+  const isPatientMode = currentRole === 'PATIENT';
 
   const languages: Array<{ code: Language; label: string; native: string }> = [
     { code: 'or', label: 'Odia', native: 'ଓଡ଼ିଆ' },
-    { code: 'hi', label: 'Hindi', native: 'हिंदी' },
+    { code: 'hi', label: 'Hindi', native: 'हिन्दी' },
     { code: 'en', label: 'English', native: 'English' },
   ];
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-neutral-950/90 backdrop-blur-md border-b border-white/10 px-4 py-2.5 transition-all">
-      <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3">
-        {/* Brand & Hospital Identity */}
-        <div className="flex items-center gap-3 w-full md:w-auto justify-between md:justify-start">
-          <div className="flex items-center gap-2.5 cursor-pointer" onClick={() => onRoleChange('PATIENT')}>
-            <div className="h-9 w-9 rounded-xl bg-gradient-to-tr from-teal-500 to-emerald-400 flex items-center justify-center shadow-[0_0_15px_rgba(20,184,166,0.4)]">
-              <Activity className="text-neutral-950 h-5 w-5" strokeWidth={2.5} />
-            </div>
-            <div>
-              <div className="flex items-center gap-1.5">
-                <span className="font-heading font-bold text-lg text-white tracking-tight">
-                  AcuMed
-                </span>
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-teal-500/20 text-teal-300 border border-teal-500/30">
-                  AI-Triage v2.4
-                </span>
-              </div>
-              <p className="text-[11px] text-neutral-400">
-                District Hospital Kendrapara • OPD & Trauma
-              </p>
-            </div>
+    <header className="sticky top-0 z-50 w-full bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs transition-all">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-4">
+        
+        {/* Left: Hospital Brand & Civic Crest */}
+        <div className="flex items-center gap-3">
+          <div className="h-10 w-10 rounded-2xl bg-gradient-to-tr from-teal-600 to-emerald-500 flex items-center justify-center shadow-md shadow-teal-600/20 text-white shrink-0">
+            <Activity className="h-5 w-5" strokeWidth={2.5} />
           </div>
-
-          {/* Quick Emergency / Help Hotline for Mobile View */}
-          <div className="md:hidden flex items-center gap-2">
-            <a
-              href="tel:108"
-              className="p-1.5 rounded-lg bg-red-500/20 text-red-400 border border-red-500/30 flex items-center gap-1 text-xs font-semibold"
-            >
-              <PhoneCall size={14} /> 108
-            </a>
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="font-heading font-black text-lg text-slate-900 tracking-tight">
+                AcuMed
+              </span>
+              <span className="hidden sm:inline-flex text-[10px] font-bold font-mono px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200">
+                AI Triage OS
+              </span>
+            </div>
+            <p className="text-xs text-slate-500 font-medium line-clamp-1">
+              {t.hospitalName} • {t.subDistrict}
+            </p>
           </div>
         </div>
 
-        {/* Clinical Workspace Switcher */}
-        <div className="flex items-center gap-1 bg-neutral-900/90 p-1 rounded-xl border border-white/10 overflow-x-auto max-w-full">
-          {roles.map((r) => {
-            const Icon = r.icon;
-            const isActive = currentRole === r.id;
-            return (
-              <button
-                key={r.id}
-                type="button"
-                onClick={() => onRoleChange(r.id)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 whitespace-nowrap ${
-                  isActive
-                    ? 'bg-teal-500/20 text-teal-300 border border-teal-500/40 shadow-[0_0_10px_rgba(20,184,166,0.25)]'
-                    : 'text-neutral-400 hover:text-white hover:bg-white/5'
-                }`}
+        {/* Right: Role-Dependent Control Group */}
+        <div className="flex items-center gap-2 sm:gap-3">
+          
+          {/* PATIENT KIOSK HEADER CONTROLS */}
+          {isPatientMode ? (
+            <>
+              {/* Emergency 108 Hotline */}
+              <a
+                href="tel:108"
+                className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold transition-colors"
+                title="Call 108 Emergency Ambulance"
               >
-                <Icon size={14} />
-                <span>{r.label}</span>
-              </button>
-            );
-          })}
-        </div>
+                <PhoneCall size={14} className="text-red-600" />
+                <span>{t.emergencyCall}</span>
+              </a>
 
-        {/* Global Controls: Language, Accessibility, Live Telemetry */}
-        <div className="flex items-center gap-2.5 w-full md:w-auto justify-end">
-          {/* Elderly / Large Text Toggle */}
-          {onToggleElderlyMode && (
-            <button
-              type="button"
-              onClick={onToggleElderlyMode}
-              title="Toggle Large Text / Senior Citizen Accessibility Mode"
-              className={`p-1.5 rounded-lg border text-xs flex items-center gap-1 transition-colors ${
-                isElderlyMode
-                  ? 'bg-amber-500/20 text-amber-300 border-amber-500/40 font-bold'
-                  : 'bg-neutral-900 text-neutral-400 border-white/10 hover:text-white'
-              }`}
-            >
-              <Accessibility size={15} />
-              <span className="hidden sm:inline">Elderly Mode</span>
-            </button>
+              {/* Language Switcher Pills */}
+              <div className="flex items-center bg-slate-100 p-1 rounded-2xl border border-slate-200">
+                {languages.map((lang) => (
+                  <button
+                    key={lang.code}
+                    type="button"
+                    onClick={() => onLanguageChange(lang.code)}
+                    className={`px-2.5 sm:px-3 py-1 rounded-xl text-xs font-bold transition-all ${
+                      currentLanguage === lang.code
+                        ? 'bg-white text-teal-700 shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    {lang.native}
+                  </button>
+                ))}
+              </div>
+
+              {/* Senior Citizen / High-Contrast Mode Toggle */}
+              {onToggleElderlyMode && (
+                <button
+                  type="button"
+                  onClick={onToggleElderlyMode}
+                  title="Senior Citizen Large-Text Mode"
+                  className={`p-2 rounded-xl text-xs font-bold border transition-colors flex items-center gap-1.5 ${
+                    isElderlyMode
+                      ? 'bg-amber-100 text-amber-900 border-amber-300'
+                      : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                  }`}
+                >
+                  <Accessibility size={16} />
+                  <span className="hidden md:inline">
+                    {isElderlyMode ? 'ବରିଷ୍ଠ ମୋଡ୍ ଅନ୍' : 'ବରିଷ୍ଠ ନାଗରିକ'}
+                  </span>
+                </button>
+              )}
+
+              {/* Secure Staff Portal Entry (Discrete Link) */}
+              <button
+                type="button"
+                onClick={onOpenStaffPortal}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-teal-50 text-slate-700 hover:text-teal-700 border border-slate-200 hover:border-teal-300 text-xs font-semibold transition-all"
+                title="Hospital Staff Authentication Gateway"
+              >
+                <Lock size={13} />
+                <span className="hidden sm:inline">{t.staffPortal}</span>
+              </button>
+            </>
+          ) : (
+            /* HOSPITAL STAFF PORTAL HEADER (DOCTOR / NURSE / ADMIN / IT) */
+            <>
+              {/* Active Role Indicator */}
+              <div className="flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-teal-50 border border-teal-200 text-teal-800">
+                <UserCheck size={16} className="text-teal-600" />
+                <div className="text-left hidden sm:block">
+                  <span className="text-[10px] text-teal-600 uppercase font-mono font-bold block leading-none">
+                    Verified Staff Session
+                  </span>
+                  <span className="text-xs font-bold text-slate-900">
+                    {currentRole === 'DOCTOR' && 'Dr. Debi Prasad Jena, MD (Attending)'}
+                    {currentRole === 'NURSE' && 'Nurse Sunita Rout, RN (Triage Desk)'}
+                    {currentRole === 'VOLUNTEER' && 'Front Desk Assistant Kalandi'}
+                    {currentRole === 'ADMIN' && 'Dr. S. S. Mishra (CDMO Hospital Admin)'}
+                    {currentRole === 'IT_COMPLIANCE' && 'Aniket Mohanty (IT & DPDP Officer)'}
+                  </span>
+                </div>
+              </div>
+
+              {/* Staff Workspaces Switcher (Only visible to authenticated staff) */}
+              <div className="hidden lg:flex items-center gap-1 bg-slate-100 p-1 rounded-2xl border border-slate-200 text-xs font-semibold">
+                <button
+                  type="button"
+                  onClick={() => onRoleChange('DOCTOR')}
+                  className={`px-2.5 py-1 rounded-xl transition-all ${
+                    currentRole === 'DOCTOR' ? 'bg-white text-teal-800 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  Doctor Cockpit
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onRoleChange('NURSE')}
+                  className={`px-2.5 py-1 rounded-xl transition-all ${
+                    currentRole === 'NURSE' ? 'bg-white text-teal-800 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  Nurse Station
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onRoleChange('VOLUNTEER')}
+                  className={`px-2.5 py-1 rounded-xl transition-all ${
+                    currentRole === 'VOLUNTEER' ? 'bg-white text-teal-800 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  Front Desk
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onRoleChange('ADMIN')}
+                  className={`px-2.5 py-1 rounded-xl transition-all ${
+                    currentRole === 'ADMIN' ? 'bg-white text-teal-800 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  Admin
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onRoleChange('IT_COMPLIANCE')}
+                  className={`px-2.5 py-1 rounded-xl transition-all ${
+                    currentRole === 'IT_COMPLIANCE' ? 'bg-white text-teal-800 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  IT Audit
+                </button>
+              </div>
+
+              {/* Sign Out Back to Patient Kiosk */}
+              <button
+                type="button"
+                onClick={onSignOutStaff}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-red-50 text-slate-700 hover:text-red-700 border border-slate-200 hover:border-red-200 text-xs font-bold transition-all"
+                title="Log out of Staff Session and return to Public Patient Kiosk"
+              >
+                <LogOut size={14} />
+                <span className="hidden sm:inline">Sign Out</span>
+              </button>
+            </>
           )}
 
-          {/* Tri-Lingual Language Selector */}
-          <div className="flex items-center bg-neutral-900 rounded-lg border border-white/10 p-0.5">
-            {languages.map((l) => (
-              <button
-                key={l.code}
-                type="button"
-                onClick={() => onLanguageChange(l.code)}
-                className={`px-2 py-1 rounded text-xs transition-colors ${
-                  currentLanguage === l.code
-                    ? 'bg-teal-600 text-white font-semibold shadow'
-                    : 'text-neutral-400 hover:text-white'
-                }`}
-              >
-                {l.native}
-              </button>
-            ))}
-          </div>
-
-          {/* Live System Heartbeat & Security Status */}
-          <div className="hidden lg:flex items-center gap-2 text-[11px] text-neutral-400 pl-2 border-l border-white/10">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-            </span>
-            <span className="font-mono text-emerald-400">Live</span>
-            <ShieldCheck size={13} className="text-teal-400 ml-1" />
-            <span className="text-neutral-400">DPDP 2023</span>
-          </div>
         </div>
       </div>
     </header>

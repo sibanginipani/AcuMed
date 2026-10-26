@@ -1,176 +1,205 @@
 import React from 'react';
 import { Language } from '../../types';
-import { Sun, Sunset, Moon, Pill, QrCode, ArrowLeft, Download, CheckCircle2 } from 'lucide-react';
+import { Clock, Sun, Moon, TriangleAlert, FileText, ChevronRight, FolderOpen, Volume2 } from 'lucide-react';
+import { SpokenPromptBanner } from './SpokenPromptBanner';
 
 interface PatientWalletProps {
   language: Language;
   onBack: () => void;
 }
 
-/**
- * Patient Health Wallet & Sun/Moon Medication Schedule (Screen 14)
- * 
- * Rural Accessibility & Medication Adherence:
- * A primary cause of treatment failure in rural India is misunderstanding Latin prescription
- * sigs (e.g., "TDS", "BD ac").
- * 
- * This screen displays:
- * 1. Visual Sun/Moon dosage icons (Morning ☀️, Noon 🌤️, Night 🌙) with food indicators.
- * 2. Visual pill color codes.
- * 3. Offline-capable QR code verifiable by Jan Aushadhi generic pharmacy stores.
- */
 export const PatientWallet: React.FC<PatientWalletProps> = ({
   language,
-  onBack,
 }) => {
-  const medications = [
-    {
-      name: 'Tab Aspirin 75mg',
-      purpose: 'Blood thinner for heart / ହୃତପିଣ୍ଡ ପାଇଁ',
-      morning: true,
-      afternoon: false,
-      night: false,
-      withFood: 'After Breakfast (ଖାଇବା ପରେ)',
-      pillColor: 'bg-amber-400',
+  const t = {
+    en: {
+      eyebrow: 'CARE WALLET',
+      title: 'Your care, in one place.',
+      subtitle: '14 October • General medicine',
+      card1Title: "Today's visit",
+      card1Badge: 'Synthetic visit • GM-032',
+      doctorName: 'General medicine OPD • Dr. Debi Prasad Jena',
+      prescriptionActive: 'Prescription active • 2 medicines to take',
+      card2Title: 'Day and night schedule',
+      morningLabel: 'Morning with food',
+      morningMed: 'Metformin 500mg • 1 tablet',
+      nightLabel: 'Night after food',
+      nightMed: 'Telmisartan 40mg • 1 tablet',
+      redAlert: 'Worsening breathing, chest pain or heavy bleeding? Tell staff now, or call 108 / 112 in an emergency.',
+      card3Title: 'My documents',
+      doc1Title: 'Prescription photo • 2 pages',
+      doc1Sub: 'Uploaded today • dose needs check',
+      viewDocsBtn: 'View documents',
+      listenSummaryBtn: 'Listen to visit summary',
     },
-    {
-      name: 'Tab Metformin 500mg',
-      purpose: 'Blood sugar control / ମଧୁମେହ ନିୟନ୍ତ୍ରଣ',
-      morning: true,
-      afternoon: false,
-      night: true,
-      withFood: 'With Meals (ଖାଦ୍ୟ ସହିତ)',
-      pillColor: 'bg-white',
+    hi: {
+      eyebrow: 'देखभाल वॉलेट',
+      title: 'आपकी स्वास्थ्य जानकारी, एक जगह।',
+      subtitle: '14 अक्टूबर • सामान्य चिकित्सा',
+      card1Title: 'आज की मुलाकात',
+      card1Badge: 'डेमो विज़िट • GM-032',
+      doctorName: 'सामान्य चिकित्सा ओपीडी • डॉ. देबी प्रसाद जेना',
+      prescriptionActive: 'पर्चा सक्रिय • 2 दवाएं लेनी हैं',
+      card2Title: 'दिन और रात की दवा सारणी',
+      morningLabel: 'सुबह भोजन के साथ',
+      morningMed: 'मेटफॉर्मिन 500mg • 1 गोली',
+      nightLabel: 'रात भोजन के बाद',
+      nightMed: 'टेल्मीसार्टन 40mg • 1 गोली',
+      redAlert: 'सांस लेने में तकलीफ़, छाती में दर्द या अत्यधिक रक्तस्राव? तुरंत स्टाफ को बताएं, या 108 / 112 पर कॉल करें।',
+      card3Title: 'मेरे दस्तावेज़',
+      doc1Title: 'पर्चे का फोटो • 2 पृष्ठ',
+      doc1Sub: 'आज अपलोड किया • खुराक जांच की आवश्यकता',
+      viewDocsBtn: 'दस्तावेज़ देखें',
+      listenSummaryBtn: 'विज़िट सारांश सुनें',
     },
-    {
-      name: 'Tab Atorvastatin 20mg',
-      purpose: 'Cholesterol protection / ଚର୍ବି କମାଇବା ପାଇଁ',
-      morning: false,
-      afternoon: false,
-      night: true,
-      withFood: 'Before Sleep (ଶୋଇବା ପୂର୍ବରୁ)',
-      pillColor: 'bg-blue-400',
+    or: {
+      eyebrow: 'ହେଲ୍ଥ ୱାଲେଟ୍',
+      title: 'ଆପଣଙ୍କ ଚିକିତ୍ସା ତଥ୍ୟ, ଏକାଠି।',
+      subtitle: '୧୪ ଅକ୍ଟୋବର • ଜେନେରାଲ୍ ମେଡିସିନ୍',
+      card1Title: 'ଆଜିର ଡାକ୍ତରୀ ପରାମର୍ଶ',
+      card1Badge: 'ଡେମୋ ପରାମର୍ଶ • GM-032',
+      doctorName: 'ଜେନେରାଲ୍ ମେଡିସିନ୍ ଓପିଡି • ଡାକ୍ତର ଦେବୀ ପ୍ରସାଦ ଜେନା',
+      prescriptionActive: 'ପ୍ରେସକ୍ରିପସନ୍ ସକ୍ରିୟ • ୨ଟି ଔଷଧ ଖାଇବାକୁ ଅଛି',
+      card2Title: 'ଦିନ ଓ ରାତି ଔଷଧ ସମୟ ସାରଣୀ',
+      morningLabel: 'ସକାଳେ ଖାଇବା ସହିତ',
+      morningMed: 'ମେଟଫର୍ମିନ୍ ୫୦୦ମିଗ୍ରା • ୧ଟି ବଟିକା',
+      nightLabel: 'ରାତିରେ ଖାଇବା ପରେ',
+      nightMed: 'ଟେଲମିସାର୍ଟାନ୍ ୪୦ମିଗ୍ରା • ୧ଟି ବଟିକା',
+      redAlert: 'ନିଶ୍ୱାସ କଷ୍ଟ, ଛାତି ଯନ୍ତ୍ରଣା ବା ଅତ୍ୟଧିକ ରକ୍ତସ୍ରାବ ହେଉଛି କି? ତୁରନ୍ତ ଡାକ୍ତରଖାନା କର୍ମଚାରୀଙ୍କୁ ଜଣାନ୍ତୁ ବା ୧୦୮ / ୧୧୨ କଲ୍ କରନ୍ତୁ।',
+      card3Title: 'ମୋର କାଗଜପତ୍ର',
+      doc1Title: 'ପ୍ରେସକ୍ରିପସନ୍ ଫଟୋ • ୨ ପୃଷ୍ଠା',
+      doc1Sub: 'ଆଜି ଅପଲୋଡ୍ ହୋଇଛି • ଯାଞ୍ଚ ଦରକାର',
+      viewDocsBtn: 'ଡକ୍ୟୁମେଣ୍ଟ୍ ଦେଖନ୍ତୁ',
+      listenSummaryBtn: 'ସମ୍ପୂର୍ଣ୍ଣ ସାରାଂଶ ଶୁଣନ୍ତୁ',
     },
-  ];
+  }[language];
+
+  const handleSpeakSummary = () => {
+    if ('speechSynthesis' in window) {
+      const text = `${t.card1Title}. ${t.doctorName}. ${t.prescriptionActive}. ${t.morningLabel}: ${t.morningMed}. ${t.nightLabel}: ${t.nightMed}.`;
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = language === 'or' ? 'or-IN' : language === 'hi' ? 'hi-IN' : 'en-IN';
+      window.speechSynthesis.speak(utterance);
+    }
+  };
 
   return (
-    <div className="flex flex-col h-full max-w-md mx-auto p-6 justify-between select-none overflow-y-auto">
+    <div className="flex flex-col space-y-4">
       {/* Header */}
       <div>
-        <div className="flex items-center justify-between mb-3">
-          <button
-            type="button"
-            onClick={onBack}
-            className="p-2 rounded-xl bg-neutral-900 border border-neutral-800 text-neutral-400 hover:text-white transition-colors"
-          >
-            <ArrowLeft size={18} />
-          </button>
-          <span className="text-xs font-mono text-teal-400 px-2.5 py-1 rounded-full bg-teal-500/10 border border-teal-500/20">
-            AcuMed Wallet
-          </span>
-        </div>
-
-        <h2 className="text-xl font-heading font-bold text-white tracking-tight">
-          ଔଷଧ ନିୟମାବଳୀ (Medication Schedule)
+        <p className="text-[11px] font-bold tracking-wider text-[#657671] uppercase mb-1">
+          {t.eyebrow}
+        </p>
+        <h2 className="text-[26px] font-bold text-[#203B38] leading-tight mb-1.5">
+          {t.title}
         </h2>
-        <p className="text-xs text-neutral-400 mt-1">
-          Visual Sun/Moon Schedule • Take medicines at the right time
+        <p className="text-[13px] text-[#657671] leading-relaxed">
+          {t.subtitle}
         </p>
       </div>
 
-      {/* Medication Cards with Sun/Moon Icons */}
-      <div className="my-auto py-3 space-y-3">
-        {medications.map((med, idx) => (
-          <div
-            key={idx}
-            className="p-4 rounded-2xl bg-neutral-900/90 border border-neutral-800 space-y-3"
-          >
-            <div className="flex items-start justify-between">
-              <div className="flex items-center gap-2.5">
-                <div className={`h-4 w-4 rounded-full ${med.pillColor} border border-neutral-700 shrink-0`} />
-                <div>
-                  <h4 className="text-sm font-heading font-bold text-white">
-                    {med.name}
-                  </h4>
-                  <p className="text-[11px] text-neutral-400">
-                    {med.purpose}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Sun / Noon / Moon Timing Badges */}
-            <div className="grid grid-cols-3 gap-2 pt-1 border-t border-white/5 text-center">
-              {/* Morning */}
-              <div
-                className={`p-2 rounded-xl border flex flex-col items-center gap-1 ${
-                  med.morning
-                    ? 'bg-amber-500/15 border-amber-500/40 text-amber-300 font-bold'
-                    : 'bg-black/20 border-transparent text-neutral-600 opacity-40'
-                }`}
-              >
-                <Sun size={18} />
-                <span className="text-[10px]">ସକାଳ (Morning)</span>
-                <span className="text-xs font-mono">{med.morning ? '1 Tab' : '—'}</span>
-              </div>
-
-              {/* Afternoon */}
-              <div
-                className={`p-2 rounded-xl border flex flex-col items-center gap-1 ${
-                  med.afternoon
-                    ? 'bg-orange-500/15 border-orange-500/40 text-orange-300 font-bold'
-                    : 'bg-black/20 border-transparent text-neutral-600 opacity-40'
-                }`}
-              >
-                <Sunset size={18} />
-                <span className="text-[10px]">ଖରାବେଳେ (Noon)</span>
-                <span className="text-xs font-mono">{med.afternoon ? '1 Tab' : '—'}</span>
-              </div>
-
-              {/* Night */}
-              <div
-                className={`p-2 rounded-xl border flex flex-col items-center gap-1 ${
-                  med.night
-                    ? 'bg-indigo-500/15 border-indigo-500/40 text-indigo-300 font-bold'
-                    : 'bg-black/20 border-transparent text-neutral-600 opacity-40'
-                }`}
-              >
-                <Moon size={18} />
-                <span className="text-[10px]">ରାତି (Night)</span>
-                <span className="text-xs font-mono">{med.night ? '1 Tab' : '—'}</span>
-              </div>
-            </div>
-
-            <p className="text-[11px] text-teal-300 font-medium italic">
-              {med.withFood}
-            </p>
-          </div>
-        ))}
-
-        {/* Offline QR Code for Pharmacy */}
-        <div className="p-3.5 rounded-2xl bg-neutral-950/60 border border-neutral-800 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-white text-black">
-              <QrCode size={28} />
-            </div>
-            <div>
-              <p className="text-xs font-bold text-white">Jan Aushadhi QR Dispense</p>
-              <p className="text-[10px] text-neutral-400">Scan at hospital pharmacy counter</p>
-            </div>
-          </div>
-          <span className="text-xs font-mono text-teal-400 font-bold">ENC-1042</span>
+      {/* Info Card 1: Today's Visit */}
+      <div className="p-4 bg-white rounded-2xl border border-[#DCE5DE] space-y-2">
+        <div className="flex items-center justify-between">
+          <p className="text-[14px] font-bold text-[#203B38]">
+            {t.card1Title}
+          </p>
+          <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#E7F0E9] text-[#28665C]">
+            {t.card1Badge}
+          </span>
+        </div>
+        <p className="text-[13px] text-[#657671] font-medium">
+          {t.doctorName}
+        </p>
+        <div className="flex items-center gap-1.5 text-[12px] font-semibold text-[#28665C]">
+          <Clock size={14} />
+          <span>{t.prescriptionActive}</span>
         </div>
       </div>
 
-      {/* Footer */}
-      <div className="pt-2 pb-2">
+      {/* Info Card 2: Day and Night Schedule */}
+      <div className="p-4 bg-white rounded-2xl border border-[#DCE5DE] space-y-3">
+        <p className="text-[14px] font-bold text-[#203B38]">
+          {t.card2Title}
+        </p>
+
+        {/* Morning */}
+        <div className="flex items-center gap-3 p-3 bg-[#F6F7F3] rounded-xl">
+          <div className="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center shrink-0">
+            <Sun size={20} className="text-amber-600" />
+          </div>
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#657671]">
+              {t.morningLabel}
+            </p>
+            <p className="text-[14px] font-bold text-[#203B38]">
+              {t.morningMed}
+            </p>
+          </div>
+        </div>
+
+        {/* Night */}
+        <div className="flex items-center gap-3 p-3 bg-[#F6F7F3] rounded-xl">
+          <div className="w-10 h-10 rounded-xl bg-indigo-100 flex items-center justify-center shrink-0">
+            <Moon size={20} className="text-indigo-600" />
+          </div>
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#657671]">
+              {t.nightLabel}
+            </p>
+            <p className="text-[14px] font-bold text-[#203B38]">
+              {t.nightMed}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Warning Banner */}
+      <div className="p-3.5 rounded-2xl bg-[#FFF8F3] border border-[#FDBA74] flex items-start gap-2.5">
+        <TriangleAlert size={18} className="text-[#C05621] shrink-0 mt-0.5" />
+        <p className="text-[12px] text-[#80500C] leading-snug font-medium">
+          {t.redAlert}
+        </p>
+      </div>
+
+      {/* Info Card 3: Documents */}
+      <div className="p-4 bg-white rounded-2xl border border-[#DCE5DE] space-y-3">
+        <p className="text-[14px] font-bold text-[#203B38]">
+          {t.card3Title}
+        </p>
+        <div className="flex items-center justify-between p-2.5 bg-[#F6F7F3] rounded-xl">
+          <div className="flex items-center gap-2.5">
+            <FileText size={18} className="text-[#28665C]" />
+            <div>
+              <p className="text-[13px] font-bold text-[#203B38]">
+                {t.doc1Title}
+              </p>
+              <p className="text-[11px] text-[#657671]">
+                {t.doc1Sub}
+              </p>
+            </div>
+          </div>
+          <ChevronRight size={16} className="text-[#657671]" />
+        </div>
+
         <button
           type="button"
-          onClick={() => alert('Prescription PDF saved to phone!')}
-          className="w-full py-4 rounded-2xl bg-gradient-to-r from-teal-500 to-emerald-400 hover:from-teal-400 hover:to-emerald-300 text-neutral-950 font-heading font-bold text-base shadow-[0_8px_25px_rgba(20,184,166,0.35)] flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
+          className="w-full h-10 rounded-xl bg-white hover:bg-slate-50 border border-[#DCE5DE] text-[#203B38] font-semibold text-[13px] flex items-center justify-center gap-2"
         >
-          <Download size={18} />
-          <span>ପ୍ରେସକ୍ରିପ୍ସନ୍ ଡାଉନଲୋଡ୍ କରନ୍ତୁ (Download Slip)</span>
+          <FolderOpen size={16} className="text-[#28665C]" />
+          <span>{t.viewDocsBtn}</span>
+        </button>
+      </div>
+
+      {/* Primary Action Button */}
+      <div className="pt-1">
+        <button
+          type="button"
+          onClick={handleSpeakSummary}
+          className="w-full h-13 rounded-2xl bg-[#28665C] hover:bg-[#20524a] active:scale-[0.99] text-white font-bold text-[15px] shadow-sm flex items-center justify-center gap-2 transition-all"
+        >
+          <Volume2 size={18} />
+          <span>{t.listenSummaryBtn}</span>
         </button>
       </div>
     </div>

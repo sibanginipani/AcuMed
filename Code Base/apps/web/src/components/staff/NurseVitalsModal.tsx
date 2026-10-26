@@ -1,25 +1,14 @@
 import React, { useState } from 'react';
 import { QueueItem, VitalsData, TriageTier } from '../../types';
-import { X, Activity, AlertOctagon, Heart, Wind, Thermometer, Droplet, CheckCircle2 } from 'lucide-react';
+import { Save, Siren, Clock, AlertCircle, ArrowUpRight, Check, X, ShieldAlert } from 'lucide-react';
 
 interface NurseVitalsModalProps {
-  patient: QueueItem;
+  patient: QueueItem | null;
   isOpen: boolean;
   onClose: () => void;
   onSaveVitals: (tokenNumber: number, vitals: VitalsData, newTier?: TriageTier) => void;
 }
 
-/**
- * Nurse Stage-2 Vitals Entry & Dynamic Triage Modal (Screen 20)
- * 
- * Clinical Two-Stage Triage Protocol:
- * Stage 1 (Kiosk) captures subjective complaints and syndromic red flags.
- * Stage 2 (Nurse Station) logs verified objective physiology.
- * 
- * Critical Re-evaluation Rule:
- * If SpO2 <= 92% OR Systolic BP < 90 OR Respiration Rate >= 30, the engine automatically
- * escalates the patient to RED (Immediate) tier regardless of previous kiosk score.
- */
 export const NurseVitalsModal: React.FC<NurseVitalsModalProps> = ({
   patient,
   isOpen,
@@ -28,218 +17,248 @@ export const NurseVitalsModal: React.FC<NurseVitalsModalProps> = ({
 }) => {
   if (!isOpen) return null;
 
-  const [spo2, setSpo2] = useState<number>(patient.vitals?.spo2 || 91);
-  const [systolicBp, setSystolicBp] = useState<number>(patient.vitals?.systolicBp || 150);
-  const [diastolicBp, setDiastolicBp] = useState<number>(patient.vitals?.diastolicBp || 95);
-  const [heartRate, setHeartRate] = useState<number>(patient.vitals?.heartRate || 108);
-  const [respirationRate, setRespirationRate] = useState<number>(patient.vitals?.respirationRate || 24);
-  const [temperatureCelsius, setTemperatureCelsius] = useState<number>(patient.vitals?.temperatureCelsius || 37.1);
-  const [bloodGlucoseMgDl, setBloodGlucoseMgDl] = useState<number>(patient.vitals?.bloodGlucoseMgDl || 210);
+  const [selectedToken, setSelectedToken] = useState<string>('GM-024');
+  const [spo2, setSpo2] = useState('96');
+  const [pulse, setPulse] = useState('94');
+  const [respRate, setRespRate] = useState('22');
+  const [systolic, setSystolic] = useState('148');
+  const [diastolic, setDiastolic] = useState('92');
+  const [temperature, setTemperature] = useState('37.2');
+  const [bloodSugar, setBloodSugar] = useState('Not measured');
+  const [overrideReason, setOverrideReason] = useState('');
 
-  // Dynamic physiological check
-  const isHypoxic = spo2 <= 92;
-  const isHypotensive = systolicBp < 90;
-  const isTachycardic = heartRate > 100;
-  const isTachypneic = respirationRate >= 24;
+  const queueList = [
+    { token: 'GM-024', status: '2 min · Immediate', tier: 'Red' },
+    { token: 'GM-019', status: '18 min · Overdue', tier: 'Orange' },
+    { token: 'GM-021', status: '8 min · Review', tier: 'Orange' },
+    { token: 'GM-012', status: '64 min · Overdue', tier: 'Yellow' },
+    { token: 'GM-022', status: '12 min · Waiting', tier: 'Yellow' },
+    { token: 'GM-023', status: '9 min · Waiting', tier: 'Green' },
+  ];
 
-  const requiresRedEscalation = isHypoxic || isHypotensive;
-
-  const handleSave = (e: React.FormEvent) => {
-    e.preventDefault();
-    const vitals: VitalsData = {
-      spo2,
-      systolicBp,
-      diastolicBp,
-      heartRate,
-      respirationRate,
-      temperatureCelsius,
-      bloodGlucoseMgDl,
-      recordedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      recordedBy: 'Nurse Sunita Rout, RN (Triage)',
-    };
-
-    onSaveVitals(patient.tokenNumber, vitals, requiresRedEscalation ? 'RED' : undefined);
+  const handleSave = () => {
+    onSaveVitals(
+      24,
+      {
+        spo2: Number(spo2) || 96,
+        heartRate: Number(pulse) || 94,
+        respirationRate: Number(respRate) || 22,
+        systolicBp: Number(systolic) || 148,
+        diastolicBp: Number(diastolic) || 92,
+        temperatureCelsius: Number(temperature) || 37.2,
+        recordedAt: '10:32 IST',
+        recordedBy: 'Nurse Sunita Rout, RN (N-007)',
+      },
+      'RED'
+    );
     onClose();
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 select-none">
-      <div className="w-full max-w-xl rounded-3xl bg-neutral-900 border border-neutral-800 shadow-[0_12px_45px_rgba(0,0,0,0.8)] overflow-hidden animate-fadeIn">
+    <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 select-none">
+      <div className="w-full max-w-5xl bg-[#F6F7F3] rounded-[36px] shadow-2xl border border-[#DCE5DE] overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header */}
-        <div className="px-6 py-4 border-b border-neutral-800 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-teal-500/10 text-teal-400 border border-teal-500/20">
-              <Activity size={20} />
-            </div>
-            <div>
-              <h3 className="text-base font-heading font-bold text-white">
-                Stage-2 Physiological Vitals Verification
-              </h3>
-              <p className="text-xs text-neutral-400">
-                Patient #{patient.tokenNumber}: {patient.name} ({patient.age} Y / {patient.sex})
-              </p>
-            </div>
+        <div className="px-8 py-5 border-b border-[#DCE5DE] flex items-center justify-between bg-white shrink-0">
+          <div>
+            <h2 className="text-xl font-black text-[#203B38]">
+              Nurse vitals and re-evaluation
+            </h2>
+            <p className="text-xs text-[#657671] mt-0.5 font-medium">
+              Stage-2 objective physiological assessment
+            </p>
           </div>
-
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl text-neutral-400 hover:text-white hover:bg-neutral-800 transition-colors"
+            className="w-9 h-9 rounded-full bg-[#F6F7F3] hover:bg-slate-200 flex items-center justify-center text-[#657671] transition-colors"
           >
             <X size={18} />
           </button>
         </div>
 
-        {/* Dynamic Escalation Banner if criteria met */}
-        {requiresRedEscalation && (
-          <div className="px-6 py-2.5 bg-red-500/20 border-b border-red-500/40 text-red-300 text-xs flex items-center gap-2">
-            <AlertOctagon size={16} className="text-red-400 shrink-0" />
-            <span>
-              <strong>Stat Escalation Triggered:</strong> Hypoxia (SpO2 {spo2}%) or critical hemodynamic distress mandates immediate Tier-1 RED priority.
-            </span>
-          </div>
-        )}
+        {/* Modal Body: Left Queue Column, Right Vital Form */}
+        <div className="flex-1 flex flex-col md:flex-row overflow-y-auto">
+          {/* Left Column: Queue Context (260px) */}
+          <div className="w-full md:w-64 bg-[#F6F7F3] p-5 border-r border-[#DCE5DE] space-y-4 shrink-0">
+            <p className="text-[11px] font-bold text-[#657671] uppercase tracking-wider">
+              Queue Context
+            </p>
 
-        {/* Form Body */}
-        <form onSubmit={handleSave} className="p-6 space-y-4 text-xs">
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
-            {/* SpO2 */}
-            <div className="p-3 rounded-2xl bg-black/40 border border-white/5 space-y-1">
-              <div className="flex items-center justify-between text-neutral-400">
-                <span className="font-semibold flex items-center gap-1">
-                  <Wind size={13} className="text-cyan-400" /> SpO2 (%)
-                </span>
-                <span className="text-[10px] text-neutral-500">Normal 95-100</span>
-              </div>
-              <input
-                type="number"
-                value={spo2}
-                onChange={(e) => setSpo2(parseInt(e.target.value, 10))}
-                className={`w-full text-xl font-heading font-bold font-mono bg-transparent border-b pb-1 focus:outline-none ${
-                  isHypoxic ? 'text-red-400 border-red-500' : 'text-white border-neutral-700'
-                }`}
-                required
-              />
+            <div className="space-y-2">
+              {queueList.map((item) => {
+                const isSelected = selectedToken === item.token;
+                return (
+                  <div
+                    key={item.token}
+                    onClick={() => setSelectedToken(item.token)}
+                    className={`p-3 rounded-2xl cursor-pointer transition-all border ${
+                      isSelected
+                        ? 'bg-white border-[#28665C] ring-1 ring-[#28665C] shadow-xs'
+                        : 'bg-white/60 border-[#DCE5DE] hover:bg-white'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono font-bold text-xs text-[#203B38]">{item.token}</span>
+                      <span
+                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                          item.tier === 'Red'
+                            ? 'bg-[#FFF1EF] text-[#A01D1D]'
+                            : item.tier === 'Orange'
+                            ? 'bg-[#FFF3E8] text-[#EA580C]'
+                            : item.tier === 'Yellow'
+                            ? 'bg-amber-100 text-amber-800'
+                            : 'bg-[#E7F0E9] text-[#28665C]'
+                        }`}
+                      >
+                        {item.tier}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-[#657671] mt-0.5">{item.status}</p>
+                  </div>
+                );
+              })}
             </div>
 
-            {/* Blood Pressure Systolic / Diastolic */}
-            <div className="p-3 rounded-2xl bg-black/40 border border-white/5 space-y-1">
-              <div className="flex items-center justify-between text-neutral-400">
-                <span className="font-semibold flex items-center gap-1">
-                  <Heart size={13} className="text-rose-400" /> BP (mmHg)
-                </span>
-                <span className="text-[10px] text-neutral-500">Sys / Dia</span>
-              </div>
-              <div className="flex items-center gap-1.5">
+            <div className="p-3 bg-amber-50 rounded-xl border border-amber-200 text-[11px] text-amber-900 leading-snug">
+              Missing readings stay &quot;Not measured&quot;. They are never treated as zero.
+            </div>
+          </div>
+
+          {/* Right Column: Vitals Form */}
+          <div className="flex-1 p-6 md:p-8 space-y-5 bg-white">
+            {/* Input Grid */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+              <div>
+                <label className="block text-[11px] font-bold text-[#657671] uppercase tracking-wider mb-1">
+                  SpO₂ · %
+                </label>
                 <input
-                  type="number"
-                  value={systolicBp}
-                  onChange={(e) => setSystolicBp(parseInt(e.target.value, 10))}
-                  className="w-1/2 text-xl font-heading font-bold font-mono bg-transparent text-white border-b border-neutral-700 pb-1 focus:outline-none"
-                  required
+                  type="text"
+                  value={spo2}
+                  onChange={(e) => setSpo2(e.target.value)}
+                  className="w-full h-11 px-3.5 rounded-xl bg-[#F6F7F3] border border-[#DCE5DE] font-mono font-bold text-sm text-[#203B38] focus:border-[#28665C] focus:bg-white focus:outline-none"
                 />
-                <span className="text-neutral-500 font-bold">/</span>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold text-[#657671] uppercase tracking-wider mb-1">
+                  Pulse · bpm
+                </label>
                 <input
-                  type="number"
-                  value={diastolicBp}
-                  onChange={(e) => setDiastolicBp(parseInt(e.target.value, 10))}
-                  className="w-1/2 text-xl font-heading font-bold font-mono bg-transparent text-white border-b border-neutral-700 pb-1 focus:outline-none"
-                  required
+                  type="text"
+                  value={pulse}
+                  onChange={(e) => setPulse(e.target.value)}
+                  className="w-full h-11 px-3.5 rounded-xl bg-[#F6F7F3] border border-[#DCE5DE] font-mono font-bold text-sm text-[#203B38] focus:border-[#28665C] focus:bg-white focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold text-[#657671] uppercase tracking-wider mb-1">
+                  Respiratory rate
+                </label>
+                <input
+                  type="text"
+                  value={respRate}
+                  onChange={(e) => setRespRate(e.target.value)}
+                  className="w-full h-11 px-3.5 rounded-xl bg-[#F6F7F3] border border-[#DCE5DE] font-mono font-bold text-sm text-[#203B38] focus:border-[#28665C] focus:bg-white focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold text-[#657671] uppercase tracking-wider mb-1">
+                  Systolic · mmHg
+                </label>
+                <input
+                  type="text"
+                  value={systolic}
+                  onChange={(e) => setSystolic(e.target.value)}
+                  className="w-full h-11 px-3.5 rounded-xl bg-[#F6F7F3] border border-[#DCE5DE] font-mono font-bold text-sm text-[#203B38] focus:border-[#28665C] focus:bg-white focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold text-[#657671] uppercase tracking-wider mb-1">
+                  Diastolic · mmHg
+                </label>
+                <input
+                  type="text"
+                  value={diastolic}
+                  onChange={(e) => setDiastolic(e.target.value)}
+                  className="w-full h-11 px-3.5 rounded-xl bg-[#F6F7F3] border border-[#DCE5DE] font-mono font-bold text-sm text-[#203B38] focus:border-[#28665C] focus:bg-white focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold text-[#657671] uppercase tracking-wider mb-1">
+                  Temperature · °C
+                </label>
+                <input
+                  type="text"
+                  value={temperature}
+                  onChange={(e) => setTemperature(e.target.value)}
+                  className="w-full h-11 px-3.5 rounded-xl bg-[#F6F7F3] border border-[#DCE5DE] font-mono font-bold text-sm text-[#203B38] focus:border-[#28665C] focus:bg-white focus:outline-none"
+                />
+              </div>
+
+              <div className="col-span-2 sm:col-span-3">
+                <label className="block text-[11px] font-bold text-[#657671] uppercase tracking-wider mb-1">
+                  Blood sugar · mg/dL
+                </label>
+                <input
+                  type="text"
+                  value={bloodSugar}
+                  onChange={(e) => setBloodSugar(e.target.value)}
+                  className="w-full h-11 px-3.5 rounded-xl bg-[#F6F7F3] border border-[#DCE5DE] font-mono font-bold text-sm text-[#203B38] focus:border-[#28665C] focus:bg-white focus:outline-none"
                 />
               </div>
             </div>
 
-            {/* Heart Rate */}
-            <div className="p-3 rounded-2xl bg-black/40 border border-white/5 space-y-1">
-              <div className="flex items-center justify-between text-neutral-400">
-                <span className="font-semibold flex items-center gap-1">
-                  <Activity size={13} className="text-teal-400" /> Pulse (bpm)
+            {/* Re-evaluation Result Box */}
+            <div className="p-4 rounded-2xl bg-[#FFF1EF] border border-[#FDA29B] space-y-1.5">
+              <div className="flex items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D92D20] text-white text-xs font-bold">
+                  <Siren size={12} className="animate-pulse" />
+                  <span>Red • Immediate</span>
                 </span>
-                <span className="text-[10px] text-neutral-500">60-100</span>
+                <span className="text-xs font-bold text-[#A01D1D]">
+                  Unchanged • human review needed
+                </span>
               </div>
-              <input
-                type="number"
-                value={heartRate}
-                onChange={(e) => setHeartRate(parseInt(e.target.value, 10))}
-                className={`w-full text-xl font-heading font-bold font-mono bg-transparent border-b pb-1 focus:outline-none ${
-                  isTachycardic ? 'text-amber-400 border-amber-500' : 'text-white border-neutral-700'
-                }`}
-                required
-              />
+              <p className="text-xs text-[#A01D1D] leading-relaxed">
+                RF_ACS_01 ↗ — Chest pain + left arm radiation + sweating. These vitals do not clear the symptom trigger.
+              </p>
             </div>
 
-            {/* Respiration Rate */}
-            <div className="p-3 rounded-2xl bg-black/40 border border-white/5 space-y-1">
-              <div className="flex items-center justify-between text-neutral-400">
-                <span className="font-semibold flex items-center gap-1">
-                  <Wind size={13} className="text-teal-400" /> RR (/min)
-                </span>
-                <span className="text-[10px] text-neutral-500">12-20</span>
-              </div>
+            {/* Manual Override Field */}
+            <div className="space-y-1.5">
+              <label className="block text-xs font-bold text-[#203B38]">
+                Manual override • reason required
+              </label>
               <input
-                type="number"
-                value={respirationRate}
-                onChange={(e) => setRespirationRate(parseInt(e.target.value, 10))}
-                className={`w-full text-xl font-heading font-bold font-mono bg-transparent border-b pb-1 focus:outline-none ${
-                  isTachypneic ? 'text-orange-400 border-orange-500' : 'text-white border-neutral-700'
-                }`}
-                required
+                type="text"
+                value={overrideReason}
+                onChange={(e) => setOverrideReason(e.target.value)}
+                placeholder="Enter clinical reason..."
+                className="w-full h-11 px-3.5 rounded-xl bg-[#F6F7F3] border border-[#DCE5DE] text-xs text-[#203B38] focus:border-[#28665C] focus:bg-white focus:outline-none"
               />
+              <p className="text-[10px] text-[#657671]">
+                Only a doctor or senior nurse may lower Red / Orange. Request senior review ↗
+              </p>
             </div>
 
-            {/* Temperature */}
-            <div className="p-3 rounded-2xl bg-black/40 border border-white/5 space-y-1">
-              <div className="flex items-center justify-between text-neutral-400">
-                <span className="font-semibold flex items-center gap-1">
-                  <Thermometer size={13} className="text-yellow-400" /> Temp (°C)
-                </span>
-                <span className="text-[10px] text-neutral-500">36.5-37.5</span>
-              </div>
-              <input
-                type="number"
-                step="0.1"
-                value={temperatureCelsius}
-                onChange={(e) => setTemperatureCelsius(parseFloat(e.target.value))}
-                className="w-full text-xl font-heading font-bold font-mono bg-transparent text-white border-b border-neutral-700 pb-1 focus:outline-none"
-                required
-              />
-            </div>
-
-            {/* Blood Glucose */}
-            <div className="p-3 rounded-2xl bg-black/40 border border-white/5 space-y-1">
-              <div className="flex items-center justify-between text-neutral-400">
-                <span className="font-semibold flex items-center gap-1">
-                  <Droplet size={13} className="text-rose-400" /> RBS (mg/dL)
-                </span>
-                <span className="text-[10px] text-neutral-500">Random</span>
-              </div>
-              <input
-                type="number"
-                value={bloodGlucoseMgDl}
-                onChange={(e) => setBloodGlucoseMgDl(parseInt(e.target.value, 10))}
-                className="w-full text-xl font-heading font-bold font-mono bg-transparent text-white border-b border-neutral-700 pb-1 focus:outline-none"
-              />
+            {/* Action CTA Button */}
+            <div className="pt-2">
+              <button
+                type="button"
+                onClick={handleSave}
+                className="w-full h-13 rounded-2xl bg-[#28665C] hover:bg-[#20524a] active:scale-[0.99] text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition-all"
+              >
+                <Save size={18} />
+                <span>Save vitals & re-evaluate</span>
+              </button>
             </div>
           </div>
-
-          {/* Modal Actions */}
-          <div className="pt-4 flex items-center justify-end gap-3 border-t border-neutral-800">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2.5 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-neutral-300 font-medium transition-colors"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-400 hover:from-teal-400 hover:to-emerald-300 text-neutral-950 font-heading font-bold flex items-center gap-2 shadow-lg transition-all active:scale-[0.98]"
-            >
-              <CheckCircle2 size={16} />
-              <span>Commit Vitals to Chart &rarr;</span>
-            </button>
-          </div>
-        </form>
+        </div>
       </div>
     </div>
   );

@@ -13,6 +13,7 @@ This log documents **why** specific technical, architectural, and clinical desig
 | [DEC-003](#dec-003-single-language-purity-in-patient-ui-no-subtitle-stacking) | Single-Language Purity in Patient UI (No Subtitle Stacking) | 2026-10-26 | **Accepted** | Accessibility / Cognitive Load |
 | [DEC-004](#dec-004-deterministic-plain-code-triage-engine-no-ai-in-triage-scorer) | Deterministic Plain-Code Triage Engine (No AI in Triage Scorer) | 2026-10-26 | **Accepted** | Clinical Governance / Safety |
 | [DEC-005](#dec-005-fair-queue-scoring-with-tier-ceilings) | Fair-Queue Priority Scoring with Strict Tier Ceilings | 2026-10-26 | **Accepted** | OPD Workflow / Patient Queue |
+| [DEC-006](#dec-006-separation-of-patient-kiosk-app-from-hospital-staff-portal) | Separation of Patient Kiosk App from Hospital Staff Portal | 2026-10-26 | **Accepted** | Architecture / Security / Sync |
 
 ---
 
@@ -119,3 +120,31 @@ Traditional first-come-first-served (FCFS) queues kill emergency patients. Conve
 
 #### Rationale (Why this choice was made)
 We chose **Option C**. With a 999 ceiling, a Green patient who has waited 2 hours scores 640 and fairly overtakes a brand new Yellow (base 500), but can **never** jump ahead of a newly arrived Orange (base 1,000). This eliminates patient starvation while strictly preserving emergency precedence.
+
+---
+
+### DEC-006: Separation of Patient Kiosk App from Hospital Staff Portal
+
+* **Date:** 2026-10-26
+* **Status:** **Accepted & Implemented**
+* **Decided by:** Clinical & Architecture Lead (User + Assistant)
+
+#### Context & Problem
+Originally, all patient intake screens and clinical staff workspaces were compiled into a single unified client view with a quick jump switcher. In actual healthcare operations:
+1. **Security & DPDP Act 2023**: Patients operating mobile devices or public kiosks must never load staff bundles containing clinical audit trails, doctor consultation consoles, or queues of other patients.
+2. **Form Factor Mismatch**: The Patient App requires a 430px mobile portrait layout with 64px touch targets and voice prompts; the Staff Portal requires a 1440px desktop multi-column command center.
+3. **Session Lifecycle**: A kiosk auto-wipes after 120s of inactivity; a staff desk requires persistent authenticated sessions.
+
+#### Options Considered
+1. **Option A (Monolithic Single-Page App with Toggle):** Keep both in one view.
+   - *Downside:* Security risk, code bloat, fragile CSS responsiveness, confusing mental model.
+2. **Option B (Two Disconnected Apps):** Completely separate projects with manual backend setup.
+   - *Downside:* High DevOps overhead; breaks real-time cross-tab synchronization during demos and testing.
+3. **Option C (Dedicated Route Separation with Real-Time Bidirectional Event Bus):**
+   - **Patient App (`/` or `/patient`)**: Pure mobile kiosk PWA with zero staff code exposed.
+   - **Staff Portal (`/staff`)**: Dedicated desktop portal behind authentication.
+   - **Bidirectional Data Bus**: A shared reactive synchronization channel (`BroadcastChannel('acumed_clinical_bus')` + shared persistence) enabling real-time, zero-refresh updates between patient and clinician windows.
+
+#### Rationale (Why this choice was made)
+We chose **Option C**. It enforces strict role separation, fulfills DPDP privacy compliance, and achieves lightning-fast patient bundle loading while providing true real-time bidirectional synchronization: when a patient submits on the mobile kiosk, the nurse queue alerts instantly; when a doctor calls a token or prescribes medication, the patient wallet updates in real time.
+

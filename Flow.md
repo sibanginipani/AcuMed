@@ -31,13 +31,14 @@ This document maps how execution travels across files, components, state managem
 │                            [10. ReadBackReview]                                        │
 │                                      │                                                 │
 │                                      ▼                                                 │
-│                            [11. PatientQueueStatus] ──► [12. PatientWallet]            │
+│                            [11. PatientQueueStatus] ◄─► [12. PatientWallet]            │
 └──────────────────────────────────────┬─────────────────────────────────────────────────┘
-                                       │
-                                       │ (Encounter Enters Queue)
+                                       ▲
+                                       │ Real-Time Bidirectional Event Bus
+                                       │ `BroadcastChannel('acumed_clinical_bus')`
                                        ▼
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│                              STAFF WORKSPACE (1440px Shell)                            │
+│                        HOSPITAL STAFF PORTAL (1440px Shell at /staff)                  │
 │                                                                                        │
 │ 1. [StaffSignIn.tsx] ──► Authenticates Role (NURSE / DOCTOR / ADMIN / IT)              │
 │                                                                                        │
@@ -179,4 +180,47 @@ This document maps how execution travels across files, components, state managem
    `{ id, timestamp, actor, role, action, resource, prevHash, rowHash, isValid: true }`
 5. Verification function `verifyAuditChain()` re-hashes all blocks sequentially:
    If any block's computed hash != stored rowHash, flags chain broken immediately.
+```
+
+---
+
+## 4. Real-Time Cross-Client Synchronization Flow (`clinicalStore.ts`)
+
+```
+┌─────────────────────────────────┐                 ┌─────────────────────────────────┐
+│     PATIENT MOBILE / KIOSK      │                 │      HOSPITAL STAFF PORTAL      │
+│      (Route: / or /patient)     │                 │         (Route: /staff)         │
+└────────────────┬────────────────┘                 └────────────────┬────────────────┘
+                 │                                                   │
+                 │ 1. Patient Submits Intake (Screen 10 Confirm)     │
+                 │    clinicalStore.submitPatientIntake(...)         │
+                 ├──────────────────────────────────────────────────►│
+                 │    Event: 'PATIENT_INTAKE_SUBMITTED'              │ Nurse Queue prepends patient
+                 │                                                   │ Displays tier badge instantly
+                 │                                                   │
+                 │                                                   │ 2. Nurse Enters Vitals (SpO2, BP)
+                 │                                                   │    clinicalStore.saveNurseVitals(...)
+                 │◄──────────────────────────────────────────────────┤
+                 │    Event: 'VITALS_LOGGED'                         │ Recalculates Stage 2 tier
+                 │    Patient wait time adjusts                      │ Updates Doctor Cockpit
+                 │                                                   │
+                 │                                                   │ 3. Doctor/Nurse Calls Token
+                 │                                                   │    clinicalStore.callPatient(24, 'Room 3')
+                 │◄──────────────────────────────────────────────────┤
+                 │    Event: 'PATIENT_CALLED'                        │
+                 │    Flashing screen: "Proceed to Room 3"           │
+                 │    Chime / Speech announcement                    │
+                 │                                                   │
+                 │ 4. Patient Deteriorates at Kiosk                  │
+                 │    clinicalStore.publishAlert(...)                │
+                 ├──────────────────────────────────────────────────►│
+                 │    Event: 'RED_FLAG_ALERT'                        │ Nurse Board flashes RED banner
+                 │                                                   │ Emergency audio siren triggers
+                 │                                                   │
+                 │                                                   │ 5. Doctor Signs Note & Rx
+                 │                                                   │    clinicalStore.signDoctorPrescription(...)
+                 │◄──────────────────────────────────────────────────┤
+                 │    Event: 'PRESCRIPTION_SIGNED'                   │ Consultation finalized
+                 │    Patient Wallet unlocks medication schedule     │ ABDM FHIR bundle exported
+                 │    Sun/Moon dosage cards populated                │
 ```

@@ -241,9 +241,16 @@ Patient taps through Chest Pain intake → universal screen + tree fire a **Red*
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│ LAYER 1 — BROWSERS (one PWA app, different screens per role)                │
-│  Patient phone / kiosk │ Nurse board │ Doctor cockpit │ Admin dashboard      │
-│  (touch + voice + camera, encrypted offline queue)                          │
+│ LAYER 1 — DUAL CLIENT ARCHITECTURE (Strict Physical & Role Isolation)       │
+│                                                                             │
+│  [1. PATIENT MOBILE / KIOSK APP]  ◄───────────►  [2. HOSPITAL STAFF PORTAL] │
+│      (Route: / or /patient)                           (Route: /staff)       │
+│  • 430px portrait canvas, <= 250 KB          • 1440px desktop cockpit       │
+│  • Touch + voice + Wong-Baker pain           • Nurse triage queue board     │
+│  • Patient health wallet & queue status      • Doctor 1-page cockpit & SOAP │
+│  • Auto-wipe kiosk memory on idle            • Admin & IT audit workspace   │
+│                                                                             │
+│  Real-Time Bidirectional Event Sync (WebSocket / BroadcastChannel sync bus) │
 └──────────────┬──────────────────────────▲───────────────────────────────────┘
                │ HTTPS (REST)             │ WebSocket (live alerts)
 ┌──────────────▼──────────────────────────┴───────────────────────────────────┐
@@ -323,7 +330,7 @@ INTAKE_IN_PROGRESS ──confirm──► WAITING_NURSE ──vitals──► QU
 
 *\*Targets are suggested (Manchester-style). The hospital's clinicians set the final numbers.* Check contrast with WCAG AA at minimum (AAA where possible).
 
-**Body map:** 24 tappable regions (anterior and posterior). Use **our own region IDs** (`BM_01` … `BM_24`) in the app. A separate mapping table links each to SNOMED CT body-structure codes. ⚠️ The SNOMED codes listed in the older plan (for example `4147007`, `102588006`) were **not verified**. Treat them as placeholders. The clinical lead checks every code in the NRCeS / SNOMED browser in Week 3.
+**Streamlined Symptom & Pain Capture (replaces 24-region body map):** In low-literacy rural kiosks and budget smartphones, multi-tap SVG body maps suffer from high mis-click rates, pinch-to-zoom fatigue, and rendering lag on low-memory devices. AcuMed streamlines this by routing directly from **Primary Complaint Selection** (Screen 6) to the **6-Face Wong-Baker Pain Scale (0-10)** (Screen 7). Pain location and radiation (e.g. left arm/jaw radiation in ACS) are captured with high clinical fidelity in the subsequent **Voice Story & Symptom Duration** (Screen 8) and confirmed during **Read-Back Review** (Screen 10).
 
 **Elderly mode** (age ≥ 60 or toggle): 22 px base font, 72 px buttons, speech speed 0.85×, no auto-advance.  
 **Child mode** (age < 12): parent wording, child symptoms (irritability, lethargy, poor feeding, sunken eyes, stridor), observation pain scale.
@@ -336,17 +343,20 @@ INTAKE_IN_PROGRESS ──confirm──► WAITING_NURSE ──vitals──► QU
 
 #### 7.2.1 Rules
 - The screen only shows what the backend sends. **No clinical questions are hard-coded in the frontend.**
-- Code-split by role. **Patient app first load ≤ 250 KB (gzipped).** Lighthouse PWA score ≥ 90.
+- **Dual-Client Separation:** The system is split into two distinct user interfaces:
+  1. **Patient Mobile/Kiosk Application** (route `/` or `/patient`): Ultra-lightweight portrait PWA ($\le 250\text{ KB}$ gzipped), high contrast, zero staff code or audit routes included.
+  2. **Hospital Staff Portal** (route `/staff`): Desktop widescreen command center ($1440\text{px}$) with authenticated role gating for Nurse, Doctor, Admin, and IT/Compliance.
+- **Bidirectional Real-Time Synchronization:** Patient submissions immediately populate clinical queues via real-time event pub/sub (`BroadcastChannel` / WebSocket); clinician actions (vitals logged, token called, prescription signed) immediately update the patient's queue and health wallet.
 - Every patient screen auto-plays its spoken prompt (cached `.mp3`) and has a replay button.
 
 #### 7.2.2 Main components
 | Folder | Components |
 | :--- | :--- |
-| `intake/` | `LanguagePicker`, `ConsentScreen`, `RedFlagScreen`, `IconCards`, `BodyMapSVG`, `FacePainScale`, `VoiceRecorder`, `ReadBackScreen`, `EmergencyHandoff` |
-| `nurse/` | `TriageQueueBoard`, `RedFlagAlertToast`, `VitalsEntryModal`, `OverrideDialog`, `ConnectionBanner` |
-| `doctor/` | `Cockpit`, `SoapEditorTipTap`, `ProvenancePopover`, `LabTrendChart`, `DdiWarning` |
-| `admin/` | `FootfallChart`, `OutbreakMap`, `QualityMetrics`, `AuditViewer` |
-| `wallet/` | `VisitSummary`, `MedicineSchedule`, `QueueStatus` |
+| `intake/` | `LanguagePicker`, `ConsentScreen`, `VisitProxy`, `PatientRegistration`, `RedFlagScreen`, `ComplaintSelection`, `FacePainScale`, `VoiceStory`, `DocumentUpload`, `ReadBackScreen`, `EmergencyHandoff` |
+| `nurse/` | `TriageQueueBoard`, `RedFlagAlertToast`, `NurseVitalsModal`, `OverrideDialog`, `ConnectionBanner` |
+| `doctor/` | `DoctorCockpit`, `DoctorSoapWorkspace`, `SoapEditorTipTap`, `ProvenancePopover`, `LabTrendChart`, `DdiWarning` |
+| `admin/` | `AdminDashboard`, `FootfallChart`, `OutbreakMap`, `QualityMetrics`, `ItComplianceWorkspace`, `AuditViewer` |
+| `wallet/` | `PatientQueueStatus`, `PatientWallet`, `VisitSummary`, `MedicineSchedule` |
 
 #### 7.2.3 Offline design — the "Sealed Envelope" (replaces the old key-in-memory idea)
 **Problem:** a key kept only in memory is lost when the tab closes; a background service worker cannot read it.
@@ -370,6 +380,34 @@ Run kiosks in a locked browser (Chrome kiosk mode) on a registered device (see `
 
 #### 7.2.5 Photo capture
 A hidden canvas shrinks the long edge to **1800 px max** and boosts contrast: 8 MB photos become about **350–600 KB**. Allow multi-page capture, re-take and a crop preview.
+
+#### 7.2.6 Dual-Client Architecture & Real-Time Event Synchronization Engine
+
+##### 1. Physical & Application Boundary Separation
+| Dimension | Patient Mobile / Kiosk Application | Hospital Staff Portal |
+| :--- | :--- | :--- |
+| **Primary Route** | `/` or `/patient` | `/staff` (or `/staff/:role`) |
+| **Target Viewport** | 430 px portrait mobile & touch kiosk | 1440 px widescreen clinical desktop |
+| **Bundle Footprint** | $\le 250\text{ KB}$ gzipped (ultra-lightweight) | Full clinical workspace suite with charting & audit logs |
+| **Authentication** | Low-friction OTP, QR, or anonymous kiosk token | Argon2 password + role session token (15-min JWT) |
+| **Role Exposure** | Zero staff code, zero clinical overrides, zero cross-patient data | Role-gated: Doctor, Nurse, Front Desk, Admin, IT Audit |
+| **Data Privacy** | Strictly isolated to active token number | RBAC filtered by department and clinical assignment |
+
+##### 2. Reactive Event Synchronization Bus (`clinicalStore.ts`)
+The Patient App and Hospital Staff Portal communicate bidirectionally in real time without polling:
+- **Local / Cross-Tab Development & Evaluation:** Uses the W3C standard `BroadcastChannel('acumed_clinical_bus')`, providing zero-latency inter-window message passing on `localhost` without deploying external servers.
+- **Production Multi-Device Hospital Deployment:** Backed by FastAPI WebSockets (`/ws/clinical-events`) with Redis Pub/Sub backplane.
+- **Failover & Cross-Window Persistence:** Dual-backed by `localStorage` storage events and IndexedDB caches for recovery upon browser reload or tab recreation.
+
+##### 3. Real-Time Event Contracts
+| Event Name | Originating Client | Consuming Client(s) | Payload Specification | Clinical Action Triggered |
+| :--- | :--- | :--- | :--- | :--- |
+| `PATIENT_INTAKE_SUBMITTED` | Patient App | Nurse Station, Front Desk | `{ tokenNumber, patientId, name, age, sex, chiefComplaint, painScore, tier, arrivedTime }` | Nurse Queue immediately prepends patient with calculated acuity tier badge without page reload. |
+| `RED_FLAG_ALERT` | Patient App | Nurse Station, Doctor Cockpit | `{ tokenNumber, rule, tier: 'RED', patientName }` | Nurse Queue sounds high-priority flashing siren banner; emergency room prep alerted. |
+| `VITALS_LOGGED` | Nurse Station | Doctor Cockpit, Patient App | `{ tokenNumber, vitals: { spo2, bp, hr, rr, temp, grbs }, tier }` | Recalculates Stage 2 triage tier, updates doctor cockpit vitals panel, adjusts estimated wait. |
+| `PATIENT_CALLED` | Doctor / Nurse | Patient App, Kiosk Queue Display | `{ tokenNumber, roomNumber, calledAt }` | Patient's queue screen flashes green, displays OPD room assignment, triggers bilingual audio chime. |
+| `PRESCRIPTION_SIGNED` | Doctor Station | Patient App (Health Wallet) | `{ tokenNumber, doctorName, medications[], aftercareAdvice, signedAt }` | Patient Wallet immediately unlocks medication schedule with time-of-day badges and follow-up guidance. |
+| `QUEUE_UPDATED` | Any Staff Action | All Connected Screens | `QueueItem[]` | Synchronizes global queue ordering, timestamps, and priority ranks across all hospital displays. |
 
 ### 7.3 Backend (Layer 2)
 

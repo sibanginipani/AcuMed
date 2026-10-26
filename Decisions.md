@@ -35,6 +35,7 @@ All automated agents, contributors, and team members must strictly adhere to the
 | [DEC-006](#dec-006-separation-of-patient-kiosk-app-from-hospital-staff-portal) | Separation of Patient Kiosk App from Hospital Staff Portal | 2026-10-26 | **Accepted** | Architecture / Security / Sync |
 | [DEC-007](#dec-007-patient-app-dual-mode-daily-health-companion-vs-on-demand-hospital-check-in-gateway) | Patient App Dual-Mode: Daily Health Companion vs. On-Demand Hospital Check-In Gateway | 2026-10-26 | **Accepted** | Patient UX / Chronic Care / Triage Gateway |
 | [DEC-008](#dec-008-elimination-of-simulated-hardware-status-bar--transition-to-apple-ios-squircle-design-system) | Elimination of Simulated Hardware Status Bar & Transition to Apple iOS Squircle Design System | 2026-10-26 | **Accepted** | Patient UI / iOS Design Aesthetic |
+| [DEC-009](#dec-009-elimination-of-hardware-cutouts-and-outer-chassis-frames-for-true-responsive-mobile-web) | Elimination of Hardware Cutouts & Outer Chassis Frames for True Responsive Mobile Web | 2026-10-26 | **Accepted** | Responsive Web Layout / i18n / UX |
 
 ---
 
@@ -220,4 +221,38 @@ Early mockups contained simulated hardware status bars with hardcoded device clo
 
 #### Rationale (Why this choice was made)
 We chose **Option B**. Eliminating the fake status bar and adopting Apple's human interface principles (squircles, frosted glass, vibrant micro-badges, and refined typographic contrast) elevates AcuMed to the visual standard of world-class consumer health applications like Apple Health.
+
+---
+
+### DEC-009: Elimination of Hardware Cutouts and Outer Chassis Frames for True Responsive Mobile Web
+
+* **Date:** 2026-10-26
+* **Status:** **Accepted & Implemented**
+* **Decided by:** Clinical & UX Engineering Pair (User + Assistant)
+
+#### Context & Problem
+During UI iteration, simulated hardware elements were introduced:
+1. An artificial black "Dynamic Island" pill cutout with simulated camera dots was placed at the top of the viewport.
+2. An outer phone chassis (`rounded-[48px]`, `ring-8 ring-slate-900/5`, `bg-[#EBECE7]` canvas background, and fake home indicator bar) was drawn around the UI.
+3. Medication instructions were hardcoded or initialized statically to regional text on mount, rather than defaulting to English with dynamic reactivity.
+
+In practical evaluation on actual mobile devices (e.g. Android smartphones):
+- Drawing an outer smartphone bezel inside a real smartphone creates a redundant, nested "phone-inside-a-phone" effect with thick outer borders and clipped viewports.
+- Simulating a Dynamic Island or camera notch inside a web page is an anti-pattern for web applications; real mobile web apps run full-width, edge-to-edge inside the browser without pretending to be a hardware bezel.
+- The default language must be English (`'en'`) for universal readability, with Odia and Hindi available on demand.
+
+#### Options Considered
+1. **Option A (Keep Device Frame & Cutouts as a "Demo Showcase"):**
+   - *Downside:* Breaks when viewed on real smartphones; creates awkward nested borders on Android; wastes precious screen real estate; looks like a design mockup rather than a working healthcare application.
+2. **Option B (True Responsive Web Application with Dynamic Internationalization):**
+   - Completely remove the Dynamic Island capsule and bottom home indicator bar.
+   - Remove outer `ring-8`, `rounded-[48px]`, and `bg-[#EBECE7]` canvas wrappers.
+   - Configure full-width (`w-full`), edge-to-edge layout on mobile viewports that seamlessly fills Android/iOS screens.
+   - Center cleanly on desktop with standard responsive constraints (`max-w-xl mx-auto sm:border-x sm:border-slate-200/80 sm:shadow-xs`).
+   - Standardize default language to English (`'en'`) across all headers, cards, and medication instructions, while preserving full dynamic translation for Odia and Hindi upon toggle.
+   - Enforce Rule 5 strictly: All commits remain local on the feature branch; zero git pushes until explicit user review and "go".
+
+#### Rationale (Why this choice was made)
+We chose **Option B**. AcuMed is a real clinical decision support and patient companion web application. When opened on any Android phone or tablet, it renders natively edge-to-edge with authentic responsiveness, clean typography, and zero gimmicks.
+
 

@@ -44,20 +44,12 @@ export const KioskFrame: React.FC<KioskFrameProps> = ({
   };
 
   return (
-    <div className="w-full flex justify-center items-center py-3 sm:py-6 px-2 sm:px-4 bg-[#EBECE7] min-h-[calc(100vh-70px)] font-sans antialiased">
-      {/* 430px Apple iPhone Canvas Frame */}
-      <div className="w-full max-w-[430px] min-h-[890px] bg-[#F8F9FA] rounded-[48px] shadow-[0_20px_60px_-15px_rgba(0,0,0,0.12),0_0_0_1px_rgba(0,0,0,0.06)] ring-8 ring-slate-900/5 flex flex-col justify-between relative overflow-hidden select-none transition-all">
+    <div className="w-full min-h-[calc(100vh-50px)] bg-[#F8F9FA] flex flex-col justify-between font-sans antialiased">
+      {/* Responsive Web Application Container */}
+      <div className="w-full max-w-xl mx-auto min-h-[calc(100vh-50px)] flex flex-col justify-between relative sm:border-x sm:border-slate-200/80 sm:shadow-xs bg-white">
         
-        {/* Sleek Apple Dynamic Island Capsule */}
-        <div className="pt-3 pb-1 flex justify-center shrink-0">
-          <div className="w-28 h-6 bg-black/90 rounded-full flex items-center justify-between px-2.5 shadow-xs">
-            <span className="w-2 h-2 rounded-full bg-emerald-500/80 animate-pulse" />
-            <div className="w-2.5 h-2.5 rounded-full bg-[#1c1c1e] ring-1 ring-white/10" />
-          </div>
-        </div>
-
-        {/* Apple iOS Frosted Navigation Bar */}
-        <div className="px-5 py-2.5 flex items-center justify-between border-b border-black/[0.04] bg-white/75 backdrop-blur-xl shrink-0 z-10">
+        {/* Clean Responsive Navigation Bar */}
+        <div className="px-5 py-3 flex items-center justify-between border-b border-slate-200/80 bg-white/95 backdrop-blur-md shrink-0 z-10 sticky top-0">
           {/* Brand */}
           <div className="flex items-center gap-2.5">
             <div className="h-8 w-8 rounded-xl bg-gradient-to-br from-[#28665C] to-[#1D4D45] flex items-center justify-center text-white font-black text-sm shadow-sm shadow-teal-900/20">
@@ -75,7 +67,7 @@ export const KioskFrame: React.FC<KioskFrameProps> = ({
 
           {/* Right Accessories: Subtle Research Demo Pill & Staff Portal Gate */}
           <div className="flex items-center gap-1.5">
-            <span className="px-2.5 py-1 rounded-full bg-slate-100/80 text-slate-600 text-[10px] font-semibold tracking-wider uppercase border border-slate-200/60">
+            <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[10px] font-semibold tracking-wider uppercase border border-slate-200/60">
               CLINICAL PILOT
             </span>
             {onOpenStaffPortal && (
@@ -96,8 +88,8 @@ export const KioskFrame: React.FC<KioskFrameProps> = ({
           {children}
         </div>
 
-        {/* Bottom Apple Action Footer: Back & Help */}
-        <div className="px-6 py-3 border-t border-black/[0.04] flex items-center justify-between text-xs font-semibold text-[#203B38] shrink-0 bg-white/80 backdrop-blur-xl">
+        {/* Bottom Action Footer: Back & Help */}
+        <div className="px-6 py-3 border-t border-slate-200/80 flex items-center justify-between text-xs font-semibold text-[#203B38] shrink-0 bg-white">
           {showBack && onBack ? (
             <button
               type="button"
@@ -121,12 +113,11 @@ export const KioskFrame: React.FC<KioskFrameProps> = ({
           </button>
         </div>
 
-        {/* Disclaimer & Apple Home Indicator Bar */}
-        <div className="px-6 pb-2.5 pt-1 text-center shrink-0 bg-white/80 backdrop-blur-xl border-t border-black/[0.02]">
-          <p className="text-[10px] text-slate-400 font-medium leading-none mb-2">
+        {/* Disclaimer Footer */}
+        <div className="px-6 py-2.5 text-center shrink-0 bg-slate-50 border-t border-slate-100">
+          <p className="text-[11px] text-slate-500 font-medium leading-none">
             AcuMed Clinical Decision Support • ISO 13485 Compliant
           </p>
-          <div className="w-36 h-1 bg-black/20 rounded-full mx-auto" />
         </div>
 
       </div>

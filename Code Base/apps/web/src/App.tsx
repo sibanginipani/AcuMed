@@ -51,7 +51,7 @@ export function App() {
   const [isStaffSession, setIsStaffSession] = useState<boolean>(false);
   const [isShowingStaffSignIn, setIsShowingStaffSignIn] = useState<boolean>(false);
   const [currentRole, setCurrentRole] = useState<UserRole>('PATIENT');
-  const [currentLanguage, setCurrentLanguage] = useState<Language>('or');
+  const [currentLanguage, setCurrentLanguage] = useState<Language>('en');
   const [isElderlyMode, setIsElderlyMode] = useState<boolean>(false);
   const [patientStep, setPatientStep] = useState<PatientStep>('HOME');
 
@@ -73,7 +73,7 @@ export function App() {
     age: 58,
     sex: 'MALE',
     phone: '9876543210',
-    preferredLanguage: 'or',
+    preferredLanguage: 'en',
     isProxy: false,
     isChild: false,
     isElderly: false,
@@ -338,16 +338,16 @@ export function App() {
 
   // 2. Patient Mobile & Kiosk Application View (Screens 1 to 15)
   return (
-    <div className="min-h-screen bg-[#EBECE7] flex flex-col justify-between items-center select-none font-sans">
+    <div className="min-h-screen bg-[#F8F9FA] flex flex-col justify-between items-center select-none font-sans">
       {/* Top Patient Header with Staff Portal Switcher */}
-      <header className="w-full bg-[#203B38] text-white px-4 py-2 text-xs flex items-center justify-between border-b border-teal-800 shadow-sm z-30">
+      <header className="w-full bg-[#203B38] text-white px-4 py-2.5 text-xs flex items-center justify-between border-b border-teal-800 shadow-sm z-30">
         <div className="flex items-center gap-2">
           <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
           <span className="font-heading font-black tracking-wide text-sm">
-            AcuMed Patient App & Kiosk
+            AcuMed Patient App
           </span>
-          <span className="px-2 py-0.5 rounded-full bg-teal-800/80 text-[10px] text-teal-200 font-mono hidden sm:inline">
-            430px Portrait Canvas
+          <span className="px-2 py-0.5 rounded-full bg-teal-800/80 text-[10px] text-teal-200 font-medium hidden sm:inline">
+            Responsive Web App
           </span>
         </div>
 
@@ -369,7 +369,7 @@ export function App() {
         </div>
       </header>
 
-      <main className="flex-1 w-full flex items-center justify-center p-2 sm:p-4">
+      <main className="flex-1 w-full flex flex-col items-center justify-start">
       {patientStep === 'HOME' ? (
         <PatientHomeCompanion
           language={currentLanguage}
@@ -597,7 +597,7 @@ export function App() {
             {/* Patient Kiosk Screens (1-16) */}
             <div className="space-y-1">
               <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                Patient Kiosk (430px Canvas)
+                Patient Experience (Responsive)
               </p>
               {[
                 { step: 'HOME', name: '0. Health Companion (Meds & Stats)' },

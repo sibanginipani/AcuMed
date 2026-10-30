@@ -4,6 +4,25 @@ This log documents **why** specific technical, architectural, and clinical desig
 
 ---
 
+## 🛡️ Repository Engineering Governance Rules
+
+All automated agents, contributors, and team members must strictly adhere to the following 5 engineering rules:
+
+1. **Decisions.md**: Record why choices were made, alternatives considered, and clinical trade-offs—not just what was coded.
+2. **Flow.md**: Map how execution travels across files, functions, engines, and state boundaries.
+3. **Explicit Comments**: Code must explain its clinical and technical rationale, not just execute.
+4. **One Change Per Request**: Changes must be small, atomic, traceable, and easily reviewed.
+5. **Rule 5 — Admin-Only Pull Request Merges (Protected Root Branch)**:
+   - **Policy**: Never merge Pull Requests directly into the `main` branch.
+   - **Standard Procedure**:
+     1. Create and work on a dedicated, descriptive feature branch (e.g. `feature/...` or `fix/...`).
+     2. Run verification (`npx tsc -b`, `npm run build`, lint, and browser testing).
+     3. Push the feature branch to GitHub (`origin`).
+     4. Deliver the formatted PR link along with full documentation of every modification.
+     5. Leave the merge action exclusively to the repository Admin.
+
+---
+
 ## Decision Index
 
 | ID | Title | Date | Status | Impact Area |
@@ -14,6 +33,7 @@ This log documents **why** specific technical, architectural, and clinical desig
 | [DEC-004](#dec-004-deterministic-plain-code-triage-engine-no-ai-in-triage-scorer) | Deterministic Plain-Code Triage Engine (No AI in Triage Scorer) | 2026-10-26 | **Accepted** | Clinical Governance / Safety |
 | [DEC-005](#dec-005-fair-queue-scoring-with-tier-ceilings) | Fair-Queue Priority Scoring with Strict Tier Ceilings | 2026-10-26 | **Accepted** | OPD Workflow / Patient Queue |
 | [DEC-006](#dec-006-separation-of-patient-kiosk-app-from-hospital-staff-portal) | Separation of Patient Kiosk App from Hospital Staff Portal | 2026-10-26 | **Accepted** | Architecture / Security / Sync |
+| [DEC-007](#dec-007-patient-app-dual-mode-daily-health-companion-vs-on-demand-hospital-check-in-gateway) | Patient App Dual-Mode: Daily Health Companion vs. On-Demand Hospital Check-In Gateway | 2026-10-26 | **Accepted** | Patient UX / Chronic Care / Triage Gateway |
 
 ---
 
@@ -147,4 +167,32 @@ Originally, all patient intake screens and clinical staff workspaces were compil
 
 #### Rationale (Why this choice was made)
 We chose **Option C**. It enforces strict role separation, fulfills DPDP privacy compliance, and achieves lightning-fast patient bundle loading while providing true real-time bidirectional synchronization: when a patient submits on the mobile kiosk, the nurse queue alerts instantly; when a doctor calls a token or prescribes medication, the patient wallet updates in real time.
+
+---
+
+### DEC-007: Patient App Dual-Mode: Daily Health Companion vs. On-Demand Hospital Check-In Gateway
+
+* **Date:** 2026-10-26
+* **Status:** **Accepted & Implemented**
+* **Decided by:** Clinical Lead & Patient UX Pair (User + Assistant)
+
+#### Context & Problem
+A patient does not visit the hospital every day. Launching directly into the registration and triage intake flow every time the patient opens their mobile app creates acute friction and makes the app useless between hospital visits. In real-world outpatient populations (such as rural Odisha), chronic conditions (Type 2 Diabetes, Hypertension, Coronary Artery Disease) require continuous daily care:
+1. Patients need to know **which medications to take today** (morning, afternoon, night) and check them off to prevent missed doses.
+2. Patients need to track **routine health stats** (Blood Pressure, Blood Sugar / GRBS, SpO₂, Pulse) so both the patient and OPD clinicians have longitudinal trend data.
+3. When the patient actually attends the hospital or suffers an acute emergency, they require an immediate, unambiguous path to check in and register for triage.
+
+#### Options Considered
+1. **Option A (Triage-Only App):** The mobile app strictly serves as an intake kiosk; opening it always asks "Select Language" and restarts hospital intake.
+   - *Downside:* 95% of the patient's daily healthcare journey is ignored. Patients abandon the app once they leave the hospital.
+2. **Option B (Two Separate Patient Apps):** One companion app for daily reminders, another separate app for hospital visits.
+   - *Downside:* Severe fragmentation; elderly patients cannot manage multiple apps on low-end smartphones.
+3. **Option C (Unified Health Companion with Elevated `+` Hospital Check-In Gateway):**
+   - **Default View (`PatientHomeCompanion.tsx`)**: Displays daily medication adherence schedule (Sun/Moon cards with interactive completion toggles) and vital health stats (Blood Pressure, Blood Glucose, SpO₂, Pulse) with direct log actions.
+   - **Prominent Bottom Elevated `+` Button**: Serves as the immediate gateway to hospital check-in:
+     - Tapping `+` opens an action sheet: **"Regular OPD Visit / Check-In"** (starts standard multi-step intake) or **"Emergency Triage Check-In"** (launches immediate red-flag screening).
+   - **Seamless Return**: The patient can return to their Health Companion anytime via navigation.
+
+#### Rationale (Why this choice was made)
+We chose **Option C**. It transforms AcuMed from a one-off episodic hospital intake kiosk into an indispensable lifelong healthcare companion. Routine daily engagement ensures chronic disease adherence (diabetes and hypertension control), while the prominent `+` button ensures zero-latency access to emergency triage and OPD registration when physical care is needed.
 

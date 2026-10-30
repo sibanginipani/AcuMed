@@ -9,6 +9,7 @@ export type TriageTier = 'RED' | 'ORANGE' | 'YELLOW' | 'GREEN';
 export type UserRole = 'PATIENT' | 'DOCTOR' | 'NURSE' | 'SENIOR_NURSE' | 'ADMIN' | 'VOLUNTEER' | 'IT_COMPLIANCE';
 
 export type PatientStep =
+  | 'HOME'
   | 'WELCOME'
   | 'CONSENT'
   | 'PROXY'

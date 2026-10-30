@@ -10,9 +10,21 @@ This document maps how execution travels across files, components, state managem
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
 │                              PATIENT KIOSK (430px Frame)                               │
 │                                                                                        │
-│ [1. WelcomeLanguage] ──► [2. PrivacyConsent] ──► [3. VisitProxy] ──► [4. Registration] │
-│                                                                           │            │
-│ [5. UniversalSafety] ◄────────────────────────────────────────────────────┘            │
+│ ┌────────────────────────────────────────────────────────────────────────────────────┐ │
+│ │ [0. PatientHomeCompanion.tsx] (Daily Personal Health Companion & Medication Hub)   │ │
+│ │  • Take Medicine: Morning, Afternoon, Night adherence check-off & 6-day streak     │ │
+│ │  • Health Stats: BP (128/82 mmHg), Blood Sugar/GRBS (142 mg/dL), SpO2, Pulse       │ │
+│ │  • Active Prescriptions & Doctor Consultations                                     │ │
+│ │  • Elevated Center '+' Action Button ────────────────────────┐                     │ │
+│ └──────────────────────────────────────────────────────────────┼─────────────────────┘ │
+│                                                                │                       │
+│               ┌────────────────────────────────────────────────┴───────────┐           │
+│               ▼ [OPD Check-In]                            ▼ [Emergency]   │           │
+│ [1. WelcomeLanguage] ──► [2. PrivacyConsent] ──► [3. VisitProxy] ──► [4. Reg]│           │
+│                                                                           ││           │
+│ [5. UniversalSafety] ◄────────────────────────────────────────────────────┘│           │
+│        ▲                                                                   │           │
+│        └───────────────────────────────────────────────────────────────────┘           │
 │        │                                                                               │
 │        ├─► [Red Flag Fired (U1-U8)] ──► [EmergencyHandoff] ──► (Instant Staff Alert)   │
 │        │                                                                               │
@@ -77,6 +89,7 @@ This document maps how execution travels across files, components, state managem
 
 | Step # | Screen Name | Component File | Key State / Prop Handlers | Next Route / Target |
 | :---: | :--- | :--- | :--- | :--- |
+| **0** | **Health Companion (Home)** | `PatientHomeCompanion.tsx` | `medications[]`, `bpSystolic/Diastolic`, `bloodSugar`, `onStartHospitalVisit()` | `'+' Action Sheet` $\rightarrow$ `WELCOME` or `SAFETY` |
 | **1** | Welcome & Language | `WelcomeLanguage.tsx` | `currentLanguage: 'or' \| 'hi' \| 'en'` | `CONSENT` (or `ELDERLY` if toggled) |
 | **2** | Privacy Consent | `PrivacyConsent.tsx` | `onAgree()`, `onDecline()` | `PROXY` on agree; Front desk on decline |
 | **3** | Visit & Proxy | `VisitProxy.tsx` | `isProxy`, `proxyRelation` | `CHILD` if child; `REGISTRATION` if self |

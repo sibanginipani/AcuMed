@@ -352,7 +352,7 @@ INTAKE_IN_PROGRESS ──confirm──► WAITING_NURSE ──vitals──► QU
 #### 7.2.2 Main components
 | Folder | Components |
 | :--- | :--- |
-| `intake/` | `LanguagePicker`, `ConsentScreen`, `VisitProxy`, `PatientRegistration`, `RedFlagScreen`, `ComplaintSelection`, `FacePainScale`, `VoiceStory`, `DocumentUpload`, `ReadBackScreen`, `EmergencyHandoff` |
+| `intake/` | `PatientHomeCompanion`, `LanguagePicker`, `ConsentScreen`, `VisitProxy`, `PatientRegistration`, `RedFlagScreen`, `ComplaintSelection`, `FacePainScale`, `VoiceStory`, `DocumentUpload`, `ReadBackScreen`, `EmergencyHandoff` |
 | `nurse/` | `TriageQueueBoard`, `RedFlagAlertToast`, `NurseVitalsModal`, `OverrideDialog`, `ConnectionBanner` |
 | `doctor/` | `DoctorCockpit`, `DoctorSoapWorkspace`, `SoapEditorTipTap`, `ProvenancePopover`, `LabTrendChart`, `DdiWarning` |
 | `admin/` | `AdminDashboard`, `FootfallChart`, `OutbreakMap`, `QualityMetrics`, `ItComplianceWorkspace`, `AuditViewer` |
@@ -388,6 +388,7 @@ A hidden canvas shrinks the long edge to **1800 px max** and boosts contrast: 8 
 | :--- | :--- | :--- |
 | **Primary Route** | `/` or `/patient` | `/staff` (or `/staff/:role`) |
 | **Target Viewport** | 430 px portrait mobile & touch kiosk | 1440 px widescreen clinical desktop |
+| **Core Modes** | **Dual-State UX:**<br>1. *Daily Health Companion (Home)*: Take Medicine schedule (Morning/Afternoon/Night), Health Stats tracker (Blood Pressure, Diabetes/GRBS, SpO₂, Pulse), active prescriptions.<br>2. *Hospital Visit Gateway (`+` Button)*: Elevated center button opening Action Sheet for regular OPD Check-In or Emergency Triage intake. | Full clinical workspace suite:<br>• Nurse Triage Queue Board<br>• Rapid Vitals Modal (Stage 2 Triage)<br>• Doctor 1-Page Cockpit & SOAP Studio<br>• Hospital Admin Footfall & Outbreak KPIs<br>• Cryptographic IT Access Audit Verifier |
 | **Bundle Footprint** | $\le 250\text{ KB}$ gzipped (ultra-lightweight) | Full clinical workspace suite with charting & audit logs |
 | **Authentication** | Low-friction OTP, QR, or anonymous kiosk token | Argon2 password + role session token (15-min JWT) |
 | **Role Exposure** | Zero staff code, zero clinical overrides, zero cross-patient data | Role-gated: Doctor, Nurse, Front Desk, Admin, IT Audit |

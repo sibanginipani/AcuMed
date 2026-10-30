@@ -19,6 +19,7 @@ import { PatientQueueStatus } from './components/patient/PatientQueueStatus';
 import { PatientWallet } from './components/patient/PatientWallet';
 import { ElderlyIntake } from './components/patient/ElderlyIntake';
 import { ChildIntake } from './components/patient/ChildIntake';
+import { PatientHomeCompanion } from './components/patient/PatientHomeCompanion';
 
 // Staff Workspaces (Screens 17 to 24)
 import { StaffSignIn } from './components/staff/StaffSignIn';
@@ -52,7 +53,7 @@ export function App() {
   const [currentRole, setCurrentRole] = useState<UserRole>('PATIENT');
   const [currentLanguage, setCurrentLanguage] = useState<Language>('or');
   const [isElderlyMode, setIsElderlyMode] = useState<boolean>(false);
-  const [patientStep, setPatientStep] = useState<PatientStep>('WELCOME');
+  const [patientStep, setPatientStep] = useState<PatientStep>('HOME');
 
   // Staff State
   const [staffTab, setStaffTab] = useState<StaffTab>('OVERVIEW');
@@ -180,6 +181,8 @@ export function App() {
   // Get OnBack handler for active patient step
   const getPatientBackHandler = (): (() => void) | undefined => {
     switch (patientStep) {
+      case 'WELCOME':
+        return () => setPatientStep('HOME');
       case 'CONSENT':
         return () => setPatientStep('WELCOME');
       case 'PROXY':
@@ -199,16 +202,16 @@ export function App() {
       case 'READ_BACK':
         return () => setPatientStep('DOCUMENT');
       case 'QUEUE':
-        return () => setPatientStep('READ_BACK');
+        return () => setPatientStep('HOME');
       case 'WALLET':
-        return () => setPatientStep('QUEUE');
+        return () => setPatientStep('HOME');
       case 'EMERGENCY':
         return () => setPatientStep('SAFETY');
       case 'ELDERLY':
         return () => setPatientStep('PROXY');
       case 'CHILD':
         return () => setPatientStep('PROXY');
-      case 'WELCOME':
+      case 'HOME':
       default:
         return undefined;
     }
@@ -367,20 +370,35 @@ export function App() {
       </header>
 
       <main className="flex-1 w-full flex items-center justify-center p-2 sm:p-4">
-      <KioskFrame
-        language={currentLanguage}
-        onLanguageChange={setCurrentLanguage}
-        onBack={getPatientBackHandler()}
-        showBack={patientStep !== 'WELCOME'}
-        onOpenStaffPortal={handleOpenStaffPortal}
-      >
-        {patientStep === 'WELCOME' && (
-          <WelcomeLanguage
-            currentLanguage={currentLanguage}
-            onSelectLanguage={setCurrentLanguage}
-            onNext={() => setPatientStep(isElderlyMode ? 'ELDERLY' : 'CONSENT')}
-          />
-        )}
+      {patientStep === 'HOME' ? (
+        <PatientHomeCompanion
+          language={currentLanguage}
+          onLanguageChange={setCurrentLanguage}
+          patient={activePatient}
+          onStartHospitalVisit={(isEmergency) => {
+            if (isEmergency) {
+              setPatientStep('SAFETY');
+            } else {
+              setPatientStep('WELCOME');
+            }
+          }}
+          onOpenWallet={() => setPatientStep('WALLET')}
+        />
+      ) : (
+        <KioskFrame
+          language={currentLanguage}
+          onLanguageChange={setCurrentLanguage}
+          onBack={getPatientBackHandler()}
+          showBack={true}
+          onOpenStaffPortal={handleOpenStaffPortal}
+        >
+          {patientStep === 'WELCOME' && (
+            <WelcomeLanguage
+              currentLanguage={currentLanguage}
+              onSelectLanguage={setCurrentLanguage}
+              onNext={() => setPatientStep(isElderlyMode ? 'ELDERLY' : 'CONSENT')}
+            />
+          )}
 
         {patientStep === 'CONSENT' && (
           <PrivacyConsent
@@ -524,7 +542,7 @@ export function App() {
         {patientStep === 'WALLET' && (
           <PatientWallet
             language={currentLanguage}
-            onBack={() => setPatientStep('QUEUE')}
+            onBack={() => setPatientStep('HOME')}
           />
         )}
 
@@ -547,6 +565,7 @@ export function App() {
           />
         )}
       </KioskFrame>
+      )}
       </main>
 
       {/* Floating Quick Jump button for evaluator */}
@@ -581,6 +600,7 @@ export function App() {
                 Patient Kiosk (430px Canvas)
               </p>
               {[
+                { step: 'HOME', name: '0. Health Companion (Meds & Stats)' },
                 { step: 'WELCOME', name: '1. Welcome & Language' },
                 { step: 'CONSENT', name: '2. Privacy & Consent' },
                 { step: 'PROXY', name: '3. Visit & Proxy Selection' },

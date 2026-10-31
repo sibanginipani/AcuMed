@@ -328,7 +328,7 @@ export function App() {
 
   // 2. Patient Mobile & Kiosk Application View (Screens 1 to 15)
   return (
-    <div className="min-h-screen bg-[#F8F9FA] flex flex-col justify-between items-center select-none font-sans">
+    <div className="min-h-screen bg-[#F5F7FB] flex flex-col justify-between items-center select-none font-sans">
 
       <main className="flex-1 w-full flex flex-col items-center justify-start">
       {patientStep === 'HOME' ? (

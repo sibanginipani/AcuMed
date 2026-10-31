@@ -119,12 +119,12 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
       {/* Sleek Apple Large Title Header */}
       <div className="pt-1">
         <div className="flex items-center gap-2 mb-1">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#28665C]" />
-          <p className="text-[11px] font-bold tracking-wider text-[#28665C] uppercase">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#0284C7]" />
+          <p className="text-[11px] font-bold tracking-wider text-[#0284C7] uppercase">
             {t.eyebrow}
           </p>
         </div>
-        <h2 className="text-[26px] font-black text-[#203B38] tracking-tight leading-tight">
+        <h2 className="text-[26px] font-black text-[#0F172A] tracking-tight leading-tight">
           {t.title}
         </h2>
         <p className="text-xs text-slate-500 font-medium mt-1">
@@ -136,11 +136,11 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
       <div className="p-4 bg-white rounded-3xl border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.03)] space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-2xl bg-teal-50 border border-teal-100 flex items-center justify-center text-[#28665C]">
+            <div className="w-9 h-9 rounded-2xl bg-sky-50 border border-sky-200 flex items-center justify-center text-[#0284C7]">
               <Stethoscope size={18} />
             </div>
             <div>
-              <p className="text-xs font-bold text-[#203B38]">
+              <p className="text-xs font-bold text-[#0F172A]">
                 {t.card1Title}
               </p>
               <p className="text-[11px] text-slate-500">
@@ -148,16 +148,16 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
               </p>
             </div>
           </div>
-          <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-[#E7F0E9] text-[#28665C] border border-[#28665C]/15">
+          <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-sky-50 text-[#0284C7] border border-[#0284C7]/15">
             {t.card1Badge}
           </span>
         </div>
 
-        <div className="p-3 bg-[#F8FAF9] rounded-2xl border border-slate-100 flex items-center justify-between">
-          <p className="text-xs font-bold text-[#203B38]">
+        <div className="p-3 bg-slate-50/80 rounded-2xl border border-slate-100 flex items-center justify-between">
+          <p className="text-xs font-bold text-[#0F172A]">
             {t.doctorName}
           </p>
-          <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#28665C]">
+          <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#0284C7]">
             <Clock size={13} />
             <span>{t.prescriptionActive}</span>
           </div>
@@ -167,7 +167,7 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
       {/* Card 2: Day and Night Schedule (Vibrant Apple iOS Segmented Cards) */}
       <div className="p-4 bg-white rounded-3xl border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.03)] space-y-3">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-black text-[#203B38]">
+          <h3 className="text-sm font-black text-[#0F172A]">
             {t.card2Title}
           </h3>
           <span className="text-[10px] font-semibold text-slate-400">
@@ -193,7 +193,7 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
                 <p className="text-[10px] font-bold uppercase tracking-wider text-amber-800/80">
                   {t.morningLabel}
                 </p>
-                <p className="text-sm font-bold text-[#203B38]">
+                <p className="text-sm font-bold text-[#0F172A]">
                   {t.morningMed}
                 </p>
                 <p className="text-[11px] text-slate-500 font-medium">
@@ -233,7 +233,7 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
                 <p className="text-[10px] font-bold uppercase tracking-wider text-indigo-800/80">
                   {t.nightLabel}
                 </p>
-                <p className="text-sm font-bold text-[#203B38]">
+                <p className="text-sm font-bold text-[#0F172A]">
                   {t.nightMed}
                 </p>
                 <p className="text-[11px] text-slate-500 font-medium">
@@ -268,17 +268,17 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
 
       {/* Card 4: Documents (Apple Files style list) */}
       <div className="p-4 bg-white rounded-3xl border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.03)] space-y-3">
-        <h3 className="text-sm font-black text-[#203B38]">
+        <h3 className="text-sm font-black text-[#0F172A]">
           {t.card3Title}
         </h3>
 
-        <div className="flex items-center justify-between p-3 bg-[#F8FAF9] rounded-2xl border border-slate-100 hover:border-slate-300 transition-colors cursor-pointer group">
+        <div className="flex items-center justify-between p-3 bg-slate-50/80 rounded-2xl border border-slate-100 hover:border-slate-300 transition-colors cursor-pointer group">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-teal-50 flex items-center justify-center text-[#28665C]">
+            <div className="w-9 h-9 rounded-xl bg-sky-50 flex items-center justify-center text-[#0284C7]">
               <FileText size={18} />
             </div>
             <div>
-              <p className="text-xs font-bold text-[#203B38] group-hover:text-[#28665C] transition-colors">
+              <p className="text-xs font-bold text-[#0F172A] group-hover:text-[#0284C7] transition-colors">
                 {t.doc1Title}
               </p>
               <p className="text-[10px] text-slate-500 font-medium">
@@ -286,14 +286,14 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
               </p>
             </div>
           </div>
-          <ChevronRight size={16} className="text-slate-400 group-hover:text-[#28665C] group-hover:translate-x-0.5 transition-all" />
+          <ChevronRight size={16} className="text-slate-400 group-hover:text-[#0284C7] group-hover:translate-x-0.5 transition-all" />
         </div>
 
         <button
           type="button"
-          className="w-full h-11 rounded-2xl bg-slate-50 hover:bg-slate-100 active:scale-[0.99] border border-slate-200/80 text-[#203B38] font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-xs"
+          className="w-full h-11 rounded-2xl bg-slate-50 hover:bg-slate-100 active:scale-[0.99] border border-slate-200/80 text-[#0F172A] font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-xs"
         >
-          <FolderOpen size={15} className="text-[#28665C]" />
+          <FolderOpen size={15} className="text-[#0284C7]" />
           <span>{t.viewDocsBtn}</span>
         </button>
       </div>
@@ -303,7 +303,7 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
         <button
           type="button"
           onClick={handleSpeakSummary}
-          className="w-full h-13 rounded-2xl bg-gradient-to-r from-[#28665C] to-[#1F4E46] hover:brightness-105 active:scale-[0.98] text-white font-bold text-sm shadow-[0_8px_20px_rgba(40,102,92,0.25)] flex items-center justify-center gap-2 transition-all"
+          className="w-full h-13 rounded-2xl bg-gradient-to-r from-[#0284C7] to-[#1F4E46] hover:brightness-105 active:scale-[0.98] text-white font-bold text-sm shadow-[0_8px_20px_rgba(40,102,92,0.25)] flex items-center justify-center gap-2 transition-all"
         >
           <Volume2 size={18} />
           <span>{t.listenSummaryBtn}</span>

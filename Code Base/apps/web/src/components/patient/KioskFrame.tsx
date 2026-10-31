@@ -44,7 +44,7 @@ export const KioskFrame: React.FC<KioskFrameProps> = ({
   };
 
   return (
-    <div className="w-full min-h-screen bg-[#F8F9FA] flex flex-col justify-between font-sans antialiased">
+    <div className="w-full min-h-screen bg-[#F8FAFC] flex flex-col justify-between font-sans antialiased">
       {/* Responsive Web Application Container */}
       <div className="w-full max-w-xl mx-auto min-h-screen flex flex-col justify-between relative sm:border-x sm:border-slate-200/80 sm:shadow-xs bg-white">
         
@@ -52,14 +52,14 @@ export const KioskFrame: React.FC<KioskFrameProps> = ({
         <div className="px-5 py-3 flex items-center justify-between border-b border-slate-200/80 bg-white/95 backdrop-blur-md shrink-0 z-10 sticky top-0">
           {/* Brand */}
           <div className="flex items-center gap-2.5">
-            <div className="h-8 w-8 rounded-xl bg-gradient-to-br from-[#28665C] to-[#1D4D45] flex items-center justify-center text-white font-black text-sm shadow-sm shadow-teal-900/20">
+            <div className="w-9 h-9 rounded-2xl w-9 h-9 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 flex items-center justify-center text-white font-black text-sm shadow-md shadow-sky-500/25">
               ✚
             </div>
             <div>
-              <span className="font-heading font-black text-lg text-[#203B38] tracking-tight block leading-tight">
+              <span className="font-heading font-black text-lg text-slate-900 tracking-tight block leading-tight">
                 AcuMed
               </span>
-              <span className="text-[10px] text-[#657671] font-medium tracking-wide block leading-none">
+              <span className="text-[10px] text-slate-500 font-medium tracking-wide block leading-none">
                 {common.hospitalName}
               </span>
             </div>
@@ -67,7 +67,7 @@ export const KioskFrame: React.FC<KioskFrameProps> = ({
 
           {/* Right Accessories: Subtle Research Demo Pill & Staff Portal Gate */}
           <div className="flex items-center gap-1.5">
-            <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[10px] font-semibold tracking-wider uppercase border border-slate-200/60">
+            <span className="px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 text-[10px] font-black tracking-wider uppercase border border-sky-200/80">
               CLINICAL PILOT
             </span>
             {onOpenStaffPortal && (
@@ -75,7 +75,7 @@ export const KioskFrame: React.FC<KioskFrameProps> = ({
                 type="button"
                 onClick={onOpenStaffPortal}
                 title="Hospital Staff Portal Sign-in"
-                className="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 active:scale-95 flex items-center justify-center text-slate-500 hover:text-[#28665C] transition-all border border-slate-200/50"
+                className="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 active:scale-95 flex items-center justify-center text-slate-500 hover:text-sky-600 transition-all border border-slate-200/50"
               >
                 <Lock size={13} />
               </button>
@@ -89,12 +89,12 @@ export const KioskFrame: React.FC<KioskFrameProps> = ({
         </div>
 
         {/* Bottom Action Footer: Back & Help */}
-        <div className="px-6 py-3 border-t border-slate-200/80 flex items-center justify-between text-xs font-semibold text-[#203B38] shrink-0 bg-white">
+        <div className="px-6 py-3 border-t border-slate-200/80 flex items-center justify-between text-xs font-semibold text-slate-900 shrink-0 bg-white">
           {showBack && onBack ? (
             <button
               type="button"
               onClick={onBack}
-              className="flex items-center gap-1.5 text-slate-600 hover:text-[#28665C] active:scale-95 transition-all py-1 px-2 -ml-2 rounded-xl hover:bg-slate-100"
+              className="flex items-center gap-1.5 text-slate-600 hover:text-sky-600 active:scale-95 transition-all py-1 px-2 -ml-2 rounded-xl hover:bg-slate-100"
             >
               <ArrowLeft size={16} />
               <span>{common.back}</span>
@@ -106,7 +106,7 @@ export const KioskFrame: React.FC<KioskFrameProps> = ({
           <button
             type="button"
             onClick={onGetHelp || (() => alert('Hospital Front Desk Helper dispatched to Kiosk.'))}
-            className="flex items-center gap-1.5 text-slate-600 hover:text-[#28665C] active:scale-95 transition-all py-1 px-2.5 rounded-xl hover:bg-slate-100"
+            className="flex items-center gap-1.5 text-slate-600 hover:text-sky-600 active:scale-95 transition-all py-1 px-2.5 rounded-xl hover:bg-slate-100"
           >
             <HeartHandshake size={16} />
             <span>Get help</span>

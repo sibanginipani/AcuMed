@@ -17,7 +17,7 @@ All core architectural, clinical governance, and developer documentation is main
 | 🗺️ **[System Flow & Execution Lifecycles (`docs/Flow.md`)](./docs/Flow.md)** | Architectural mapping of data flows, state machines, cross-tab event buses, and audit chain verification. |
 | 📋 **[Engineering Decisions Log (`docs/Decisions.md`)](./docs/Decisions.md)** | Historical rationale log documenting *why* technical and clinical choices were made (DEC-001 through DEC-010). |
 | ⏳ **[What Is Left to Build (`docs/WHAT_IS_LEFT_TO_BUILD.md`)](./docs/WHAT_IS_LEFT_TO_BUILD.md)** | Comprehensive audit comparing current implementation against the Master Plan and the roadmap ahead. |
-| 🎯 **[AcuMed Master Plan v3.0 (`Plan/AcuMed_Master_Plan.md`)](./Plan/AcuMed_Master_Plan.md)** | Complete 16-week specification: scope, clinical rule tables, database schemas, AI vendor pricing, and testing. |
+| 🎯 **[AcuMed Master Plan v3.0 (`docs/Plan/AcuMed_Master_Plan.md`)](./docs/Plan/AcuMed_Master_Plan.md)** | Complete 16-week specification: scope, clinical rule tables, database schemas, AI vendor pricing, and testing. |
 
 ---
 

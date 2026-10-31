@@ -44,15 +44,53 @@ interface PatientHomeCompanionProps {
   onOpenWallet: () => void;
 }
 
-interface MedicationItem {
+interface MedicationDef {
   id: string;
   name: string;
   dosage: string;
   timing: 'MORNING' | 'AFTERNOON' | 'NIGHT';
-  instruction: string;
-  taken: boolean;
-  takenTime?: string;
+  instructions: {
+    en: string;
+    hi: string;
+    or: string;
+  };
 }
+
+const MEDICATION_CATALOG: MedicationDef[] = [
+  {
+    id: 'm1',
+    name: 'Metformin 500mg',
+    dosage: '1 tablet',
+    timing: 'MORNING',
+    instructions: {
+      en: 'Morning with breakfast (Blood sugar control)',
+      hi: 'सुबह नाश्ते के साथ (शुगर नियंत्रण)',
+      or: 'ସକାଳେ ଖାଇବା ସହିତ (ମଧୁମେହ ନିୟନ୍ତ୍ରଣ)',
+    },
+  },
+  {
+    id: 'm2',
+    name: 'Vitamin D3 & B12',
+    dosage: '1 capsule',
+    timing: 'AFTERNOON',
+    instructions: {
+      en: 'After lunch with water',
+      hi: 'दोपहर भोजन के बाद',
+      or: 'ମଧ୍ୟାହ୍ନ ଭୋଜନ ପରେ',
+    },
+  },
+  {
+    id: 'm3',
+    name: 'Telmisartan 40mg',
+    dosage: '1 tablet',
+    timing: 'NIGHT',
+    instructions: {
+      en: 'Night after dinner (Blood pressure control)',
+      hi: 'रात भोजन के बाद (बीपी नियंत्रण)',
+      or: 'ରାତିରେ ଖାଇବା ପରେ (ରକ୍ତଚାପ ନିୟନ୍ତ୍ରଣ)',
+    },
+  },
+];
 
 export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
   language,
@@ -77,49 +115,27 @@ export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
   const [inputBpDia, setInputBpDia] = useState('82');
   const [inputSugar, setInputSugar] = useState('142');
 
-  // Daily Medicines State
-  const [medications, setMedications] = useState<MedicationItem[]>([
-    {
-      id: 'm1',
-      name: 'Metformin 500mg',
-      dosage: '1 tablet',
-      timing: 'MORNING',
-      instruction: language === 'or' ? 'ସକାଳେ ଖାଇବା ସହିତ (ମଧୁମେହ ନିୟନ୍ତ୍ରଣ)' : language === 'hi' ? 'सुबह नाश्ते के साथ (शुगर नियंत्रण)' : 'Morning with breakfast (Blood sugar)',
-      taken: true,
-      takenTime: '08:30 AM',
-    },
-    {
-      id: 'm2',
-      name: 'Vitamin D3 & B12',
-      dosage: '1 capsule',
-      timing: 'AFTERNOON',
-      instruction: language === 'or' ? 'ମଧ୍ୟାହ୍ନ ଭୋଜନ ପରେ' : language === 'hi' ? 'दोपहर भोजन के बाद' : 'After lunch',
-      taken: false,
-    },
-    {
-      id: 'm3',
-      name: 'Telmisartan 40mg',
-      dosage: '1 tablet',
-      timing: 'NIGHT',
-      instruction: language === 'or' ? 'ରାତିରେ ଖାଇବା ପରେ (ରକ୍ତଚାପ ନିୟନ୍ତ୍ରଣ)' : language === 'hi' ? 'रात भोजन के बाद (बीपी नियंत्रण)' : 'Night after dinner (Blood pressure)',
-      taken: false,
-    },
-  ]);
+  // Daily Medicines Taken State
+  const [takenMedicationMap, setTakenMedicationMap] = useState<Record<string, { taken: boolean; takenTime?: string }>>({
+    m1: { taken: true, takenTime: '08:30 AM' },
+    m2: { taken: false },
+    m3: { taken: false },
+  });
 
   const toggleMedication = (id: string) => {
-    setMedications((prev) =>
-      prev.map((med) => {
-        if (med.id === id) {
-          const nextTaken = !med.taken;
-          return {
-            ...med,
-            taken: nextTaken,
-            takenTime: nextTaken ? new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : undefined,
-          };
-        }
-        return med;
-      })
-    );
+    setTakenMedicationMap((prev) => {
+      const current = prev[id];
+      const nextTaken = !current?.taken;
+      return {
+        ...prev,
+        [id]: {
+          taken: nextTaken,
+          takenTime: nextTaken
+            ? new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            : undefined,
+        },
+      };
+    });
   };
 
   const handleSaveNewStats = (e: React.FormEvent) => {
@@ -132,6 +148,20 @@ export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
     if (!isNaN(sugar)) setBloodSugar(sugar);
     setShowAddStatsModal(false);
   };
+
+  // Dynamically resolve medications and localized instructions
+  const medications = MEDICATION_CATALOG.map((m) => {
+    const status = takenMedicationMap[m.id] || { taken: false };
+    return {
+      id: m.id,
+      name: m.name,
+      dosage: m.dosage,
+      timing: m.timing,
+      instruction: m.instructions[language] || m.instructions.en,
+      taken: status.taken,
+      takenTime: status.takenTime,
+    };
+  });
 
   const takenCount = medications.filter((m) => m.taken).length;
   const totalCount = medications.length;
@@ -311,13 +341,13 @@ export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
   };
 
   return (
-    <div className="w-full max-w-[430px] mx-auto bg-[#F6F7F3] min-h-[780px] flex flex-col justify-between rounded-3xl shadow-2xl border border-slate-300 overflow-hidden relative font-sans select-none">
+    <div className="w-full max-w-xl mx-auto bg-[#F8F9FA] min-h-screen flex flex-col justify-between relative font-sans select-none sm:border-x sm:border-slate-200/80 sm:shadow-xs">
       
       {/* Scrollable Content Container */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4 pb-24">
+      <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4 pb-28">
         
         {/* Top Header Card */}
-        <div className="bg-[#203B38] text-white p-4 rounded-3xl shadow-sm space-y-3">
+        <div className="bg-gradient-to-br from-[#203B38] to-[#172D2B] text-white p-5 rounded-3xl shadow-[0_8px_24px_-4px_rgba(32,59,56,0.25)] space-y-3.5">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold uppercase tracking-wider text-teal-300">
               {t.appName}
@@ -598,7 +628,7 @@ export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
       {/* ==================================================================== */}
       {/* BOTTOM ACTION BAR WITH PROMINENT '+' (PLUS) HOSPITAL VISIT GATEWAY   */}
       {/* ==================================================================== */}
-      <div className="w-full bg-white/95 backdrop-blur-md border-t border-[#DCE5DE] px-6 py-2.5 flex items-center justify-between shadow-lg relative z-20">
+      <div className="w-full bg-white/95 backdrop-blur-md border-t border-[#DCE5DE] px-6 py-2.5 flex items-center justify-between shadow-lg sticky bottom-0 z-30">
         
         {/* 1. Home Tab */}
         <button

@@ -237,3 +237,31 @@ This document maps how execution travels across files, components, state managem
                  │    Patient Wallet unlocks medication schedule     │ ABDM FHIR bundle exported
                  │    Sun/Moon dosage cards populated                │
 ```
+
+
+---
+
+## 5. Responsive Patient Web Layout & Internationalization Lifecycle
+
+```
+[Browser / Android Webview]
+       │
+       ▼
+App.tsx (Root Provider)
+  ├── Global Theme: bg-[#F8F9FA] (Zero artificial outer canvas border)
+  ├── Default Language: 'en' (English standard across all modules)
+  └── main.flex-1.w-full (Edge-to-edge layout, no artificial padding on mobile)
+       │
+       ▼
+PatientHomeCompanion.tsx
+  ├── Container: w-full max-w-xl mx-auto min-h-screen (Edge-to-edge on phones, centered on desktop)
+  ├── Top Navigation: Clean Brand & Language Switcher (EN | हिंदी | ଓଡ଼ିଆ)
+  ├── Medication Engine:
+  │     MEDICATION_CATALOG -> Dynamic translation based on currentLanguage
+  │     takenMedicationMap -> Tracks adherence without mutating language strings
+  ├── Health Stats Grid: Blood Pressure, Blood Sugar (GRBS), SpO2, Pulse
+  ├── Sticky Bottom Nav: Home | Elevated '+' Hospital Gateway | Records
+  └── Action Sheet Modal:
+        ├── 'Regular OPD Visit / Check-In' -> transitions to Welcome/Consent flow
+        └── 'Emergency Triage Check-In (RED)' -> immediate UniversalSafety screening
+```

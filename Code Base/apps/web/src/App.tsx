@@ -120,10 +120,6 @@ export function App() {
     }
   };
 
-  const handleOpenStaffInNewTab = () => {
-    window.open('/staff', '_blank');
-  };
-
   const handleOpenPatientInNewTab = () => {
     window.open('/', '_blank');
   };
@@ -333,35 +329,6 @@ export function App() {
   // 2. Patient Mobile & Kiosk Application View (Screens 1 to 15)
   return (
     <div className="min-h-screen bg-[#F8F9FA] flex flex-col justify-between items-center select-none font-sans">
-      {/* Top Patient Header with Staff Portal Switcher */}
-      <header className="w-full bg-[#203B38] text-white px-4 py-2.5 text-xs flex items-center justify-between border-b border-teal-800 shadow-sm z-30">
-        <div className="flex items-center gap-2">
-          <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
-          <span className="font-heading font-black tracking-wide text-sm">
-            AcuMed Patient App
-          </span>
-          <span className="px-2 py-0.5 rounded-full bg-teal-800/80 text-[10px] text-teal-200 font-medium hidden sm:inline">
-            Responsive Web App
-          </span>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={handleSwitchToStaff}
-            className="text-teal-200 hover:text-white underline font-semibold transition-colors flex items-center gap-1"
-          >
-            <span>🖥️ Staff Portal</span>
-          </button>
-          <button
-            type="button"
-            onClick={handleOpenStaffInNewTab}
-            className="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white font-semibold transition-all flex items-center gap-1 border border-white/10"
-          >
-            <span>Open Staff Portal in New Tab ↗</span>
-          </button>
-        </div>
-      </header>
 
       <main className="flex-1 w-full flex flex-col items-center justify-start">
       {patientStep === 'HOME' ? (

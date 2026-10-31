@@ -9,7 +9,6 @@
 .agents/
 
 # Internal pair-programming decision logs and workflow tracking
-Decision/
 
 # ------------------------------------------------------------------------------
 # Secrets, Credentials & Environment Configurations
@@ -88,3 +87,8 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 !.vscode/settings.json
+
+# Ensure documentation is always tracked and visible
+!docs/
+!docs/**
+!*.md

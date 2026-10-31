@@ -18,7 +18,7 @@ Every contributor—whether human developer, AI pair programmer, or automated ag
 ### Rule 1: `Decisions.md` — Record *Why*, Not Just *What*
 * **Principle**: Code shows *what* was implemented; `Decisions.md` records *why* that choice was made.
 * **Requirements**:
-  1. Every significant architectural, clinical, structural, or UX decision must be recorded in [Decisions.md](file:///A:/OneDrive/Documents/Very%20Important%20docs/Sibangini/Project/Minor%20Project/AcuMed/Decisions.md).
+  1. Every significant architectural, clinical, structural, or UX decision must be recorded in [Decisions.md](./Decisions.md).
   2. Each entry must document:
      - **Decision ID & Title**: (e.g. `DEC-010: ...`)
      - **Context & Problem**: The exact problem or user need addressed.
@@ -31,7 +31,7 @@ Every contributor—whether human developer, AI pair programmer, or automated ag
 ### Rule 2: `Flow.md` — Map Execution Across Files & Functions
 * **Principle**: Architecture must remain transparent and easily navigated by all team members.
 * **Requirements**:
-  1. Any addition or modification to the execution lifecycle, state management, or component hierarchy must be documented in [Flow.md](file:///A:/OneDrive/Documents/Very%20Important%20docs/Sibangini/Project/Minor%20Project/AcuMed/Flow.md).
+  1. Any addition or modification to the execution lifecycle, state management, or component hierarchy must be documented in [Flow.md](./Flow.md).
   2. Document how data and execution flow across:
      - File boundaries and component hierarchies.
      - State management and event buses (e.g. `clinicalStore.ts`, BroadcastChannel, WebSockets).

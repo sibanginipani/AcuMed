@@ -63,7 +63,7 @@ The primary everyday home screen for patients on their personal smartphones. It 
 * **Dynamic Internationalization**: Instant multi-language switching between English (`EN`), Odia (`ଓଡ଼ିଆ`), and Hindi (`हिंदी`). Default is pure English.
 
 ### 🖼️ UI Design Screenshot:
-![01 Patient Health Companion](./docs/screenshots/01_patient_health_companion.png)
+![01 Patient Health Companion](./screenshots/01_patient_health_companion.png)
 
 ---
 
@@ -78,7 +78,7 @@ Located at the center of the bottom navigation bar, the prominent elevated `+` b
 * **Instant Cancellation / Dismissal**: Safely returns the patient to their home companion if tapped accidentally.
 
 ### 🖼️ UI Design Screenshot:
-![02 Hospital Visit Modal](./docs/screenshots/02_hospital_visit_modal.png)
+![02 Hospital Visit Modal](./screenshots/02_hospital_visit_modal.png)
 
 ---
 
@@ -92,7 +92,7 @@ When a patient begins hospital check-in, they progress through a rapid, low-fric
 * **Features**: Tactile language switcher (Odia, Hindi, English) with voice prompt audio chimes, welcoming patients to District Hospital Kendrapara.
 * **Design**: High-contrast typography, warm healthcare teal color palette, hospital header branding.
 
-![03 Welcome & Language](./docs/screenshots/03_welcome_language.png)
+![03 Welcome & Language](./screenshots/03_welcome_language.png)
 
 ---
 
@@ -100,7 +100,7 @@ When a patient begins hospital check-in, they progress through a rapid, low-fric
 * **Features**: Plain-language, transparent disclosure of data processing under India's Digital Personal Data Protection (DPDP) Act 2023. Explicit toggle for ABHA health ID linking and anonymized research use.
 * **Design**: Reassuring shield iconography, clear 'Agree & Continue' vs 'Assisted Front Desk' buttons.
 
-![04 Privacy & Consent](./docs/screenshots/04_privacy_consent.png)
+![04 Privacy & Consent](./screenshots/04_privacy_consent.png)
 
 ---
 
@@ -108,7 +108,7 @@ When a patient begins hospital check-in, they progress through a rapid, low-fric
 * **Features**: Determines who is checking in: Self, Elderly Parent/Relative, or Child. Automatically activates large-text accessibility mode or pediatric safety triage protocols.
 * **Design**: Visual avatar selection cards with tactile borders.
 
-![05 Visit & Proxy Selection](./docs/screenshots/05_visit_proxy.png)
+![05 Visit & Proxy Selection](./screenshots/05_visit_proxy.png)
 
 ---
 
@@ -116,7 +116,7 @@ When a patient begins hospital check-in, they progress through a rapid, low-fric
 * **Features**: Fast demographic input (Full Name, Age, Gender, Mobile Number, ABHA ID). Demonstrates auto-fill for returning patients (e.g. Anil Pradhan, 58M).
 * **Design**: Clean numeric keypads, accessible touch targets, and ABHA validation badge.
 
-![06 Patient Registration](./docs/screenshots/06_patient_registration.png)
+![06 Patient Registration](./screenshots/06_patient_registration.png)
 
 ---
 
@@ -124,7 +124,7 @@ When a patient begins hospital check-in, they progress through a rapid, low-fric
 * **Features**: Deterministic clinical red-flag interceptor. Checks for sudden crushing chest pain, difficulty speaking or facial drooping (stroke), severe breathlessness, or uncontrolled bleeding.
 * **Safety Protocol**: Any positive answer immediately halts intake and redirects to emergency resuscitation handoff.
 
-![07 Universal Safety Screening](./docs/screenshots/07_universal_safety.png)
+![07 Universal Safety Screening](./screenshots/07_universal_safety.png)
 
 ---
 
@@ -132,7 +132,7 @@ When a patient begins hospital check-in, they progress through a rapid, low-fric
 * **Features**: Categorizes primary complaints into Chest & Heart, Fever & Infection, Breathing & Cough, Stomach & Digestion, Joint & Muscle Pain, or Other.
 * **Design**: Illustrated cards with clear dual-language subtitles.
 
-![08 Complaint Selection](./docs/screenshots/08_complaint_selection.png)
+![08 Complaint Selection](./screenshots/08_complaint_selection.png)
 
 ---
 
@@ -140,7 +140,7 @@ When a patient begins hospital check-in, they progress through a rapid, low-fric
 * **Features**: Universal validated pediatric and adult pain intensity rating from 0 (No Hurt) to 10 (Hurts Worst).
 * **Clinical Scoring**: Feeds directly into the fair-queue priority algorithm and Stage-1 triage acuity.
 
-![09 Pain Scale](./docs/screenshots/09_pain_scale.png)
+![09 Pain Scale](./screenshots/09_pain_scale.png)
 
 ---
 
@@ -148,7 +148,7 @@ When a patient begins hospital check-in, they progress through a rapid, low-fric
 * **Features**: Captures duration (Hours, Days, Weeks, Months) and offers a one-tap microphone recording allowing patients to speak their condition in their native tongue with real-time waveform visualizer.
 * **Design**: Pulsing audio recording animation and speech-to-text transcript preview.
 
-![10 Symptom Duration & Voice](./docs/screenshots/10_symptom_duration.png)
+![10 Symptom Duration & Voice](./screenshots/10_symptom_duration.png)
 
 ---
 
@@ -156,7 +156,7 @@ When a patient begins hospital check-in, they progress through a rapid, low-fric
 * **Features**: Enables patients to capture or upload prior prescriptions, lab reports, or discharge summaries using their device camera.
 * **Design**: Optical viewfinder simulation with file preview and skip option for urgent visits.
 
-![11 Document Upload](./docs/screenshots/11_document_upload.png)
+![11 Document Upload](./screenshots/11_document_upload.png)
 
 ---
 
@@ -164,7 +164,7 @@ When a patient begins hospital check-in, they progress through a rapid, low-fric
 * **Features**: Activated when red flags or pain score ≥ 8 are detected. Displays immediate emergency instructions, sounds an audible chime, and flashes an emergency banner to the Nurse Station.
 * **Design**: High-urgency crimson alert container, direct nurse dispatch button.
 
-![12 Emergency Nurse Handoff](./docs/screenshots/12_emergency_handoff.png)
+![12 Emergency Nurse Handoff](./screenshots/12_emergency_handoff.png)
 
 ---
 
@@ -172,7 +172,7 @@ When a patient begins hospital check-in, they progress through a rapid, low-fric
 * **Features**: Structured clinical summary showing extracted chief complaint, pain severity, duration, and patient details before final submission.
 * **Design**: Grouped review cards with individual edit buttons and audio summary playback.
 
-![13 Read-Back Review](./docs/screenshots/13_read_back_review.png)
+![13 Read-Back Review](./screenshots/13_read_back_review.png)
 
 ---
 
@@ -180,7 +180,7 @@ When a patient begins hospital check-in, they progress through a rapid, low-fric
 * **Features**: Displays live Token # (e.g. `Token #24`), color-coded triage tier (`RED`, `YELLOW`, `GREEN`), estimated wait time calculated via the fair-queue algorithm, and a prominent 'Condition Deteriorated' button.
 * **Design**: High-visibility token badge with animated pulse and real-time calling room announcements.
 
-![14 Queue Status](./docs/screenshots/14_queue_status.png)
+![14 Queue Status](./screenshots/14_queue_status.png)
 
 ---
 
@@ -188,7 +188,7 @@ When a patient begins hospital check-in, they progress through a rapid, low-fric
 * **Features**: Digital patient wallet holding the active hospital visit pass, scannable QR token, recent OPD prescriptions, doctor recommendations, and ABDM FHIR bundle export.
 * **Design**: Clean digital pass card with high-contrast QR code and share/download actions.
 
-![15 Patient Wallet](./docs/screenshots/15_patient_wallet.png)
+![15 Patient Wallet](./screenshots/15_patient_wallet.png)
 
 ---
 
@@ -196,7 +196,7 @@ When a patient begins hospital check-in, they progress through a rapid, low-fric
 * **Features**: Designed specifically for geriatric patients with reduced vision or dexterity. Features extra-large typography, high contrast, voice-first instructions, and simplified two-button interactions.
 * **Design**: Accessibility-first layout meeting WCAG AAA contrast ratios.
 
-![16 Elderly Assisted Intake](./docs/screenshots/16_elderly_intake.png)
+![16 Elderly Assisted Intake](./screenshots/16_elderly_intake.png)
 
 ---
 
@@ -204,7 +204,7 @@ When a patient begins hospital check-in, they progress through a rapid, low-fric
 * **Features**: Specialized intake workflow for parents bringing infants or young children. Collects pediatric specific red flags (inability to breastfeed/drink, continuous vomiting, lethargy, stridor).
 * **Design**: Warm, comforting pediatric theme with parent-friendly phrasing.
 
-![17 Child Intake](./docs/screenshots/17_child_intake.png)
+![17 Child Intake](./screenshots/17_child_intake.png)
 
 ---
 
@@ -222,7 +222,7 @@ A dedicated desktop clinical workstation for healthcare providers at District Ho
   4. **IT & Compliance Officer**
 * **Security**: Enforces strict session isolation, preventing patient access to clinical notes or other patients' protected health information (PHI).
 
-![18 Staff Sign-In](./docs/screenshots/18_staff_signin.png)
+![18 Staff Sign-In](./screenshots/18_staff_signin.png)
 
 ---
 
@@ -233,7 +233,7 @@ A dedicated desktop clinical workstation for healthcare providers at District Ho
   * **Deterministic Triage Score Card**: Shows rule triggers (e.g. `RF_ACS_01: Acute Coronary Signs`), pain score, and priority wait calculation.
   * **One-Click Call Patient**: Broadcasts `PATIENT_CALLED` event to the patient's phone and kiosk with the assigned consultation room number.
 
-![19 Doctor Cockpit](./docs/screenshots/19_doctor_cockpit.png)
+![19 Doctor Cockpit](./screenshots/19_doctor_cockpit.png)
 
 ---
 
@@ -241,7 +241,7 @@ A dedicated desktop clinical workstation for healthcare providers at District Ho
 * **Features**: Complete overview of all patients waiting in the department. Displays wait times, pain scores, vital status, and immediate red-flag deterioration alerts.
 * **Actions**: Nurses can initiate vitals logging, escalate priority, or redirect patients to emergency resuscitation.
 
-![20 Nurse Queue](./docs/screenshots/20_nurse_queue.png)
+![20 Nurse Queue](./screenshots/20_nurse_queue.png)
 
 ---
 
@@ -249,7 +249,7 @@ A dedicated desktop clinical workstation for healthcare providers at District Ho
 * **Features**: Form for recording objective physiological measurements: Blood Pressure (Systolic/Diastolic), Pulse, SpO₂, Respiratory Rate, and Temperature.
 * **Stage-2 Overrides**: Automatically recalculates triage tier based on vital signs (e.g. SpO₂ < 90% elevates patient to RED tier regardless of complaint).
 
-![21 Nurse Vitals Entry](./docs/screenshots/21_nurse_vitals.png)
+![21 Nurse Vitals Entry](./screenshots/21_nurse_vitals.png)
 
 ---
 
@@ -260,7 +260,7 @@ A dedicated desktop clinical workstation for healthcare providers at District Ho
   * **CDSS Drug-Drug Interaction Checker**: Real-time screening against contraindications and duplicate therapy.
   * **ABDM Digital Signature**: Generates an ABDM FHIR-compliant digital prescription package.
 
-![22 Doctor SOAP Note](./docs/screenshots/22_doctor_soap.png)
+![22 Doctor SOAP Note](./screenshots/22_doctor_soap.png)
 
 ---
 
@@ -268,7 +268,7 @@ A dedicated desktop clinical workstation for healthcare providers at District Ho
 * **Features**: Hospital-wide operations analytics: daily patient throughput, triage tier distribution (Red/Yellow/Green percentages), average OPD wait times, and department load heatmaps.
 * **Data Export**: Anonymized clinical dataset export for district health reporting.
 
-![23 Admin Dashboard](./docs/screenshots/23_admin_dashboard.png)
+![23 Admin Dashboard](./screenshots/23_admin_dashboard.png)
 
 ---
 
@@ -277,7 +277,7 @@ A dedicated desktop clinical workstation for healthcare providers at District Ho
   * **Tamper-Evident SHA-256 Audit Trail**: Every clinical action (intake submission, vital entry, triage override, prescription signature) is hashed and linked in a cryptographic blockchain-like sequence (`auditLog.ts`).
   * **Live Chain Verification**: One-click verification validating that zero records have been altered, deleted, or backdated.
 
-![24 IT Compliance & Audit Trail](./docs/screenshots/24_it_compliance.png)
+![24 IT Compliance & Audit Trail](./screenshots/24_it_compliance.png)
 
 ---
 

@@ -44,9 +44,9 @@ export const KioskFrame: React.FC<KioskFrameProps> = ({
   };
 
   return (
-    <div className="w-full min-h-[calc(100vh-50px)] bg-[#F8F9FA] flex flex-col justify-between font-sans antialiased">
+    <div className="w-full min-h-screen bg-[#F8F9FA] flex flex-col justify-between font-sans antialiased">
       {/* Responsive Web Application Container */}
-      <div className="w-full max-w-xl mx-auto min-h-[calc(100vh-50px)] flex flex-col justify-between relative sm:border-x sm:border-slate-200/80 sm:shadow-xs bg-white">
+      <div className="w-full max-w-xl mx-auto min-h-screen flex flex-col justify-between relative sm:border-x sm:border-slate-200/80 sm:shadow-xs bg-white">
         
         {/* Clean Responsive Navigation Bar */}
         <div className="px-5 py-3 flex items-center justify-between border-b border-slate-200/80 bg-white/95 backdrop-blur-md shrink-0 z-10 sticky top-0">

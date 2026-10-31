@@ -36,6 +36,7 @@ All automated agents, contributors, and team members must strictly adhere to the
 | [DEC-007](#dec-007-patient-app-dual-mode-daily-health-companion-vs-on-demand-hospital-check-in-gateway) | Patient App Dual-Mode: Daily Health Companion vs. On-Demand Hospital Check-In Gateway | 2026-10-26 | **Accepted** | Patient UX / Chronic Care / Triage Gateway |
 | [DEC-008](#dec-008-elimination-of-simulated-hardware-status-bar--transition-to-apple-ios-squircle-design-system) | Elimination of Simulated Hardware Status Bar & Transition to Apple iOS Squircle Design System | 2026-10-26 | **Accepted** | Patient UI / iOS Design Aesthetic |
 | [DEC-009](#dec-009-elimination-of-hardware-cutouts-and-outer-chassis-frames-for-true-responsive-mobile-web) | Elimination of Hardware Cutouts & Outer Chassis Frames for True Responsive Mobile Web | 2026-10-26 | **Accepted** | Responsive Web Layout / i18n / UX |
+| [DEC-010](#dec-010-removal-of-figma-design-inspiration-shortcuts-from-production-frontend) | Removal of Figma Design Reference Shortcuts from Production Frontend | 2026-10-31 | **Accepted** | Frontend UX / Production Readiness |
 
 ---
 
@@ -254,5 +255,32 @@ In practical evaluation on actual mobile devices (e.g. Android smartphones):
 
 #### Rationale (Why this choice was made)
 We chose **Option B**. AcuMed is a real clinical decision support and patient companion web application. When opened on any Android phone or tablet, it renders natively edge-to-edge with authentic responsiveness, clean typography, and zero gimmicks.
+
+---
+
+### DEC-010: Removal of Figma Design Reference Shortcuts from Production Frontend
+
+* **Date:** 2026-10-31
+* **Status:** **Accepted & Implemented**
+* **Decided by:** Product Owner & Lead Engineer (User + Assistant)
+
+#### Context & Problem
+During early frontend prototyping, a floating action button labeled `🧭 24 Figma Screens` with a pop-up navigation drawer (`renderFloatingNavigator`) was included at the bottom right of the screen.
+- In practical evaluation, having an artificial "24 Figma Screens" button directly visible on the frontend UI breaks the immersion of a real healthcare application.
+- The 24 Figma screens and SVGs serve as static design specifications and architectural inspiration—they are not meant to be rendered as an in-app jump tool for real patients or clinicians.
+- All 15 patient intake steps and 6 hospital staff workspace tabs are already organically and naturally accessible via the application's native routing, header buttons, action sheets, and tab bars.
+
+#### Options Considered
+1. **Option A (Keep Floating Figma Button in Frontend):**
+   - *Downside:* Makes the application look like a design prototype or student demo rather than a polished, production-ready hospital system. Confuses real users.
+2. **Option B (Remove Floating Figma Shortcut Entirely; Rely on Native Application Navigation):**
+   - Completely remove `renderFloatingNavigator()` and `showNavigator` state from `App.tsx`.
+   - Maintain Figma screens as design references and documentation assets in `/frontend` and `/docs`, rather than in-app widgets.
+   - All patient steps flow naturally through user actions (Home Companion -> `+` Check-in Gateway -> Intake Steps -> Queue -> Wallet).
+   - All staff workspaces navigate cleanly through authenticated role switching and sidebar tabs.
+
+#### Rationale (Why this choice was made)
+We chose **Option B**. A healthcare application must feel genuine, secure, and clean. Figma assets exist purely for design inspiration and documentation; removing the floating developer drawer ensures a clean, distraction-free clinical user experience.
+
 
 

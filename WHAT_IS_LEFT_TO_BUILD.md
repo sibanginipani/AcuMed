@@ -18,7 +18,7 @@
 ├────────────────────────────────┼───────────────────────────┼────────────────┤
 │ 1. Frontend Web & Mobile App   │ ✅ Built & Verified       │ 95%            │
 │ 2. Dual-Client Architecture    │ ✅ Built & Verified       │ 100%           │
-│ 3. UI/UX (24 Figma Screens)    │ ✅ Built & Verified       │ 100%           │
+│ 3. UI/UX (Patient & Staff Flows)│ ✅ Built & Verified       │ 100%           │
 │ 4. Cross-Client Sync (Dev Bus) │ ✅ Built (BroadcastChan)  │ 90%            │
 ├────────────────────────────────┼───────────────────────────┼────────────────┤
 │ 5. Backend API (FastAPI)       │ ⏳ Left to Build          │ 10% (Spec only)│
@@ -274,3 +274,4 @@ To proceed methodically, the recommended sequence of work is:
 3. **Step 3: Triage Scorer & Verifier**: Write unit-tested `triage_scorer.py` and `soap_verifier.py` in plain Python.
 4. **Step 4: Connect Web to API**: Wire the React frontend to live REST and WebSocket endpoints, replacing `mockData.ts`.
 5. **Step 5: Docker Compose**: Package the full stack into a single reproducible `docker compose up --build`.
+

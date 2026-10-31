@@ -3,7 +3,7 @@
 > **Document Version:** 1.0  
 > **Date:** 31 October 2026  
 > **Repository:** `AcuMed`  
-> **Reference Document:** [AcuMed_Master_Plan.md (v3.0)](file:///A:/OneDrive/Documents/Very%20Important%20docs/Sibangini/Project/Minor%20Project/AcuMed/Plan/AcuMed_Master_Plan.md)  
+> **Reference Document:** [AcuMed_Master_Plan.md (v3.0)](./Plan/AcuMed_Master_Plan.md)  
 > **Purpose:** This file provides a comprehensive, component-by-component inventory of everything that has already been implemented versus everything that remains to be built to achieve full production readiness and fulfill the Minor Project milestones.
 
 ---

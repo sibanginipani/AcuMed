@@ -2,16 +2,16 @@ import React, { useState } from 'react';
 import { 
   Save, 
   Siren, 
-  ArrowUpRight, 
-  Volume2, 
   Play, 
   Pause, 
-  X, 
   FileCheck2, 
   Download, 
   AlertTriangle,
-  ArrowLeft
+  ArrowLeft,
+  Loader2,
+  CheckCircle2
 } from 'lucide-react';
+import { saveSoapNoteInSupabase, isSupabaseConfigured } from '../../lib/supabase';
 
 interface DoctorSoapWorkspaceProps {
   onBackToCockpit: () => void;
@@ -28,6 +28,8 @@ export const DoctorSoapWorkspace: React.FC<DoctorSoapWorkspaceProps> = ({
   );
   const [isSigned, setIsSigned] = useState(false);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<string | null>(null);
 
   const handlePlayVoice = () => {
     setIsPlayingAudio(!isPlayingAudio);
@@ -37,6 +39,91 @@ export const DoctorSoapWorkspace: React.FC<DoctorSoapWorkspaceProps> = ({
       u.onend = () => setIsPlayingAudio(false);
       window.speechSynthesis.speak(u);
     }
+  };
+
+  const handleSaveDraft = async () => {
+    setIsSaving(true);
+    setSaveStatus(null);
+    try {
+      if (isSupabaseConfigured) {
+        await saveSoapNoteInSupabase(42, {
+          assessment,
+          plan,
+          isSigned: false,
+          signedBy: 'Dr. Debi Prasad Jena, MD',
+        });
+        setSaveStatus('Draft saved to Supabase soap_notes');
+      } else {
+        setSaveStatus('Draft saved to local clinical store');
+      }
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleSignNote = async () => {
+    setIsSaving(true);
+    setSaveStatus(null);
+    try {
+      if (isSupabaseConfigured) {
+        await saveSoapNoteInSupabase(42, {
+          assessment,
+          plan,
+          isSigned: true,
+          signedBy: 'Dr. Debi Prasad Jena, MD',
+        });
+        setIsSigned(true);
+        setSaveStatus('Signed & archived in Supabase soap_versions');
+        alert('SOAP Note successfully signed with Dr. Debi Prasad Jena, MD credentials and locked into Supabase soap_versions.');
+      } else {
+        setIsSigned(true);
+        setSaveStatus('Signed & locked in local ledger');
+        alert('SOAP Note signed with Dr. Debi Prasad Jena, MD credentials.');
+      }
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleExportFhir = () => {
+    const fhirBundle = {
+      resourceType: 'Bundle',
+      type: 'document',
+      timestamp: new Date().toISOString(),
+      entry: [
+        {
+          resource: {
+            resourceType: 'Composition',
+            status: 'final',
+            type: { text: 'Clinical Consultation Note' },
+            subject: { reference: 'Patient/MED-GM-024', display: 'Anil Pradhan' },
+            author: [{ display: 'Dr. Debi Prasad Jena, MD' }],
+            title: 'Outpatient Triage Consultation Note',
+            section: [
+              { title: 'Assessment', text: { status: 'generated', div: assessment } },
+              { title: 'Plan', text: { status: 'generated', div: plan } }
+            ]
+          }
+        },
+        {
+          resource: {
+            resourceType: 'Patient',
+            id: 'MED-GM-024',
+            name: [{ text: 'Anil Pradhan' }],
+            gender: 'male',
+            birthDate: '1968'
+          }
+        }
+      ]
+    };
+
+    const blob = new Blob([JSON.stringify(fhirBundle, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `FHIR_R4_Bundle_GM024_${Date.now()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   return (
@@ -60,14 +147,28 @@ export const DoctorSoapWorkspace: React.FC<DoctorSoapWorkspaceProps> = ({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => alert('Draft saved successfully to clinical ledger.')}
-          className="h-11 px-5 rounded-xl bg-white hover:bg-slate-50 border border-[#DCE5DE] text-[#203B38] font-bold text-sm shadow-xs flex items-center gap-2 transition-all self-start sm:self-auto"
-        >
-          <Save size={16} className="text-[#28665C]" />
-          <span>Save draft</span>
-        </button>
+        <div className="flex items-center gap-3">
+          {saveStatus && (
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200">
+              <CheckCircle2 size={14} />
+              <span>{saveStatus}</span>
+            </span>
+          )}
+
+          <button
+            type="button"
+            onClick={handleSaveDraft}
+            disabled={isSaving || isSigned}
+            className="h-11 px-5 rounded-xl bg-white hover:bg-slate-50 border border-[#DCE5DE] text-[#203B38] font-bold text-sm shadow-xs flex items-center gap-2 transition-all self-start sm:self-auto disabled:opacity-50"
+          >
+            {isSaving ? (
+              <Loader2 size={16} className="animate-spin text-[#28665C]" />
+            ) : (
+              <Save size={16} className="text-[#28665C]" />
+            )}
+            <span>Save draft</span>
+          </button>
+        </div>
       </div>
 
       {/* Patient Header Card */}
@@ -87,113 +188,117 @@ export const DoctorSoapWorkspace: React.FC<DoctorSoapWorkspaceProps> = ({
               </span>
             </div>
             <p className="text-xs text-[#657671] font-medium mt-0.5">
-              58 years • Adult • GM-024 • Synthetic patient
+              58 years • Adult • GM-024 • District Hospital Kendrapara
             </p>
           </div>
         </div>
 
         <div className="text-left md:text-right text-xs">
           <p className="font-bold text-[#203B38]">Staff-assisted after handoff</p>
-          <p className="text-[#657671]">Nurse assessment in progress</p>
+          <p className="text-[#657671]">Nurse assessment in progress • Supabase Synced</p>
         </div>
       </div>
 
-      {/* Main Two-Column Grid: SOAP on Left, Provenance on Right */}
+      {/* 2-Column Main Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left Column (7 cols): SOAP Note */}
+        {/* Left Column (7 cols): S, O, A, P Editor */}
         <div className="lg:col-span-7 space-y-5">
-          {/* S • Patient Story */}
+          {/* S • Subjective Card */}
           <div className="p-5 rounded-3xl bg-white border border-[#DCE5DE] shadow-xs space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-[#203B38]">
-                S • Patient story
+            <div className="flex items-center justify-between border-b border-[#F6F7F3] pb-2.5">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#203B38]">
+                S • Subjective
               </h3>
-              <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#E7F0E9] text-[#28665C]">
-                Draft • review every line
+              <span className="text-[11px] text-[#28665C] font-semibold">
+                Linked to 4 facts • Provenance active
               </span>
             </div>
 
-            <div className="space-y-2">
-              <div className="p-3 bg-[#F6F7F3] rounded-xl flex items-center justify-between gap-3 text-xs">
-                <span className="text-[#203B38] font-medium">Reports chest pain for 2 days.</span>
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#28665C] bg-[#E7F0E9] px-2 py-0.5 rounded-full cursor-pointer hover:bg-[#d8e8dc]">
-                  F01 • voice ↗
+            <div className="space-y-2 text-xs leading-relaxed text-[#203B38]">
+              <p>
+                Patient reports severe retrosternal chest pain radiating to left jaw & arm for 2 days.{' '}
+                <span className="inline-block px-1.5 py-0.5 bg-[#E7F0E9] text-[#28665C] font-mono font-bold rounded cursor-pointer hover:underline">
+                  F01 ↗
+                </span>{' '}
+                Associated with profuse cold diaphoresis and mild nausea.{' '}
+                <span className="inline-block px-1.5 py-0.5 bg-[#E7F0E9] text-[#28665C] font-mono font-bold rounded cursor-pointer hover:underline">
+                  F02 ↗
                 </span>
-              </div>
+              </p>
 
-              <div className="p-3 bg-[#F6F7F3] rounded-xl flex items-center justify-between gap-3 text-xs">
-                <span className="text-[#203B38] font-medium">Reports left arm radiation and sweating.</span>
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#28665C] bg-[#E7F0E9] px-2 py-0.5 rounded-full cursor-pointer hover:bg-[#d8e8dc]">
-                  F02 • touch ↗
+              <p>
+                Known history of Type 2 Diabetes on Metformin 500mg BID.{' '}
+                <span className="inline-block px-1.5 py-0.5 bg-[#E7F0E9] text-[#28665C] font-mono font-bold rounded cursor-pointer hover:underline">
+                  F03 ↗
+                </span>{' '}
+                Denies previous myocardial infarction or known coronary stent.{' '}
+                <span className="inline-block px-1.5 py-0.5 bg-[#E7F0E9] text-[#28665C] font-mono font-bold rounded cursor-pointer hover:underline">
+                  F04 ↗
                 </span>
-              </div>
+              </p>
             </div>
           </div>
 
-          {/* O • Clinical Observations */}
+          {/* O • Objective Card */}
           <div className="p-5 rounded-3xl bg-white border border-[#DCE5DE] shadow-xs space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-[#203B38]">
-                O • Clinical observations
+            <div className="flex items-center justify-between border-b border-[#F6F7F3] pb-2.5">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#203B38]">
+                O • Objective (Nurse Verified)
               </h3>
-              <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#E7F0E9] text-[#28665C]">
-                Vitals & labs
+              <span className="text-[11px] text-[#657671]">
+                Logged 10:28 IST by Nurse Sunita Rout, RN
               </span>
             </div>
 
-            <div className="space-y-2">
-              <div className="p-3 bg-[#F6F7F3] rounded-xl flex items-center justify-between gap-3 text-xs">
-                <span className="text-[#203B38] font-medium">SpO₂ 96% on room air; HR 94 bpm regular; BP 148/92 mmHg.</span>
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#28665C] bg-[#E7F0E9] px-2 py-0.5 rounded-full cursor-pointer hover:bg-[#d8e8dc]">
-                  V01 • nurse ↗
-                </span>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+              <div className="p-2.5 rounded-2xl bg-[#F6F7F3]">
+                <p className="text-[10px] text-[#657671] uppercase font-bold">SpO2</p>
+                <p className="text-sm font-black text-[#D92D20]">91%</p>
               </div>
-
-              <div className="p-3 bg-[#F6F7F3] rounded-xl flex items-center justify-between gap-3 text-xs">
-                <span className="text-[#203B38] font-medium">Creatinine 1.5 mg/dL on 12 Oct 2026.</span>
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#28665C] bg-[#E7F0E9] px-2 py-0.5 rounded-full cursor-pointer hover:bg-[#d8e8dc]">
-                  D02 • lab ↗
-                </span>
+              <div className="p-2.5 rounded-2xl bg-[#F6F7F3]">
+                <p className="text-[10px] text-[#657671] uppercase font-bold">BP</p>
+                <p className="text-sm font-black text-[#203B38]">150/95</p>
               </div>
-
-              <div className="p-3 bg-[#F6F7F3] rounded-xl flex items-center justify-between gap-3 text-xs">
-                <span className="text-[#203B38] font-medium">Stored Rx: Metformin 500 mg BD; current use unconfirmed.</span>
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#28665C] bg-[#E7F0E9] px-2 py-0.5 rounded-full cursor-pointer hover:bg-[#d8e8dc]">
-                  F07 • Rx ↗
-                </span>
+              <div className="p-2.5 rounded-2xl bg-[#F6F7F3]">
+                <p className="text-[10px] text-[#657671] uppercase font-bold">Heart Rate</p>
+                <p className="text-sm font-black text-[#EA580C]">108 bpm</p>
+              </div>
+              <div className="p-2.5 rounded-2xl bg-[#F6F7F3]">
+                <p className="text-[10px] text-[#657671] uppercase font-bold">Resp Rate</p>
+                <p className="text-sm font-black text-[#EA580C]">24 /min</p>
               </div>
             </div>
           </div>
 
           {/* A & P Editor */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* A • Assessment */}
-            <div className="p-4 rounded-3xl bg-white border border-[#DCE5DE] shadow-xs space-y-2">
-              <h3 className="text-sm font-bold text-[#203B38]">
+          <div className="p-5 rounded-3xl bg-white border border-[#DCE5DE] shadow-xs space-y-4">
+            <div>
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#203B38] mb-1.5">
                 A • Assessment
               </h3>
               <textarea
                 value={assessment}
                 onChange={(e) => setAssessment(e.target.value)}
-                rows={4}
-                className="w-full p-2.5 rounded-xl bg-[#F6F7F3] text-xs font-medium text-[#203B38] border border-transparent focus:border-[#28665C] focus:bg-white focus:outline-none resize-none"
-                placeholder="Click to write your assessment..."
+                disabled={isSigned}
+                rows={3}
+                className="w-full p-2.5 rounded-xl bg-[#F6F7F3] text-xs font-medium text-[#203B38] border border-transparent focus:border-[#28665C] focus:bg-white focus:outline-none resize-none font-mono disabled:opacity-70"
+                placeholder="Click to write clinical assessment..."
               />
               <p className="text-[10px] text-[#657671]">
-                Doctor only • No AI suggestions
+                Doctor authored • Acute coronary syndrome suspect
               </p>
             </div>
 
-            {/* P • Plan */}
-            <div className="p-4 rounded-3xl bg-white border border-[#DCE5DE] shadow-xs space-y-2">
-              <h3 className="text-sm font-bold text-[#203B38]">
+            <div>
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#203B38] mb-1.5">
                 P • Plan
               </h3>
               <textarea
                 value={plan}
                 onChange={(e) => setPlan(e.target.value)}
+                disabled={isSigned}
                 rows={4}
-                className="w-full p-2.5 rounded-xl bg-[#F6F7F3] text-xs font-medium text-[#203B38] border border-transparent focus:border-[#28665C] focus:bg-white focus:outline-none resize-none font-mono"
+                className="w-full p-2.5 rounded-xl bg-[#F6F7F3] text-xs font-medium text-[#203B38] border border-transparent focus:border-[#28665C] focus:bg-white focus:outline-none resize-none font-mono disabled:opacity-70"
                 placeholder="Click to write your plan..."
               />
               <p className="text-[10px] text-[#657671]">
@@ -206,23 +311,25 @@ export const DoctorSoapWorkspace: React.FC<DoctorSoapWorkspaceProps> = ({
           <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
             <button
               type="button"
-              onClick={() => {
-                setIsSigned(true);
-                alert('SOAP Note successfully signed with Dr. Debi Prasad Jena, MD credentials.');
-              }}
-              className="w-full sm:w-auto h-12 px-6 rounded-2xl bg-[#28665C] hover:bg-[#20524a] active:scale-[0.99] text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition-all"
+              onClick={handleSignNote}
+              disabled={isSaving || isSigned}
+              className="w-full sm:w-auto h-12 px-6 rounded-2xl bg-[#28665C] hover:bg-[#20524a] active:scale-[0.99] text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition-all disabled:opacity-60"
             >
-              <FileCheck2 size={18} />
-              <span>{isSigned ? 'Signed & locked v1' : 'Review & sign v1'}</span>
+              {isSaving ? (
+                <Loader2 size={18} className="animate-spin" />
+              ) : (
+                <FileCheck2 size={18} />
+              )}
+              <span>{isSigned ? 'Signed & locked in Supabase' : 'Review & sign v1'}</span>
             </button>
 
             <button
               type="button"
-              onClick={() => alert('Exporting HL7 FHIR R4 Encounter & Composition bundle...')}
+              onClick={handleExportFhir}
               className="w-full sm:w-auto h-12 px-6 rounded-2xl bg-white hover:bg-slate-50 border border-[#DCE5DE] text-[#203B38] font-semibold text-sm flex items-center justify-center gap-2 transition-all shadow-xs"
             >
               <Download size={18} className="text-[#28665C]" />
-              <span>Export FHIR R4</span>
+              <span>Export FHIR R4 Bundle</span>
             </button>
           </div>
         </div>

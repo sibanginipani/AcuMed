@@ -1,6 +1,26 @@
 import React, { useState } from 'react';
 import { UserRole } from '../../types';
-import { Stethoscope, ClipboardList, Building2, LayoutDashboard, ShieldCheck, UserCheck, FlaskConical, LogIn, ArrowLeft, HeartPulse, FileCheck2, Activity } from 'lucide-react';
+import { useAuth, DEFAULT_STAFF_CREDENTIALS } from '../../contexts/AuthContext';
+import { isSupabaseConfigured } from '../../lib/supabase';
+import { 
+  Stethoscope, 
+  ClipboardList, 
+  Building2, 
+  LayoutDashboard, 
+  ShieldCheck, 
+  UserCheck, 
+  FlaskConical, 
+  LogIn, 
+  ArrowLeft, 
+  HeartPulse, 
+  FileCheck2, 
+  Activity,
+  AlertCircle,
+  KeyRound,
+  Mail,
+  Loader2,
+  CheckCircle2
+} from 'lucide-react';
 
 interface StaffSignInProps {
   onSignInSuccess: (role: UserRole, staffName: string) => void;
@@ -8,67 +28,51 @@ interface StaffSignInProps {
 }
 
 export const StaffSignIn: React.FC<StaffSignInProps> = ({ onSignInSuccess, onCancel }) => {
+  const { signInWithRolePin, signInWithEmail, isLoading, error: authError, clearError } = useAuth();
+
+  const [authMethod, setAuthMethod] = useState<'PIN' | 'PASSWORD'>('PIN');
   const [selectedRole, setSelectedRole] = useState<UserRole>('DOCTOR');
   const [staffId, setStaffId] = useState('D-003 • Dr. Debi Prasad Jena');
   const [department, setDepartment] = useState('General Medicine OPD');
   const [pin, setPin] = useState('4242');
 
-  const staffProfiles: Record<UserRole, { id: string; name: string; dept: string; defaultPin: string }> = {
-    DOCTOR: {
-      id: 'D-003',
-      name: 'Dr. Debi Prasad Jena, MD',
-      dept: 'General Medicine OPD',
-      defaultPin: '4242',
-    },
-    NURSE: {
-      id: 'N-007',
-      name: 'Nurse Sunita Rout, RN',
-      dept: 'Triage & Acute Care',
-      defaultPin: '1088',
-    },
-    SENIOR_NURSE: {
-      id: 'SN-002',
-      name: 'Nurse Manorama Das, RN',
-      dept: 'Emergency Resuscitation',
-      defaultPin: '2044',
-    },
-    VOLUNTEER: {
-      id: 'V-014',
-      name: 'Volunteer Kalandi Nayak',
-      dept: 'Front Desk Helpdesk',
-      defaultPin: '1234',
-    },
-    ADMIN: {
-      id: 'A-002',
-      name: 'Dr. Subhransu Sekhar Mishra',
-      dept: 'Hospital Administration',
-      defaultPin: '9900',
-    },
-    IT_COMPLIANCE: {
-      id: 'IT-004',
-      name: 'Aniket Mohanty, CISA',
-      dept: 'IT & DPDP Compliance',
-      defaultPin: '7788',
-    },
-    PATIENT: {
-      id: 'P-000',
-      name: 'Public Kiosk',
-      dept: 'Self-Service Station',
-      defaultPin: '0000',
-    },
-  };
+  // Direct Email/Password fields
+  const [email, setEmail] = useState('doctor@acumed.hospital');
+  const [password, setPassword] = useState('DoctorPassword4242!');
+  const [localError, setLocalError] = useState<string | null>(null);
 
   const handleRoleSelect = (role: UserRole) => {
     setSelectedRole(role);
-    const p = staffProfiles[role];
-    setStaffId(`${p.id} • ${p.name}`);
-    setDepartment(p.dept);
-    setPin(p.defaultPin);
+    clearError();
+    setLocalError(null);
+    const p = DEFAULT_STAFF_CREDENTIALS[role];
+    if (p) {
+      setStaffId(`${p.id} • ${p.name}`);
+      setDepartment(p.dept);
+      setPin(p.defaultPin);
+      setEmail(p.email);
+      setPassword(p.password);
+    }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    onSignInSuccess(selectedRole, staffProfiles[selectedRole].name);
+    clearError();
+    setLocalError(null);
+
+    if (authMethod === 'PIN') {
+      const success = await signInWithRolePin(selectedRole, pin);
+      if (success) {
+        const staffName = DEFAULT_STAFF_CREDENTIALS[selectedRole]?.name || 'Hospital Clinician';
+        onSignInSuccess(selectedRole, staffName);
+      }
+    } else {
+      const success = await signInWithEmail(email, password);
+      if (success) {
+        const p = DEFAULT_STAFF_CREDENTIALS[selectedRole];
+        onSignInSuccess(selectedRole, p?.name || email);
+      }
+    }
   };
 
   const rolesList: { id: UserRole; label: string; icon: any }[] = [
@@ -79,6 +83,8 @@ export const StaffSignIn: React.FC<StaffSignInProps> = ({ onSignInSuccess, onCan
     { id: 'ADMIN', label: 'Admin', icon: LayoutDashboard },
     { id: 'IT_COMPLIANCE', label: 'IT & Audit', icon: ShieldCheck },
   ];
+
+  const activeError = authError || localError;
 
   return (
     <div className="w-full min-h-[1000px] bg-[#F6F7F3] flex flex-col md:flex-row select-none">
@@ -96,7 +102,7 @@ export const StaffSignIn: React.FC<StaffSignInProps> = ({ onSignInSuccess, onCan
           </div>
 
           {/* Welcome Text */}
-          <div className="space-y-3 mb-12">
+          <div className="space-y-3 mb-10">
             <h1 className="text-3xl sm:text-4xl font-black text-[#203B38] tracking-tight leading-tight">
               Clinical tools for care teams.
             </h1>
@@ -105,8 +111,23 @@ export const StaffSignIn: React.FC<StaffSignInProps> = ({ onSignInSuccess, onCan
             </p>
           </div>
 
+          {/* Supabase Connection Status Card */}
+          <div className="p-4 rounded-2xl bg-white/80 border border-[#DCE5DE] mb-6">
+            <div className="flex items-center gap-2.5 mb-1.5">
+              <span className={`w-2.5 h-2.5 rounded-full ${isSupabaseConfigured ? 'bg-emerald-500 animate-pulse' : 'bg-amber-400'}`} />
+              <p className="text-xs font-bold text-[#203B38]">
+                {isSupabaseConfigured ? 'Supabase Auth & PostgreSQL Live' : 'Local Sandbox Mode'}
+              </p>
+            </div>
+            <p className="text-[11px] text-[#657671] font-mono leading-relaxed">
+              {isSupabaseConfigured 
+                ? 'Connected to Project: xrxbpstlxvupkymfpksm • JWT RBAC Active'
+                : 'Using in-memory verified fallback credentials'}
+            </p>
+          </div>
+
           {/* Workflow Steps Preview */}
-          <div className="space-y-4">
+          <div className="space-y-3.5">
             <div className="flex items-center gap-3.5 p-3.5 rounded-2xl bg-white/70 border border-[#DCE5DE]">
               <div className="w-10 h-10 rounded-xl bg-[#E7F0E9] flex items-center justify-center text-[#28665C]">
                 <Activity size={20} />
@@ -161,21 +182,69 @@ export const StaffSignIn: React.FC<StaffSignInProps> = ({ onSignInSuccess, onCan
           <div>
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E7F0E9] text-[#28665C] text-xs font-mono font-bold tracking-wider uppercase border border-[#DCE5DE] mb-3">
               <FlaskConical size={14} />
-              <span>RESEARCH / SANDBOX</span>
+              <span>DPDP 2023 SECURE PORTAL</span>
             </div>
             <h2 className="text-3xl font-black text-[#203B38] tracking-tight mb-2">
               Sign in to your station.
             </h2>
             <p className="text-sm text-[#657671]">
-              Choose your clinical role and enter your staff PIN.
+              Choose your clinical role and authenticate with your station credentials.
             </p>
           </div>
 
+          {/* Authentication Mode Switcher */}
+          <div className="flex p-1 rounded-xl bg-slate-200/70 border border-[#DCE5DE]">
+            <button
+              type="button"
+              onClick={() => {
+                setAuthMethod('PIN');
+                clearError();
+              }}
+              className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2 ${
+                authMethod === 'PIN'
+                  ? 'bg-white text-[#203B38] shadow-xs'
+                  : 'text-[#657671] hover:text-[#203B38]'
+              }`}
+            >
+              <KeyRound size={15} />
+              <span>Fast Station PIN</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setAuthMethod('PASSWORD');
+                clearError();
+              }}
+              className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2 ${
+                authMethod === 'PASSWORD'
+                  ? 'bg-white text-[#203B38] shadow-xs'
+                  : 'text-[#657671] hover:text-[#203B38]'
+              }`}
+            >
+              <Mail size={15} />
+              <span>Email & Password</span>
+            </button>
+          </div>
+
+          {/* Error Banner */}
+          {activeError && (
+            <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2.5 animate-in fade-in">
+              <AlertCircle size={16} className="shrink-0" />
+              <span>{activeError}</span>
+            </div>
+          )}
+
           {/* Role Selection Matrix (2 rows of 3) */}
           <div className="space-y-2">
-            <label className="text-xs font-bold uppercase tracking-wider text-[#657671]">
-              Clinical Role
-            </label>
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-bold uppercase tracking-wider text-[#657671]">
+                Clinical Role
+              </label>
+              <span className="text-[11px] text-[#28665C] font-semibold flex items-center gap-1">
+                <CheckCircle2 size={13} />
+                <span>Supabase Role-Bound</span>
+              </span>
+            </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
               {rolesList.map((r) => {
                 const Icon = r.icon;
@@ -202,53 +271,100 @@ export const StaffSignIn: React.FC<StaffSignInProps> = ({ onSignInSuccess, onCan
 
           {/* Form Fields */}
           <form onSubmit={handleSubmit} className="space-y-4 pt-2">
-            <div>
-              <label className="block text-xs font-bold text-[#657671] uppercase tracking-wider mb-1.5">
-                Staff Identity
-              </label>
-              <input
-                type="text"
-                value={staffId}
-                onChange={(e) => setStaffId(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl bg-white border border-[#DCE5DE] text-[#203B38] text-sm font-semibold focus:outline-none focus:border-[#28665C] focus:ring-1 focus:ring-[#28665C]"
-                required
-              />
-            </div>
+            {authMethod === 'PIN' ? (
+              <>
+                <div>
+                  <label className="block text-xs font-bold text-[#657671] uppercase tracking-wider mb-1.5">
+                    Staff Identity
+                  </label>
+                  <input
+                    type="text"
+                    value={staffId}
+                    onChange={(e) => setStaffId(e.target.value)}
+                    className="w-full px-4 py-3 rounded-xl bg-white border border-[#DCE5DE] text-[#203B38] text-sm font-semibold focus:outline-none focus:border-[#28665C] focus:ring-1 focus:ring-[#28665C]"
+                    required
+                  />
+                </div>
 
-            <div>
-              <label className="block text-xs font-bold text-[#657671] uppercase tracking-wider mb-1.5">
-                Department
-              </label>
-              <input
-                type="text"
-                value={department}
-                onChange={(e) => setDepartment(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl bg-white border border-[#DCE5DE] text-[#203B38] text-sm font-semibold focus:outline-none focus:border-[#28665C] focus:ring-1 focus:ring-[#28665C]"
-                required
-              />
-            </div>
+                <div>
+                  <label className="block text-xs font-bold text-[#657671] uppercase tracking-wider mb-1.5">
+                    Department
+                  </label>
+                  <input
+                    type="text"
+                    value={department}
+                    onChange={(e) => setDepartment(e.target.value)}
+                    className="w-full px-4 py-3 rounded-xl bg-white border border-[#DCE5DE] text-[#203B38] text-sm font-semibold focus:outline-none focus:border-[#28665C] focus:ring-1 focus:ring-[#28665C]"
+                    required
+                  />
+                </div>
 
-            <div>
-              <label className="block text-xs font-bold text-[#657671] uppercase tracking-wider mb-1.5">
-                PIN / Passcode
-              </label>
-              <input
-                type="password"
-                value={pin}
-                onChange={(e) => setPin(e.target.value)}
-                maxLength={6}
-                className="w-full px-4 py-3 rounded-xl bg-white border border-[#DCE5DE] text-[#203B38] font-mono tracking-[0.5em] text-center text-lg focus:outline-none focus:border-[#28665C] focus:ring-1 focus:ring-[#28665C]"
-                required
-              />
-            </div>
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="text-xs font-bold text-[#657671] uppercase tracking-wider">
+                      Station PIN / Passcode
+                    </label>
+                    <span className="text-[11px] text-[#657671] font-mono">
+                      Default: {DEFAULT_STAFF_CREDENTIALS[selectedRole]?.defaultPin}
+                    </span>
+                  </div>
+                  <input
+                    type="password"
+                    value={pin}
+                    onChange={(e) => setPin(e.target.value)}
+                    maxLength={6}
+                    className="w-full px-4 py-3 rounded-xl bg-white border border-[#DCE5DE] text-[#203B38] font-mono tracking-[0.5em] text-center text-lg focus:outline-none focus:border-[#28665C] focus:ring-1 focus:ring-[#28665C]"
+                    required
+                  />
+                </div>
+              </>
+            ) : (
+              <>
+                <div>
+                  <label className="block text-xs font-bold text-[#657671] uppercase tracking-wider mb-1.5">
+                    Hospital Staff Email
+                  </label>
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full px-4 py-3 rounded-xl bg-white border border-[#DCE5DE] text-[#203B38] text-sm font-semibold focus:outline-none focus:border-[#28665C] focus:ring-1 focus:ring-[#28665C]"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-[#657671] uppercase tracking-wider mb-1.5">
+                    Account Password
+                  </label>
+                  <input
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="w-full px-4 py-3 rounded-xl bg-white border border-[#DCE5DE] text-[#203B38] text-sm font-semibold focus:outline-none focus:border-[#28665C] focus:ring-1 focus:ring-[#28665C]"
+                    required
+                  />
+                </div>
+              </>
+            )}
 
             <div className="pt-2">
               <button
                 type="submit"
-                className="w-full h-14 rounded-2xl bg-[#28665C] hover:bg-[#20524a] active:scale-[0.99] text-white font-bold text-base shadow-sm flex items-center justify-center gap-2.5 transition-all"
+                disabled={isLoading}
+                className="w-full h-14 rounded-2xl bg-[#28665C] hover:bg-[#20524a] active:scale-[0.99] text-white font-bold text-base shadow-sm flex items-center justify-center gap-2.5 transition-all disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                <LogIn size={20} />
-                <span>Sign in to workspace</span>
+                {isLoading ? (
+                  <>
+                    <Loader2 size={20} className="animate-spin" />
+                    <span>Verifying credentials...</span>
+                  </>
+                ) : (
+                  <>
+                    <LogIn size={20} />
+                    <span>Sign in with Supabase Auth</span>
+                  </>
+                )}
               </button>
             </div>
           </form>

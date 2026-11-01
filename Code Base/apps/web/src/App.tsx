@@ -2,6 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { Language, UserRole, PatientProfile, QueueItem, VitalsData, TriageTier, PatientStep } from './types';
 import { clinicalStore } from './services/clinicalStore';
 
+// Supabase Authentication & Role-Based Route Guards
+import { AuthProvider, useAuth } from './contexts/AuthContext';
+import { ProtectedRoute } from './components/common/ProtectedRoute';
+
 // Patient Kiosk Infrastructure & Screens (Screens 1 to 16)
 import { KioskFrame } from './components/patient/KioskFrame';
 import { WelcomeLanguage } from './components/patient/WelcomeLanguage';
@@ -34,7 +38,9 @@ import { ItComplianceWorkspace } from './components/staff/ItComplianceWorkspace'
 
 export type AppMode = 'PATIENT_APP' | 'STAFF_PORTAL';
 
-export function App() {
+function MainApp() {
+  const { isAuthenticated, staffProfile, signOut: authSignOut } = useAuth();
+
   // Dual-App Mode: Patient Mobile/Kiosk App vs Hospital Staff Portal
   const [appMode, setAppMode] = useState<AppMode>(() => {
     if (typeof window !== 'undefined') {
@@ -47,17 +53,21 @@ export function App() {
     return 'PATIENT_APP';
   });
 
-  // Global Session State
-  const [isStaffSession, setIsStaffSession] = useState<boolean>(false);
-  const [isShowingStaffSignIn, setIsShowingStaffSignIn] = useState<boolean>(false);
-  const [currentRole, setCurrentRole] = useState<UserRole>('PATIENT');
+  // Session State (Derived from Supabase Auth with demo fallback)
+  const [localStaffSession, setLocalStaffSession] = useState<boolean>(false);
+  const [localRole, setLocalRole] = useState<UserRole>('DOCTOR');
+  const [localStaffName, setLocalStaffName] = useState<string>('Dr. Debi Prasad Jena, MD');
+
+  const isStaffSession = isAuthenticated || localStaffSession;
+  const currentRole: UserRole = staffProfile?.role || (localStaffSession ? localRole : 'PATIENT');
+  const staffName: string = staffProfile?.fullName || localStaffName;
+
   const [currentLanguage, setCurrentLanguage] = useState<Language>('en');
-  const [isElderlyMode, setIsElderlyMode] = useState<boolean>(false);
+  const [isElderlyMode] = useState<boolean>(false);
   const [patientStep, setPatientStep] = useState<PatientStep>('HOME');
 
   // Staff State
   const [staffTab, setStaffTab] = useState<StaffTab>('OVERVIEW');
-  const [staffName, setStaffName] = useState<string>('Dr. Debi Prasad Jena, MD');
   const [selectedNursePatient, setSelectedNursePatient] = useState<QueueItem | null>(null);
   const [isVitalsModalOpen, setIsVitalsModalOpen] = useState(false);
   const [activeTokenNumber, setActiveTokenNumber] = useState(24);
@@ -78,8 +88,26 @@ export function App() {
 
   const [chiefComplaint, setChiefComplaint] = useState<string>('Chest discomfort');
   const [painScore, setPainScore] = useState<number>(8);
-  const [, setSelectedBodyRegions] = useState<string[]>(['CHEST_LEFT', 'ARM_LEFT']);
   const [emergencyRule, setEmergencyRule] = useState<string>('RF_ACS_01: Acute Coronary Signs');
+
+  // Helper: Default authorized tab by role
+  const getDefaultTabForRole = (r: UserRole): StaffTab => {
+    switch (r) {
+      case 'DOCTOR':
+        return 'OVERVIEW';
+      case 'NURSE':
+      case 'SENIOR_NURSE':
+        return 'CARE_QUEUE';
+      case 'VOLUNTEER':
+        return 'REGISTRATION';
+      case 'ADMIN':
+        return 'HOSPITAL_INSIGHTS';
+      case 'IT_COMPLIANCE':
+        return 'ACCESS_AUDIT';
+      default:
+        return 'OVERVIEW';
+    }
+  };
 
   // Listen for browser navigation changes (/ vs /staff)
   useEffect(() => {
@@ -149,26 +177,18 @@ export function App() {
   // Staff Authentication Handlers
   const handleOpenStaffPortal = () => {
     handleSwitchToStaff();
-    setIsShowingStaffSignIn(true);
   };
 
   const handleStaffSignInSuccess = (role: UserRole, signedInStaffName: string) => {
-    setIsStaffSession(true);
-    setIsShowingStaffSignIn(false);
-    setCurrentRole(role);
-    setStaffName(signedInStaffName);
-
-    if (role === 'DOCTOR') setStaffTab('OVERVIEW');
-    else if (role === 'NURSE' || role === 'SENIOR_NURSE') setStaffTab('CARE_QUEUE');
-    else if (role === 'VOLUNTEER') setStaffTab('REGISTRATION');
-    else if (role === 'ADMIN') setStaffTab('HOSPITAL_INSIGHTS');
-    else if (role === 'IT_COMPLIANCE') setStaffTab('ACCESS_AUDIT');
+    setLocalStaffSession(true);
+    setLocalRole(role);
+    setLocalStaffName(signedInStaffName);
+    setStaffTab(getDefaultTabForRole(role));
   };
 
-  const handleSignOutStaff = () => {
-    setIsStaffSession(false);
-    setIsShowingStaffSignIn(false);
-    setCurrentRole('PATIENT');
+  const handleSignOutStaff = async () => {
+    await authSignOut();
+    setLocalStaffSession(false);
   };
 
   // Get OnBack handler for active patient step
@@ -231,7 +251,7 @@ export function App() {
               AcuMed Hospital Staff Portal
             </span>
             <span className="px-2 py-0.5 rounded-full bg-teal-800/80 text-[10px] text-teal-200 font-mono hidden md:inline">
-              /staff • Real-Time BroadcastSync Active
+              /staff • Supabase Realtime Active
             </span>
           </div>
 
@@ -271,15 +291,29 @@ export function App() {
             breadcrumb={breadcrumbMap[staffTab]}
           >
             {staffTab === 'OVERVIEW' && (
-              <DoctorCockpit
-                activeTokenNumber={activeTokenNumber}
-                onOpenSoapEditor={() => setStaffTab('CLINICAL_NOTES')}
-                onOrderStatEcg={() => alert('Stat 12-lead ECG dispatched.')}
-              />
+              <ProtectedRoute
+                allowedRoles={['DOCTOR', 'ADMIN']}
+                currentRole={currentRole}
+                tabName="Doctor Clinical Cockpit"
+                onNavigateAuthorized={(r) => setStaffTab(getDefaultTabForRole(r))}
+                onSignOut={handleSignOutStaff}
+              >
+                <DoctorCockpit
+                  activeTokenNumber={activeTokenNumber}
+                  onOpenSoapEditor={() => setStaffTab('CLINICAL_NOTES')}
+                  onOrderStatEcg={() => alert('Stat 12-lead ECG dispatched.')}
+                />
+              </ProtectedRoute>
             )}
 
             {staffTab === 'CARE_QUEUE' && (
-              <>
+              <ProtectedRoute
+                allowedRoles={['DOCTOR', 'NURSE', 'SENIOR_NURSE', 'ADMIN']}
+                currentRole={currentRole}
+                tabName="Nurse Triage Queue Board"
+                onNavigateAuthorized={(r) => setStaffTab(getDefaultTabForRole(r))}
+                onSignOut={handleSignOutStaff}
+              >
                 <NurseQueueBoard
                   onOpenVitalsModal={handleOpenVitalsModal}
                   onSelectPatientForDoctor={handleSelectPatientForDoctor}
@@ -292,33 +326,64 @@ export function App() {
                     onSaveVitals={handleSaveVitals}
                   />
                 )}
-              </>
+              </ProtectedRoute>
             )}
 
             {staffTab === 'CLINICAL_NOTES' && (
-              <DoctorSoapWorkspace
-                onBackToCockpit={() => setStaffTab('OVERVIEW')}
-              />
+              <ProtectedRoute
+                allowedRoles={['DOCTOR']}
+                currentRole={currentRole}
+                tabName="Doctor SOAP Studio & Provenance"
+                onNavigateAuthorized={(r) => setStaffTab(getDefaultTabForRole(r))}
+                onSignOut={handleSignOutStaff}
+              >
+                <DoctorSoapWorkspace
+                  onBackToCockpit={() => setStaffTab('OVERVIEW')}
+                />
+              </ProtectedRoute>
             )}
 
             {staffTab === 'REGISTRATION' && (
-              <FrontDeskKiosk
-                onStartIntake={(p) => {
-                  setActivePatient(p);
-                  setAppMode('PATIENT_APP');
-                  setIsStaffSession(false);
-                  setCurrentRole('PATIENT');
-                  setPatientStep('SAFETY');
-                }}
-              />
+              <ProtectedRoute
+                allowedRoles={['VOLUNTEER', 'ADMIN', 'DOCTOR', 'NURSE', 'SENIOR_NURSE']}
+                currentRole={currentRole}
+                tabName="Front Desk & Registration Kiosk"
+                onNavigateAuthorized={(r) => setStaffTab(getDefaultTabForRole(r))}
+                onSignOut={handleSignOutStaff}
+              >
+                <FrontDeskKiosk
+                  onStartIntake={(p) => {
+                    setActivePatient(p);
+                    setAppMode('PATIENT_APP');
+                    setLocalStaffSession(false);
+                    setPatientStep('SAFETY');
+                  }}
+                />
+              </ProtectedRoute>
             )}
 
             {staffTab === 'HOSPITAL_INSIGHTS' && (
-              <AdminDashboard />
+              <ProtectedRoute
+                allowedRoles={['ADMIN']}
+                currentRole={currentRole}
+                tabName="Hospital Administration & Analytics"
+                onNavigateAuthorized={(r) => setStaffTab(getDefaultTabForRole(r))}
+                onSignOut={handleSignOutStaff}
+              >
+                <AdminDashboard />
+              </ProtectedRoute>
             )}
 
             {staffTab === 'ACCESS_AUDIT' && (
-              <ItComplianceWorkspace />
+              <ProtectedRoute
+                allowedRoles={['IT_COMPLIANCE', 'ADMIN']}
+                currentRole={currentRole}
+                tabName="IT & DPDP Cryptographic Audit Trail"
+                onNavigateAuthorized={(r) => setStaffTab(getDefaultTabForRole(r))}
+                onSignOut={handleSignOutStaff}
+              >
+                <ItComplianceWorkspace />
+              </ProtectedRoute>
             )}
           </StaffWorkspaceLayout>
         )}
@@ -329,206 +394,212 @@ export function App() {
   // 2. Patient Mobile & Kiosk Application View (Screens 1 to 15)
   return (
     <div className="min-h-screen bg-[#F5F7FB] flex flex-col justify-between items-center select-none font-sans">
-
       <main className="flex-1 w-full flex flex-col items-center justify-start">
-      {patientStep === 'HOME' ? (
-        <PatientHomeCompanion
-          language={currentLanguage}
-          onLanguageChange={setCurrentLanguage}
-          patient={activePatient}
-          onStartHospitalVisit={(isEmergency) => {
-            if (isEmergency) {
-              setPatientStep('SAFETY');
-            } else {
-              setPatientStep('WELCOME');
-            }
-          }}
-          onOpenWallet={() => setPatientStep('WALLET')}
-        />
-      ) : (
-        <KioskFrame
-          language={currentLanguage}
-          onLanguageChange={setCurrentLanguage}
-          onBack={getPatientBackHandler()}
-          showBack={true}
-          onOpenStaffPortal={handleOpenStaffPortal}
-        >
-          {patientStep === 'WELCOME' && (
-            <WelcomeLanguage
-              currentLanguage={currentLanguage}
-              onSelectLanguage={setCurrentLanguage}
-              onNext={() => setPatientStep(isElderlyMode ? 'ELDERLY' : 'CONSENT')}
-            />
-          )}
-
-        {patientStep === 'CONSENT' && (
-          <PrivacyConsent
+        {patientStep === 'HOME' ? (
+          <PatientHomeCompanion
             language={currentLanguage}
-            onAgree={() => setPatientStep('PROXY')}
-            onDecline={() => {
-              alert('Redirecting to Assisted Front Desk Helpdesk...');
-              handleOpenStaffPortal();
-            }}
-            onBack={() => setPatientStep('WELCOME')}
-          />
-        )}
-
-        {patientStep === 'PROXY' && (
-          <VisitProxy
-            language={currentLanguage}
-            onSelect={(isProxy, proxyRelation) => {
-              setActivePatient((p) => ({ ...p, isProxy, proxyRelation }));
-              if (proxyRelation === 'CHILD') {
-                setPatientStep('CHILD');
-              } else if (proxyRelation === 'PARENT' || isElderlyMode) {
-                setPatientStep('ELDERLY');
-              } else {
-                setPatientStep('REGISTRATION');
-              }
-            }}
-            onBack={() => setPatientStep('CONSENT')}
-          />
-        )}
-
-        {patientStep === 'REGISTRATION' && (
-          <PatientRegistration
-            language={currentLanguage}
-            onComplete={(profile) => {
-              setActivePatient((p) => ({ ...p, ...profile }));
-              setPatientStep('SAFETY');
-            }}
-            onBack={() => setPatientStep('PROXY')}
-          />
-        )}
-
-        {patientStep === 'SAFETY' && (
-          <UniversalSafety
-            language={currentLanguage}
-            onRedFlagTriggered={handleRedFlagTriggered}
-            onClear={() => setPatientStep('COMPLAINT')}
-            onBack={() => setPatientStep('REGISTRATION')}
-          />
-        )}
-
-        {patientStep === 'COMPLAINT' && (
-          <ComplaintSelection
-            language={currentLanguage}
-            onSelectComplaint={(cat, dur) => {
-              setChiefComplaint(`${cat} (${dur})`);
-              setPatientStep('PAIN_SCALE');
-            }}
-            onBack={() => setPatientStep('SAFETY')}
-          />
-        )}
-
-        {patientStep === 'PAIN_SCALE' && (
-          <PainScale
-            language={currentLanguage}
-            initialScore={painScore}
-            onSelectScore={(score) => {
-              setPainScore(score);
-              setPatientStep('VOICE');
-            }}
-            onBack={() => setPatientStep('COMPLAINT')}
-          />
-        )}
-
-        {patientStep === 'VOICE' && (
-          <VoiceStory
-            language={currentLanguage}
-            onVoiceRecorded={(facts, transcript) => {
-              console.log('Voice recorded:', facts, transcript);
-              setPatientStep('DOCUMENT');
-            }}
-            onBack={() => setPatientStep('PAIN_SCALE')}
-          />
-        )}
-
-        {patientStep === 'DOCUMENT' && (
-          <DocumentUpload
-            language={currentLanguage}
-            onDocumentProcessed={(fact) => {
-              console.log('Processed prescription:', fact);
-              setPatientStep('READ_BACK');
-            }}
-            onSkip={() => setPatientStep('READ_BACK')}
-            onBack={() => setPatientStep('VOICE')}
-          />
-        )}
-
-        {patientStep === 'EMERGENCY' && (
-          <EmergencyHandoff
-            language={currentLanguage}
-            tokenNumber={activePatient.tokenNumber || 24}
-            ruleDescription={emergencyRule}
-            onStaffArrived={handleOpenStaffPortal}
-          />
-        )}
-
-        {patientStep === 'READ_BACK' && (
-          <ReadBackReview
-            language={currentLanguage}
+            onLanguageChange={setCurrentLanguage}
             patient={activePatient}
-            chiefComplaint={chiefComplaint}
-            painScore={painScore}
-            onConfirm={() => {
-              // Clinical Store Submission: publishes patient intake to the shared clinical bus
-              clinicalStore.submitPatientIntake(activePatient, chiefComplaint, painScore);
-              setPatientStep('QUEUE');
-            }}
-            onEdit={() => setPatientStep('REGISTRATION')}
-          />
-        )}
-
-        {patientStep === 'QUEUE' && (
-          <PatientQueueStatus
-            language={currentLanguage}
-            tokenNumber={activePatient.tokenNumber || 24}
-            tier={painScore >= 8 ? 'RED' : painScore >= 5 ? 'YELLOW' : 'GREEN'}
-            estimatedWaitMinutes={painScore >= 8 ? 2 : painScore >= 5 ? 12 : 25}
-            currentCallingToken={activeTokenNumber}
-            onConditionDeteriorated={() => {
-              clinicalStore.publishAlert({
-                tier: 'RED',
-                tokenNumber: activePatient.tokenNumber || 24,
-                message: `Patient deteriorated at Kiosk: ${chiefComplaint}`,
-                timestamp: new Date().toLocaleTimeString(),
-              });
-              alert('Emergency deterioration alert transmitted directly to Nurse Station.');
+            onStartHospitalVisit={(isEmergency) => {
+              if (isEmergency) {
+                setPatientStep('SAFETY');
+              } else {
+                setPatientStep('WELCOME');
+              }
             }}
             onOpenWallet={() => setPatientStep('WALLET')}
           />
-        )}
-
-        {patientStep === 'WALLET' && (
-          <PatientWallet
+        ) : (
+          <KioskFrame
             language={currentLanguage}
-            onBack={() => setPatientStep('HOME')}
-          />
-        )}
+            onLanguageChange={setCurrentLanguage}
+            onBack={getPatientBackHandler()}
+            showBack={true}
+            onOpenStaffPortal={handleOpenStaffPortal}
+          >
+            {patientStep === 'WELCOME' && (
+              <WelcomeLanguage
+                currentLanguage={currentLanguage}
+                onSelectLanguage={setCurrentLanguage}
+                onNext={() => setPatientStep(isElderlyMode ? 'ELDERLY' : 'CONSENT')}
+              />
+            )}
 
-        {patientStep === 'ELDERLY' && (
-          <ElderlyIntake
-            language={currentLanguage}
-            onComplete={() => setPatientStep('SAFETY')}
-            onBack={() => setPatientStep('PROXY')}
-          />
-        )}
+            {patientStep === 'CONSENT' && (
+              <PrivacyConsent
+                language={currentLanguage}
+                onAgree={() => setPatientStep('PROXY')}
+                onDecline={() => {
+                  alert('Redirecting to Assisted Front Desk Helpdesk...');
+                  handleOpenStaffPortal();
+                }}
+                onBack={() => setPatientStep('WELCOME')}
+              />
+            )}
 
-        {patientStep === 'CHILD' && (
-          <ChildIntake
-            language={currentLanguage}
-            onComplete={(data) => {
-              console.log('Child intake completed:', data);
-              setPatientStep('SAFETY');
-            }}
-            onBack={() => setPatientStep('PROXY')}
-          />
+            {patientStep === 'PROXY' && (
+              <VisitProxy
+                language={currentLanguage}
+                onSelect={(isProxy, proxyRelation) => {
+                  setActivePatient((p) => ({ ...p, isProxy, proxyRelation }));
+                  if (proxyRelation === 'CHILD') {
+                    setPatientStep('CHILD');
+                  } else if (proxyRelation === 'PARENT' || isElderlyMode) {
+                    setPatientStep('ELDERLY');
+                  } else {
+                    setPatientStep('REGISTRATION');
+                  }
+                }}
+                onBack={() => setPatientStep('CONSENT')}
+              />
+            )}
+
+            {patientStep === 'REGISTRATION' && (
+              <PatientRegistration
+                language={currentLanguage}
+                onComplete={(profile) => {
+                  setActivePatient((p) => ({ ...p, ...profile }));
+                  setPatientStep('SAFETY');
+                }}
+                onBack={() => setPatientStep('PROXY')}
+              />
+            )}
+
+            {patientStep === 'SAFETY' && (
+              <UniversalSafety
+                language={currentLanguage}
+                onRedFlagTriggered={handleRedFlagTriggered}
+                onClear={() => setPatientStep('COMPLAINT')}
+                onBack={() => setPatientStep('REGISTRATION')}
+              />
+            )}
+
+            {patientStep === 'COMPLAINT' && (
+              <ComplaintSelection
+                language={currentLanguage}
+                onSelectComplaint={(cat, dur) => {
+                  setChiefComplaint(`${cat} (${dur})`);
+                  setPatientStep('PAIN_SCALE');
+                }}
+                onBack={() => setPatientStep('SAFETY')}
+              />
+            )}
+
+            {patientStep === 'PAIN_SCALE' && (
+              <PainScale
+                language={currentLanguage}
+                initialScore={painScore}
+                onSelectScore={(score) => {
+                  setPainScore(score);
+                  setPatientStep('VOICE');
+                }}
+                onBack={() => setPatientStep('COMPLAINT')}
+              />
+            )}
+
+            {patientStep === 'VOICE' && (
+              <VoiceStory
+                language={currentLanguage}
+                onVoiceRecorded={(facts, transcript) => {
+                  console.log('Voice recorded:', facts, transcript);
+                  setPatientStep('DOCUMENT');
+                }}
+                onBack={() => setPatientStep('PAIN_SCALE')}
+              />
+            )}
+
+            {patientStep === 'DOCUMENT' && (
+              <DocumentUpload
+                language={currentLanguage}
+                onDocumentProcessed={(fact) => {
+                  console.log('Processed prescription:', fact);
+                  setPatientStep('READ_BACK');
+                }}
+                onSkip={() => setPatientStep('READ_BACK')}
+                onBack={() => setPatientStep('VOICE')}
+              />
+            )}
+
+            {patientStep === 'EMERGENCY' && (
+              <EmergencyHandoff
+                language={currentLanguage}
+                tokenNumber={activePatient.tokenNumber || 24}
+                ruleDescription={emergencyRule}
+                onStaffArrived={handleOpenStaffPortal}
+              />
+            )}
+
+            {patientStep === 'READ_BACK' && (
+              <ReadBackReview
+                language={currentLanguage}
+                patient={activePatient}
+                chiefComplaint={chiefComplaint}
+                painScore={painScore}
+                onConfirm={() => {
+                  clinicalStore.submitPatientIntake(activePatient, chiefComplaint, painScore);
+                  setPatientStep('QUEUE');
+                }}
+                onEdit={() => setPatientStep('REGISTRATION')}
+              />
+            )}
+
+            {patientStep === 'QUEUE' && (
+              <PatientQueueStatus
+                language={currentLanguage}
+                tokenNumber={activePatient.tokenNumber || 24}
+                tier={painScore >= 8 ? 'RED' : painScore >= 5 ? 'YELLOW' : 'GREEN'}
+                estimatedWaitMinutes={painScore >= 8 ? 2 : painScore >= 5 ? 12 : 25}
+                currentCallingToken={activeTokenNumber}
+                onConditionDeteriorated={() => {
+                  clinicalStore.publishAlert({
+                    tier: 'RED',
+                    tokenNumber: activePatient.tokenNumber || 24,
+                    message: `Patient deteriorated at Kiosk: ${chiefComplaint}`,
+                    timestamp: new Date().toLocaleTimeString(),
+                  });
+                  alert('Emergency deterioration alert transmitted directly to Nurse Station.');
+                }}
+                onOpenWallet={() => setPatientStep('WALLET')}
+              />
+            )}
+
+            {patientStep === 'WALLET' && (
+              <PatientWallet
+                language={currentLanguage}
+                onBack={() => setPatientStep('HOME')}
+              />
+            )}
+
+            {patientStep === 'ELDERLY' && (
+              <ElderlyIntake
+                language={currentLanguage}
+                onComplete={() => setPatientStep('SAFETY')}
+                onBack={() => setPatientStep('PROXY')}
+              />
+            )}
+
+            {patientStep === 'CHILD' && (
+              <ChildIntake
+                language={currentLanguage}
+                onComplete={(data) => {
+                  console.log('Child intake completed:', data);
+                  setPatientStep('SAFETY');
+                }}
+                onBack={() => setPatientStep('PROXY')}
+              />
+            )}
+          </KioskFrame>
         )}
-      </KioskFrame>
-      )}
       </main>
     </div>
+  );
+}
+
+export function App() {
+  return (
+    <AuthProvider>
+      <MainApp />
+    </AuthProvider>
   );
 }
 

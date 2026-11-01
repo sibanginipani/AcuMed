@@ -37,6 +37,7 @@ All automated agents, contributors, and team members must strictly adhere to the
 | [DEC-008](#dec-008-elimination-of-simulated-hardware-status-bar--transition-to-apple-ios-squircle-design-system) | Elimination of Simulated Hardware Status Bar & Transition to Apple iOS Squircle Design System | 2026-10-26 | **Accepted** | Patient UI / iOS Design Aesthetic |
 | [DEC-009](#dec-009-elimination-of-hardware-cutouts-and-outer-chassis-frames-for-true-responsive-mobile-web) | Elimination of Hardware Cutouts & Outer Chassis Frames for True Responsive Mobile Web | 2026-10-26 | **Accepted** | Responsive Web Layout / i18n / UX |
 | [DEC-010](#dec-010-removal-of-figma-design-inspiration-shortcuts-from-production-frontend) | Removal of Figma Design Reference Shortcuts from Production Frontend | 2026-10-31 | **Accepted** | Frontend UX / Production Readiness |
+| [DEC-011](#dec-011-supabase-authentication-row-level-security--role-guarded-protected-routes) | Supabase Authentication, Row-Level Security & Role-Guarded Protected Routes | 2026-11-01 | **Accepted** | Security / DPDP Act / Auth / RBAC |
 
 ---
 
@@ -284,3 +285,33 @@ We chose **Option B**. A healthcare application must feel genuine, secure, and c
 
 
 
+
+---
+
+### DEC-011: Supabase Authentication, Row-Level Security & Role-Guarded Protected Routes
+
+* **Date:** 2026-11-01
+* **Status:** **Accepted & Implemented**
+* **Decided by:** Clinical Architecture & Engineering Pair (User + Assistant)
+
+#### Context & Problem
+AcuMed handles sensitive patient health data (chief complaints, ECG alerts, vitals, and SOAP notes) in public hospital OPDs and triage rooms under the Digital Personal Data Protection (DPDP) Act 2023.
+Previously, the staff portal used mock PIN state without real database authentication or session persistence. Staff members with one role could theoretically navigate to unauthorized tabs without cryptographically enforced access control.
+
+#### Options Considered
+1. **Option A (Pure Client-Side State / Mock Authentication):**
+   - Rely solely on React state without a backend identity provider.
+   - *Downside:* Fails DPDP Act compliance; zero audit integrity; session lost on page refresh; database tables completely exposed without Row Level Security (RLS).
+2. **Option B (End-to-End Supabase Auth + JWT Claims + PostgreSQL RLS + Protected Route Guards):**
+   - Connect to Supabase Auth (`@supabase/supabase-js`) with `persistSession: true` and `autoRefreshToken: true`.
+   - Store clinical roles (`DOCTOR`, `NURSE`, `SENIOR_NURSE`, `ADMIN`, `VOLUNTEER`, `IT_COMPLIANCE`) in `app_metadata` to prevent tampering via user-editable claims.
+   - Maintain a dedicated `staff_profiles` table linked to `auth.users(id)` via automated trigger.
+   - Enforce Row Level Security (RLS) across all 10 public tables (`encounters`, `clinical_facts`, `vitals_logs`, `soap_notes`, `soap_versions`, `audit_logs`, `audit_anchors`, `staff_profiles`, `patients`, `devices`).
+   - Implement `set_audit_log_hash()` trigger for automatic SHA-256 chain calculation and `block_audit_change()` trigger preventing any mutation or deletion of audit logs.
+   - Two-way real-time data replication linking the frontend `clinicalStore` directly to Supabase PostgreSQL and Realtime channels.
+   - Wrap each staff tab with `<ProtectedRoute>`: unauthorized access displays a transparent clinical privilege boundary notice with safe one-click redirection to their authorized workspace.
+   - Support both Fast Station PIN access (for rapid clinical shift handover) and direct Email/Password authentication.
+   - Resilient sandbox fallback if offline or during local simulation so clinical testing is never blocked.
+
+#### Rationale (Why this choice was made)
+We chose **Option B**. It provides real, enterprise-grade clinical authorization compliant with DPDP Act 2023 and ISO 13485 clinical software governance. Clinical staff are strictly scoped to their licensed domain, while public kiosks safely register walk-ins without compromising staff operations.

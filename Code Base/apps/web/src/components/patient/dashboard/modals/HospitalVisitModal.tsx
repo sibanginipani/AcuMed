@@ -115,3 +115,4 @@ export const HospitalVisitModal: React.FC<HospitalVisitModalProps> = ({
     </div>
   );
 };
+

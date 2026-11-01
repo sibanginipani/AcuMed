@@ -80,3 +80,4 @@ export const OxygenSaturationCard: React.FC<OxygenSaturationCardProps> = ({
     </div>
   );
 };
+

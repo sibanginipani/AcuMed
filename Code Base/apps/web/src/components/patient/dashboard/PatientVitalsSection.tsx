@@ -102,3 +102,4 @@ export const PatientVitalsSection: React.FC<PatientVitalsSectionProps> = ({
     </div>
   );
 };
+

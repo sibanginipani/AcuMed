@@ -104,3 +104,4 @@ export const PatientWelcomeCard: React.FC<PatientWelcomeCardProps> = ({
     </div>
   );
 };
+

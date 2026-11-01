@@ -92,3 +92,4 @@ export const PatientProfileModal: React.FC<PatientProfileModalProps> = ({
     </div>
   );
 };
+

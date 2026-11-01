@@ -96,3 +96,4 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
     </div>
   );
 };
+

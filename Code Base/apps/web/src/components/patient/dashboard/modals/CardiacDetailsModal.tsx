@@ -109,3 +109,4 @@ export const CardiacDetailsModal: React.FC<CardiacDetailsModalProps> = ({
     </div>
   );
 };
+

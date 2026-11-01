@@ -149,3 +149,4 @@ export const VitalStatisticCard: React.FC<VitalStatisticCardProps> = ({
     </div>
   );
 };
+

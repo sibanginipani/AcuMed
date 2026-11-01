@@ -30,3 +30,4 @@ export const CardiacProgressBar: React.FC<CardiacProgressBarProps> = ({
     </div>
   );
 };
+

@@ -128,3 +128,4 @@ export const CardiacHealthCard: React.FC<CardiacHealthCardProps> = ({
     </div>
   );
 };
+

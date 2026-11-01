@@ -155,3 +155,4 @@ export const LogReadingModal: React.FC<LogReadingModalProps> = ({
     </div>
   );
 };
+

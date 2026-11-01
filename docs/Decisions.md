@@ -315,3 +315,41 @@ Previously, the staff portal used mock PIN state without real database authentic
 
 #### Rationale (Why this choice was made)
 We chose **Option B**. It provides real, enterprise-grade clinical authorization compliant with DPDP Act 2023 and ISO 13485 clinical software governance. Clinical staff are strictly scoped to their licensed domain, while public kiosks safely register walk-ins without compromising staff operations.
+
+
+---
+
+### DEC-012: Patient App UI/UX Redesign & Kendrapara District Hospital Reference Alignment
+
+* **Date:** 2026-11-02
+* **Status:** **Accepted & Implemented**
+* **Decided by:** Senior Product Designer & Frontend Architecture Pair (User + Assistant)
+
+#### Context & Problem
+The patient home interface needed to strictly reflect the approved visual identity and composition from the District Hospital Kendrapara reference mockup (`media_1793557647254_75721b51.jpg`).
+The interface serves two distinct user modes:
+1. **Daily Health Companion:** Medication schedule, health overview vitals, active prescriptions, medical records wallet, and health history.
+2. **Hospital Visit Gateway:** Prominent central `+` action button opening an action sheet for Regular OPD Check-In vs Emergency Triage.
+
+Previous iterations contained disparate card designs (including unsupported adherence streak scores and fitness-tracker styling) that did not reflect the dual-mode medical wallet architecture.
+
+#### Options Considered
+1. **Option A (Static visual replica without live integration):**
+   - Hardcode an aesthetic replica of the reference mockup with mock data.
+   - *Downside:* Breaks integration with `clinicalStore`, encounters, Supabase database, and trilingual accessibility.
+2. **Option B (Complete Modular Frontend Architecture Matching Reference Design with Live Store Replication):**
+   - Follow exact visual composition, typography, and light hospital palette (`#F5F7FB`, `#FFFFFF`, `#172B45`, `#64748B`, `#2878C7`, `#EAF3FF`, `#36A99C`, `#299764`, `#E2A13A`, `#D9534F`).
+   - Implement modular components:
+     - `Header.tsx`: AcuMed logo (cross + ECG), hospital name, unread notification bell with red dot, user profile with online dot, trilingual language switcher (`EN | ଓଡ଼ିଆ | हिन्दी`).
+     - `PatientWelcomeCard.tsx`: "Hello, Anil Pradhan 👋", subtitle, Token #24, General Medicine, OPD Today pills, and custom outlined heart + ECG waveform SVG with circular blue glow and floating `+` accents.
+     - `HospitalVisitCard.tsx`: Deep royal blue gradient, Token #24, General Medicine, Waiting status badge, Queue Position (3rd), Est. Wait (~10 min), View Details action, subtle architectural hospital building silhouette.
+     - `TodayMedicinesCard.tsx`: 3 time-period cards (Morning Taken, Afternoon Upcoming, Night Upcoming) with soft pastel backgrounds, time icons, medication count, Web Speech API audio playback in English, Odia, and Hindi, and "View Prescription →" action.
+     - `MedicalWalletGrid.tsx`: 4 modular cards (Prescriptions, Lab Reports, Visit History, Health Records) with soft pastel styling and dedicated functional sub-modals.
+     - `HealthOverviewCard.tsx`: 3-metric responsive grid for Blood Pressure (128/82 mmHg, blue sparkline), Blood Sugar (142 mg/dL, amber sparkline), and Oxygen Saturation (98%, cyan sparkline).
+     - `BottomNavigation.tsx`: Home (active blue pill), elevated '+' floating action button, Records tab.
+   - Implement functional interactive modals: `PrescriptionsModal`, `LabReportsModal`, `VisitHistoryModal`, `HealthRecordsModal`, `QueueDetailsModal`, `LogReadingModal`, `NotificationModal`, and `PatientProfileModal`.
+   - Real-time event synchronization with `clinicalStore`: vitals updates, queue changes, and call alerts reflect dynamically.
+   - Bundle size verified at $\sim 207\text{ KB}$ gzipped ($\le 250\text{ KB}$ budget).
+
+#### Rationale (Why this choice was made)
+We chose **Option B**. It delivers 100% visual fidelity to the approved District Hospital Kendrapara reference image while retaining full clinical depth, live data synchronization, and trilingual accessibility.

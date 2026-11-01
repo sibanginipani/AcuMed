@@ -1,43 +1,49 @@
 /**
  * ==============================================================================
- * District Hospital, Kendrapara — Patient Healthcare Dashboard
+ * District Hospital, Kendrapara — AcuMed Patient Daily Health Companion
  * File: src/components/patient/PatientHomeCompanion.tsx
  *
  * Implements the approved UI/UX reference design from the hospital design prompt:
- * - 1. Page Background: #F5F7FB, Card Background: #FFFFFF, Border: #E5EBF3
+ * - 1. Color Palette: Background #F5F7FB, Cards #FFFFFF, Primary #2878C7, Soft Accents
  * - 2. Typography: Inter / clean sans-serif with readable, patient-friendly weights
- * - 3. Header: Medical app logo (cross + ECG), Home, Kendrapara District Hospital,
+ * - 3. Header: AcuMed logo (cross + ECG), Kendrapara District Hospital,
  *      notification icon with unread red dot, and profile avatar with green online dot.
- * - 4. Patient Welcome Card: "Hello, Anil Pradhan 👋", "Take care of your health today",
- *      Token #24 • General Medicine, 6-day adherence streak, and minimal outlined heart
- *      illustration with ECG waveform passing through it.
- * - 5. Cardiac Health & Vital Status Card: "View Details →", 94% Normal with horizontal
- *      progress bar (NO circular ring), teal ECG wave, Normal Sinus Rhythm & Aorta Stable,
- *      vertical analytics bar chart and SpO₂ 98%.
- * - 6. Quick Health Metric Cards: 3 horizontal cards (Heart, Lungs, Glucose) with subtle accents.
- * - 7. Patient Vitals & Telemetry: 4 vital cards in responsive grid (BP, HR, GRBS, SpO₂)
- *      with Live Sync status indicator.
- * - 8. Oxygen Saturation Summary Card: O₂ badge, 98% Optimal, smooth flowing wave, arrow.
- * - 9. Bottom Navigation Bar: Fixed, rounded container with Home active pill highlight,
- *      floating circular '+' action button, Hospital Visit label, and Records button.
+ * - 4. Patient Welcome Card: "Hello, Anil Pradhan 👋", "Take care of your health today.",
+ *      Token #24 | General Medicine | OPD Today pills, and minimal outlined heart with ECG.
+ * - 5. Hospital Visit Card: Royal blue gradient, Token #24, General Medicine, Waiting badge,
+ *      Queue Position: 3rd | Est. Wait: ~10 min, View Details action, hospital architecture graphic.
+ * - 6. Today's Medicines: Morning (Taken), Afternoon (Upcoming), Night (Upcoming) cards with
+ *      audio instructions playback and "View Prescription →" link.
+ * - 7. My Medical Wallet: 4-card grid (Prescriptions, Lab Reports, Visit History, Health Records)
+ *      with distinctive soft pastel backgrounds, opening functional sub-modals.
+ * - 8. My Health Overview: Blood Pressure (128/82 mmHg, blue sparkline), Blood Sugar (142 mg/dL,
+ *      amber sparkline), Oxygen Saturation (98%, cyan sparkline).
+ * - 9. Bottom Navigation Bar: Home (active pill), elevated '+' Hospital Visit button, Records.
  * ==============================================================================
  */
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Language, PatientProfile } from '../../types';
+import { clinicalStore } from '../../services/clinicalStore';
+
+// Dashboard Modular Components
 import { Header } from './dashboard/Header';
 import { PatientWelcomeCard } from './dashboard/PatientWelcomeCard';
-import { CardiacHealthCard } from './dashboard/CardiacHealthCard';
-import { QuickHealthMetric } from './dashboard/QuickHealthMetric';
-import { PatientVitalsSection } from './dashboard/PatientVitalsSection';
-import { OxygenSaturationCard } from './dashboard/OxygenSaturationCard';
+import { HospitalVisitCard } from './dashboard/HospitalVisitCard';
+import { TodayMedicinesCard } from './dashboard/TodayMedicinesCard';
+import { MedicalWalletGrid, WalletTabType } from './dashboard/MedicalWalletGrid';
+import { HealthOverviewCard } from './dashboard/HealthOverviewCard';
 import { BottomNavigation, NavigationTab } from './dashboard/BottomNavigation';
 
-// Modals for functional interactivity
+// Functional Modals for Complete Interactivity
+import { HospitalVisitModal } from './dashboard/modals/HospitalVisitModal';
+import { QueueDetailsModal } from './dashboard/modals/QueueDetailsModal';
+import { PrescriptionsModal } from './dashboard/modals/PrescriptionsModal';
+import { LabReportsModal } from './dashboard/modals/LabReportsModal';
+import { VisitHistoryModal } from './dashboard/modals/VisitHistoryModal';
+import { HealthRecordsModal } from './dashboard/modals/HealthRecordsModal';
 import { NotificationModal } from './dashboard/modals/NotificationModal';
 import { PatientProfileModal } from './dashboard/modals/PatientProfileModal';
-import { CardiacDetailsModal } from './dashboard/modals/CardiacDetailsModal';
-import { HospitalVisitModal } from './dashboard/modals/HospitalVisitModal';
 import { LogReadingModal } from './dashboard/modals/LogReadingModal';
 
 interface PatientHomeCompanionProps {
@@ -55,58 +61,126 @@ export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
   onStartHospitalVisit,
   onOpenWallet,
 }) => {
-  // Navigation & Interactive Modal States
+  // Navigation & Modal Visibility States
   const [activeTab, setActiveTab] = useState<NavigationTab>('HOME');
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
-  const [isCardiacDetailsOpen, setIsCardiacDetailsOpen] = useState(false);
-  const [isVisitModalOpen, setIsVisitModalOpen] = useState(false);
+  const [isVisitGatewayOpen, setIsVisitGatewayOpen] = useState(false);
+  const [isQueueDetailsOpen, setIsQueueDetailsOpen] = useState(false);
+  const [isPrescriptionsOpen, setIsPrescriptionsOpen] = useState(false);
+  const [isLabReportsOpen, setIsLabReportsOpen] = useState(false);
+  const [isVisitHistoryOpen, setIsVisitHistoryOpen] = useState(false);
+  const [isHealthRecordsOpen, setIsHealthRecordsOpen] = useState(false);
   const [isLogReadingOpen, setIsLogReadingOpen] = useState(false);
 
-  // Selected quick health metric focus
-  const [selectedMetric, setSelectedMetric] = useState<'HEART' | 'LUNGS' | 'METABOLIC'>('HEART');
-
-  // Real-time Patient Vitals State (Initialised to reference values)
+  // Live Patient Health Vitals (Defaulting to reference values)
   const [bpSystolic, setBpSystolic] = useState(128);
   const [bpDiastolic, setBpDiastolic] = useState(82);
-  const [heartRate, setHeartRate] = useState(74);
-  const [glucose, setGlucose] = useState(142);
-  const [spo2] = useState(98);
-  const recoveryIndex = 94;
+  const [bloodSugar, setBloodSugar] = useState(142);
+  const [spo2, setSpo2] = useState(98);
+  const [pulse, setPulse] = useState(74);
 
-  // Handle Bottom Navigation selection
+  // Active Visit Queue Information
+  const tokenNumber = patient.tokenNumber || 24;
+  const department = 'General Medicine';
+  const [visitStatus, setVisitStatus] = useState<'Waiting' | 'Nurse Station' | 'In Consultation' | 'Completed'>('Waiting');
+  const [queuePosition, setQueuePosition] = useState('3rd');
+  const [estimatedWait, setEstimatedWait] = useState('~10 min');
+
+  // Synchronize with clinicalStore on mount and listen to live events
+  useEffect(() => {
+    const syncFromStore = () => {
+      try {
+        const queue = clinicalStore.getQueue();
+        const activeQueueItem = queue.find((q) => q.tokenNumber === tokenNumber);
+        const callingToken = clinicalStore.getCurrentCallingToken();
+
+        if (activeQueueItem) {
+          if (activeQueueItem.vitals) {
+            if (activeQueueItem.vitals.systolicBp) setBpSystolic(activeQueueItem.vitals.systolicBp);
+            if (activeQueueItem.vitals.diastolicBp) setBpDiastolic(activeQueueItem.vitals.diastolicBp);
+            if (activeQueueItem.vitals.spo2) setSpo2(activeQueueItem.vitals.spo2);
+            if (activeQueueItem.vitals.heartRate) setPulse(activeQueueItem.vitals.heartRate);
+            if (activeQueueItem.vitals.bloodGlucoseMgDl) setBloodSugar(activeQueueItem.vitals.bloodGlucoseMgDl);
+          }
+          if (callingToken === tokenNumber) {
+            setVisitStatus('In Consultation');
+            setQueuePosition('Now');
+            setEstimatedWait('In OPD');
+          } else if (activeQueueItem.waitMinutes) {
+            setEstimatedWait(`~${activeQueueItem.waitMinutes} min`);
+          }
+        }
+      } catch {
+        // Fallback to initial values
+      }
+    };
+
+    syncFromStore();
+    const unsubscribe = clinicalStore.subscribe((event) => {
+      if (
+        event.type === 'VITALS_LOGGED' ||
+        event.type === 'PATIENT_CALLED' ||
+        event.type === 'PRESCRIPTION_SIGNED' ||
+        event.type === 'QUEUE_UPDATED'
+      ) {
+        syncFromStore();
+      }
+    });
+
+    return () => unsubscribe();
+  }, [tokenNumber]);
+
+  // Handle bottom navigation tabs
   const handleNavSelect = (tab: NavigationTab) => {
     setActiveTab(tab);
     if (tab === 'RECORDS') {
-      onOpenWallet();
+      setIsHealthRecordsOpen(true);
     } else if (tab === 'HOSPITAL_VISIT') {
-      setIsVisitModalOpen(true);
+      setIsVisitGatewayOpen(true);
     }
   };
 
-  // Handle Hospital Visit option from Modal or FAB
-  const handleHospitalVisitOption = (isEmergency: boolean) => {
-    setIsVisitModalOpen(false);
+  // Handle wallet grid selections
+  const handleWalletSelect = (tab: WalletTabType) => {
+    switch (tab) {
+      case 'PRESCRIPTIONS':
+        setIsPrescriptionsOpen(true);
+        break;
+      case 'LAB_REPORTS':
+        setIsLabReportsOpen(true);
+        break;
+      case 'VISIT_HISTORY':
+        setIsVisitHistoryOpen(true);
+        break;
+      case 'HEALTH_RECORDS':
+        setIsHealthRecordsOpen(true);
+        break;
+    }
+  };
+
+  // Handle Hospital Visit Gateway Selection
+  const handleGatewaySelection = (isEmergency: boolean) => {
+    setIsVisitGatewayOpen(false);
     onStartHospitalVisit(isEmergency);
   };
 
-  // Handle saving newly logged readings
+  // Save updated vitals from Log Reading modal
   const handleSaveReadings = (readings: { sys: number; dia: number; pulse: number; sugar: number }) => {
     setBpSystolic(readings.sys);
     setBpDiastolic(readings.dia);
-    setHeartRate(readings.pulse);
-    setGlucose(readings.sugar);
+    setPulse(readings.pulse);
+    setBloodSugar(readings.sugar);
   };
 
   return (
-    <div className="w-full max-w-xl mx-auto min-h-screen bg-[#F5F7FB] flex flex-col justify-between relative font-sans select-none sm:border-x sm:border-[#E5EBF3] sm:shadow-xs">
-      
+    <div className="w-full max-w-xl mx-auto min-h-screen bg-[#F5F7FB] flex flex-col justify-between relative font-sans select-none sm:border-x sm:border-[#E4EAF2] sm:shadow-xs">
       {/* ==================================================================== */}
-      {/* 1. HEADER SECTION (Section 4)                                       */}
+      {/* 1. COMPACT MODERN HEADER                                             */}
       {/* ==================================================================== */}
       <Header
         hospitalName="District Hospital, Kendrapara"
-        unreadNotificationsCount={2}
+        unreadNotificationsCount={1}
         onNotificationClick={() => setIsNotificationOpen(true)}
         onProfileClick={() => setIsProfileOpen(true)}
         currentLanguage={language}
@@ -114,114 +188,136 @@ export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
       />
 
       {/* ==================================================================== */}
-      {/* 2. SCROLLABLE DASHBOARD CONTENT                                     */}
+      {/* 2. SCROLLABLE DASHBOARD FEED (MATCHING EXACT REFERENCE COMPOSITION)  */}
       {/* ==================================================================== */}
-      <main className="flex-1 overflow-y-auto px-4 py-4 space-y-4 pb-28">
-        
-        {/* Section 5: Patient Welcome Card */}
+      <main className="flex-1 overflow-y-auto px-4 py-3 space-y-4 pb-28">
+        {/* Section 4.2: Patient Welcome Card */}
         <PatientWelcomeCard
           patientName={patient.fullName || 'Anil Pradhan'}
-          tokenNumber={patient.tokenNumber || 24}
-          department="General Medicine"
-          adherenceDays={6}
-          onBadgeClick={() => setIsVisitModalOpen(true)}
+          tokenNumber={tokenNumber}
+          department={department}
+          language={language}
+          onBadgeClick={() => setIsQueueDetailsOpen(true)}
         />
 
-        {/* Section 6: Cardiac Health & Vital Status */}
-        <CardiacHealthCard
-          recoveryIndex={recoveryIndex}
-          statusLabel="Normal"
-          sinusRhythmStatus="Normal Sinus Rhythm"
-          aortaStatus="Aorta Stable"
-          spo2Value={spo2}
-          onViewDetails={() => setIsCardiacDetailsOpen(true)}
+        {/* Section 4.3: Hospital Visit Card */}
+        <HospitalVisitCard
+          tokenNumber={tokenNumber}
+          department={department}
+          queuePosition={queuePosition}
+          estimatedWait={estimatedWait}
+          statusLabel={visitStatus}
+          language={language}
+          onViewDetails={() => setIsQueueDetailsOpen(true)}
         />
 
-        {/* Section 7: Quick Health Metric Cards */}
-        <QuickHealthMetric
-          heartBpm={heartRate}
-          spo2={spo2}
-          glucoseMgDl={glucose}
-          selectedMetric={selectedMetric}
-          onSelectMetric={(id) => {
-            setSelectedMetric(id);
-            if (id === 'HEART') setIsCardiacDetailsOpen(true);
-            else setIsLogReadingOpen(true);
-          }}
+        {/* Section 4.4: Today's Medicines Card */}
+        <TodayMedicinesCard
+          language={language}
+          onViewPrescription={() => setIsPrescriptionsOpen(true)}
+          onSelectPeriod={() => setIsPrescriptionsOpen(true)}
         />
 
-        {/* Section 8: Patient Vitals & Telemetry */}
-        <PatientVitalsSection
-          bpSystolic={bpSystolic}
-          bpDiastolic={bpDiastolic}
-          heartRate={heartRate}
-          glucose={glucose}
-          spo2={spo2}
-          isLiveSyncActive={true}
-          onOpenLogReading={() => setIsLogReadingOpen(true)}
+        {/* Section 4.5: My Medical Wallet 4-Card Grid */}
+        <MedicalWalletGrid
+          language={language}
+          onSelectTab={handleWalletSelect}
+          onViewAll={onOpenWallet}
         />
 
-        {/* Section 9: Oxygen Saturation Summary Card */}
-        <OxygenSaturationCard
-          spo2Value={spo2}
-          status="Optimal"
-          onClick={() => setIsLogReadingOpen(true)}
+        {/* Section 4.6: My Health Overview Card */}
+        <HealthOverviewCard
+          bloodPressure={`${bpSystolic}/${bpDiastolic}`}
+          bloodSugar={bloodSugar}
+          oxygenSaturation={spo2}
+          lastUpdated="10:30 AM Today"
+          language={language}
+          onCardClick={() => setIsLogReadingOpen(true)}
         />
-
       </main>
 
       {/* ==================================================================== */}
-      {/* 3. FIXED BOTTOM NAVIGATION BAR (Section 10)                          */}
+      {/* 3. FIXED BOTTOM NAVIGATION BAR WITH ELEVATED '+' ACTION BUTTON       */}
       {/* ==================================================================== */}
       <BottomNavigation
         activeTab={activeTab}
+        language={language}
         onSelectTab={handleNavSelect}
-        onPlusAction={() => setIsVisitModalOpen(true)}
+        onPlusAction={() => setIsVisitGatewayOpen(true)}
       />
 
       {/* ==================================================================== */}
-      {/* 4. FUNCTIONAL INTERACTIVE MODALS & DRAWERS (Section 15)              */}
+      {/* 4. FUNCTIONAL SUB-MODALS & VIEWS                                     */}
       {/* ==================================================================== */}
-      
-      {/* Notification Drawer */}
-      <NotificationModal
-        isOpen={isNotificationOpen}
-        onClose={() => setIsNotificationOpen(false)}
-      />
-
-      {/* Patient Profile Drawer */}
-      <PatientProfileModal
-        isOpen={isProfileOpen}
-        onClose={() => setIsProfileOpen(false)}
-        patient={patient}
-      />
-
-      {/* Cardiac Health Details Modal */}
-      <CardiacDetailsModal
-        isOpen={isCardiacDetailsOpen}
-        onClose={() => setIsCardiacDetailsOpen(false)}
-        recoveryRate={recoveryIndex}
-        heartRate={heartRate}
-      />
-
-      {/* Hospital Visit / Triage Modal */}
+      {/* Hospital Visit Gateway Action Sheet (Section 4.7) */}
       <HospitalVisitModal
-        isOpen={isVisitModalOpen}
-        onClose={() => setIsVisitModalOpen(false)}
-        onSelectOption={handleHospitalVisitOption}
+        isOpen={isVisitGatewayOpen}
+        onClose={() => setIsVisitGatewayOpen(false)}
+        onSelectOption={handleGatewaySelection}
       />
 
-      {/* Log Vital Reading Modal */}
+      {/* Active Queue Details Modal */}
+      <QueueDetailsModal
+        isOpen={isQueueDetailsOpen}
+        onClose={() => setIsQueueDetailsOpen(false)}
+        tokenNumber={tokenNumber}
+        department={department}
+        language={language}
+      />
+
+      {/* Prescriptions Modal (Section 5.1) */}
+      <PrescriptionsModal
+        isOpen={isPrescriptionsOpen}
+        onClose={() => setIsPrescriptionsOpen(false)}
+        language={language}
+      />
+
+      {/* Lab Reports Modal (Section 5.2) */}
+      <LabReportsModal
+        isOpen={isLabReportsOpen}
+        onClose={() => setIsLabReportsOpen(false)}
+        language={language}
+      />
+
+      {/* Visit History Modal (Section 5.3) */}
+      <VisitHistoryModal
+        isOpen={isVisitHistoryOpen}
+        onClose={() => setIsVisitHistoryOpen(false)}
+        language={language}
+        onOpenPrescriptions={() => setIsPrescriptionsOpen(true)}
+      />
+
+      {/* Health Records Modal (Section 5.4) */}
+      <HealthRecordsModal
+        isOpen={isHealthRecordsOpen}
+        onClose={() => setIsHealthRecordsOpen(false)}
+        patient={patient}
+        language={language}
+      />
+
+      {/* Log Health Readings Modal */}
       <LogReadingModal
         isOpen={isLogReadingOpen}
         onClose={() => setIsLogReadingOpen(false)}
         currentBpSys={bpSystolic}
         currentBpDia={bpDiastolic}
-        currentPulse={heartRate}
-        currentSugar={glucose}
+        currentPulse={pulse}
+        currentSugar={bloodSugar}
         onSave={handleSaveReadings}
       />
 
+      {/* Hospital Notifications Modal */}
+      <NotificationModal
+        isOpen={isNotificationOpen}
+        onClose={() => setIsNotificationOpen(false)}
+      />
+
+      {/* Patient Profile Modal */}
+      <PatientProfileModal
+        isOpen={isProfileOpen}
+        onClose={() => setIsProfileOpen(false)}
+        patient={patient}
+      />
     </div>
   );
 };

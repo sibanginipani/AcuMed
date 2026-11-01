@@ -1,5 +1,5 @@
 import React from 'react';
-import { MapPin, Bell, User, Globe } from 'lucide-react';
+import { MapPin, Bell, User } from 'lucide-react';
 import { Language } from '../../../types';
 
 interface HeaderProps {
@@ -11,91 +11,98 @@ interface HeaderProps {
   onLanguageChange: (lang: Language) => void;
 }
 
-/**
- * Patient Dashboard Header
- * Matches Section 4 and the reference mockup with District Hospital Kendrapara branding,
- * medical cross + ECG logo, notification bell with unread dot, and patient profile avatar with status.
- */
 export const Header: React.FC<HeaderProps> = ({
   hospitalName = 'District Hospital, Kendrapara',
-  unreadNotificationsCount = 2,
+  unreadNotificationsCount = 1,
   onNotificationClick,
   onProfileClick,
   currentLanguage,
   onLanguageChange,
 }) => {
   return (
-    <header className="w-full bg-white/95 backdrop-blur-md px-4 sm:px-6 py-3 border-b border-[#E5EBF3] flex items-center justify-between sticky top-0 z-20 shadow-[0_2px_12px_rgba(16,29,58,0.03)]">
-      {/* Left: Medical App Logo + Title + Hospital Location */}
+    <header className="w-full bg-[#F5F7FB] px-4 pt-3 pb-2 flex items-center justify-between sticky top-0 z-20">
+      {/* Left: App Logo + AcuMed Title + Hospital Location */}
       <div className="flex items-center gap-3">
-        {/* Blue gradient squircle logo with medical cross & ECG */}
-        <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#38BDF8] to-[#1688E8] text-white flex items-center justify-center shadow-md shadow-blue-500/25 shrink-0 border border-white/60">
-          <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M12 4v16M4 12h16" />
-            <path d="M7 12h2l1.5-3 3 6 1.5-3h2" stroke="#FFFFFF" strokeWidth="2.5" fill="none" />
+        {/* Blue Squircle Logo with Medical Cross & ECG */}
+        <div className="w-11 h-11 rounded-2xl bg-[#2878C7] bg-gradient-to-br from-[#2D82D6] to-[#1C64B0] text-white flex items-center justify-center shadow-sm shadow-blue-500/20 shrink-0">
+          <svg className="w-7 h-7" viewBox="0 0 24 24" fill="none">
+            {/* Medical Cross */}
+            <path
+              d="M12 4v16M4 12h16"
+              stroke="#FFFFFF"
+              strokeWidth="2.6"
+              strokeLinecap="round"
+            />
+            {/* Superimposed ECG Pulse */}
+            <path
+              d="M6 12h2.5l1.2-3 2.6 6 1.5-3h2.2"
+              stroke="#FFFFFF"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
         </div>
 
-        <div>
-          <h1 className="text-base sm:text-lg font-bold text-[#101D3A] tracking-tight leading-none">
-            Home
+        <div className="flex flex-col">
+          <h1 className="text-[19px] font-bold text-[#172B45] tracking-tight leading-tight">
+            AcuMed
           </h1>
-          <div className="flex items-center gap-1 mt-1 text-[#526582]">
-            <MapPin size={12} className="text-[#526582] shrink-0" />
-            <span className="text-[11px] font-medium leading-none truncate max-w-[170px] sm:max-w-none">
+          <div className="flex items-center gap-1 text-[#64748B]">
+            <MapPin size={11} className="text-[#64748B] shrink-0" />
+            <span className="text-[11px] font-medium leading-none">
               {hospitalName}
             </span>
           </div>
         </div>
       </div>
 
-      {/* Right: Language Pills + Notifications Bell + Patient Avatar */}
-      <div className="flex items-center gap-2 sm:gap-2.5">
+      {/* Right: Language Pill Selector + Notification Bell + Profile Avatar */}
+      <div className="flex items-center gap-2">
         {/* Compact Language Selector */}
-        <div className="hidden xs:flex items-center bg-[#F5F7FB] rounded-full p-0.5 border border-[#E5EBF3] text-[10px] font-bold">
-          {(['en', 'hi', 'or'] as Language[]).map((lang) => (
+        <div className="flex items-center bg-white rounded-full p-0.5 border border-[#E4EAF2] text-[10px] font-bold shadow-2xs">
+          {(['en', 'or', 'hi'] as Language[]).map((lang) => (
             <button
               key={lang}
               type="button"
               onClick={() => onLanguageChange(lang)}
               className={`px-2 py-0.5 rounded-full transition-all ${
                 currentLanguage === lang
-                  ? 'bg-[#1688E8] text-white shadow-xs'
-                  : 'text-[#526582] hover:text-[#101D3A]'
+                  ? 'bg-[#2878C7] text-white shadow-2xs'
+                  : 'text-[#64748B] hover:text-[#172B45]'
               }`}
             >
-              {lang === 'en' ? 'EN' : lang === 'hi' ? 'हिंदी' : 'ଓଡ଼ିଆ'}
+              {lang === 'en' ? 'EN' : lang === 'or' ? 'ଓଡ଼ିଆ' : 'हिन्दी'}
             </button>
           ))}
         </div>
 
-        {/* Notification Bell with unread indicator */}
+        {/* Notification Bell with Red Badge Dot */}
         <button
           type="button"
           onClick={onNotificationClick}
-          aria-label="View notifications"
-          className="w-10 h-10 rounded-full bg-white border border-[#E5EBF3] shadow-xs flex items-center justify-center text-[#101D3A] relative hover:bg-slate-50 active:scale-95 transition-all"
+          aria-label="Notifications"
+          className="w-10 h-10 rounded-full bg-white border border-[#E4EAF2] shadow-2xs flex items-center justify-center text-[#172B45] relative hover:bg-slate-50 active:scale-95 transition-all"
         >
-          <Bell size={18} className="text-[#101D3A]" />
+          <Bell size={18} className="text-[#172B45]" />
           {unreadNotificationsCount > 0 && (
-            <span className="w-2.5 h-2.5 rounded-full bg-[#D94B50] absolute top-2 right-2 border-2 border-white ring-1 ring-[#D94B50]/20" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#E11D48] absolute top-2 right-2 border-2 border-white" />
           )}
         </button>
 
-        {/* Patient Profile Avatar with online green indicator */}
+        {/* Profile Avatar with Green Active Dot */}
         <button
           type="button"
           onClick={onProfileClick}
-          aria-label="View patient profile"
-          className="w-10 h-10 rounded-full bg-white border border-[#E5EBF3] shadow-xs flex items-center justify-center relative hover:bg-slate-50 active:scale-95 transition-all"
+          aria-label="Patient Profile"
+          className="w-10 h-10 rounded-full bg-white border border-[#E4EAF2] shadow-2xs flex items-center justify-center relative hover:bg-slate-50 active:scale-95 transition-all"
         >
-          <div className="w-8 h-8 rounded-full bg-[#E9F4FF] flex items-center justify-center text-[#1688E8]">
+          <div className="w-8 h-8 rounded-full bg-[#EAF3FF] flex items-center justify-center text-[#2878C7]">
             <User size={18} />
           </div>
-          <span className="w-2.5 h-2.5 rounded-full bg-[#24A765] absolute bottom-0.5 right-0.5 border-2 border-white ring-1 ring-[#24A765]/20" />
+          <span className="w-2.5 h-2.5 rounded-full bg-[#299764] absolute bottom-0.5 right-0.5 border-2 border-white" />
         </button>
       </div>
     </header>
   );
 };
-

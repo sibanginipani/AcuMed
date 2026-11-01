@@ -112,7 +112,9 @@ This document maps how execution travels across files, components, state managem
 
 | Workspace Tab | Component File | Clinical Responsibility | Execution Inputs & Triggers |
 | :--- | :--- | :--- | :--- |
-| **Staff Auth Gate** | `StaffSignIn.tsx` | Role authentication & security barrier | PIN / Password; maps to `UserRole` |
+| **Auth Provider** | `AuthContext.tsx` | Supabase Auth JWT session, auto-refresh, role sync | `@supabase/supabase-js`, `staff_profiles` table, JWT claims |
+| **Staff Auth Gate** | `StaffSignIn.tsx` | Role authentication & security barrier | Supabase Auth (`signInWithPassword`), PIN / Email; maps to `UserRole` |
+| **Role Guard Barrier** | `ProtectedRoute.tsx` | DPDP Act privilege boundary enforcement | Checks active `UserRole` vs `allowedRoles[]`, renders access alerts |
 | **Triage Queue** | `NurseQueueBoard.tsx` | Live emergency triage & queue management | Sorts by `QueueItem.score`; displays overdue badges |
 | **Vitals Entry** | `NurseVitalsModal.tsx` | Rapid physiological vital sign logging | Inputs $\text{SpO}_2$, BP, HR, RR, Temp, Glucose $\implies$ **Recalculates Stage 2 Triage** |
 | **Doctor Cockpit** | `DoctorCockpit.tsx` | 1-page clinical command center ($\le 15\text{s}$ review) | Flags red alerts, contradiction callouts, recent lab sparklines |

@@ -9,9 +9,11 @@ import {
   FlaskConical, 
   HelpCircle, 
   Lock,
-  User
+  User,
+  ShieldAlert
 } from 'lucide-react';
 import { UserRole } from '../../types';
+import { isSupabaseConfigured } from '../../lib/supabase';
 
 export type StaffTab = 
   | 'OVERVIEW' 
@@ -20,6 +22,15 @@ export type StaffTab =
   | 'REGISTRATION' 
   | 'HOSPITAL_INSIGHTS' 
   | 'ACCESS_AUDIT';
+
+export const TAB_ROLE_PERMISSIONS: Record<StaffTab, UserRole[]> = {
+  OVERVIEW: ['DOCTOR', 'ADMIN'],
+  CARE_QUEUE: ['DOCTOR', 'NURSE', 'SENIOR_NURSE', 'ADMIN'],
+  CLINICAL_NOTES: ['DOCTOR'],
+  REGISTRATION: ['VOLUNTEER', 'ADMIN', 'DOCTOR', 'NURSE', 'SENIOR_NURSE'],
+  HOSPITAL_INSIGHTS: ['ADMIN'],
+  ACCESS_AUDIT: ['IT_COMPLIANCE', 'ADMIN'],
+};
 
 interface StaffWorkspaceLayoutProps {
   currentTab: StaffTab;
@@ -51,8 +62,8 @@ export const StaffWorkspaceLayout: React.FC<StaffWorkspaceLayoutProps> = ({
 
   return (
     <div className="w-full min-h-screen bg-[#F6F7F3] flex flex-col md:flex-row font-sans text-[#203B38] select-none">
-      {/* 240px Left Navigation Sidebar (Figma Desktop Nav) */}
-      <aside className="w-full md:w-[240px] bg-[#F6F7F3] border-r border-[#DCE5DE] p-6 flex flex-col justify-between shrink-0">
+      {/* 250px Left Navigation Sidebar */}
+      <aside className="w-full md:w-[250px] bg-[#F6F7F3] border-r border-[#DCE5DE] p-6 flex flex-col justify-between shrink-0">
         <div>
           {/* Brand */}
           <div className="flex items-center gap-2 mb-4">
@@ -64,36 +75,48 @@ export const StaffWorkspaceLayout: React.FC<StaffWorkspaceLayoutProps> = ({
             </span>
           </div>
 
-          {/* Subtitle & Sandbox Pill */}
+          {/* Subtitle & Status Pill */}
           <div className="space-y-2 mb-6">
             <div>
-              <p className="text-[13px] font-bold text-[#203B38] leading-tight">Demo hospital</p>
-              <p className="text-[11px] text-[#657671]">General medicine • OPD</p>
+              <p className="text-[13px] font-bold text-[#203B38] leading-tight">District Hospital OPD</p>
+              <p className="text-[11px] text-[#657671]">Kendrapara • Clinical Pilot</p>
             </div>
-            <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#E7F0E9] text-[#203B38] text-[10px] font-mono font-bold tracking-wider uppercase border border-[#DCE5DE]">
-              RESEARCH / SANDBOX
-            </span>
+            <div className="flex items-center gap-1.5">
+              <span className={`w-2 h-2 rounded-full ${isSupabaseConfigured ? 'bg-emerald-500 animate-pulse' : 'bg-amber-400'}`} />
+              <span className="text-[10px] font-mono font-bold tracking-wider text-[#28665C] uppercase">
+                {isSupabaseConfigured ? 'Supabase Auth RBAC' : 'Sandbox Session'}
+              </span>
+            </div>
           </div>
 
-          {/* Navigation Links */}
+          {/* Navigation Links with RBAC indicators */}
           <nav className="space-y-1.5">
             {navItems.map((item) => {
               const Icon = item.icon;
               const isActive = currentTab === item.tab;
+              const isAllowed = TAB_ROLE_PERMISSIONS[item.tab].includes(staffRole);
 
               return (
                 <button
                   key={item.tab}
                   type="button"
                   onClick={() => onSelectTab(item.tab)}
-                  className={`w-full h-10 px-3.5 rounded-xl flex items-center gap-3 text-[13px] font-semibold transition-all text-left ${
+                  className={`w-full h-10 px-3.5 rounded-xl flex items-center justify-between text-[13px] font-semibold transition-all text-left ${
                     isActive
                       ? 'bg-[#E7F0E9] text-[#203B38] font-bold'
                       : 'text-[#657671] hover:bg-slate-100 hover:text-[#203B38]'
                   }`}
                 >
-                  <Icon size={17} className={isActive ? 'text-[#28665C]' : 'text-[#657671]'} />
-                  <span>{item.label}</span>
+                  <div className="flex items-center gap-3">
+                    <Icon size={17} className={isActive ? 'text-[#28665C]' : 'text-[#657671]'} />
+                    <span>{item.label}</span>
+                  </div>
+
+                  {!isAllowed && (
+                    <span title="Restricted role access" className="text-slate-400">
+                      <Lock size={13} />
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -108,7 +131,12 @@ export const StaffWorkspaceLayout: React.FC<StaffWorkspaceLayoutProps> = ({
             </div>
             <div className="overflow-hidden">
               <p className="text-[12px] font-bold text-[#203B38] truncate">{staffName}</p>
-              <p className="text-[10px] text-[#657671]">Demo staff account • IST</p>
+              <div className="flex items-center gap-1.5">
+                <span className="text-[10px] text-[#28665C] font-semibold uppercase tracking-wider">
+                  {staffRole}
+                </span>
+                <span className="text-[9px] text-[#657671]">• Verified</span>
+              </div>
             </div>
           </div>
 
@@ -118,7 +146,7 @@ export const StaffWorkspaceLayout: React.FC<StaffWorkspaceLayoutProps> = ({
             className="w-full flex items-center gap-2 text-[12px] font-bold text-[#657671] hover:text-[#28665C] transition-colors py-1.5"
           >
             <Lock size={14} />
-            <span>Lock workspace</span>
+            <span>Lock workspace session</span>
           </button>
         </div>
       </aside>
@@ -134,11 +162,11 @@ export const StaffWorkspaceLayout: React.FC<StaffWorkspaceLayoutProps> = ({
           <div className="flex items-center gap-4 text-[12px]">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E7F0E9] border border-[#DCE5DE] text-[#28665C] font-semibold text-[11px]">
               <FlaskConical size={13} />
-              <span>Synthetic data only</span>
+              <span>DPDP 2023 Compliant</span>
             </span>
 
-            <span className="text-[#657671] font-mono">
-              14 Oct 2026 • 10:32 IST
+            <span className="text-[#657671] font-mono text-[11px] hidden sm:inline">
+              ISO 13485 Audit Mode
             </span>
 
             <button

@@ -120,3 +120,4 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
     </div>
   );
 };
+

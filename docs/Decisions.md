@@ -303,11 +303,13 @@ Previously, the staff portal used mock PIN state without real database authentic
    - Rely solely on React state without a backend identity provider.
    - *Downside:* Fails DPDP Act compliance; zero audit integrity; session lost on page refresh; database tables completely exposed without Row Level Security (RLS).
 2. **Option B (End-to-End Supabase Auth + JWT Claims + PostgreSQL RLS + Protected Route Guards):**
-   - Connect to Supabase Auth (@supabase/supabase-js) with persistSession: true and utoRefreshToken: true.
-   - Store clinical roles (DOCTOR, NURSE, SENIOR_NURSE, ADMIN, VOLUNTEER, IT_COMPLIANCE) in pp_metadata to prevent tampering via user-editable claims.
-   - Maintain a dedicated staff_profiles table linked to uth.users(id) via automated trigger.
-   - Enforce Row Level Security (RLS) across all 6 public tables (ncounters, clinical_facts, itals_logs, soap_notes, udit_logs, staff_profiles).
-   - Wrap each staff tab with <ProtectedRoute>: unauthorized access displays a transparent clinical privilege boundary notice with safe one-click redirection to their authorized workspace.
+   - Connect to Supabase Auth (`@supabase/supabase-js`) with `persistSession: true` and `autoRefreshToken: true`.
+   - Store clinical roles (`DOCTOR`, `NURSE`, `SENIOR_NURSE`, `ADMIN`, `VOLUNTEER`, `IT_COMPLIANCE`) in `app_metadata` to prevent tampering via user-editable claims.
+   - Maintain a dedicated `staff_profiles` table linked to `auth.users(id)` via automated trigger.
+   - Enforce Row Level Security (RLS) across all 10 public tables (`encounters`, `clinical_facts`, `vitals_logs`, `soap_notes`, `soap_versions`, `audit_logs`, `audit_anchors`, `staff_profiles`, `patients`, `devices`).
+   - Implement `set_audit_log_hash()` trigger for automatic SHA-256 chain calculation and `block_audit_change()` trigger preventing any mutation or deletion of audit logs.
+   - Two-way real-time data replication linking the frontend `clinicalStore` directly to Supabase PostgreSQL and Realtime channels.
+   - Wrap each staff tab with `<ProtectedRoute>`: unauthorized access displays a transparent clinical privilege boundary notice with safe one-click redirection to their authorized workspace.
    - Support both Fast Station PIN access (for rapid clinical shift handover) and direct Email/Password authentication.
    - Resilient sandbox fallback if offline or during local simulation so clinical testing is never blocked.
 

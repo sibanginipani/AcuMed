@@ -166,11 +166,12 @@ export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
   };
 
   // Save updated vitals from Log Reading modal
-  const handleSaveReadings = (readings: { sys: number; dia: number; pulse: number; sugar: number }) => {
+  const handleSaveReadings = (readings: { sys: number; dia: number; pulse: number; sugar: number; spo2?: number }) => {
     setBpSystolic(readings.sys);
     setBpDiastolic(readings.dia);
     setPulse(readings.pulse);
     setBloodSugar(readings.sugar);
+    if (readings.spo2) setSpo2(readings.spo2);
   };
 
   return (
@@ -227,10 +228,14 @@ export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
         {/* Section 4.6: My Health Overview Card */}
         <HealthOverviewCard
           bloodPressure={`${bpSystolic}/${bpDiastolic}`}
+          bpSystolic={bpSystolic}
+          bpDiastolic={bpDiastolic}
+          pulse={pulse}
           bloodSugar={bloodSugar}
           oxygenSaturation={spo2}
           lastUpdated="10:30 AM Today"
           language={language}
+          onLogClick={() => setIsLogReadingOpen(true)}
           onCardClick={() => setIsLogReadingOpen(true)}
         />
       </main>
@@ -302,6 +307,7 @@ export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
         currentBpDia={bpDiastolic}
         currentPulse={pulse}
         currentSugar={bloodSugar}
+        currentSpo2={spo2}
         onSave={handleSaveReadings}
       />
 

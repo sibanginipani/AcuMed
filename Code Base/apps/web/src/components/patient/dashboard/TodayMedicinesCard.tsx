@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pill, Sun, Moon, Sunrise, ChevronRight, Check, Clock, Volume2, CheckCircle2, Sparkles, AlertCircle, Info } from 'lucide-react';
+import { Pill, Sun, Moon, Sunrise, ChevronRight, Check, Clock, Volume2, CheckCircle2, RotateCcw } from 'lucide-react';
 import { Language } from '../../../types';
 
 export interface MedicineItem {
@@ -8,7 +8,6 @@ export interface MedicineItem {
   brandName?: string;
   genericName?: string;
   dosage: string;
-  form: 'TABLET' | 'CAPSULE' | 'SYRUP';
   timing: 'MORNING' | 'AFTERNOON' | 'NIGHT';
   timeLabel: string;
   foodRelation: string;
@@ -47,9 +46,8 @@ export const TodayMedicinesCard: React.FC<TodayMedicinesCardProps> = ({
       id: 'med-morning',
       name: 'Metformin',
       brandName: 'Glycomet 500',
-      genericName: 'Metformin Hydrochloride',
+      genericName: 'Metformin HCl 500mg',
       dosage: '500mg • 1 Tab',
-      form: 'TABLET',
       timing: 'MORNING',
       timeLabel: '08:00 AM',
       foodRelation: 'With breakfast',
@@ -59,9 +57,9 @@ export const TodayMedicinesCard: React.FC<TodayMedicinesCardProps> = ({
         hi: 'ब्लड शुगर नियंत्रण',
       },
       instructions: {
-        en: 'Metformin 500mg: Take 1 tablet in the morning with breakfast to control blood glucose.',
-        or: 'ମେଟଫର୍ମିନ୍ ୫୦୦ମିଗ୍ରା: ସକାଳେ ଜଳଖିଆ ଖାଇବା ସହିତ ଗୋଟିଏ ବଟିକା ରକ୍ତ ଶର୍କରା ନିୟନ୍ତ୍ରଣ ପାଇଁ ଖାଆନ୍ତୁ।',
-        hi: 'मेटफॉर्मिन 500mg: सुबह नाश्ते के साथ 1 गोली ब्लड शुगर नियंत्रण के लिए लें।',
+        en: 'Take 1 tablet in the morning with breakfast to maintain glycemic balance.',
+        or: 'ସକାଳେ ଜଳଖିଆ ଖାଇବା ସହିତ ୧ଟି ବଟିକା ରକ୍ତ ଶର୍କରା ନିୟନ୍ତ୍ରଣ ପାଇଁ ଖାଆନ୍ତୁ।',
+        hi: 'सुबह नाश्ते के साथ 1 गोली ब्लड शुगर नियंत्रण हेतु लें।',
       },
       taken: true,
       takenTime: '08:15 AM',
@@ -70,21 +68,20 @@ export const TodayMedicinesCard: React.FC<TodayMedicinesCardProps> = ({
       id: 'med-afternoon',
       name: 'Vit D3 & B12',
       brandName: 'Calcirol 60K',
-      genericName: 'Cholecalciferol & Cobalamin',
-      dosage: '60,000 IU • 1 Cap',
-      form: 'CAPSULE',
+      genericName: 'Cholecalciferol & B12',
+      dosage: '60k IU • 1 Cap',
       timing: 'AFTERNOON',
       timeLabel: '01:30 PM',
       foodRelation: 'After lunch with water',
       indication: {
-        en: 'Bone health & nerve energy',
+        en: 'Bone strength & nerve energy',
         or: 'ହାଡ଼ ମଜବୁତ ଓ ସ୍ନାୟୁ ଶକ୍ତି',
-        hi: 'हड्डी स्वास्थ्य व नसों की ऊर्जा',
+        hi: 'हड्डी मजबूती व नसों की ऊर्जा',
       },
       instructions: {
-        en: 'Vitamin D3 and B12: Take 1 capsule after lunch with a full glass of water.',
-        or: 'ଭିଟାମିନ୍ ଡି୩ ଓ ବି୧୨: ମଧ୍ୟାହ୍ନ ଭୋଜନ ପରେ ଏକ ଗ୍ଲାସ୍ ପାଣି ସହିତ ଗୋଟିଏ କ୍ୟାପସୁଲ୍ ଖାଆନ୍ତୁ।',
-        hi: 'विटामिन डी3 और बी12: दोपहर भोजन के बाद 1 कैप्सूल एक गिलास पानी के साथ लें।',
+        en: 'Take 1 capsule after lunch with a full glass of water.',
+        or: 'ମଧ୍ୟାହ୍ନ ଭୋଜନ ପରେ ଏକ ଗ୍ଲାସ୍ ପାଣି ସହିତ ୧ଟି କ୍ୟାପସୁଲ୍ ଖାଆନ୍ତୁ।',
+        hi: 'दोपहर भोजन के बाद 1 कैप्सूल पानी के साथ लें।',
       },
       taken: false,
     },
@@ -92,9 +89,8 @@ export const TodayMedicinesCard: React.FC<TodayMedicinesCardProps> = ({
       id: 'med-night',
       name: 'Telmisartan',
       brandName: 'Telma 40',
-      genericName: 'Telmisartan Tablets IP',
+      genericName: 'Telmisartan 40mg',
       dosage: '40mg • 1 Tab',
-      form: 'TABLET',
       timing: 'NIGHT',
       timeLabel: '08:30 PM',
       foodRelation: 'After dinner',
@@ -104,9 +100,9 @@ export const TodayMedicinesCard: React.FC<TodayMedicinesCardProps> = ({
         hi: 'रक्तचाप (BP) नियंत्रण',
       },
       instructions: {
-        en: 'Telmisartan 40mg: Take 1 tablet at night after dinner for blood pressure control.',
-        or: 'ଟେଲମିସାର୍ଟାନ୍ ୪୦ମିଗ୍ରା: ରାତ୍ରିଭୋଜନ ପରେ ଗୋଟିଏ ବଟିକା ରକ୍ତଚାପ ନିୟନ୍ତ୍ରଣ ପାଇଁ ଖାଆନ୍ତୁ।',
-        hi: 'टेल्मीसार्टन 40mg: रात के भोजन के बाद 1 गोली बीपी नियंत्रण के लिए लें।',
+        en: 'Take 1 tablet at night after dinner for cardiovascular BP control.',
+        or: 'ରାତ୍ରିଭୋଜନ ପରେ ୧ଟି ବଟିକା ରକ୍ତଚାପ (BP) ନିୟନ୍ତ୍ରଣ ପାଇଁ ଖାଆନ୍ତୁ।',
+        hi: 'रात के भोजन के बाद 1 गोली बीपी नियंत्रण के लिए लें।',
       },
       taken: false,
     },
@@ -122,11 +118,11 @@ export const TodayMedicinesCard: React.FC<TodayMedicinesCardProps> = ({
       taken: 'Taken',
       upcoming: 'Upcoming',
       markTaken: 'Mark as Taken',
-      undo: 'Undo',
-      takeWithFood: 'Take with food',
-      tapToExpand: 'Tap to view medicine details',
+      takenAt: 'Taken today at',
+      tapToUndo: 'Tap to undo',
       purpose: 'Clinical Purpose',
       activeDose: 'Selected Dose Details',
+      listen: 'Listen',
     },
     or: {
       title: 'ଆଜିର ଔଷଧ ସାରଣୀ',
@@ -137,11 +133,11 @@ export const TodayMedicinesCard: React.FC<TodayMedicinesCardProps> = ({
       taken: 'ଖିଆସରିଛି',
       upcoming: 'ବାକି ଅଛି',
       markTaken: 'ଖାଇଲି ବୋଲି ଚିହ୍ନଟ କରନ୍ତୁ',
-      undo: 'ପୂର୍ବାବସ୍ଥା',
-      takeWithFood: 'ଖାଦ୍ୟ ସହିତ ଖାଆନ୍ତୁ',
-      tapToExpand: 'ଔଷଧ ବିବରଣୀ ପାଇଁ ଟ୍ୟାପ୍ କରନ୍ତୁ',
-      purpose: 'ରୋଗ ନିରାକରଣ ଉଦ୍ଦେଶ୍ୟ',
+      takenAt: 'ଖିଆସରିଛି ସମୟ',
+      tapToUndo: 'ପୂର୍ବାବସ୍ଥା',
+      purpose: 'ନିରାକରଣ ଉଦ୍ଦେଶ୍ୟ',
       activeDose: 'ନିର୍ଦ୍ଦିଷ୍ଟ ଔଷଧ ବିବରଣୀ',
+      listen: 'ଶୁଣନ୍ତୁ',
     },
     hi: {
       title: 'आज की दवाइयां',
@@ -150,13 +146,13 @@ export const TodayMedicinesCard: React.FC<TodayMedicinesCardProps> = ({
       afternoon: 'दोपहर',
       night: 'रात',
       taken: 'ली गई',
-      upcoming: 'आगामी',
+      upcoming: 'बाकी है',
       markTaken: 'दवा ले ली',
-      undo: 'वापस लें',
-      takeWithFood: 'भोजन के साथ लें',
-      tapToExpand: 'दवा विवरण देखने के लिए टैप करें',
+      takenAt: 'लिया गया समय',
+      tapToUndo: 'पूर्ववत करें',
       purpose: 'चिकित्सीय उद्देश्य',
       activeDose: 'विशिष्ट खुराक विवरण',
+      listen: 'सुनें',
     },
   }[language] || {
     title: "Today's Medicines",
@@ -167,11 +163,11 @@ export const TodayMedicinesCard: React.FC<TodayMedicinesCardProps> = ({
     taken: 'Taken',
     upcoming: 'Upcoming',
     markTaken: 'Mark as Taken',
-    undo: 'Undo',
-    takeWithFood: 'Take with food',
-    tapToExpand: 'Tap to view medicine details',
+    takenAt: 'Taken today at',
+    tapToUndo: 'Tap to undo',
     purpose: 'Clinical Purpose',
     activeDose: 'Selected Dose Details',
+    listen: 'Listen',
   };
 
   // Toggle taken state for a medicine right from the front screen
@@ -212,8 +208,10 @@ export const TodayMedicinesCard: React.FC<TodayMedicinesCardProps> = ({
   const selectedMed = medicines.find((m) => m.timing === selectedPeriod) || medicines[0];
 
   return (
-    <div className="w-full bg-white rounded-3xl p-5 border border-[#E4EAF2] shadow-xs space-y-3.5 transition-all">
-      {/* Header Row */}
+    <div className="w-full bg-white rounded-3xl p-4 sm:p-5 border border-[#E4EAF2] shadow-xs space-y-3.5 transition-all">
+      {/* ==================================================================== */}
+      {/* 1. SECTION HEADER ROW: TITLE & PRESCRIPTION LINK                      */}
+      {/* ==================================================================== */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <div className="w-7 h-7 rounded-lg bg-[#EAF3FF] text-[#2878C7] flex items-center justify-center">
@@ -234,10 +232,12 @@ export const TodayMedicinesCard: React.FC<TodayMedicinesCardProps> = ({
         </button>
       </div>
 
-      {/* 3 Period Cards in Grid with Medicine Names Front & Center */}
-      <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+      {/* ==================================================================== */}
+      {/* 2. THE 3 BALANCED PERIOD CARDS (PRECISE ALIGNMENT & HOMOGENEOUS GRID) */}
+      {/* ==================================================================== */}
+      <div className="grid grid-cols-3 gap-2 sm:gap-2.5 items-stretch">
         {/* ================================================================ */}
-        {/* 1. MORNING CARD (METFORMIN 500mg)                                */}
+        {/* CARD 1: MORNING (METFORMIN 500mg)                                */}
         {/* ================================================================ */}
         {(() => {
           const m = medicines[0];
@@ -248,71 +248,60 @@ export const TodayMedicinesCard: React.FC<TodayMedicinesCardProps> = ({
                 setSelectedPeriod('MORNING');
                 onSelectPeriod?.('MORNING');
               }}
-              className={`rounded-2xl p-3 flex flex-col justify-between cursor-pointer transition-all relative group ${
+              className={`h-[150px] rounded-2xl p-2.5 flex flex-col justify-between cursor-pointer transition-all relative select-none ${
                 isSelected
-                  ? 'bg-[#FFF9EB] border-2 border-[#F59E0B] shadow-xs ring-2 ring-[#F59E0B]/15'
-                  : 'bg-[#FFF9EB]/70 border border-[#FDE68A]/70 hover:bg-[#FFF9EB] hover:border-[#F59E0B]/60'
+                  ? 'bg-[#FFF9EB] border-2 border-[#F59E0B] shadow-xs ring-2 ring-[#F59E0B]/20'
+                  : 'bg-[#FFF9EB]/70 border border-[#FDE68A]/70 hover:bg-[#FFF9EB] hover:border-[#F59E0B]/50'
               }`}
             >
-              {/* Top Row: Icon + Time Label + Speaker */}
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1.5">
-                  <div className="w-6 h-6 rounded-full bg-amber-100 flex items-center justify-center text-[#F59E0B]">
-                    <Sunrise size={14} />
+              {/* Slot 1: Period Header (Fixed Height 22px) */}
+              <div className="flex items-center justify-between h-[22px]">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <div className="w-5 h-5 rounded-full bg-amber-100 flex items-center justify-center text-[#F59E0B] shrink-0">
+                    <Sunrise size={12} />
                   </div>
-                  <span className="text-[10px] font-bold text-amber-900/80 uppercase tracking-wider">
+                  <span className="text-[11px] font-black text-amber-900 tracking-tight truncate">
                     {t.morning}
                   </span>
                 </div>
-
-                <button
-                  type="button"
-                  onClick={(e) => handleSpeak(e, m)}
-                  className={`p-1 rounded-full text-amber-700/70 hover:text-amber-900 transition-colors ${
-                    playingId === m.id ? 'animate-pulse text-amber-900 bg-amber-200' : ''
-                  }`}
-                  title="Listen to medicine instructions"
-                >
-                  <Volume2 size={13} />
-                </button>
+                <span className="text-[9px] font-semibold text-amber-800/80 shrink-0">
+                  {m.timeLabel}
+                </span>
               </div>
 
-              {/* Middle: Prominent Medicine Name & Dosage */}
-              <div className="mt-2.5 space-y-0.5">
-                <div className="flex items-center gap-1 text-[#172B45]">
-                  <Pill size={11} className="text-[#F59E0B] shrink-0" />
-                  <h4 className="text-[13px] sm:text-[14px] font-extrabold text-[#172B45] leading-tight truncate">
-                    {m.name}
-                  </h4>
-                </div>
-                <p className="text-[10px] font-semibold text-amber-900/70 truncate pl-3.5">
+              {/* Slot 2: Medicine Name & Dosage (Fixed Height 54px, Centered) */}
+              <div className="my-auto flex flex-col justify-center space-y-0.5 h-[54px]">
+                <h4 className="text-[13px] font-black text-[#172B45] leading-snug line-clamp-1">
+                  {m.name}
+                </h4>
+                <p className="text-[10px] font-bold text-amber-900/80 truncate">
                   {m.dosage}
                 </p>
-                <p className="text-[9px] text-[#64748B] truncate pl-3.5">
-                  {m.timeLabel}
+                <p className="text-[9px] font-medium text-[#64748B] truncate">
+                  {m.foodRelation}
                 </p>
               </div>
 
-              {/* Bottom: Interactive Status Pill */}
-              <div className="mt-2.5 pt-1 border-t border-amber-200/50">
+              {/* Slot 3: Fixed Height Status Button (Fixed Height 30px) */}
+              <div className="h-[30px] w-full mt-auto">
                 <button
                   type="button"
                   onClick={(e) => toggleTaken(e, m.id)}
-                  className={`w-full py-0.5 px-1.5 rounded-full text-[10px] font-bold flex items-center justify-center gap-1 transition-all ${
+                  className={`w-full h-full rounded-xl text-[10px] font-bold flex items-center justify-center gap-1 transition-all ${
                     m.taken
                       ? 'bg-[#ECFDF5] text-[#15803D] border border-[#A7F3D0] shadow-2xs hover:bg-emerald-100'
-                      : 'bg-white text-amber-800 border border-amber-300 hover:bg-amber-50'
+                      : 'bg-white text-amber-900 border border-amber-300 hover:bg-amber-50 shadow-2xs'
                   }`}
                 >
                   {m.taken ? (
                     <>
-                      <Check size={10} strokeWidth={3} />
-                      <span>{t.taken}</span>
+                      <Check size={11} strokeWidth={3} />
+                      <span className="truncate">{t.taken}</span>
                     </>
                   ) : (
                     <>
                       <Clock size={10} />
-                      <span>{t.upcoming}</span>
+                      <span className="truncate">{t.upcoming}</span>
                     </>
                   )}
                 </button>
@@ -322,7 +311,7 @@ export const TodayMedicinesCard: React.FC<TodayMedicinesCardProps> = ({
         })()}
 
         {/* ================================================================ */}
-        {/* 2. AFTERNOON CARD (VITAMIN D3 & B12)                             */}
+        {/* CARD 2: AFTERNOON (VIT D3 & B12)                                 */}
         {/* ================================================================ */}
         {(() => {
           const m = medicines[1];
@@ -333,71 +322,60 @@ export const TodayMedicinesCard: React.FC<TodayMedicinesCardProps> = ({
                 setSelectedPeriod('AFTERNOON');
                 onSelectPeriod?.('AFTERNOON');
               }}
-              className={`rounded-2xl p-3 flex flex-col justify-between cursor-pointer transition-all relative group ${
+              className={`h-[150px] rounded-2xl p-2.5 flex flex-col justify-between cursor-pointer transition-all relative select-none ${
                 isSelected
-                  ? 'bg-[#F0F7FF] border-2 border-[#2878C7] shadow-xs ring-2 ring-[#2878C7]/15'
-                  : 'bg-[#F0F7FF]/70 border border-[#BFDBFE]/70 hover:bg-[#F0F7FF] hover:border-[#2878C7]/60'
+                  ? 'bg-[#F0F7FF] border-2 border-[#2878C7] shadow-xs ring-2 ring-[#2878C7]/20'
+                  : 'bg-[#F0F7FF]/70 border border-[#BFDBFE]/70 hover:bg-[#F0F7FF] hover:border-[#2878C7]/50'
               }`}
             >
-              {/* Top Row: Icon + Time Label + Speaker */}
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1.5">
-                  <div className="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center text-[#2878C7]">
-                    <Sun size={14} />
+              {/* Slot 1: Period Header (Fixed Height 22px) */}
+              <div className="flex items-center justify-between h-[22px]">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <div className="w-5 h-5 rounded-full bg-blue-100 flex items-center justify-center text-[#2878C7] shrink-0">
+                    <Sun size={12} />
                   </div>
-                  <span className="text-[10px] font-bold text-blue-900/80 uppercase tracking-wider">
+                  <span className="text-[11px] font-black text-blue-900 tracking-tight truncate">
                     {t.afternoon}
                   </span>
                 </div>
-
-                <button
-                  type="button"
-                  onClick={(e) => handleSpeak(e, m)}
-                  className={`p-1 rounded-full text-blue-700/70 hover:text-blue-900 transition-colors ${
-                    playingId === m.id ? 'animate-pulse text-blue-900 bg-blue-200' : ''
-                  }`}
-                  title="Listen to medicine instructions"
-                >
-                  <Volume2 size={13} />
-                </button>
+                <span className="text-[9px] font-semibold text-blue-800/80 shrink-0">
+                  {m.timeLabel}
+                </span>
               </div>
 
-              {/* Middle: Prominent Medicine Name & Dosage */}
-              <div className="mt-2.5 space-y-0.5">
-                <div className="flex items-center gap-1 text-[#172B45]">
-                  <Pill size={11} className="text-[#2878C7] shrink-0" />
-                  <h4 className="text-[13px] sm:text-[14px] font-extrabold text-[#172B45] leading-tight truncate">
-                    {m.name}
-                  </h4>
-                </div>
-                <p className="text-[10px] font-semibold text-blue-900/70 truncate pl-3.5">
+              {/* Slot 2: Medicine Name & Dosage (Fixed Height 54px, Centered) */}
+              <div className="my-auto flex flex-col justify-center space-y-0.5 h-[54px]">
+                <h4 className="text-[13px] font-black text-[#172B45] leading-snug line-clamp-1">
+                  {m.name}
+                </h4>
+                <p className="text-[10px] font-bold text-blue-900/80 truncate">
                   {m.dosage}
                 </p>
-                <p className="text-[9px] text-[#64748B] truncate pl-3.5">
-                  {m.timeLabel}
+                <p className="text-[9px] font-medium text-[#64748B] truncate">
+                  {m.foodRelation}
                 </p>
               </div>
 
-              {/* Bottom: Interactive Status Pill */}
-              <div className="mt-2.5 pt-1 border-t border-blue-200/50">
+              {/* Slot 3: Fixed Height Status Button (Fixed Height 30px) */}
+              <div className="h-[30px] w-full mt-auto">
                 <button
                   type="button"
                   onClick={(e) => toggleTaken(e, m.id)}
-                  className={`w-full py-0.5 px-1.5 rounded-full text-[10px] font-bold flex items-center justify-center gap-1 transition-all ${
+                  className={`w-full h-full rounded-xl text-[10px] font-bold flex items-center justify-center gap-1 transition-all ${
                     m.taken
                       ? 'bg-[#ECFDF5] text-[#15803D] border border-[#A7F3D0] shadow-2xs hover:bg-emerald-100'
-                      : 'bg-white text-blue-800 border border-blue-300 hover:bg-blue-50'
+                      : 'bg-white text-blue-900 border border-blue-300 hover:bg-blue-50 shadow-2xs'
                   }`}
                 >
                   {m.taken ? (
                     <>
-                      <Check size={10} strokeWidth={3} />
-                      <span>{t.taken}</span>
+                      <Check size={11} strokeWidth={3} />
+                      <span className="truncate">{t.taken}</span>
                     </>
                   ) : (
                     <>
                       <Clock size={10} />
-                      <span>{t.upcoming}</span>
+                      <span className="truncate">{t.upcoming}</span>
                     </>
                   )}
                 </button>
@@ -407,7 +385,7 @@ export const TodayMedicinesCard: React.FC<TodayMedicinesCardProps> = ({
         })()}
 
         {/* ================================================================ */}
-        {/* 3. NIGHT CARD (TELMISARTAN 40mg)                                 */}
+        {/* CARD 3: NIGHT (TELMISARTAN 40mg)                                 */}
         {/* ================================================================ */}
         {(() => {
           const m = medicines[2];
@@ -418,71 +396,60 @@ export const TodayMedicinesCard: React.FC<TodayMedicinesCardProps> = ({
                 setSelectedPeriod('NIGHT');
                 onSelectPeriod?.('NIGHT');
               }}
-              className={`rounded-2xl p-3 flex flex-col justify-between cursor-pointer transition-all relative group ${
+              className={`h-[150px] rounded-2xl p-2.5 flex flex-col justify-between cursor-pointer transition-all relative select-none ${
                 isSelected
-                  ? 'bg-[#F6F3FF] border-2 border-[#8B5CF6] shadow-xs ring-2 ring-[#8B5CF6]/15'
-                  : 'bg-[#F6F3FF]/70 border border-[#DDD6FE]/70 hover:bg-[#F6F3FF] hover:border-[#8B5CF6]/60'
+                  ? 'bg-[#F6F3FF] border-2 border-[#8B5CF6] shadow-xs ring-2 ring-[#8B5CF6]/20'
+                  : 'bg-[#F6F3FF]/70 border border-[#DDD6FE]/70 hover:bg-[#F6F3FF] hover:border-[#8B5CF6]/50'
               }`}
             >
-              {/* Top Row: Icon + Time Label + Speaker */}
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1.5">
-                  <div className="w-6 h-6 rounded-full bg-purple-100 flex items-center justify-center text-[#8B5CF6]">
-                    <Moon size={14} />
+              {/* Slot 1: Period Header (Fixed Height 22px) */}
+              <div className="flex items-center justify-between h-[22px]">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <div className="w-5 h-5 rounded-full bg-purple-100 flex items-center justify-center text-[#8B5CF6] shrink-0">
+                    <Moon size={12} />
                   </div>
-                  <span className="text-[10px] font-bold text-purple-900/80 uppercase tracking-wider">
+                  <span className="text-[11px] font-black text-purple-900 tracking-tight truncate">
                     {t.night}
                   </span>
                 </div>
-
-                <button
-                  type="button"
-                  onClick={(e) => handleSpeak(e, m)}
-                  className={`p-1 rounded-full text-purple-700/70 hover:text-purple-900 transition-colors ${
-                    playingId === m.id ? 'animate-pulse text-purple-900 bg-purple-200' : ''
-                  }`}
-                  title="Listen to medicine instructions"
-                >
-                  <Volume2 size={13} />
-                </button>
+                <span className="text-[9px] font-semibold text-purple-800/80 shrink-0">
+                  {m.timeLabel}
+                </span>
               </div>
 
-              {/* Middle: Prominent Medicine Name & Dosage */}
-              <div className="mt-2.5 space-y-0.5">
-                <div className="flex items-center gap-1 text-[#172B45]">
-                  <Pill size={11} className="text-[#8B5CF6] shrink-0" />
-                  <h4 className="text-[13px] sm:text-[14px] font-extrabold text-[#172B45] leading-tight truncate">
-                    {m.name}
-                  </h4>
-                </div>
-                <p className="text-[10px] font-semibold text-purple-900/70 truncate pl-3.5">
+              {/* Slot 2: Medicine Name & Dosage (Fixed Height 54px, Centered) */}
+              <div className="my-auto flex flex-col justify-center space-y-0.5 h-[54px]">
+                <h4 className="text-[13px] font-black text-[#172B45] leading-snug line-clamp-1">
+                  {m.name}
+                </h4>
+                <p className="text-[10px] font-bold text-purple-900/80 truncate">
                   {m.dosage}
                 </p>
-                <p className="text-[9px] text-[#64748B] truncate pl-3.5">
-                  {m.timeLabel}
+                <p className="text-[9px] font-medium text-[#64748B] truncate">
+                  {m.foodRelation}
                 </p>
               </div>
 
-              {/* Bottom: Interactive Status Pill */}
-              <div className="mt-2.5 pt-1 border-t border-purple-200/50">
+              {/* Slot 3: Fixed Height Status Button (Fixed Height 30px) */}
+              <div className="h-[30px] w-full mt-auto">
                 <button
                   type="button"
                   onClick={(e) => toggleTaken(e, m.id)}
-                  className={`w-full py-0.5 px-1.5 rounded-full text-[10px] font-bold flex items-center justify-center gap-1 transition-all ${
+                  className={`w-full h-full rounded-xl text-[10px] font-bold flex items-center justify-center gap-1 transition-all ${
                     m.taken
                       ? 'bg-[#ECFDF5] text-[#15803D] border border-[#A7F3D0] shadow-2xs hover:bg-emerald-100'
-                      : 'bg-white text-purple-800 border border-purple-300 hover:bg-purple-50'
+                      : 'bg-white text-purple-900 border border-purple-300 hover:bg-purple-50 shadow-2xs'
                   }`}
                 >
                   {m.taken ? (
                     <>
-                      <Check size={10} strokeWidth={3} />
-                      <span>{t.taken}</span>
+                      <Check size={11} strokeWidth={3} />
+                      <span className="truncate">{t.taken}</span>
                     </>
                   ) : (
                     <>
                       <Clock size={10} />
-                      <span>{t.upcoming}</span>
+                      <span className="truncate">{t.upcoming}</span>
                     </>
                   )}
                 </button>
@@ -493,14 +460,15 @@ export const TodayMedicinesCard: React.FC<TodayMedicinesCardProps> = ({
       </div>
 
       {/* ==================================================================== */}
-      {/* CREATIVE SPOTLIGHT TRAY: EXPANDED ACTIVE DOSE DETAILS ON FRONT SCREEN */}
+      {/* 3. ROBUST SPOTLIGHT DETAIL TRAY: EXPANDED ACTIVE DOSE ON FRONT SCREEN */}
       {/* ==================================================================== */}
       <div className="rounded-2xl p-3.5 bg-gradient-to-r from-slate-50 to-[#F5F7FB] border border-[#E4EAF2] space-y-2.5">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            {/* Pill Capsule Graphical Badge */}
+        {/* Row 1: Medicine Generic Name + Brand Tag + Voice Button */}
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            {/* Visual Pill Squircle Badge */}
             <div
-              className={`w-9 h-9 rounded-xl flex items-center justify-center shadow-2xs ${
+              className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 shadow-2xs ${
                 selectedMed.timing === 'MORNING'
                   ? 'bg-amber-100 text-amber-700'
                   : selectedMed.timing === 'AFTERNOON'
@@ -508,69 +476,80 @@ export const TodayMedicinesCard: React.FC<TodayMedicinesCardProps> = ({
                   : 'bg-purple-100 text-purple-700'
               }`}
             >
-              <Pill size={18} />
+              <Pill size={16} />
             </div>
 
-            <div>
-              <div className="flex items-center gap-1.5">
-                <span className="text-xs font-bold text-[#172B45]">
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <h4 className="text-xs font-bold text-[#172B45] leading-tight truncate">
                   {selectedMed.genericName}
-                </span>
-                <span className="text-[10px] font-semibold px-2 py-0.2 rounded-full bg-white border border-[#E4EAF2] text-[#64748B]">
-                  {selectedMed.brandName}
-                </span>
+                </h4>
+                {selectedMed.brandName && (
+                  <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-md bg-white border border-[#E2E8F0] text-[#64748B]">
+                    {selectedMed.brandName}
+                  </span>
+                )}
               </div>
-              <p className="text-[11px] text-[#2878C7] font-medium">
-                {selectedMed.foodRelation} • {selectedMed.timeLabel}
+              <p className="text-[10px] font-semibold text-[#2878C7] leading-none mt-0.5 truncate">
+                {selectedMed.timeLabel} • {selectedMed.foodRelation}
               </p>
             </div>
           </div>
 
-          {/* Quick Voice Playback for Selected Medicine */}
+          {/* Audio Instruction Button */}
           <button
             type="button"
             onClick={(e) => handleSpeak(e, selectedMed)}
-            className={`p-2 rounded-xl border border-slate-200 bg-white hover:border-blue-300 text-slate-600 transition-all ${
-              playingId === selectedMed.id ? 'bg-[#2878C7] text-white border-[#2878C7] animate-pulse' : ''
+            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl border text-[11px] font-bold transition-all shrink-0 cursor-pointer ${
+              playingId === selectedMed.id
+                ? 'bg-[#2878C7] text-white border-[#2878C7] animate-pulse'
+                : 'bg-white border-[#CBD5E1] text-[#172B45] hover:border-blue-400 hover:text-[#2878C7]'
             }`}
-            title="Listen to medicine instructions in audio"
+            title="Listen to medicine instructions"
           >
-            <Volume2 size={16} />
+            <Volume2 size={13} />
+            <span>{t.listen}</span>
           </button>
         </div>
 
-        {/* Clinical Indication & Instruction Banner */}
-        <div className="flex items-start justify-between gap-3 text-xs pt-1 border-t border-slate-200/60">
-          <div className="space-y-0.5">
-            <span className="text-[10px] text-[#64748B] font-bold uppercase tracking-wider block">
-              {t.purpose}: {selectedMed.indication[language]}
+        {/* Row 2: Purpose & Detailed Doctor Instructions */}
+        <div className="space-y-1 text-xs pt-1 border-t border-slate-200/60">
+          <div className="flex items-center justify-between text-[10px] text-[#64748B] font-bold">
+            <span className="uppercase tracking-wider">
+              {t.purpose}: <strong className="text-[#172B45] font-semibold normal-case">{selectedMed.indication[language]}</strong>
             </span>
-            <p className="text-[11px] text-[#172B45] font-medium leading-relaxed italic">
-              "{selectedMed.instructions[language]}"
-            </p>
           </div>
-
-          {/* Direct Mark as Taken / Undo Toggle */}
-          <button
-            type="button"
-            onClick={(e) => toggleTaken(e, selectedMed.id)}
-            className={`px-3 py-1.5 rounded-xl font-bold text-xs shrink-0 transition-all active:scale-95 shadow-2xs ${
-              selectedMed.taken
-                ? 'bg-[#ECFDF5] text-[#15803D] border border-[#A7F3D0] hover:bg-emerald-100'
-                : 'bg-[#2878C7] hover:bg-[#1F67B5] text-white'
-            }`}
-          >
-            {selectedMed.taken ? (
-              <span className="flex items-center gap-1">
-                <CheckCircle2 size={13} />
-                {t.taken} ({selectedMed.takenTime || 'Logged'})
-              </span>
-            ) : (
-              <span>{t.markTaken}</span>
-            )}
-          </button>
+          <p className="text-[11px] text-[#172B45] font-medium leading-relaxed italic bg-white p-2.5 rounded-xl border border-slate-200/80">
+            "{selectedMed.instructions[language]}"
+          </p>
         </div>
+
+        {/* Row 3: Action Button (Full Width, Zero Overlap, Perfect Alignment) */}
+        <button
+          type="button"
+          onClick={(e) => toggleTaken(e, selectedMed.id)}
+          className={`w-full py-2.5 px-3 rounded-xl font-bold text-xs transition-all active:scale-[0.98] shadow-2xs flex items-center justify-center gap-2 cursor-pointer ${
+            selectedMed.taken
+              ? 'bg-[#ECFDF5] text-[#15803D] border border-[#A7F3D0] hover:bg-emerald-100'
+              : 'bg-[#2878C7] hover:bg-[#1F67B5] text-white'
+          }`}
+        >
+          {selectedMed.taken ? (
+            <>
+              <CheckCircle2 size={15} className="text-[#10B981]" />
+              <span>{t.takenAt} {selectedMed.takenTime || '08:15 AM'}</span>
+              <span className="text-[10px] font-normal underline ml-1 text-emerald-800/80">({t.tapToUndo})</span>
+            </>
+          ) : (
+            <>
+              <Check size={14} strokeWidth={2.8} />
+              <span>{t.markTaken} ({selectedMed.timeLabel})</span>
+            </>
+          )}
+        </button>
       </div>
     </div>
   );
 };
+
+export default TodayMedicinesCard;

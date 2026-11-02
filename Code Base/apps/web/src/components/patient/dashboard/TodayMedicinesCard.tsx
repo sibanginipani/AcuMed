@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pill, Sun, Moon, Sunrise, ChevronRight, Check, Clock, Volume2, CheckCircle2, RotateCcw } from 'lucide-react';
+import { Pill, Sun, Moon, Sunrise, ChevronRight, Check, Clock, Volume2, CheckCircle2 } from 'lucide-react';
 import { Language } from '../../../types';
 
 export interface MedicineItem {
@@ -233,7 +233,7 @@ export const TodayMedicinesCard: React.FC<TodayMedicinesCardProps> = ({
       </div>
 
       {/* ==================================================================== */}
-      {/* 2. THE 3 BALANCED PERIOD CARDS (PRECISE ALIGNMENT & HOMOGENEOUS GRID) */}
+      {/* 2. THE 3 BALANCED PERIOD CARDS (ZERO TEXT TRUNCATION, FULL HEADERS)  */}
       {/* ==================================================================== */}
       <div className="grid grid-cols-3 gap-2 sm:gap-2.5 items-stretch">
         {/* ================================================================ */}
@@ -248,42 +248,37 @@ export const TodayMedicinesCard: React.FC<TodayMedicinesCardProps> = ({
                 setSelectedPeriod('MORNING');
                 onSelectPeriod?.('MORNING');
               }}
-              className={`h-[150px] rounded-2xl p-2.5 flex flex-col justify-between cursor-pointer transition-all relative select-none ${
+              className={`min-h-[148px] rounded-2xl p-2.5 sm:p-3 flex flex-col justify-between cursor-pointer transition-all relative select-none ${
                 isSelected
                   ? 'bg-[#FFF9EB] border-2 border-[#F59E0B] shadow-xs ring-2 ring-[#F59E0B]/20'
                   : 'bg-[#FFF9EB]/70 border border-[#FDE68A]/70 hover:bg-[#FFF9EB] hover:border-[#F59E0B]/50'
               }`}
             >
-              {/* Slot 1: Period Header (Fixed Height 22px) */}
-              <div className="flex items-center justify-between h-[22px]">
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <div className="w-5 h-5 rounded-full bg-amber-100 flex items-center justify-center text-[#F59E0B] shrink-0">
-                    <Sunrise size={12} />
-                  </div>
-                  <span className="text-[11px] font-black text-amber-900 tracking-tight truncate">
-                    {t.morning}
-                  </span>
+              {/* Row 1: Header (Icon + Full Period Name, NO Truncation) */}
+              <div className="flex items-center gap-1.5 h-6">
+                <div className="w-5 h-5 rounded-md bg-amber-100 flex items-center justify-center text-[#F59E0B] shrink-0">
+                  <Sunrise size={13} />
                 </div>
-                <span className="text-[9px] font-semibold text-amber-800/80 shrink-0">
-                  {m.timeLabel}
+                <span className="text-[12px] font-black text-amber-950 tracking-tight leading-none">
+                  {t.morning}
                 </span>
               </div>
 
-              {/* Slot 2: Medicine Name & Dosage (Fixed Height 54px, Centered) */}
-              <div className="my-auto flex flex-col justify-center space-y-0.5 h-[54px]">
+              {/* Row 2: Medicine Name & Combined Dose/Time */}
+              <div className="my-auto py-1 space-y-0.5">
                 <h4 className="text-[13px] font-black text-[#172B45] leading-snug line-clamp-1">
                   {m.name}
                 </h4>
-                <p className="text-[10px] font-bold text-amber-900/80 truncate">
+                <div className="text-[10px] font-bold text-amber-900/90 leading-tight">
                   {m.dosage}
-                </p>
-                <p className="text-[9px] font-medium text-[#64748B] truncate">
-                  {m.foodRelation}
-                </p>
+                </div>
+                <div className="text-[9px] font-semibold text-[#64748B] leading-none">
+                  {m.timeLabel}
+                </div>
               </div>
 
-              {/* Slot 3: Fixed Height Status Button (Fixed Height 30px) */}
-              <div className="h-[30px] w-full mt-auto">
+              {/* Row 3: Fixed Height Status Button */}
+              <div className="h-[28px] w-full mt-auto">
                 <button
                   type="button"
                   onClick={(e) => toggleTaken(e, m.id)}
@@ -296,12 +291,12 @@ export const TodayMedicinesCard: React.FC<TodayMedicinesCardProps> = ({
                   {m.taken ? (
                     <>
                       <Check size={11} strokeWidth={3} />
-                      <span className="truncate">{t.taken}</span>
+                      <span>{t.taken}</span>
                     </>
                   ) : (
                     <>
                       <Clock size={10} />
-                      <span className="truncate">{t.upcoming}</span>
+                      <span>{t.upcoming}</span>
                     </>
                   )}
                 </button>
@@ -322,42 +317,37 @@ export const TodayMedicinesCard: React.FC<TodayMedicinesCardProps> = ({
                 setSelectedPeriod('AFTERNOON');
                 onSelectPeriod?.('AFTERNOON');
               }}
-              className={`h-[150px] rounded-2xl p-2.5 flex flex-col justify-between cursor-pointer transition-all relative select-none ${
+              className={`min-h-[148px] rounded-2xl p-2.5 sm:p-3 flex flex-col justify-between cursor-pointer transition-all relative select-none ${
                 isSelected
                   ? 'bg-[#F0F7FF] border-2 border-[#2878C7] shadow-xs ring-2 ring-[#2878C7]/20'
                   : 'bg-[#F0F7FF]/70 border border-[#BFDBFE]/70 hover:bg-[#F0F7FF] hover:border-[#2878C7]/50'
               }`}
             >
-              {/* Slot 1: Period Header (Fixed Height 22px) */}
-              <div className="flex items-center justify-between h-[22px]">
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <div className="w-5 h-5 rounded-full bg-blue-100 flex items-center justify-center text-[#2878C7] shrink-0">
-                    <Sun size={12} />
-                  </div>
-                  <span className="text-[11px] font-black text-blue-900 tracking-tight truncate">
-                    {t.afternoon}
-                  </span>
+              {/* Row 1: Header (Icon + Full Period Name, NO Truncation) */}
+              <div className="flex items-center gap-1.5 h-6">
+                <div className="w-5 h-5 rounded-md bg-blue-100 flex items-center justify-center text-[#2878C7] shrink-0">
+                  <Sun size={13} />
                 </div>
-                <span className="text-[9px] font-semibold text-blue-800/80 shrink-0">
-                  {m.timeLabel}
+                <span className="text-[12px] font-black text-blue-950 tracking-tight leading-none">
+                  {t.afternoon}
                 </span>
               </div>
 
-              {/* Slot 2: Medicine Name & Dosage (Fixed Height 54px, Centered) */}
-              <div className="my-auto flex flex-col justify-center space-y-0.5 h-[54px]">
+              {/* Row 2: Medicine Name & Combined Dose/Time */}
+              <div className="my-auto py-1 space-y-0.5">
                 <h4 className="text-[13px] font-black text-[#172B45] leading-snug line-clamp-1">
                   {m.name}
                 </h4>
-                <p className="text-[10px] font-bold text-blue-900/80 truncate">
+                <div className="text-[10px] font-bold text-blue-900/90 leading-tight">
                   {m.dosage}
-                </p>
-                <p className="text-[9px] font-medium text-[#64748B] truncate">
-                  {m.foodRelation}
-                </p>
+                </div>
+                <div className="text-[9px] font-semibold text-[#64748B] leading-none">
+                  {m.timeLabel}
+                </div>
               </div>
 
-              {/* Slot 3: Fixed Height Status Button (Fixed Height 30px) */}
-              <div className="h-[30px] w-full mt-auto">
+              {/* Row 3: Fixed Height Status Button */}
+              <div className="h-[28px] w-full mt-auto">
                 <button
                   type="button"
                   onClick={(e) => toggleTaken(e, m.id)}
@@ -370,12 +360,12 @@ export const TodayMedicinesCard: React.FC<TodayMedicinesCardProps> = ({
                   {m.taken ? (
                     <>
                       <Check size={11} strokeWidth={3} />
-                      <span className="truncate">{t.taken}</span>
+                      <span>{t.taken}</span>
                     </>
                   ) : (
                     <>
                       <Clock size={10} />
-                      <span className="truncate">{t.upcoming}</span>
+                      <span>{t.upcoming}</span>
                     </>
                   )}
                 </button>
@@ -396,42 +386,37 @@ export const TodayMedicinesCard: React.FC<TodayMedicinesCardProps> = ({
                 setSelectedPeriod('NIGHT');
                 onSelectPeriod?.('NIGHT');
               }}
-              className={`h-[150px] rounded-2xl p-2.5 flex flex-col justify-between cursor-pointer transition-all relative select-none ${
+              className={`min-h-[148px] rounded-2xl p-2.5 sm:p-3 flex flex-col justify-between cursor-pointer transition-all relative select-none ${
                 isSelected
                   ? 'bg-[#F6F3FF] border-2 border-[#8B5CF6] shadow-xs ring-2 ring-[#8B5CF6]/20'
                   : 'bg-[#F6F3FF]/70 border border-[#DDD6FE]/70 hover:bg-[#F6F3FF] hover:border-[#8B5CF6]/50'
               }`}
             >
-              {/* Slot 1: Period Header (Fixed Height 22px) */}
-              <div className="flex items-center justify-between h-[22px]">
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <div className="w-5 h-5 rounded-full bg-purple-100 flex items-center justify-center text-[#8B5CF6] shrink-0">
-                    <Moon size={12} />
-                  </div>
-                  <span className="text-[11px] font-black text-purple-900 tracking-tight truncate">
-                    {t.night}
-                  </span>
+              {/* Row 1: Header (Icon + Full Period Name, NO Truncation) */}
+              <div className="flex items-center gap-1.5 h-6">
+                <div className="w-5 h-5 rounded-md bg-purple-100 flex items-center justify-center text-[#8B5CF6] shrink-0">
+                  <Moon size={13} />
                 </div>
-                <span className="text-[9px] font-semibold text-purple-800/80 shrink-0">
-                  {m.timeLabel}
+                <span className="text-[12px] font-black text-purple-950 tracking-tight leading-none">
+                  {t.night}
                 </span>
               </div>
 
-              {/* Slot 2: Medicine Name & Dosage (Fixed Height 54px, Centered) */}
-              <div className="my-auto flex flex-col justify-center space-y-0.5 h-[54px]">
+              {/* Row 2: Medicine Name & Combined Dose/Time */}
+              <div className="my-auto py-1 space-y-0.5">
                 <h4 className="text-[13px] font-black text-[#172B45] leading-snug line-clamp-1">
                   {m.name}
                 </h4>
-                <p className="text-[10px] font-bold text-purple-900/80 truncate">
+                <div className="text-[10px] font-bold text-purple-900/90 leading-tight">
                   {m.dosage}
-                </p>
-                <p className="text-[9px] font-medium text-[#64748B] truncate">
-                  {m.foodRelation}
-                </p>
+                </div>
+                <div className="text-[9px] font-semibold text-[#64748B] leading-none">
+                  {m.timeLabel}
+                </div>
               </div>
 
-              {/* Slot 3: Fixed Height Status Button (Fixed Height 30px) */}
-              <div className="h-[30px] w-full mt-auto">
+              {/* Row 3: Fixed Height Status Button */}
+              <div className="h-[28px] w-full mt-auto">
                 <button
                   type="button"
                   onClick={(e) => toggleTaken(e, m.id)}
@@ -444,12 +429,12 @@ export const TodayMedicinesCard: React.FC<TodayMedicinesCardProps> = ({
                   {m.taken ? (
                     <>
                       <Check size={11} strokeWidth={3} />
-                      <span className="truncate">{t.taken}</span>
+                      <span>{t.taken}</span>
                     </>
                   ) : (
                     <>
                       <Clock size={10} />
-                      <span className="truncate">{t.upcoming}</span>
+                      <span>{t.upcoming}</span>
                     </>
                   )}
                 </button>

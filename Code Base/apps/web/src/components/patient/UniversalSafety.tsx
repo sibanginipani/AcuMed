@@ -26,14 +26,14 @@ interface SafetyQuestion {
   safeTextEn: string;
   safeTextOr: string;
   safeTextHi: string;
-  badgeBg: string;
-  badgeBorder: string;
-  badgeText: string;
-  renderIcon: () => React.ReactNode;
+  cardBg: string;
+  cardBorder: string;
+  badgePillStyle: string;
+  renderEmblem: () => React.ReactNode;
 }
 
 const SAFETY_QUESTIONS: SafetyQuestion[] = [
-  // 1. BREATHING DISTRESS (Human Lungs & Airway)
+  // 1. BREATHING DISTRESS (Human Anatomical Lungs)
   {
     id: 'BREATHING',
     ruleId: 'RF_RESP_01',
@@ -50,35 +50,39 @@ const SAFETY_QUESTIONS: SafetyQuestion[] = [
     safeTextEn: 'No • Breathing is normal',
     safeTextOr: 'ନାହିଁ • ନିଶ୍ୱାସ ସ୍ୱାଭାବିକ ଅଛି',
     safeTextHi: 'नहीं • सांस सामान्य है',
-    badgeBg: 'bg-cyan-50/80',
-    badgeBorder: 'border-cyan-200',
-    badgeText: 'text-cyan-800 bg-cyan-100/90 border border-cyan-300',
-    renderIcon: () => (
-      <svg className="w-14 h-14" viewBox="0 0 64 64" fill="none">
-        {/* Windpipe / Trachea with cartilage rings */}
-        <path d="M32 8v16M28 12h8M28 16h8M28 20h8" stroke="#0891B2" strokeWidth="3" strokeLinecap="round" />
-        {/* Left Lung and Bronchial Tree */}
+    cardBg: 'from-cyan-50/90 to-blue-50/50',
+    cardBorder: 'border-cyan-200/90',
+    badgePillStyle: 'text-cyan-900 bg-cyan-100/90 border border-cyan-300',
+    renderEmblem: () => (
+      <svg className="w-16 h-16" viewBox="0 0 64 64" fill="none">
+        {/* Larynx & Trachea Windpipe */}
+        <rect x="29" y="8" width="6" height="15" rx="3" fill="#0284C7" />
+        <path d="M28 12h8M28 16h8M28 20h8" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round" />
+        
+        {/* Left Lung Lobe (Smooth anatomical silhouette) */}
         <path
-          d="M32 24c-4 5-11 7-15 12-4 5-5 13-2 17 4 4 11 3 15-2 3-4 3-11 2-16"
-          fill="#CFFAFE"
-          stroke="#0891B2"
-          strokeWidth="3"
+          d="M29 23 C22 23, 14 26, 12 34 C10 42, 13 50, 19 53 C25 56, 28 50, 29 44 C29 36, 29 28, 29 23 Z"
+          fill="#BAE6FD"
+          stroke="#0284C7"
+          strokeWidth="2.5"
           strokeLinejoin="round"
         />
-        {/* Left Bronchial Internal Branches */}
-        <path d="M30 26l-7 8M23 34l-4 6M23 34l3 5" stroke="#06B6D4" strokeWidth="2" strokeLinecap="round" />
-        {/* Right Lung and Bronchial Tree */}
+        {/* Right Lung Lobe */}
         <path
-          d="M32 24c4 5 11 7 15 12 4 5 5 13 2 17-4 4-11 3-15-2-3-4-3-11-2-16"
-          fill="#CFFAFE"
-          stroke="#0891B2"
-          strokeWidth="3"
+          d="M35 23 C42 23, 50 26, 52 34 C54 42, 51 50, 45 53 C39 56, 36 50, 35 44 C35 36, 35 28, 35 23 Z"
+          fill="#BAE6FD"
+          stroke="#0284C7"
+          strokeWidth="2.5"
           strokeLinejoin="round"
         />
-        {/* Right Bronchial Internal Branches */}
-        <path d="M34 26l7 8M41 34l4 6M41 34l-3 5" stroke="#06B6D4" strokeWidth="2" strokeLinecap="round" />
-        {/* Respiratory Airflow Inhalation Ripples */}
-        <path d="M25 38c2 2.5 4.5 4 7 4s5-1.5 7-4" stroke="#0284C7" strokeWidth="2.5" strokeLinecap="round" />
+        
+        {/* Bronchial Tree Internal Branches */}
+        <path d="M29 24 L21 32 M21 32 L16 38 M21 32 L24 40" stroke="#0369A1" strokeWidth="2" strokeLinecap="round" />
+        <path d="M35 24 L43 32 M43 32 L48 38 M43 32 L40 40" stroke="#0369A1" strokeWidth="2" strokeLinecap="round" />
+
+        {/* Airflow / Inhalation Breeze Highlights */}
+        <path d="M32 4 L32 7" stroke="#0284C7" strokeWidth="2.5" strokeLinecap="round" />
+        <path d="M26 6 C28 5, 30 5, 32 6" stroke="#38BDF8" strokeWidth="1.8" strokeLinecap="round" />
       </svg>
     ),
   },
@@ -100,28 +104,33 @@ const SAFETY_QUESTIONS: SafetyQuestion[] = [
     safeTextEn: 'No • No chest pain',
     safeTextOr: 'ନାହିଁ • ଛାତିରେ କୌଣସି ଯନ୍ତ୍ରଣା ନାହିଁ',
     safeTextHi: 'नहीं • सीने में दर्द नहीं है',
-    badgeBg: 'bg-rose-50/80',
-    badgeBorder: 'border-rose-200',
-    badgeText: 'text-rose-800 bg-rose-100/90 border border-rose-300',
-    renderIcon: () => (
-      <svg className="w-14 h-14" viewBox="0 0 64 64" fill="none">
-        {/* Anatomical Heart Body */}
+    cardBg: 'from-rose-50/90 to-red-50/50',
+    cardBorder: 'border-rose-200/90',
+    badgePillStyle: 'text-rose-900 bg-rose-100/90 border border-rose-300',
+    renderEmblem: () => (
+      <svg className="w-16 h-16" viewBox="0 0 64 64" fill="none">
+        {/* Aorta and Pulmonary Artery at top */}
+        <path d="M26 14 V7 C26 5, 30 5, 30 7 V12" stroke="#BE123C" strokeWidth="3" strokeLinecap="round" fill="#FDA4AF" />
+        <path d="M34 14 V5 C34 3, 38 3, 38 5 V13" stroke="#BE123C" strokeWidth="3" strokeLinecap="round" fill="#FDA4AF" />
+
+        {/* Full Anatomical Heart Body */}
         <path
-          d="M32 20C27 12 14 12 10 23c-4 11 6 23 22 33 16-10 26-22 22-33-4-11-17-11-22-3z"
+          d="M32 20 C25 11, 11 14, 11 27 C11 38, 22 47, 32 57 C42 47, 53 38, 53 27 C53 14, 39 11, 32 20 Z"
           fill="#FFE4E6"
           stroke="#E11D48"
-          strokeWidth="3.2"
+          strokeWidth="3"
           strokeLinejoin="round"
         />
-        {/* Superior Vena Cava & Aorta Arches */}
-        <path d="M26 14V8M38 14V8M32 12V6" stroke="#BE123C" strokeWidth="2.8" strokeLinecap="round" />
-        {/* Inward Radiating Pressure Arrows (Crushing Pain) */}
-        <path d="M8 32h5M56 32h-5" stroke="#E11D48" strokeWidth="2.5" strokeLinecap="round" />
-        {/* Sharp Acute Cardiac ECG Wave Spike */}
+
+        {/* Inward Crushing Pressure Brackets (Squeezing sensation) */}
+        <path d="M7 28 L12 28 M10 24 L13 28 L10 32" stroke="#BE123C" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M57 28 L52 28 M54 24 L51 28 L54 32" stroke="#BE123C" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+
+        {/* Sharp Cardiac ECG Monitor Wave Spanning Across Heart */}
         <path
-          d="M6 35h12l4-8 5 17 4-11 4 6h17"
+          d="M5 38 H16 L20 28 L24 48 L29 32 L33 42 L37 38 H59"
           stroke="#9F1239"
-          strokeWidth="3"
+          strokeWidth="3.2"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
@@ -146,35 +155,43 @@ const SAFETY_QUESTIONS: SafetyQuestion[] = [
     safeTextEn: 'No • No signs of stroke',
     safeTextOr: 'ନାହିଁ • କୌଣସି ଦୁର୍ବଳତା ନାହିଁ',
     safeTextHi: 'नहीं • ऐसी कोई समस्या नहीं है',
-    badgeBg: 'bg-purple-50/80',
-    badgeBorder: 'border-purple-200',
-    badgeText: 'text-purple-800 bg-purple-100/90 border border-purple-300',
-    renderIcon: () => (
-      <svg className="w-14 h-14" viewBox="0 0 64 64" fill="none">
-        {/* Human Head Profile Silhouette */}
+    cardBg: 'from-purple-50/90 to-indigo-50/50',
+    cardBorder: 'border-purple-200/90',
+    badgePillStyle: 'text-purple-900 bg-purple-100/90 border border-purple-300',
+    renderEmblem: () => (
+      <svg className="w-16 h-16" viewBox="0 0 64 64" fill="none">
+        {/* Head Profile Silhouette with Neck */}
         <path
-          d="M18 54v-8c-4-3-7-8-7-14 0-11 9-20 21-20s21 9 21 20c0 6-3 11-7 14v8"
+          d="M20 54 V46 C16 43, 13 37, 13 30 C13 18, 22 10, 34 10 C46 10, 54 18, 54 30 C54 38, 49 44, 44 47 V54"
+          fill="#F5F3FF"
           stroke="#7C3AED"
           strokeWidth="3"
           strokeLinecap="round"
         />
-        {/* Brain Hemispheres with Neural Activity */}
+
+        {/* Brain Hemispheres with Neural Cortex network */}
         <path
-          d="M24 26c0-4 3-8 8-8s8 4 8 8M32 18v16M25 34c2-3 4-4 7-4s5 1 7 4"
-          stroke="#A855F7"
-          strokeWidth="2.5"
-          strokeLinecap="round"
+          d="M25 24 C25 18, 30 15, 34 15 C38 15, 42 18, 42 24 C42 29, 39 31, 34 31 C29 31, 25 29, 25 24 Z"
+          fill="#DDD6FE"
+          stroke="#6D28D9"
+          strokeWidth="2"
         />
-        {/* Asymmetric Facial Drooping Points */}
-        <circle cx="26" cy="32" r="2" fill="#7C3AED" />
-        <circle cx="38" cy="35" r="2.5" fill="#DC2626" />
-        {/* Slanted Mouth Droop (Classic Stroke Sign) */}
-        <path d="M28 42c2 1 6-1 8-3" stroke="#DC2626" strokeWidth="2.8" strokeLinecap="round" />
+        <path d="M34 15 V31 M26 23 H42" stroke="#8B5CF6" strokeWidth="1.5" strokeLinecap="round" />
+
+        {/* Facial Asymmetry: Normal Eye vs Drooping Eye */}
+        <circle cx="28" cy="33" r="2" fill="#7C3AED" />
+        <circle cx="40" cy="37" r="2.5" fill="#DC2626" />
+
+        {/* Facial Asymmetry: Slanted Mouth Droop (Classic Stroke Deficit) */}
+        <path d="M28 44 C32 44, 38 41, 42 38" stroke="#DC2626" strokeWidth="3" strokeLinecap="round" />
+
+        {/* Alert Lightning Pulse on Affected Hemisphere */}
+        <path d="M44 14 L40 20 H45 L41 27" stroke="#DC2626" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
       </svg>
     ),
   },
 
-  // 4. SEVERE BLEEDING (Blood Droplets with Hemorrhage Cross)
+  // 4. SEVERE BLEEDING (Arterial Droplets & Medical Cross)
   {
     id: 'SEVERE_BLEEDING',
     ruleId: 'RF_HEM_01',
@@ -191,28 +208,32 @@ const SAFETY_QUESTIONS: SafetyQuestion[] = [
     safeTextEn: 'No • No active bleeding',
     safeTextOr: 'ନାହିଁ • କୌଣସି ରକ୍ତସ୍ରାବ ନାହିଁ',
     safeTextHi: 'नहीं • कोई रक्तस्राव नहीं है',
-    badgeBg: 'bg-red-50/80',
-    badgeBorder: 'border-red-200',
-    badgeText: 'text-red-800 bg-red-100/90 border border-red-300',
-    renderIcon: () => (
-      <svg className="w-14 h-14" viewBox="0 0 64 64" fill="none">
-        {/* Main Large Blood Droplet */}
+    cardBg: 'from-red-50/90 to-rose-50/50',
+    cardBorder: 'border-red-200/90',
+    badgePillStyle: 'text-red-900 bg-red-100/90 border border-red-300',
+    renderEmblem: () => (
+      <svg className="w-16 h-16" viewBox="0 0 64 64" fill="none">
+        {/* Large Main Blood Droplet with High Gloss */}
         <path
-          d="M32 8C32 8 16 26 16 39a16 16 0 0 0 32 0C48 26 32 8 32 8z"
+          d="M32 8 C32 8, 15 26, 15 41 C15 50, 23 57, 32 57 C41 57, 49 50, 49 41 C49 26, 32 8, 32 8 Z"
           fill="#FEE2E2"
           stroke="#DC2626"
           strokeWidth="3.2"
           strokeLinejoin="round"
         />
-        {/* Emergency Medical Cross Inside Droplet */}
-        <path d="M32 29v14M25 36h14" stroke="#DC2626" strokeWidth="3.5" strokeLinecap="round" />
-        {/* Secondary Splatter Drop */}
+
+        {/* Hospital Emergency Cross Inside the Droplet */}
+        <rect x="29" y="28" width="6" height="20" rx="2" fill="#DC2626" />
+        <rect x="22" y="35" width="20" height="6" rx="2" fill="#DC2626" />
+
+        {/* Secondary Dynamic Blood Droplet */}
         <path
-          d="M47 36c0-3-4-8-4-8s-4 5-4 8a4 4 0 0 0 8 0z"
+          d="M48 24 C48 24, 43 31, 43 35 C43 38, 45 40, 48 40 C51 40, 53 38, 53 35 C53 31, 48 24, 48 24 Z"
           fill="#DC2626"
         />
-        {/* Bleeding Flow Wave */}
-        <path d="M22 56c4 3 8 3 12 0s8-3 12 0" stroke="#B91C1C" strokeWidth="2.5" strokeLinecap="round" />
+
+        {/* White Specular Highlight on Main Droplet */}
+        <path d="M22 36 C22 30, 26 24, 29 21" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" />
       </svg>
     ),
   },
@@ -234,33 +255,38 @@ const SAFETY_QUESTIONS: SafetyQuestion[] = [
     safeTextEn: 'No • No bite or poison',
     safeTextOr: 'ନାହିଁ • କୌଣସି ବିଷ ବା କାମୁଡ଼ା ନାହିଁ',
     safeTextHi: 'नहीं • ऐसा कुछ नहीं हुआ',
-    badgeBg: 'bg-amber-50/80',
-    badgeBorder: 'border-amber-200',
-    badgeText: 'text-amber-800 bg-amber-100/90 border border-amber-300',
-    renderIcon: () => (
-      <svg className="w-14 h-14" viewBox="0 0 64 64" fill="none">
-        {/* Coiled Viper Body */}
+    cardBg: 'from-amber-50/90 to-yellow-50/50',
+    cardBorder: 'border-amber-200/90',
+    badgePillStyle: 'text-amber-900 bg-amber-100/90 border border-amber-300',
+    renderEmblem: () => (
+      <svg className="w-16 h-16" viewBox="0 0 64 64" fill="none">
+        {/* Coiled Serpent Body */}
         <path
-          d="M16 48c5-5 11-5 16 0s11 5 16 0c3-3 4-7 2-11-4-5-11-4-16-1s-11 4-14-1c-3-5 1-12 8-15 8-3 18 0 20 8"
+          d="M14 48 C18 43, 24 43, 28 47 C32 51, 38 51, 42 47 C46 43, 49 38, 46 32 C43 27, 36 29, 31 31 C25 33, 20 28, 22 22 C24 16, 32 14, 38 17 C42 19, 45 22, 45 26"
           stroke="#D97706"
           strokeWidth="3.2"
           strokeLinecap="round"
         />
-        {/* Snake Head with Fangs */}
+
+        {/* Snake Head with Hood */}
         <path
-          d="M35 16l8-5 6 5-3 7-8 2-3-9z"
+          d="M34 16 L43 11 C46 9, 50 11, 51 14 L50 20 C49 23, 45 24, 42 22 L34 16 Z"
           fill="#FEF3C7"
           stroke="#B45309"
-          strokeWidth="2.8"
+          strokeWidth="2.5"
           strokeLinejoin="round"
         />
-        {/* Venom Droplet Falling from Fang */}
-        <circle cx="48" cy="27" r="1.5" fill="#D97706" />
-        {/* Two Sharp Red Fang Puncture Bite Marks */}
-        <circle cx="45" cy="27" r="2.5" fill="#DC2626" />
-        <circle cx="52" cy="27" r="2.5" fill="#DC2626" />
-        {/* Red Reaction Halo Around Bite */}
-        <circle cx="48.5" cy="27" r="7" stroke="#DC2626" strokeWidth="1.5" strokeDasharray="3 3" />
+        <circle cx="44" cy="14" r="1.5" fill="#78350F" />
+
+        {/* Two Sharp Fang Puncture Bite Wounds (Classic Snakebite Marker) */}
+        <g transform="translate(0, 4)">
+          <circle cx="45" cy="38" r="3" fill="#DC2626" />
+          <circle cx="53" cy="38" r="3" fill="#DC2626" />
+          {/* Swelling / Erythema Ring Around Punctures */}
+          <ellipse cx="49" cy="38" rx="10" ry="6" stroke="#DC2626" strokeWidth="1.5" strokeDasharray="3 3" />
+          {/* Venom Droplet */}
+          <path d="M49 29 C49 29, 47 32, 47 33.5 C47 34.5, 48 35.5, 49 35.5 C50 35.5, 51 34.5, 51 33.5 C51 32, 49 29, 49 29 Z" fill="#D97706" />
+        </g>
       </svg>
     ),
   },
@@ -282,31 +308,34 @@ const SAFETY_QUESTIONS: SafetyQuestion[] = [
     safeTextEn: 'No • Alert and awake',
     safeTextOr: 'ନାହିଁ • ସମ୍ପୂର୍ଣ୍ଣ ସଚେତନ ଅଛନ୍ତି',
     safeTextHi: 'नहीं • पूरी तरह होश में हैं',
-    badgeBg: 'bg-indigo-50/80',
-    badgeBorder: 'border-indigo-200',
-    badgeText: 'text-indigo-800 bg-indigo-100/90 border border-indigo-300',
-    renderIcon: () => (
-      <svg className="w-14 h-14" viewBox="0 0 64 64" fill="none">
-        {/* Collapsed Figure Head */}
-        <circle cx="20" cy="24" r="6.5" stroke="#4F46E5" strokeWidth="3" />
-        {/* Collapsed Figure Body Horizontal */}
+    cardBg: 'from-indigo-50/90 to-blue-50/50',
+    cardBorder: 'border-indigo-200/90',
+    badgePillStyle: 'text-indigo-900 bg-indigo-100/90 border border-indigo-300',
+    renderEmblem: () => (
+      <svg className="w-16 h-16" viewBox="0 0 64 64" fill="none">
+        {/* Collapsed Unresponsive Person Figure */}
+        <circle cx="18" cy="22" r="6" stroke="#4F46E5" strokeWidth="3" fill="#EEF2FF" />
+        {/* Lying down torso and limbs */}
         <path
-          d="M12 48l11-13 11 5 16-8"
+          d="M12 44 L22 34 L32 38 L48 30"
           stroke="#4F46E5"
           strokeWidth="3.2"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        {/* Emergency Alert EEG Flatline Wave */}
+
+        {/* Critical Emergency Flatline ECG Telemetry */}
         <path
-          d="M8 52h18l4-8 5 13 4-5h17"
+          d="M6 50 H20 L24 42 L27 56 L31 50 H58"
           stroke="#DC2626"
-          strokeWidth="2.8"
+          strokeWidth="3"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        {/* Seizure Convulsion Sparks */}
-        <path d="M46 16l3 4-4 2 4 4M14 14l-2 3 3 1-2 3" stroke="#F59E0B" strokeWidth="2" strokeLinecap="round" />
+
+        {/* Alert / Seizure Aura Waves around head */}
+        <path d="M12 14 C15 11, 21 11, 24 14" stroke="#F59E0B" strokeWidth="2.2" strokeLinecap="round" />
+        <path d="M9 10 C14 6, 22 6, 27 10" stroke="#F59E0B" strokeWidth="2.2" strokeLinecap="round" />
       </svg>
     ),
   },
@@ -328,28 +357,34 @@ const SAFETY_QUESTIONS: SafetyQuestion[] = [
     safeTextEn: 'No • Not applicable or safe',
     safeTextOr: 'ନାହିଁ • ଏପରି କିଛି ନାହିଁ',
     safeTextHi: 'नहीं • ऐसी कोई स्थिति नहीं है',
-    badgeBg: 'bg-pink-50/80',
-    badgeBorder: 'border-pink-200',
-    badgeText: 'text-pink-800 bg-pink-100/90 border border-pink-300',
-    renderIcon: () => (
-      <svg className="w-14 h-14" viewBox="0 0 64 64" fill="none">
-        {/* Mother Head in Gentle Profile */}
-        <circle cx="28" cy="16" r="6" stroke="#DB2777" strokeWidth="3" />
-        {/* Pregnant Belly & Mother Silhouette */}
+    cardBg: 'from-pink-50/90 to-rose-50/50',
+    cardBorder: 'border-pink-200/90',
+    badgePillStyle: 'text-pink-900 bg-pink-100/90 border border-pink-300',
+    renderEmblem: () => (
+      <svg className="w-16 h-16" viewBox="0 0 64 64" fill="none">
+        {/* Mother Head Profile */}
+        <circle cx="28" cy="14" r="5.5" stroke="#DB2777" strokeWidth="2.8" fill="#FDF2F8" />
+
+        {/* Silhouette of Mother with Curved Pregnancy Belly */}
         <path
-          d="M25 24c-4 5-5 16-1 26h8c5-4 9-11 9-19 0-5-4-8-8-8h-8z"
+          d="M26 21 C21 26, 20 36, 23 48 H32 C38 43, 42 36, 42 28 C42 23, 38 21, 33 21 H26 Z"
           fill="#FCE7F3"
           stroke="#DB2777"
-          strokeWidth="3.2"
+          strokeWidth="3"
           strokeLinejoin="round"
         />
+
         {/* Fetal Beating Heart in Womb */}
         <path
-          d="M34 36c-2.5-2.5-5 0-5 2 0 2.5 5 5 5 5s5-2.5 5-5c0-2-2.5-4.5-5-2z"
+          d="M33 34 C31 31.5, 27 33, 27 35.5 C27 38.5, 33 42, 33 42 C33 42, 39 38.5, 39 35.5 C39 33, 35 31.5, 33 34 Z"
           fill="#E11D48"
         />
-        {/* Protective Cradling Hand */}
-        <path d="M22 36c3 4 8 5 12 3" stroke="#BE185D" strokeWidth="2.5" strokeLinecap="round" />
+
+        {/* Protective Hand Cradling the Belly */}
+        <path d="M21 34 C24 38, 29 40, 34 38" stroke="#BE185D" strokeWidth="2.5" strokeLinecap="round" />
+
+        {/* Emergency Warning Pulse around the womb */}
+        <path d="M45 28 C48 31, 48 37, 45 40" stroke="#DC2626" strokeWidth="2.2" strokeLinecap="round" />
       </svg>
     ),
   },
@@ -371,29 +406,37 @@ const SAFETY_QUESTIONS: SafetyQuestion[] = [
     safeTextEn: 'No • No major injury',
     safeTextOr: 'ନାହିଁ • କୌଣସି ଗୁରୁତର ଆଘାତ ନାହିଁ',
     safeTextHi: 'नहीं • कोई गंभीर चोट नहीं है',
-    badgeBg: 'bg-orange-50/80',
-    badgeBorder: 'border-orange-200',
-    badgeText: 'text-orange-800 bg-orange-100/90 border border-orange-300',
-    renderIcon: () => (
-      <svg className="w-14 h-14" viewBox="0 0 64 64" fill="none">
-        {/* Fractured Bone Anatomy (Upper Segment) */}
+    cardBg: 'from-orange-50/90 to-amber-50/50',
+    cardBorder: 'border-orange-200/90',
+    badgePillStyle: 'text-orange-900 bg-orange-100/90 border border-orange-300',
+    renderEmblem: () => (
+      <svg className="w-16 h-16" viewBox="0 0 64 64" fill="none">
+        {/* Upper Fractured Bone Segment */}
         <path
-          d="M18 22c-3-3-3-8 1-11s8-1 10 3l4 7-4 7-11-6z"
+          d="M17 20 C14 17, 14 11, 19 8 C23 5, 28 6, 30 10 L34 18 L26 25 L17 20 Z"
           fill="#FFEDD5"
           stroke="#EA580C"
-          strokeWidth="3"
+          strokeWidth="2.8"
+          strokeLinejoin="round"
         />
-        {/* Fractured Bone Anatomy (Lower Segment Separated) */}
+        <circle cx="17" cy="11" r="2.5" fill="#C2410C" />
+
+        {/* Lower Fractured Bone Segment (Broken & Displaced) */}
         <path
-          d="M46 42c3 3 3 8-1 11s-8 1-10-3l-4-7 4-7 11 6z"
+          d="M47 44 C50 47, 50 53, 45 56 C41 59, 36 58, 34 54 L30 46 L38 39 L47 44 Z"
           fill="#FFEDD5"
           stroke="#EA580C"
-          strokeWidth="3"
+          strokeWidth="2.8"
+          strokeLinejoin="round"
         />
-        {/* Red Jagged Fracture Break Line */}
-        <path d="M29 30l5-4-3 8 7-4-3 7" stroke="#DC2626" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-        {/* Collision Impact Sparks */}
-        <path d="M42 16l3-4M50 22l4-1M36 10l-1-4" stroke="#F59E0B" strokeWidth="2.5" strokeLinecap="round" />
+        <circle cx="47" cy="53" r="2.5" fill="#C2410C" />
+
+        {/* Sharp Red Fracture Break Gap with Impact Shockwaves */}
+        <path d="M26 25 L34 29 L28 36 L38 39" stroke="#DC2626" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+
+        {/* Trauma Flame / Impact Sparks */}
+        <path d="M42 18 L46 14 M48 24 L53 23 M36 10 L38 7" stroke="#F59E0B" strokeWidth="2.5" strokeLinecap="round" />
+        <path d="M16 38 L12 42 M20 44 L16 48" stroke="#F59E0B" strokeWidth="2.5" strokeLinecap="round" />
       </svg>
     ),
   },
@@ -466,20 +509,20 @@ export const UniversalSafety: React.FC<UniversalSafetyProps> = ({
 
         {/* Medically Accurate Illustrated Scenario Card */}
         <div
-          className={`rounded-3xl p-5 ${currentQ.badgeBg} border ${currentQ.badgeBorder} flex flex-col items-center justify-center text-center gap-3 shadow-xs relative overflow-hidden transition-all`}
+          className={`rounded-3xl p-5 bg-gradient-to-b ${currentQ.cardBg} border ${currentQ.cardBorder} flex flex-col items-center justify-center text-center gap-3.5 shadow-sm relative overflow-hidden transition-all`}
         >
           {/* Animated Center Emblem with Exact Anatomical Icon */}
-          <div className="w-22 h-22 rounded-full bg-white flex items-center justify-center shadow-md border border-slate-200/80 ring-4 ring-black/5">
-            {currentQ.renderIcon()}
+          <div className="w-24 h-24 rounded-2xl bg-white flex items-center justify-center shadow-md border border-slate-200/80 ring-4 ring-black/5">
+            {currentQ.renderEmblem()}
           </div>
 
           {/* Unmistakable Clinical Category Pill */}
-          <div className={`px-3 py-1 rounded-full text-[11px] font-black tracking-tight ${currentQ.badgeText} shadow-2xs`}>
+          <div className={`px-3 py-1 rounded-full text-[11px] font-black tracking-tight ${currentQ.badgePillStyle} shadow-2xs`}>
             {categoryLabel}
           </div>
 
           {/* Clinical Clue Tags */}
-          <div className="space-y-0.5 z-10 pt-1">
+          <div className="space-y-0.5 z-10">
             <span className="text-[10px] uppercase font-bold text-[#64748B] tracking-wider block">
               Watch for Symptoms
             </span>

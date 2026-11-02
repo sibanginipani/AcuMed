@@ -42,7 +42,7 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({
   return (
     <nav
       aria-label="Patient Navigation"
-      className="fixed bottom-0 left-0 right-0 max-w-xl mx-auto bg-white/95 backdrop-blur-md rounded-t-[28px] border-t border-[#E4EAF2] shadow-[0_-6px_25px_rgba(23,43,69,0.06)] px-6 py-2 z-30 select-none pb-[max(0.5rem,env(safe-area-inset-bottom))]"
+      className="fixed bottom-0 left-0 right-0 max-w-[430px] mx-auto bg-white/95 backdrop-blur-md rounded-t-[28px] border-t border-[#E4EAF2] shadow-[0_-6px_25px_rgba(23,43,69,0.06)] px-5 py-2 z-30 select-none pb-[max(0.5rem,env(safe-area-inset-bottom))]"
     >
       <div className="grid grid-cols-3 items-center relative">
         {/* 1. Home Tab (Active Pill Highlight) */}

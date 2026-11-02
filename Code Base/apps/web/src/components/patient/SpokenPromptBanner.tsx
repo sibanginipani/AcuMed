@@ -1,5 +1,5 @@
-import React from 'react';
-import { Volume2 } from 'lucide-react';
+import React, { useState } from 'react';
+import { Volume2, Play, RotateCcw } from 'lucide-react';
 import { Language } from '../../types';
 
 interface SpokenPromptBannerProps {
@@ -10,11 +10,6 @@ interface SpokenPromptBannerProps {
   language: Language;
 }
 
-/**
- * Exact Figma Spoken Prompt Banner
- * Appears below the header across all Figma patient screens:
- * "🔊 Listen to this ... Replay" with background #E7F0E9 and border #DCE5DE.
- */
 export const SpokenPromptBanner: React.FC<SpokenPromptBannerProps> = ({
   promptText,
   speechText,
@@ -22,37 +17,65 @@ export const SpokenPromptBanner: React.FC<SpokenPromptBannerProps> = ({
   text,
   language,
 }) => {
-  const displayText = promptText || label || 'Listen to this';
+  const [isPlaying, setIsPlaying] = useState(false);
+  const displayText = promptText || label || 'Listen to question';
   const spokenText = speechText || text || displayText;
+
   const handlePlayAudio = () => {
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(spokenText);
-      utterance.lang = language === 'or' ? 'or-IN' : language === 'hi' ? 'hi-IN' : 'en-IN';
-      utterance.rate = 0.9;
-      window.speechSynthesis.speak(utterance);
-    }
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    setIsPlaying(true);
+
+    const utterance = new SpeechSynthesisUtterance(spokenText);
+    utterance.lang = language === 'hi' ? 'hi-IN' : language === 'or' ? 'en-IN' : 'en-IN';
+    utterance.rate = 0.9;
+    utterance.onend = () => setIsPlaying(false);
+    utterance.onerror = () => setIsPlaying(false);
+    window.speechSynthesis.speak(utterance);
   };
 
   return (
     <div
       onClick={handlePlayAudio}
-      className="w-full px-4 py-3 rounded-2xl bg-[#E7F0E9] border border-[#DCE5DE] flex items-center justify-between cursor-pointer hover:bg-[#dfe9e1] transition-colors my-2.5 shadow-xs"
+      className={`w-full px-3.5 py-2.5 rounded-2xl border flex items-center justify-between cursor-pointer transition-all my-2 shadow-2xs select-none ${
+        isPlaying
+          ? 'bg-blue-50 border-[#2878C7] shadow-sm'
+          : 'bg-[#F0F7FF] border-[#BFDBFE]/80 hover:bg-blue-100/60'
+      }`}
     >
-      <div className="flex items-center gap-2.5 text-xs font-bold text-[#203B38]">
-        <Volume2 size={17} className="text-[#28665C] shrink-0" />
-        <span className="line-clamp-1">{displayText}</span>
+      <div className="flex items-center gap-2.5 min-w-0">
+        <div
+          className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+            isPlaying ? 'bg-[#2878C7] text-white animate-pulse' : 'bg-white text-[#2878C7] shadow-2xs'
+          }`}
+        >
+          <Volume2 size={16} />
+        </div>
+
+        <div className="min-w-0">
+          <span className="text-xs font-bold text-[#172B45] block leading-tight truncate">
+            {displayText}
+          </span>
+          <span className="text-[10px] text-[#64748B] font-medium leading-none">
+            {language === 'or' ? 'ଓଡ଼ିଆରେ ଶୁଣନ୍ତୁ' : language === 'hi' ? 'हिन्दी में सुनें' : 'Tap to hear audio'}
+          </span>
+        </div>
       </div>
-      <button
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          handlePlayAudio();
-        }}
-        className="text-xs font-black text-[#28665C] hover:text-[#203B38] px-2 py-1 rounded-md transition-colors shrink-0"
-      >
-        Replay
-      </button>
+
+      <div className="flex items-center gap-1.5 shrink-0 pl-2">
+        {isPlaying ? (
+          <div className="flex items-center gap-0.5 px-2 py-1 rounded-lg bg-blue-100 text-[#2878C7] text-[10px] font-bold">
+            <span className="w-1 h-3 bg-[#2878C7] animate-bounce" style={{ animationDelay: '0ms' }} />
+            <span className="w-1 h-3 bg-[#2878C7] animate-bounce" style={{ animationDelay: '150ms' }} />
+            <span className="w-1 h-3 bg-[#2878C7] animate-bounce" style={{ animationDelay: '300ms' }} />
+          </div>
+        ) : (
+          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#2878C7] bg-white px-2.5 py-1 rounded-lg border border-[#BFDBFE] shadow-2xs">
+            <Play size={10} className="fill-[#2878C7]" />
+            Play
+          </span>
+        )}
+      </div>
     </div>
   );
 };

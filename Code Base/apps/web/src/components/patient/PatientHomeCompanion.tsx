@@ -175,7 +175,7 @@ export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
   };
 
   return (
-    <div className="w-full max-w-xl mx-auto min-h-screen bg-[#F5F7FB] flex flex-col justify-between relative font-sans select-none sm:border-x sm:border-[#E4EAF2] sm:shadow-xs">
+    <div className="w-full max-w-[430px] mx-auto min-h-screen sm:min-h-[880px] sm:my-6 sm:rounded-[44px] sm:shadow-[0_25px_60px_-15px_rgba(16,29,58,0.18)] sm:border sm:border-slate-200/90 overflow-hidden ring-1 ring-black/5 bg-[#F5F7FB] flex flex-col justify-between relative font-sans select-none">
       {/* ==================================================================== */}
       {/* 1. COMPACT MODERN HEADER                                             */}
       {/* ==================================================================== */}

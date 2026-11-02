@@ -414,6 +414,7 @@ function MainApp() {
             language={currentLanguage}
             onLanguageChange={setCurrentLanguage}
             onBack={getPatientBackHandler()}
+            onExitHome={() => setPatientStep('HOME')}
             showBack={true}
             onOpenStaffPortal={handleOpenStaffPortal}
           >

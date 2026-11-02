@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Language } from '../../types';
-import { Camera, Upload, FileText, FlaskConical, ScanText, ArrowRight, RotateCcw, Crop, RefreshCw } from 'lucide-react';
+import { Camera, Upload, FileText, FlaskConical, ArrowRight, CheckCircle2, ShieldCheck } from 'lucide-react';
 import { SpokenPromptBanner } from './SpokenPromptBanner';
 
 interface DocumentUploadProps {
@@ -10,276 +10,135 @@ interface DocumentUploadProps {
   onBack: () => void;
 }
 
+/**
+ * Screen 10: Previous Medical Documents & Prescription Upload (Kendrapara Design)
+ */
 export const DocumentUpload: React.FC<DocumentUploadProps> = ({
   language,
   onDocumentProcessed,
   onSkip,
 }) => {
-  const [selectedPage, setSelectedPage] = useState<number>(1);
-  const [isUploading, setIsUploading] = useState<boolean>(false);
-  const [uploadPercent, setUploadPercent] = useState<number>(64);
-
-  const t = {
-    en: {
-      eyebrow: 'YOUR RECORDS',
-      title: 'Bring your old papers?',
-      subtitle: 'Prescription or lab slips. We will show the photo to your care team.',
-      spokenPrompt: 'Listen to this',
-      cameraBtn: 'Camera',
-      uploadBtn: 'Upload',
-      page1Title: 'Prescription',
-      page1Badge: 'Needs check',
-      page2Title: 'Lab report',
-      page2Badge: 'Uploading',
-      selectedPageLabel: `Page ${selectedPage} • Retake / Crop`,
-      retakeBtn: 'Retake',
-      cropBtn: 'Crop',
-      progressLabel: `Lab report • ${uploadPercent}%`,
-      progressSize: '220 KB / 344 KB',
-      noticeText: 'Prescription dose is unclear. “Needs check” — staff must verify it. Nothing is accepted automatically.',
-      continueBtn: 'Continue with documents',
-      skipBtn: 'Skip for now',
-    },
-    hi: {
-      eyebrow: 'आपके पुराने दस्तावेज़',
-      title: 'क्या आपके पास पुराने पर्चे हैं?',
-      subtitle: 'पर्चे या टेस्ट रिपोर्ट। हम यह फोटो आपकी डॉक्टर टीम को दिखाएंगे।',
-      spokenPrompt: 'इसे सुनें',
-      cameraBtn: 'कैमरा',
-      uploadBtn: 'अपलोड',
-      page1Title: 'दवा का पर्चा',
-      page1Badge: 'जांच आवश्यक',
-      page2Title: 'लैब रिपोर्ट',
-      page2Badge: 'अपलोड हो रहा है',
-      selectedPageLabel: `पृष्ठ ${selectedPage} • दोबारा लें / क्रॉप करें`,
-      retakeBtn: 'दोबारा लें',
-      cropBtn: 'क्रॉप करें',
-      progressLabel: `लैब रिपोर्ट • ${uploadPercent}%`,
-      progressSize: '220 KB / 344 KB',
-      noticeText: 'पर्चे की खुराक अस्पष्ट है। “जांच आवश्यक” — स्वास्थ्य कर्मी इसे सत्यापित करेंगे।',
-      continueBtn: 'दस्तावेज़ों के साथ आगे बढ़ें',
-      skipBtn: 'अभी छोड़ें',
-    },
-    or: {
-      eyebrow: 'ଆପଣଙ୍କ ପୁରୁଣା କାଗଜପତ୍ର',
-      title: 'ପୁରୁଣା ପ୍ରେସକ୍ରିପସନ୍ ଅଛି କି?',
-      subtitle: 'ପ୍ରେସକ୍ରିପସନ୍ ବା ଲାବ୍ ରିପୋର୍ଟ। ଡାକ୍ତର ଦେଖିବା ପାଇଁ ଫଟୋ ଉଠାନ୍ତୁ।',
-      spokenPrompt: 'ଏହା ଶୁଣନ୍ତୁ',
-      cameraBtn: 'କ୍ୟାମେରା',
-      uploadBtn: 'ଅପଲୋଡ୍',
-      page1Title: 'ପ୍ରେସକ୍ରିପସନ୍',
-      page1Badge: 'ଯାଞ୍ଚ ଦରକାର',
-      page2Title: 'ଲାବ୍ ରିପୋର୍ଟ',
-      page2Badge: 'ଅପଲୋଡ୍ ଚାଲିଛି',
-      selectedPageLabel: `ପୃଷ୍ଠା ${selectedPage} • ପୁଣି ଉଠାନ୍ତୁ / କ୍ରପ୍ କରନ୍ତୁ`,
-      retakeBtn: 'ପୁଣି ଉଠାନ୍ତୁ',
-      cropBtn: 'କ୍ରପ୍',
-      progressLabel: `ଲାବ୍ ରିପୋର୍ଟ • ${uploadPercent}%`,
-      progressSize: '220 KB / 344 KB',
-      noticeText: 'ପ୍ରେସକ୍ରିପସନ୍ ଔଷଧ ସ୍ପଷ୍ଟ ଦିଶୁନାହିଁ। “ଯାଞ୍ଚ ଦରକାର” — ଡାକ୍ତର ଏହାକୁ ନିଜେ ଯାଞ୍ଚ କରିବେ।',
-      continueBtn: 'ଡକ୍ୟୁମେଣ୍ଟ୍ ସହିତ ଆଗକୁ ବଢ଼ନ୍ତୁ',
-      skipBtn: 'ବର୍ତ୍ତମାନ ଛାଡ଼ନ୍ତୁ',
-    },
-  }[language];
+  const [hasUploaded, setHasUploaded] = useState<boolean>(false);
+  const [docName, setDocName] = useState<string>('Kendrapara_OPD_Slip_Previous.pdf');
 
   const handleSimulateUpload = () => {
-    setIsUploading(true);
-    let p = 64;
-    const interval = setInterval(() => {
-      p += 12;
-      if (p >= 100) {
-        clearInterval(interval);
-        setUploadPercent(100);
-        setIsUploading(false);
-      } else {
-        setUploadPercent(p);
-      }
-    }, 200);
+    setHasUploaded(true);
   };
 
   const handleProceed = () => {
     onDocumentProcessed({
-      id: 'F07',
-      sourceType: 'OCR_DOCUMENT',
-      category: 'MEDICATION',
-      displayName: 'Stored Metformin 500mg BD',
-      rawValue: 'Stored Rx: Metformin 500 mg BD (Prescription 12 Apr 2026)',
-      isNegated: false,
-      isRedFlag: false,
-      confidence: 0.88,
-      hasPrescriptionCrop: true,
-      provenanceQuote: 'Uploaded Rx photo: "Metformin 500mg twice daily"',
+      id: 'DOC-01',
+      name: docName,
+      type: 'PRESCRIPTION',
+      verified: false,
     });
   };
 
   return (
-    <div className="flex flex-col space-y-5">
-      {/* Question Header */}
-      <div>
-        <p className="text-[11px] font-bold tracking-wider text-[#657671] uppercase mb-1">
-          {t.eyebrow}
-        </p>
-        <h2 className="text-[26px] font-bold text-[#203B38] leading-tight mb-1.5">
-          {t.title}
-        </h2>
-        <p className="text-[13px] text-[#657671] leading-relaxed">
-          {t.subtitle}
-        </p>
-      </div>
-
-      {/* Spoken Prompt Banner */}
-      <SpokenPromptBanner
-        text={`${t.title}. ${t.subtitle}`}
-        language={language}
-        label={t.spokenPrompt}
-      />
-
-      {/* Camera and Upload Action Buttons */}
-      <div className="grid grid-cols-2 gap-3">
-        <button
-          type="button"
-          onClick={handleSimulateUpload}
-          className="h-12 rounded-xl bg-[#28665C] hover:bg-[#20524a] active:scale-[0.99] text-white font-semibold text-[14px] flex items-center justify-center gap-2 shadow-sm transition-all"
-        >
-          <Camera size={18} />
-          <span>{t.cameraBtn}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={handleSimulateUpload}
-          className="h-12 rounded-xl bg-white hover:bg-slate-50 border border-[#DCE5DE] text-[#203B38] font-semibold text-[14px] flex items-center justify-center gap-2 transition-all shadow-xs"
-        >
-          <Upload size={18} className="text-[#28665C]" />
-          <span>{t.uploadBtn}</span>
-        </button>
-      </div>
-
-      {/* Page Thumbnails */}
-      <div className="grid grid-cols-2 gap-3">
-        {/* Prescription Card */}
-        <div
-          onClick={() => setSelectedPage(1)}
-          className={`p-3.5 rounded-2xl bg-white cursor-pointer transition-all border ${
-            selectedPage === 1
-              ? 'border-[#28665C] ring-1 ring-[#28665C] shadow-sm'
-              : 'border-[#DCE5DE] hover:border-slate-300'
-          }`}
-        >
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-[13px] font-bold text-[#203B38] flex items-center gap-1.5">
-              <FileText size={16} className="text-[#28665C]" />
-              {t.page1Title}
-            </span>
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FFF3E8] border border-[#FDBA74] text-[#80500C]">
-              {t.page1Badge}
-            </span>
-          </div>
-
-          {/* Document Preview Skeleton Lines */}
-          <div className="p-3 bg-[#F6F7F3] rounded-xl space-y-1.5">
-            <div className="h-1.5 bg-slate-300 rounded-full w-4/5" />
-            <div className="h-1.5 bg-slate-300 rounded-full w-full" />
-            <div className="h-1.5 bg-slate-300 rounded-full w-3/5" />
-          </div>
+    <div className="flex flex-col justify-between flex-1 py-1 space-y-4">
+      <div className="space-y-3">
+        {/* Eyebrow & Title */}
+        <div>
+          <span className="text-[11px] font-bold uppercase tracking-wider text-[#2878C7] block mb-1">
+            {language === 'or' ? 'ଆପଣଙ୍କ ପୁରୁଣା କାଗଜପତ୍ର • ଡକ୍ୟୁମେଣ୍ଟ୍' : language === 'hi' ? 'पुराने दस्तावेज़ • पर्चे' : 'PREVIOUS RECORDS • PRESCRIPTIONS'}
+          </span>
+          <h1 className="text-2xl sm:text-3xl font-black text-[#172B45] tracking-tight">
+            {language === 'or' ? 'ପୁରୁଣା ପ୍ରେସକ୍ରିପସନ୍ ଅଛି କି?' : language === 'hi' ? 'क्या आपके पास पुराने पर्चे हैं?' : 'Bring any previous slips?'}
+          </h1>
+          <p className="text-xs sm:text-sm text-[#64748B] font-medium mt-1">
+            {language === 'or' ? 'ପୂର୍ବ ପ୍ରେସକ୍ରିପସନ୍ ବା ଲାବ୍ ରିପୋର୍ଟର ଫଟୋ ଡାକ୍ତରଙ୍କ ପାଇଁ ଯୋଡ଼ନ୍ତୁ।' : language === 'hi' ? 'पुराने पर्चे या टेस्ट रिपोर्ट ताकि डॉक्टर इतिहास देख सकें।' : 'Upload or snap a photo of old prescriptions or lab slips for your consultation.'}
+          </p>
         </div>
 
-        {/* Lab Report Card */}
-        <div
-          onClick={() => setSelectedPage(2)}
-          className={`p-3.5 rounded-2xl bg-white cursor-pointer transition-all border ${
-            selectedPage === 2
-              ? 'border-[#28665C] ring-1 ring-[#28665C] shadow-sm'
-              : 'border-[#DCE5DE] hover:border-slate-300'
-          }`}
-        >
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-[13px] font-bold text-[#203B38] flex items-center gap-1.5">
-              <FlaskConical size={16} className="text-[#28665C]" />
-              {t.page2Title}
-            </span>
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E7F0E9] text-[#28665C]">
-              {uploadPercent >= 100 ? 'Uploaded' : t.page2Badge}
-            </span>
-          </div>
+        {/* Spoken Prompt Banner */}
+        <SpokenPromptBanner
+          promptText={language === 'or' ? 'ଏହା ଶୁଣନ୍ତୁ' : language === 'hi' ? 'इसे सुनें' : 'Listen to this'}
+          speechText={language === 'or' ? 'ଯଦି ପୂର୍ବ କାଗଜପତ୍ର ଅଛି ତେବେ ଫଟୋ ଉଠାନ୍ତୁ, କିମ୍ବା ଛାଡ଼ି ଆଗକୁ ବଢ଼ନ୍ତୁ।' : 'Attach past documents if available, or skip to review.'}
+          language={language}
+        />
 
-          {/* Lab Preview Skeleton Lines */}
-          <div className="p-3 bg-[#F6F7F3] rounded-xl space-y-1.5">
-            <div className="h-1.5 bg-slate-300 rounded-full w-full" />
-            <div className="h-1.5 bg-slate-300 rounded-full w-4/5" />
-            <div className="h-1.5 bg-slate-300 rounded-full w-1/2" />
-          </div>
-        </div>
-      </div>
-
-      {/* Selected Page Controls */}
-      <div className="space-y-2">
-        <p className="text-[12px] font-semibold text-[#657671]">
-          {t.selectedPageLabel}
-        </p>
-        <div className="grid grid-cols-2 gap-3">
+        {/* Upload Action Options */}
+        <div className="grid grid-cols-2 gap-3 my-2">
           <button
             type="button"
             onClick={handleSimulateUpload}
-            className="h-11 rounded-xl bg-white hover:bg-slate-50 border border-[#DCE5DE] text-[#203B38] font-semibold text-[13px] flex items-center justify-center gap-2"
+            className="p-4 rounded-2xl bg-white border border-[#E4EAF2] hover:border-[#2878C7] flex flex-col items-center justify-center gap-2 cursor-pointer shadow-2xs transition-all active:scale-98"
           >
-            <Camera size={16} className="text-[#28665C]" />
-            <span>{t.retakeBtn}</span>
+            <div className="w-12 h-12 rounded-2xl bg-[#EAF3FF] text-[#2878C7] flex items-center justify-center">
+              <Camera size={24} />
+            </div>
+            <span className="text-xs font-bold text-[#172B45]">
+              {language === 'or' ? 'କ୍ୟାମେରା ଫଟୋ' : language === 'hi' ? 'कैमरा से फोटो' : 'Camera Snap'}
+            </span>
           </button>
+
           <button
             type="button"
-            className="h-11 rounded-xl bg-white hover:bg-slate-50 border border-[#DCE5DE] text-[#203B38] font-semibold text-[13px] flex items-center justify-center gap-2"
+            onClick={handleSimulateUpload}
+            className="p-4 rounded-2xl bg-white border border-[#E4EAF2] hover:border-[#2878C7] flex flex-col items-center justify-center gap-2 cursor-pointer shadow-2xs transition-all active:scale-98"
           >
-            <Crop size={16} className="text-[#28665C]" />
-            <span>{t.cropBtn}</span>
+            <div className="w-12 h-12 rounded-2xl bg-[#EAF3FF] text-[#2878C7] flex items-center justify-center">
+              <Upload size={24} />
+            </div>
+            <span className="text-xs font-bold text-[#172B45]">
+              {language === 'or' ? 'ଫାଇଲ୍ ଅପଲୋଡ୍' : language === 'hi' ? 'फ़ाइल अपलोड' : 'Upload File'}
+            </span>
           </button>
         </div>
-      </div>
 
-      {/* Upload Progress Bar */}
-      <div className="p-3.5 bg-white rounded-2xl border border-[#DCE5DE] space-y-2">
-        <div className="flex items-center justify-between text-[12px] font-semibold text-[#203B38]">
-          <span className="flex items-center gap-1.5">
-            {isUploading && <RefreshCw size={13} className="animate-spin text-[#28665C]" />}
-            {t.progressLabel}
-          </span>
-          <span className="font-mono text-[#657671] text-[11px]">{t.progressSize}</span>
-        </div>
-        <div className="h-2 w-full bg-[#E7F0E9] rounded-full overflow-hidden">
-          <div
-            className="h-full bg-[#28665C] transition-all duration-300 rounded-full"
-            style={{ width: `${uploadPercent}%` }}
-          />
-        </div>
-      </div>
+        {/* Uploaded File Confirmation */}
+        {hasUploaded && (
+          <div className="p-3.5 rounded-2xl bg-[#ECFDF5] border border-[#A7F3D0] flex items-center justify-between animate-in fade-in">
+            <div className="flex items-center gap-2.5">
+              <CheckCircle2 size={18} className="text-[#10B981]" />
+              <div>
+                <span className="text-xs font-bold text-[#15803D] block">{docName}</span>
+                <span className="text-[10px] text-[#047857]">Attached • Stored for doctor review</span>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setHasUploaded(false)}
+              className="text-[11px] font-bold text-red-600 underline"
+            >
+              Remove
+            </button>
+          </div>
+        )}
 
-      {/* Unclear Rx Notice Banner */}
-      <div className="p-3.5 rounded-2xl bg-[#FFF8F3] border border-[#FDBA74] flex items-start gap-2.5">
-        <ScanText size={18} className="text-[#C05621] shrink-0 mt-0.5" />
-        <p className="text-[12px] text-[#80500C] leading-snug font-medium">
-          {t.noticeText}
-        </p>
+        {/* Notice Card */}
+        <div className="p-3 rounded-2xl bg-white border border-[#E4EAF2] flex items-start gap-2.5 shadow-2xs">
+          <ShieldCheck size={16} className="text-[#2878C7] shrink-0 mt-0.5" />
+          <p className="text-[11px] text-[#64748B] font-medium leading-relaxed">
+            {language === 'or' ? 'ଡକ୍ୟୁମେଣ୍ଟ୍ ବାଧ୍ୟତାମୂଳକ ନୁହେଁ। ଆପଣ ଏହାକୁ ଛାଡ଼ି ମଧ୍ୟ ସିଧାସଳଖ ଟୋକନ୍ ପାଇପାରିବେ।' : 'Uploading documents is completely optional. You can skip directly to token confirmation.'}
+          </p>
+        </div>
       </div>
 
       {/* Primary Actions */}
-      <div className="space-y-2.5 pt-1">
+      <div className="space-y-2 pt-2">
         <button
           type="button"
-          onClick={handleProceed}
-          className="w-full h-13 rounded-2xl bg-[#28665C] hover:bg-[#20524a] active:scale-[0.99] text-white font-bold text-[15px] shadow-sm flex items-center justify-center gap-2 transition-all"
+          onClick={hasUploaded ? handleProceed : onSkip}
+          className="w-full py-4 px-6 rounded-2xl bg-[#2878C7] hover:bg-[#1F67B5] active:scale-[0.99] text-white font-bold text-base shadow-lg shadow-blue-500/20 flex items-center justify-center gap-2.5 transition-all cursor-pointer"
         >
-          <span>{t.continueBtn}</span>
-          <ArrowRight size={18} />
+          <span>
+            {hasUploaded
+              ? language === 'or' ? 'ଡକ୍ୟୁମେଣ୍ଟ୍ ସହ ଆଗକୁ ବଢ଼ନ୍ତୁ' : language === 'hi' ? 'दस्तावेज़ के साथ आगे बढ़ें' : 'Continue with Documents'
+              : language === 'or' ? 'ସମୀକ୍ଷା ପାଇଁ ଆଗକୁ ବଢ଼ନ୍ତୁ' : language === 'hi' ? 'समीक्षा के लिए आगे बढ़ें' : 'Continue to Final Review'}
+          </span>
+          <ArrowRight size={20} />
         </button>
 
-        <button
-          type="button"
-          onClick={onSkip}
-          className="w-full h-11 rounded-xl bg-white hover:bg-slate-50 border border-[#DCE5DE] text-[#203B38] font-semibold text-[13px] flex items-center justify-center gap-2 transition-all"
-        >
-          <RotateCcw size={15} className="text-[#657671]" />
-          <span>{t.skipBtn}</span>
-        </button>
+        {!hasUploaded && (
+          <button
+            type="button"
+            onClick={onSkip}
+            className="w-full py-3 px-4 rounded-xl text-xs font-bold text-[#64748B] hover:text-[#172B45] hover:bg-slate-100 transition-all cursor-pointer text-center"
+          >
+            {language === 'or' ? 'ବର୍ତ୍ତମାନ ଛାଡ଼ନ୍ତୁ (କୌଣସି କାଗଜପତ୍ର ନାହିଁ)' : language === 'hi' ? 'अभी छोड़ें (कोई कागजात नहीं)' : 'Skip for now (No documents to attach)'}
+          </button>
+        )}
       </div>
     </div>
   );

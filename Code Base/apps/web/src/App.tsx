@@ -89,6 +89,10 @@ function MainApp() {
   const [chiefComplaint, setChiefComplaint] = useState<string>('Chest discomfort');
   const [painScore, setPainScore] = useState<number>(8);
   const [emergencyRule, setEmergencyRule] = useState<string>('RF_ACS_01: Acute Coronary Signs');
+  const [complaintTitle, setComplaintTitle] = useState<string>('Chest discomfort');
+  const [complaintDuration, setComplaintDuration] = useState<'TODAY' | 'DAYS' | 'WEEKS'>('DAYS');
+  const [voiceTranscript, setVoiceTranscript] = useState<string>('Patient described pressure across chest, sweating, and shortness of breath.');
+  const [isEmergencyVisit, setIsEmergencyVisit] = useState<boolean>(false);
 
   // Helper: Default authorized tab by role
   const getDefaultTabForRole = (r: UserRole): StaffTab => {
@@ -156,7 +160,12 @@ function MainApp() {
   const handleRedFlagTriggered = (ruleId: string, ruleName: string) => {
     const fullRule = `${ruleId}: ${ruleName}`;
     setEmergencyRule(fullRule);
-    clinicalStore.submitPatientIntake(activePatient, chiefComplaint, painScore, fullRule);
+    setIsEmergencyVisit(true);
+    const item = clinicalStore.submitPatientIntake(activePatient, chiefComplaint, 10, fullRule);
+    if (item?.tokenNumber) {
+      setActivePatient((p) => ({ ...p, tokenNumber: item.tokenNumber }));
+      setActiveTokenNumber(item.tokenNumber);
+    }
     setPatientStep('EMERGENCY');
   };
 
@@ -401,6 +410,7 @@ function MainApp() {
             onLanguageChange={setCurrentLanguage}
             patient={activePatient}
             onStartHospitalVisit={(isEmergency) => {
+              setIsEmergencyVisit(!!isEmergency);
               if (isEmergency) {
                 setPatientStep('SAFETY');
               } else {
@@ -431,8 +441,8 @@ function MainApp() {
                 language={currentLanguage}
                 onAgree={() => setPatientStep('PROXY')}
                 onDecline={() => {
-                  alert('Redirecting to Assisted Front Desk Helpdesk...');
-                  handleOpenStaffPortal();
+                  alert('For in-person assistance, District Hospital Kendrapara helpdesk staff is available at Counter 1.');
+                  setPatientStep('HOME');
                 }}
                 onBack={() => setPatientStep('WELCOME')}
               />
@@ -442,14 +452,14 @@ function MainApp() {
               <VisitProxy
                 language={currentLanguage}
                 onSelect={(isProxy, proxyRelation) => {
-                  setActivePatient((p) => ({ ...p, isProxy, proxyRelation }));
-                  if (proxyRelation === 'CHILD') {
-                    setPatientStep('CHILD');
-                  } else if (proxyRelation === 'PARENT' || isElderlyMode) {
-                    setPatientStep('ELDERLY');
-                  } else {
-                    setPatientStep('REGISTRATION');
-                  }
+                  setActivePatient((p) => ({
+                    ...p,
+                    isProxy,
+                    proxyRelation,
+                    isChild: proxyRelation === 'CHILD',
+                    isElderly: proxyRelation === 'PARENT',
+                  }));
+                  setPatientStep('REGISTRATION');
                 }}
                 onBack={() => setPatientStep('CONSENT')}
               />
@@ -458,6 +468,7 @@ function MainApp() {
             {patientStep === 'REGISTRATION' && (
               <PatientRegistration
                 language={currentLanguage}
+                initialProfile={activePatient}
                 onComplete={(profile) => {
                   setActivePatient((p) => ({ ...p, ...profile }));
                   setPatientStep('SAFETY');
@@ -478,8 +489,10 @@ function MainApp() {
             {patientStep === 'COMPLAINT' && (
               <ComplaintSelection
                 language={currentLanguage}
-                onSelectComplaint={(cat, dur) => {
-                  setChiefComplaint(`${cat} (${dur})`);
+                initialCategory={chiefComplaint}
+                onSelectComplaint={(cat, localizedTitle) => {
+                  setChiefComplaint(cat);
+                  setComplaintTitle(localizedTitle);
                   setPatientStep('PAIN_SCALE');
                 }}
                 onBack={() => setPatientStep('SAFETY')}
@@ -501,8 +514,11 @@ function MainApp() {
             {patientStep === 'VOICE' && (
               <VoiceStory
                 language={currentLanguage}
-                onVoiceRecorded={(facts, transcript) => {
-                  console.log('Voice recorded:', facts, transcript);
+                initialDuration={complaintDuration}
+                initialTranscript={voiceTranscript}
+                onVoiceRecorded={(_facts, transcript, duration) => {
+                  setComplaintDuration(duration);
+                  setVoiceTranscript(transcript);
                   setPatientStep('DOCUMENT');
                 }}
                 onBack={() => setPatientStep('PAIN_SCALE')}
@@ -512,8 +528,7 @@ function MainApp() {
             {patientStep === 'DOCUMENT' && (
               <DocumentUpload
                 language={currentLanguage}
-                onDocumentProcessed={(fact) => {
-                  console.log('Processed prescription:', fact);
+                onDocumentProcessed={() => {
                   setPatientStep('READ_BACK');
                 }}
                 onSkip={() => setPatientStep('READ_BACK')}
@@ -535,12 +550,24 @@ function MainApp() {
                 language={currentLanguage}
                 patient={activePatient}
                 chiefComplaint={chiefComplaint}
+                complaintTitle={complaintTitle}
+                duration={complaintDuration}
+                voiceTranscript={voiceTranscript}
                 painScore={painScore}
+                isEmergency={isEmergencyVisit}
                 onConfirm={() => {
-                  clinicalStore.submitPatientIntake(activePatient, chiefComplaint, painScore);
+                  const newQueueItem = clinicalStore.submitPatientIntake(activePatient, chiefComplaint, painScore);
+                  const newToken = newQueueItem?.tokenNumber || (Math.floor(Math.random() * 50) + 1);
+                  setActivePatient((p) => ({ ...p, tokenNumber: newToken }));
+                  setActiveTokenNumber(newToken);
                   setPatientStep('QUEUE');
                 }}
-                onEdit={() => setPatientStep('REGISTRATION')}
+                onEditSection={(section) => {
+                  if (section === 'REGISTRATION') setPatientStep('REGISTRATION');
+                  else if (section === 'COMPLAINT') setPatientStep('COMPLAINT');
+                  else if (section === 'PAIN') setPatientStep('PAIN_SCALE');
+                  else if (section === 'VOICE') setPatientStep('VOICE');
+                }}
               />
             )}
 
@@ -548,18 +575,20 @@ function MainApp() {
               <PatientQueueStatus
                 language={currentLanguage}
                 tokenNumber={activePatient.tokenNumber || 24}
-                tier={painScore >= 8 ? 'RED' : painScore >= 5 ? 'YELLOW' : 'GREEN'}
-                estimatedWaitMinutes={painScore >= 8 ? 2 : painScore >= 5 ? 12 : 25}
+                patientName={activePatient.fullName || 'Anil Pradhan'}
+                tier={isEmergencyVisit || painScore >= 8 ? 'RED' : painScore >= 5 ? 'YELLOW' : 'GREEN'}
+                estimatedWaitMinutes={isEmergencyVisit ? 2 : painScore >= 8 ? 5 : painScore >= 5 ? 12 : 25}
                 currentCallingToken={activeTokenNumber}
                 onConditionDeteriorated={() => {
                   clinicalStore.publishAlert({
                     tier: 'RED',
                     tokenNumber: activePatient.tokenNumber || 24,
-                    message: `Patient deteriorated at Kiosk: ${chiefComplaint}`,
+                    message: `Patient deteriorated at Kiosk: ${complaintTitle || chiefComplaint}`,
                     timestamp: new Date().toLocaleTimeString(),
                   });
                   alert('Emergency deterioration alert transmitted directly to Nurse Station.');
                 }}
+                onGoHome={() => setPatientStep('HOME')}
                 onOpenWallet={() => setPatientStep('WALLET')}
               />
             )}
@@ -567,6 +596,7 @@ function MainApp() {
             {patientStep === 'WALLET' && (
               <PatientWallet
                 language={currentLanguage}
+                patient={activePatient}
                 onBack={() => setPatientStep('HOME')}
               />
             )}

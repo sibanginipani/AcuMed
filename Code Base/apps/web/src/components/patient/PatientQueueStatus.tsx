@@ -1,84 +1,112 @@
 import React from 'react';
 import { Language, TriageTier } from '../../types';
-import { WifiOff, Clock, ListOrdered, Wallet, AlertCircle } from 'lucide-react';
+import { WifiOff, Clock, ListOrdered, Wallet, AlertCircle, CheckCircle2, Home, ArrowRight, ShieldCheck, Stethoscope } from 'lucide-react';
 import { SpokenPromptBanner } from './SpokenPromptBanner';
 
 interface PatientQueueStatusProps {
   language: Language;
   tokenNumber?: number;
+  patientName?: string;
   tier?: TriageTier;
   estimatedWaitMinutes?: number;
   currentCallingToken?: number;
   onConditionDeteriorated?: () => void;
+  onGoHome?: () => void;
   onOpenWallet?: () => void;
 }
 
+/**
+ * Screen 12: Allocated Token & Live Queue Status (Kendrapara District Hospital Design)
+ */
 export const PatientQueueStatus: React.FC<PatientQueueStatusProps> = ({
   language,
   tokenNumber = 24,
-  tier = 'RED',
-  estimatedWaitMinutes = 2,
+  patientName = 'Anil Pradhan',
+  tier = 'GREEN',
+  estimatedWaitMinutes = 10,
   onConditionDeteriorated,
+  onGoHome,
   onOpenWallet,
 }) => {
   const tokenFormatted = `GM-${tokenNumber.toString().padStart(3, '0')}`;
 
   const t = {
     en: {
-      eyebrow: 'YOUR VISIT',
-      title: 'You are in line.',
-      subtitle: 'Keep this screen open. We will call your number.',
-      offlineBadge: 'Offline-ready • token stored on phone',
-      tokenLabel: 'YOUR TOKEN NUMBER',
-      tierRed: 'Red • Immediate care',
-      tierOrange: 'Orange • Very urgent',
-      tierYellow: 'Yellow • Urgent care',
-      tierGreen: 'Green • Standard care',
-      waitEstimateLabel: 'Wait estimate',
+      eyebrow: 'TOKEN ALLOCATED • DISTRICT HOSPITAL KENDRAPARA',
+      title: 'You are registered & in queue!',
+      subtitle: `Token #${tokenNumber} assigned to ${patientName}. Please wait in the OPD lounge.`,
+      offlineBadge: 'Offline-ready • token stored safely on phone',
+      tokenLabel: 'YOUR OPD TOKEN NUMBER',
+      dept: 'General Medicine OPD • Counter 3',
+      doctor: 'Dr. Debi Prasad Jena, MD (Attending Physician)',
+      tierRed: 'Priority Red • Immediate Medical Care',
+      tierOrange: 'Orange • Very Urgent Priority',
+      tierYellow: 'Yellow • Priority Consultation',
+      tierGreen: 'Green • Standard OPD Care',
+      waitEstimateLabel: 'Estimated wait time',
       waitEstimateTime: `About ${estimatedWaitMinutes} minutes`,
-      spokenPrompt: 'Listen to your token and wait time',
-      notice1: 'Care team is preparing room 3. A nurse will call your token number.',
-      notice2: 'If you leave Wi-Fi, this card still works. Show this token at the desk if called.',
-      openWalletBtn: 'Open health wallet',
-      worsenedBtn: 'Condition worsened? Alert nurse',
+      queuePosition: 'Queue Position: 3rd in line',
+      spokenPrompt: `Token ${tokenFormatted} generated. Estimated wait time is about ${estimatedWaitMinutes} minutes.`,
+      notice1: 'Please be seated in the General Medicine waiting area near Room 3. Your number will be announced.',
+      notice2: 'Show this digital token at the nurse counter or doctor desk when called.',
+      goHomeBtn: 'Go to Patient Dashboard',
+      openWalletBtn: 'View Medical Wallet',
+      worsenedBtn: 'Condition worsened? Alert nurse station',
     },
     hi: {
-      eyebrow: 'आपकी बारी',
-      title: 'आप कतार में हैं।',
-      subtitle: 'इस स्क्रीन को खुला रखें। हम आपका नंबर पुकारेंगे।',
-      offlineBadge: 'ऑफ़लाइन तैयार • टोकन फोन में सुरक्षित',
-      tokenLabel: 'आपका टोकन नंबर',
-      tierRed: 'लाल • तत्काल देखभाल',
+      eyebrow: 'टोकन जारी • जिला अस्पताल केंद्रपाड़ा',
+      title: 'पंजीकरण पूर्ण! आप कतार में हैं।',
+      subtitle: `${patientName} के लिए टोकन #${tokenNumber} जारी हुआ। कृपया ओपीडी लाउंज में प्रतीक्षा करें।`,
+      offlineBadge: 'ऑफ़लाइन सुरक्षित • टोकन फोन में सहेजा गया',
+      tokenLabel: 'आपका ओपीडी टोकन नंबर',
+      dept: 'सामान्य चिकित्सा ओपीडी • काउंटर 3',
+      doctor: 'डॉ. देबी प्रसाद जेना, एमडी',
+      tierRed: 'प्राथमिकता लाल • तत्काल देखभाल',
       tierOrange: 'नारंगी • अति आवश्यक',
       tierYellow: 'पीला • आवश्यक देखभाल',
-      tierGreen: 'हरा • सामान्य देखभाल',
+      tierGreen: 'हरा • सामान्य ओपीडी देखभाल',
       waitEstimateLabel: 'अनुमानित प्रतीक्षा',
       waitEstimateTime: `लगभग ${estimatedWaitMinutes} मिनट`,
-      spokenPrompt: 'अपना टोकन नंबर और प्रतीक्षा समय सुनें',
-      notice1: 'स्वास्थ्य टीम कमरा 3 तैयार कर रही है। नर्स आपका टोकन नंबर पुकारेंगी।',
-      notice2: 'यदि वाई-फाई बंद भी हो जाए, तो भी यह टोकन काम करेगा। पुकारने पर इसे डेस्क पर दिखाएं।',
-      openWalletBtn: 'स्वास्थ्य वॉलेट खोलें',
+      queuePosition: 'कतार में स्थान: 3rd',
+      spokenPrompt: `टोकन ${tokenFormatted} जारी हुआ। अनुमानित प्रतीक्षा समय लगभग ${estimatedWaitMinutes} मिनट है।`,
+      notice1: 'कृपया कमरा 3 के पास सामान्य चिकित्सा प्रतीक्षा क्षेत्र में बैठें। आपका नंबर पुकारा जाएगा।',
+      notice2: 'पुकारे जाने पर यह डिजिटल टोकन नर्स या डॉक्टर को दिखाएं।',
+      goHomeBtn: 'मुख्य डैशबोर्ड पर जाएं',
+      openWalletBtn: 'स्वास्थ्य वॉलेट देखें',
       worsenedBtn: 'हालत बिगड़ी? नर्स को बताएं',
     },
     or: {
-      eyebrow: 'ଆପଣଙ୍କ ସମୟ',
-      title: 'ଆପଣ ଧାଡ଼ିରେ ଅଛନ୍ତି।',
-      subtitle: 'ଏହି ସ୍କ୍ରିନ୍ ଖୋଲା ରଖନ୍ତୁ। ଆମେ ଆପଣଙ୍କ ନମ୍ବର ଡାକିବୁ।',
-      offlineBadge: 'ଅଫ୍-ଲାଇନ୍ ସୁରକ୍ଷିତ • ଟୋକନ୍ ଫୋନରେ ରହିଛି',
-      tokenLabel: 'ଆପଣଙ୍କ ଟୋକନ୍ ନମ୍ବର',
-      tierRed: 'ନାଲି • ତୁରନ୍ତ ଚିକିତ୍ସା',
-      tierOrange: 'କମଳା • ଅତି ଜରୁରୀ',
-      tierYellow: 'ହଳଦିଆ • ଜରୁରୀ ଯତ୍ନ',
-      tierGreen: 'ସବୁଜ • ସାଧାରଣ ଯତ୍ନ',
-      waitEstimateLabel: 'ଅନୁମାନିକ ଅପେକ୍ଷା',
+      eyebrow: 'ଟୋକନ୍ ପ୍ରଦାନ • ଜିଲ୍ଲା ମୁଖ୍ୟ ଚିକିତ୍ସାଳୟ କେନ୍ଦ୍ରାପଡ଼ା',
+      title: 'ପଞ୍ଜୀକରଣ ସଫଳ! ଆପଣ ଧାଡ଼ିରେ ଅଛନ୍ତି।',
+      subtitle: `${patientName}ଙ୍କ ପାଇଁ ଟୋକନ୍ #${tokenNumber} ପ୍ରଦାନ କରାଗଲା।`,
+      offlineBadge: 'ଅଫଲାଇନ୍ ସୁରକ୍ଷିତ • ଟୋକନ୍ ଫୋନରେ ରହିଛି',
+      tokenLabel: 'ଆପଣଙ୍କ ଓପିଡି ଟୋକନ୍ ନମ୍ବର',
+      dept: 'ଜେନେରାଲ୍ ମେଡିସିନ୍ ଓପିଡି • କାଉଣ୍ଟର ୩',
+      doctor: 'ଡାକ୍ତର ଦେବୀ ପ୍ରସାଦ ଜେନା, ଏମଡି',
+      tierRed: 'ନାଲି • ତୁରନ୍ତ ଡାକ୍ତରୀ ଚିକିତ୍ସା',
+      tierOrange: 'କମଳା • ଅତି ଜରୁରୀ ଯତ୍ନ',
+      tierYellow: 'ହଳଦିଆ • ପ୍ରାଥମିକତା ପରାମର୍ଶ',
+      tierGreen: 'ସବୁଜ • ସାଧାରଣ ଓପିଡି ଯତ୍ନ',
+      waitEstimateLabel: 'ଅନୁମାନିକ ଅପେକ୍ଷା ସମୟ',
       waitEstimateTime: `ପ୍ରାୟ ${estimatedWaitMinutes} ମିନିଟ୍`,
-      spokenPrompt: 'ଆପଣଙ୍କ ଟୋକନ୍ ଓ ଅପେକ୍ଷା ସମୟ ଶୁଣନ୍ତୁ',
-      notice1: 'ଡାକ୍ତରୀ ଦଳ ରୁମ୍ ନଂ ୩ ପ୍ରସ୍ତୁତ କରୁଛନ୍ତି। ନର୍ସ ଆପଣଙ୍କ ନମ୍ବର ଡାକିବେ।',
-      notice2: 'ୱାଇ-ଫାଇ ନଥିଲେ ମଧ୍ୟ ଏହି ଟୋକନ୍ କାର୍ଡ କାମ କରିବ। ଡେସ୍କରେ ଏହା ଦେଖାନ୍ତୁ।',
-      openWalletBtn: 'ହେଲ୍ଥ ୱାଲେଟ୍ ଖୋଲନ୍ତୁ',
+      queuePosition: 'ଧାଡ଼ିରେ ସ୍ଥାନ: ୩ୟ',
+      spokenPrompt: `ଟୋକନ୍ ${tokenFormatted} ପ୍ରଦାନ କରାଗଲା। ଅପେକ୍ଷା ସମୟ ପ୍ରାୟ ${estimatedWaitMinutes} ମିନିଟ୍।`,
+      notice1: 'ରୁମ୍ ନଂ ୩ ସାମ୍ନାରେ ବସନ୍ତୁ। ଆପଣଙ୍କ ଟୋକନ୍ ଡକାଗଲେ ଡାକ୍ତରଙ୍କ ପାଖକୁ ଯାଆନ୍ତୁ।',
+      notice2: 'ଡାକିବା ସମୟରେ ଏହି ଡିଜିଟାଲ୍ ଟୋକନ୍ କାର୍ଡ ନର୍ସଙ୍କୁ ଦେଖାନ୍ତୁ।',
+      goHomeBtn: 'ମୁଖ୍ୟ ଡ୍ୟାସବୋର୍ଡକୁ ଯାଆନ୍ତୁ',
+      openWalletBtn: 'ମେଡିକାଲ୍ ୱାଲେଟ୍ ଦେଖନ୍ତୁ',
       worsenedBtn: 'ଅଧିକ ଅସୁବିଧା ହେଲା କି? ନର୍ସଙ୍କୁ ଜଣାନ୍ତୁ',
     },
   }[language];
+
+  const tierBadgeStyle =
+    tier === 'RED'
+      ? 'bg-red-500 text-white'
+      : tier === 'ORANGE'
+      ? 'bg-amber-500 text-white'
+      : tier === 'YELLOW'
+      ? 'bg-yellow-400 text-slate-900'
+      : 'bg-emerald-600 text-white';
 
   const tierText =
     tier === 'RED'
@@ -90,90 +118,125 @@ export const PatientQueueStatus: React.FC<PatientQueueStatusProps> = ({
       : t.tierGreen;
 
   return (
-    <div className="flex flex-col space-y-4">
-      {/* Header */}
-      <div>
-        <p className="text-[11px] font-bold tracking-wider text-[#657671] uppercase mb-1">
-          {t.eyebrow}
-        </p>
-        <h2 className="text-[26px] font-bold text-[#203B38] leading-tight mb-1.5">
-          {t.title}
-        </h2>
-        <p className="text-[13px] text-[#657671] leading-relaxed">
-          {t.subtitle}
-        </p>
-      </div>
-
-      {/* Offline Ready Badge */}
-      <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#E7F0E9] border border-[#DCE5DE] text-[11px] font-bold text-[#28665C] self-start">
-        <WifiOff size={13} />
-        <span>{t.offlineBadge}</span>
-      </div>
-
-      {/* Token Card */}
-      <div className="p-5 bg-white rounded-3xl border border-[#DCE5DE] shadow-sm space-y-4 text-center">
+    <div className="flex flex-col justify-between flex-1 py-1 space-y-4">
+      <div className="space-y-3">
+        {/* Header & Eyebrow */}
         <div>
-          <p className="text-[11px] font-bold tracking-widest text-[#657671] uppercase">
-            {t.tokenLabel}
+          <span className="text-[11px] font-bold tracking-wider text-[#2878C7] uppercase block mb-1">
+            {t.eyebrow}
+          </span>
+          <h2 className="text-2xl sm:text-3xl font-black text-[#172B45] leading-tight">
+            {t.title}
+          </h2>
+          <p className="text-xs sm:text-sm text-[#64748B] font-medium mt-1">
+            {t.subtitle}
           </p>
-          <p className="text-[44px] font-black tracking-tight text-[#203B38] my-1 font-mono">
-            {tokenFormatted}
-          </p>
-          <div className="inline-block px-3 py-1 rounded-full text-[12px] font-bold bg-[#FFF1EF] border border-[#FDA29B] text-[#A01D1D]">
-            {tierText}
+        </div>
+
+        {/* Offline Ready Badge */}
+        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[11px] font-bold text-[#15803D]">
+          <WifiOff size={13} />
+          <span>{t.offlineBadge}</span>
+        </div>
+
+        {/* Modern Kendrapara Token Display Card */}
+        <div className="p-5 rounded-3xl bg-gradient-to-br from-[#2878C7] to-[#1C64B0] text-white shadow-lg shadow-blue-500/25 space-y-3 text-center relative overflow-hidden">
+          {/* Subtle Hospital artwork watermark in background */}
+          <div className="absolute right-3 top-3 opacity-10 pointer-events-none">
+            <Stethoscope size={90} />
+          </div>
+
+          <div>
+            <p className="text-[11px] font-bold tracking-widest text-blue-100 uppercase">
+              {t.tokenLabel}
+            </p>
+            <div className="text-[44px] sm:text-[48px] font-black tracking-tight my-1 font-mono text-white leading-none">
+              Token #{tokenNumber}
+            </div>
+            <p className="text-xs text-blue-100 font-semibold mt-1">
+              {tokenFormatted} • {t.dept}
+            </p>
+          </div>
+
+          {/* Priority Tier Pill */}
+          <div className="inline-block px-3 py-1 rounded-full text-xs font-black shadow-xs">
+            <span className={`px-2.5 py-0.5 rounded-full ${tierBadgeStyle}`}>
+              {tierText}
+            </span>
+          </div>
+
+          {/* Wait Time & Queue Position Metrics */}
+          <div className="pt-3 border-t border-white/20 flex items-center justify-around text-xs text-blue-100 font-medium">
+            <div className="flex items-center gap-1.5">
+              <Clock size={15} />
+              <span>{t.waitEstimateTime}</span>
+            </div>
+            <div className="w-1 h-3 bg-white/30 rounded-full" />
+            <div className="flex items-center gap-1.5">
+              <ListOrdered size={15} />
+              <span className="font-bold text-white">{t.queuePosition}</span>
+            </div>
           </div>
         </div>
 
-        <div className="pt-3 border-t border-[#F6F7F3] flex items-center justify-center gap-2 text-[#657671] text-[13px]">
-          <Clock size={16} className="text-[#28665C]" />
-          <span>{t.waitEstimateLabel}: <strong className="text-[#203B38] font-bold">{t.waitEstimateTime}</strong></span>
+        {/* Spoken Prompt Banner */}
+        <SpokenPromptBanner
+          text={t.spokenPrompt}
+          language={language}
+          label="Listen to token announcement"
+        />
+
+        {/* Clinical Notice Cards */}
+        <div className="space-y-2">
+          <div className="p-3.5 rounded-2xl bg-white border border-[#E4EAF2] flex items-start gap-2.5 shadow-2xs">
+            <ListOrdered size={18} className="text-[#2878C7] shrink-0 mt-0.5" />
+            <p className="text-xs text-[#172B45] font-medium leading-relaxed">
+              {t.notice1}
+            </p>
+          </div>
+
+          <div className="p-3.5 rounded-2xl bg-white border border-[#E4EAF2] flex items-start gap-2.5 shadow-2xs">
+            <ShieldCheck size={18} className="text-[#299764] shrink-0 mt-0.5" />
+            <p className="text-xs text-[#64748B] font-medium leading-relaxed">
+              {t.notice2}
+            </p>
+          </div>
         </div>
       </div>
 
-      {/* Spoken Prompt */}
-      <SpokenPromptBanner
-        text={`${t.title}. ${t.tokenLabel}: ${tokenFormatted}. ${t.waitEstimateTime}.`}
-        language={language}
-        label={t.spokenPrompt}
-      />
-
-      {/* Notices */}
-      <div className="space-y-2.5">
-        <div className="p-3.5 rounded-2xl bg-white border border-[#DCE5DE] flex items-start gap-2.5">
-          <ListOrdered size={18} className="text-[#28665C] shrink-0 mt-0.5" />
-          <p className="text-[12px] text-[#203B38] font-medium leading-snug">
-            {t.notice1}
-          </p>
-        </div>
-
-        <div className="p-3.5 rounded-2xl bg-white border border-[#DCE5DE] flex items-start gap-2.5">
-          <WifiOff size={18} className="text-[#657671] shrink-0 mt-0.5" />
-          <p className="text-[12px] text-[#657671] font-medium leading-snug">
-            {t.notice2}
-          </p>
-        </div>
-      </div>
-
-      {/* Action Buttons */}
+      {/* Primary Actions */}
       <div className="space-y-2 pt-2">
+        {/* Go to Patient Dashboard Button (Returns to newly redesigned Home Companion) */}
+        <button
+          type="button"
+          onClick={onGoHome}
+          className="w-full py-4 px-6 rounded-2xl bg-[#2878C7] hover:bg-[#1F67B5] active:scale-[0.99] text-white font-bold text-base shadow-lg shadow-blue-500/20 flex items-center justify-center gap-2.5 transition-all cursor-pointer"
+        >
+          <Home size={18} />
+          <span>{t.goHomeBtn}</span>
+          <ArrowRight size={18} />
+        </button>
+
+        {/* View Medical Wallet Button */}
         {onOpenWallet && (
           <button
             type="button"
             onClick={onOpenWallet}
-            className="w-full h-13 rounded-2xl bg-[#28665C] hover:bg-[#20524a] active:scale-[0.99] text-white font-bold text-[15px] shadow-sm flex items-center justify-center gap-2 transition-all"
+            className="w-full py-3.5 px-4 rounded-2xl bg-white hover:bg-slate-50 border border-[#E4EAF2] text-[#172B45] font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-2xs"
           >
-            <Wallet size={18} />
+            <Wallet size={16} className="text-[#2878C7]" />
             <span>{t.openWalletBtn}</span>
           </button>
         )}
 
+        {/* Deterioration Alert Button */}
         {onConditionDeteriorated && (
           <button
             type="button"
             onClick={onConditionDeteriorated}
-            className="w-full h-11 rounded-xl bg-white hover:bg-red-50 border border-red-200 text-[#A01D1D] font-semibold text-[13px] flex items-center justify-center gap-2 transition-all"
+            className="w-full py-2.5 px-3 rounded-xl bg-white hover:bg-red-50 border border-red-200 text-[#D9534F] font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
           >
-            <AlertCircle size={16} />
+            <AlertCircle size={15} />
             <span>{t.worsenedBtn}</span>
           </button>
         )}

@@ -203,3 +203,4 @@ export const PrescriptionsModal: React.FC<PrescriptionsModalProps> = ({
     </div>
   );
 };
+

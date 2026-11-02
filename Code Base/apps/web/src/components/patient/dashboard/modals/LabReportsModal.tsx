@@ -181,3 +181,4 @@ export const LabReportsModal: React.FC<LabReportsModalProps> = ({
     </div>
   );
 };
+

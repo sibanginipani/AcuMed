@@ -161,3 +161,4 @@ export const VisitHistoryModal: React.FC<VisitHistoryModalProps> = ({
     </div>
   );
 };
+

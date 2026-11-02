@@ -215,7 +215,6 @@ export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
         <TodayMedicinesCard
           language={language}
           onViewPrescription={() => setIsPrescriptionsOpen(true)}
-          onSelectPeriod={() => setIsPrescriptionsOpen(true)}
         />
 
         {/* Section 4.5: My Medical Wallet 4-Card Grid */}

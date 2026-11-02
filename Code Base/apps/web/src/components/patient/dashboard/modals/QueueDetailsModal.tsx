@@ -202,3 +202,4 @@ export const QueueDetailsModal: React.FC<QueueDetailsModalProps> = ({
     </div>
   );
 };
+

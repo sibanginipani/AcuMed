@@ -189,3 +189,4 @@ export const HospitalVisitCard: React.FC<HospitalVisitCardProps> = ({
     </div>
   );
 };
+

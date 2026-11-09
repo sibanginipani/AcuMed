@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Language, PatientProfile } from '../../types';
 import { 
   ArrowLeft, 
@@ -17,8 +17,16 @@ import {
   AlertTriangle, 
   Volume2,
   Check,
-  Home
+  Home,
+  RefreshCw,
+  QrCode,
+  Sparkles
 } from 'lucide-react';
+import { 
+  apiGetPatientWallet, 
+  apiToggleMedicationTaken, 
+  PatientWalletData 
+} from '../../lib/apiClient';
 
 interface PatientWalletProps {
   language: Language;
@@ -28,6 +36,8 @@ interface PatientWalletProps {
 
 /**
  * Screen: Modern AcuMed Medical Wallet (Kendrapara District Hospital Design)
+ * Milestone 11 / Slice 6: Full backend persistence, live queue tracker,
+ * interactive medication adherence, lab results, and audio prescription playback.
  */
 export const PatientWallet: React.FC<PatientWalletProps> = ({
   language,
@@ -35,13 +45,36 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
   onBack,
 }) => {
   const [activeTab, setActiveTab] = useState<'PRESCRIPTIONS' | 'LABS' | 'VISITS' | 'RECORDS'>('PRESCRIPTIONS');
-  const [morningTaken, setMorningTaken] = useState(true);
-  const [afternoonTaken, setAfternoonTaken] = useState(false);
-  const [nightTaken, setNightTaken] = useState(false);
+  const [walletData, setWalletData] = useState<PatientWalletData | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [isPlayingAudio, setIsPlayingAudio] = useState(false);
 
   const tokenNumber = patient?.tokenNumber || 24;
-  const patientName = patient?.fullName || 'Anil Pradhan';
-  const tokenFormatted = `GM-${tokenNumber.toString().padStart(3, '0')}`;
+
+  const loadWallet = async () => {
+    setLoading(true);
+    try {
+      const res = await apiGetPatientWallet(String(tokenNumber));
+      if (res.data) {
+        setWalletData(res.data);
+      }
+    } catch (err) {
+      console.warn('Wallet fetch error:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadWallet();
+  }, [tokenNumber]);
+
+  const patientName = walletData?.patient.name || patient?.fullName || 'Anil Pradhan';
+  const tokenFormatted = walletData?.active_visit.token_display || `GM-${tokenNumber.toString().padStart(3, '0')}`;
+  const queuePos = walletData?.active_visit.queue_position || 3;
+  const estWait = walletData?.active_visit.estimated_wait_minutes || 12;
+  const consultationRoom = walletData?.active_visit.consultation_room || 'OPD Room 3';
+  const doctorName = walletData?.active_visit.doctor_name || 'Dr. Debi Prasad Jena, MD';
 
   const t = {
     en: {
@@ -54,19 +87,11 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
       tabVisits: 'Visit History',
       tabRecords: 'Health Records',
       backToHome: 'Return to Dashboard',
-      doctorName: 'Dr. Debi Prasad Jena, MD',
-      doctorDept: 'General Medicine OPD Counter 3 • Consultation Active',
-      med1Name: 'Metformin Hydrochloride 500mg',
-      med1Time: 'Morning • With Breakfast (08:00 AM)',
-      med1Ind: 'Blood sugar regulation (Glycomet 500)',
-      med2Name: 'Vit D3 & B12 60,000 IU',
-      med2Time: 'Afternoon • After Lunch with water (01:30 PM)',
-      med2Ind: 'Bone strength & nerve energy (Calcirol 60K)',
-      med3Name: 'Telmisartan Tablets 40mg',
-      med3Time: 'Night • After Dinner (08:30 PM)',
-      med3Ind: 'Blood pressure control (Telma 40)',
+      queueStatus: `Position ${queuePos} in Queue • ~${estWait} min wait`,
+      roomStatus: `${consultationRoom} • ${doctorName}`,
       takenStatus: 'Taken',
       markTaken: 'Mark as Taken',
+      listenAudio: 'Listen to Doctor Instructions',
     },
     hi: {
       eyebrow: 'डिजिटल हेल्थ वॉलेट • जिला अस्पताल केंद्रपाड़ा',
@@ -78,19 +103,11 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
       tabVisits: 'विज़िट इतिहास',
       tabRecords: 'स्वास्थ्य रिकॉर्ड',
       backToHome: 'डैशबोर्ड पर वापस जाएं',
-      doctorName: 'डॉ. देबी प्रसाद जेना, एमडी',
-      doctorDept: 'सामान्य चिकित्सा ओपीडी काउंटर 3 • परामर्श सक्रिय',
-      med1Name: 'मेटफॉर्मिन 500mg (ग्लाइकोमेट)',
-      med1Time: 'सुबह • नाश्ते के साथ (08:00 AM)',
-      med1Ind: 'ब्लड शुगर नियंत्रण',
-      med2Name: 'विटामिन डी3 व बी12 60k IU',
-      med2Time: 'दोपहर • भोजन पश्चात (01:30 PM)',
-      med2Ind: 'हड्डी मजबूती व तंत्रिका ऊर्जा',
-      med3Name: 'टेल्मीसार्टन 40mg (टेल्मा)',
-      med3Time: 'रात • भोजन के बाद (08:30 PM)',
-      med3Ind: 'रक्तचाप नियंत्रण',
+      queueStatus: `कतार में ${queuePos}वां स्थान • ~${estWait} मिनट प्रतीक्षा`,
+      roomStatus: `${consultationRoom} • ${doctorName}`,
       takenStatus: 'ली जा चुकी',
       markTaken: 'दवा लें',
+      listenAudio: 'डॉक्टर के निर्देश सुनें',
     },
     or: {
       eyebrow: 'ଡିଜିଟାଲ୍ ହେଲ୍ଥ ୱାଲେଟ୍ • ଜିଲ୍ଲା ମୁଖ୍ୟ ଚିକିତ୍ସାଳୟ କେନ୍ଦ୍ରାପଡ଼ା',
@@ -102,21 +119,74 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
       tabVisits: 'ପରାମର୍ଶ ଇତିହାସ',
       tabRecords: 'ସ୍ୱାସ୍ଥ୍ୟ ରେକର୍ଡ',
       backToHome: 'ମୁଖ୍ୟ ଡ୍ୟାସବୋର୍ଡକୁ ଫେରନ୍ତୁ',
-      doctorName: 'ଡାକ୍ତର ଦେବୀ ପ୍ରସାଦ ଜେନା, ଏମଡି',
-      doctorDept: 'ଜେନେରାଲ୍ ମେଡିସିନ୍ ଓପିଡି କାଉଣ୍ଟର ୩ • ସକ୍ରିୟ ପରାମର୍ଶ',
-      med1Name: 'ମେଟଫର୍ମିନ୍ ୫୦୦ମିଗ୍ରା (Glycomet 500)',
-      med1Time: 'ସକାଳ • ଜଳଖିଆ ସହିତ (08:00 AM)',
-      med1Ind: 'ରକ୍ତ ଶର୍କରା ନିୟନ୍ତ୍ରଣ',
-      med2Name: 'ଭିଟାମିନ୍ ଡି୩ ଓ ବି୧୨ ୬୦କେ',
-      med2Time: 'ମଧ୍ୟାହ୍ନ • ଭୋଜନ ପରେ (01:30 PM)',
-      med2Ind: 'ହାଡ଼ ମଜବୁତ ଓ ସ୍ନାୟୁ ଶକ୍ତି',
-      med3Name: 'ଟେଲମିସାର୍ଟାନ୍ ୪୦ମିଗ୍ରା (Telma 40)',
-      med3Time: 'ରାତି • ରାତ୍ରିଭୋଜନ ପରେ (08:30 PM)',
-      med3Ind: 'ରକ୍ତଚାପ (BP) ନିୟନ୍ତ୍ରଣ',
+      queueStatus: `ଧାଡ଼ିରେ ${queuePos} ନମ୍ବର • ~${estWait} ମିନିଟ୍ ଅପେକ୍ଷା`,
+      roomStatus: `${consultationRoom} • ${doctorName}`,
       takenStatus: 'ଖିଆସରିଛି',
       markTaken: 'ଖାଇଲି ବୋଲି ଚିହ୍ନଟ କରନ୍ତୁ',
+      listenAudio: 'ଡାକ୍ତରଙ୍କ ଔଷଧ ନିର୍ଦ୍ଦେଶ ଶୁଣନ୍ତୁ',
     },
   }[language];
+
+  const handleToggleMedication = async (slot: 'morning' | 'afternoon' | 'night', currentStatus: boolean) => {
+    try {
+      await apiToggleMedicationTaken(String(tokenNumber), slot, !currentStatus);
+      await loadWallet();
+    } catch (err) {
+      console.error('Medication toggle error:', err);
+    }
+  };
+
+  const playVoicePrescription = (audioSummary?: { en: string; or: string; hi: string }) => {
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+
+    const summaryText = audioSummary
+      ? (language === 'or' ? audioSummary.or : language === 'hi' ? audioSummary.hi : audioSummary.en)
+      : 'Take Metformin twice daily with meals. Take Telmisartan at night. Report if chest pain recurs.';
+
+    const utterance = new SpeechSynthesisUtterance(summaryText);
+    utterance.lang = language === 'hi' ? 'hi-IN' : language === 'or' ? 'or-IN' : 'en-IN';
+    utterance.rate = 0.95;
+
+    setIsPlayingAudio(true);
+    utterance.onend = () => setIsPlayingAudio(false);
+    utterance.onerror = () => setIsPlayingAudio(false);
+
+    window.speechSynthesis.speak(utterance);
+  };
+
+  const medicines = walletData?.today_medicines || [
+    {
+      id: 'med-01',
+      slot: 'morning' as const,
+      name: 'Metformin Hydrochloride 500mg',
+      brand_name: 'Glycomet 500',
+      dosage: '500 mg',
+      frequency: 'Once daily with breakfast (08:00 AM)',
+      indication: 'Blood sugar regulation',
+      taken: true,
+    },
+    {
+      id: 'med-02',
+      slot: 'afternoon' as const,
+      name: 'Vit D3 & B12 60,000 IU',
+      brand_name: 'Calcirol 60K',
+      dosage: '60,000 IU',
+      frequency: 'Once weekly after lunch (01:30 PM)',
+      indication: 'Bone strength & nerve energy',
+      taken: false,
+    },
+    {
+      id: 'med-03',
+      slot: 'night' as const,
+      name: 'Telmisartan Tablets 40mg',
+      brand_name: 'Telma 40',
+      dosage: '40 mg',
+      frequency: 'Once daily after dinner (08:30 PM)',
+      indication: 'Blood pressure control',
+      taken: false,
+    },
+  ];
 
   return (
     <div className="flex flex-col space-y-4 font-sans select-none pb-4 animate-in fade-in">
@@ -144,21 +214,37 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
         </button>
       </div>
 
-      {/* Active Hospital Visit Banner */}
-      <div className="p-4 rounded-3xl bg-gradient-to-br from-[#2878C7] to-[#1C64B0] text-white shadow-md shadow-blue-500/20 space-y-2">
+      {/* Active Hospital Visit Banner with Live Queue Position */}
+      <div className="p-4 rounded-3xl bg-linear-to-br from-[#2878C7] via-[#246FB8] to-[#1C64B0] text-white shadow-md shadow-blue-500/20 space-y-3">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
               <Stethoscope size={18} />
             </div>
             <div>
-              <p className="text-sm font-black">{t.doctorName}</p>
-              <p className="text-[11px] text-blue-100">{t.doctorDept}</p>
+              <p className="text-sm font-black">{doctorName}</p>
+              <p className="text-[11px] text-blue-100">{t.roomStatus}</p>
             </div>
           </div>
-          <span className="px-2.5 py-1 rounded-full bg-white text-[#2878C7] text-xs font-black shadow-xs">
+          <span className="px-3 py-1 rounded-full bg-white text-[#2878C7] text-xs font-black shadow-xs">
             {t.activeVisitBadge}
           </span>
+        </div>
+
+        <div className="p-2.5 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-between text-xs">
+          <div className="flex items-center gap-2">
+            <Clock size={14} className="text-blue-200" />
+            <span className="font-semibold">{t.queueStatus}</span>
+          </div>
+          <button
+            type="button"
+            onClick={loadWallet}
+            disabled={loading}
+            className="text-[11px] font-bold text-white/90 hover:text-white flex items-center gap-1"
+          >
+            <RefreshCw size={12} className={loading ? 'animate-spin' : ''} />
+            <span>Sync</span>
+          </button>
         </div>
       </div>
 
@@ -216,169 +302,197 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
       {/* TAB 1: PRESCRIPTIONS & MEDICATION SCHEDULE */}
       {activeTab === 'PRESCRIPTIONS' && (
         <div className="space-y-3 animate-in fade-in">
-          {/* Dose 1: Morning */}
-          <div className="p-3.5 bg-white rounded-2xl border border-[#E4EAF2] shadow-2xs space-y-2">
-            <div className="flex items-center justify-between">
+          {/* Audio Prescription Player Card */}
+          {walletData?.prescriptions[0] && (
+            <div className="p-3.5 bg-linear-to-r from-blue-50 to-indigo-50 rounded-2xl border border-blue-200 shadow-2xs flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
-                  <Sun size={18} />
+                <div className="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
+                  <Volume2 size={16} className={isPlayingAudio ? 'animate-pulse' : ''} />
                 </div>
                 <div>
-                  <h4 className="text-xs font-black text-[#172B45]">{t.med1Name}</h4>
-                  <p className="text-[10px] text-amber-800 font-semibold">{t.med1Time}</p>
+                  <h4 className="text-xs font-bold text-blue-950">
+                    {t.listenAudio}
+                  </h4>
+                  <p className="text-[10px] text-blue-800 font-mono">
+                    Signed Hash: {walletData.prescriptions[0].signed_hash.slice(0, 24)}...
+                  </p>
                 </div>
               </div>
               <button
                 type="button"
-                onClick={() => setMorningTaken(!morningTaken)}
-                className={`px-2.5 py-1 rounded-full text-[10px] font-bold cursor-pointer transition-all ${
-                  morningTaken
-                    ? 'bg-[#ECFDF5] text-[#15803D] border border-[#A7F3D0]'
-                    : 'bg-white text-amber-800 border border-amber-300'
-                }`}
+                onClick={() => playVoicePrescription(walletData?.prescriptions[0]?.audio_summary)}
+                className="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold flex items-center gap-1.5 transition-all shadow-xs"
               >
-                {morningTaken ? `✓ ${t.takenStatus}` : t.markTaken}
+                <Volume2 size={13} />
+                <span>{isPlayingAudio ? 'Playing...' : 'Play Voice'}</span>
               </button>
             </div>
-            <p className="text-[11px] text-[#64748B] pl-10.5 font-medium">{t.med1Ind}</p>
-          </div>
+          )}
 
-          {/* Dose 2: Afternoon */}
-          <div className="p-3.5 bg-white rounded-2xl border border-[#E4EAF2] shadow-2xs space-y-2">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-blue-100 text-[#2878C7] flex items-center justify-center shrink-0">
-                  <Sun size={18} />
-                </div>
-                <div>
-                  <h4 className="text-xs font-black text-[#172B45]">{t.med2Name}</h4>
-                  <p className="text-[10px] text-blue-800 font-semibold">{t.med2Time}</p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setAfternoonTaken(!afternoonTaken)}
-                className={`px-2.5 py-1 rounded-full text-[10px] font-bold cursor-pointer transition-all ${
-                  afternoonTaken
-                    ? 'bg-[#ECFDF5] text-[#15803D] border border-[#A7F3D0]'
-                    : 'bg-white text-blue-800 border border-blue-300'
-                }`}
-              >
-                {afternoonTaken ? `✓ ${t.takenStatus}` : t.markTaken}
-              </button>
-            </div>
-            <p className="text-[11px] text-[#64748B] pl-10.5 font-medium">{t.med2Ind}</p>
-          </div>
+          {/* Medicines Adherence Cards */}
+          {medicines.map((med) => {
+            const isMorning = med.slot === 'morning';
+            const isAfternoon = med.slot === 'afternoon';
+            const iconBg = isMorning ? 'bg-amber-100 text-amber-700' : isAfternoon ? 'bg-blue-100 text-[#2878C7]' : 'bg-purple-100 text-purple-700';
+            const timingColor = isMorning ? 'text-amber-800' : isAfternoon ? 'text-blue-800' : 'text-purple-800';
 
-          {/* Dose 3: Night */}
-          <div className="p-3.5 bg-white rounded-2xl border border-[#E4EAF2] shadow-2xs space-y-2">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center shrink-0">
-                  <Moon size={18} />
+            return (
+              <div key={med.id} className="p-3.5 bg-white rounded-2xl border border-[#E4EAF2] shadow-2xs space-y-2">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2.5">
+                    <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${iconBg}`}>
+                      {med.slot === 'night' ? <Moon size={18} /> : <Sun size={18} />}
+                    </div>
+                    <div>
+                      <h4 className="text-xs font-black text-[#172B45]">{med.name}</h4>
+                      <p className={`text-[10px] font-semibold ${timingColor}`}>{med.frequency}</p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleToggleMedication(med.slot, med.taken)}
+                    className={`px-2.5 py-1 rounded-full text-[10px] font-bold cursor-pointer transition-all ${
+                      med.taken
+                        ? 'bg-[#ECFDF5] text-[#15803D] border border-[#A7F3D0]'
+                        : 'bg-white text-slate-700 border border-slate-300 hover:border-[#2878C7]'
+                    }`}
+                  >
+                    {med.taken ? `✓ ${t.takenStatus}` : t.markTaken}
+                  </button>
                 </div>
-                <div>
-                  <h4 className="text-xs font-black text-[#172B45]">{t.med3Name}</h4>
-                  <p className="text-[10px] text-purple-800 font-semibold">{t.med3Time}</p>
-                </div>
+                <p className="text-[11px] text-[#64748B] pl-10.5 font-medium">{med.indication}</p>
               </div>
-              <button
-                type="button"
-                onClick={() => setNightTaken(!nightTaken)}
-                className={`px-2.5 py-1 rounded-full text-[10px] font-bold cursor-pointer transition-all ${
-                  nightTaken
-                    ? 'bg-[#ECFDF5] text-[#15803D] border border-[#A7F3D0]'
-                    : 'bg-white text-purple-800 border border-purple-300'
-                }`}
-              >
-                {nightTaken ? `✓ ${t.takenStatus}` : t.markTaken}
-              </button>
-            </div>
-            <p className="text-[11px] text-[#64748B] pl-10.5 font-medium">{t.med3Ind}</p>
-          </div>
+            );
+          })}
         </div>
       )}
 
       {/* TAB 2: LAB REPORTS */}
       {activeTab === 'LABS' && (
-        <div className="space-y-2.5 animate-in fade-in">
-          <div className="p-3.5 bg-white rounded-2xl border border-[#E4EAF2] shadow-2xs flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
-                <FlaskConical size={18} />
+        <div className="space-y-3 animate-in fade-in">
+          {(walletData?.lab_reports || [
+            {
+              id: 'lab-biochem-02',
+              test_name: 'Biochemistry & Renal Function',
+              sample_date: 'Today, 08:45 IST',
+              facility: 'Central Diagnostic Lab, Kendrapara DH',
+              parameters: [
+                { name: 'Random Blood Sugar (GRBS)', value: '142', unit: 'mg/dL', range: '70 - 140', flag: 'HIGH' },
+                { name: 'Serum Creatinine', value: '1.1', unit: 'mg/dL', range: '0.7 - 1.3', flag: 'NORMAL' },
+              ],
+            },
+          ]).map((report) => (
+            <div key={report.id} className="p-4 bg-white rounded-2xl border border-[#E4EAF2] shadow-2xs space-y-3">
+              <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-2">
+                <div className="flex items-center gap-2">
+                  <div className="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                    <FlaskConical size={16} />
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-black text-[#172B45]">{report.test_name}</h4>
+                    <p className="text-[10px] text-[#64748B]">{report.facility} • {report.sample_date}</p>
+                  </div>
+                </div>
+                <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 text-[10px] font-bold">
+                  Verified
+                </span>
               </div>
-              <div>
-                <p className="text-xs font-black text-[#172B45]">HbA1c Glycated Hemoglobin</p>
-                <p className="text-[10px] text-[#64748B]">Result: 6.8% (Target &lt; 7.0%) • Verified</p>
-              </div>
-            </div>
-            <span className="px-2 py-0.5 rounded-md bg-[#ECFDF5] text-[#15803D] text-[10px] font-extrabold border border-[#A7F3D0]">
-              Optimal
-            </span>
-          </div>
 
-          <div className="p-3.5 bg-white rounded-2xl border border-[#E4EAF2] shadow-2xs flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-blue-100 text-[#2878C7] flex items-center justify-center">
-                <FlaskConical size={18} />
-              </div>
-              <div>
-                <p className="text-xs font-black text-[#172B45]">Lipid Profile & Serum Cholesterol</p>
-                <p className="text-[10px] text-[#64748B]">Total: 178 mg/dL • Verified by Kendrapara Lab</p>
+              <div className="space-y-2">
+                {report.parameters.map((param, pIdx) => (
+                  <div key={pIdx} className="flex items-center justify-between text-xs py-1 px-1.5 rounded-lg hover:bg-slate-50">
+                    <div>
+                      <span className="font-semibold text-[#172B45]">{param.name}</span>
+                      <span className="text-[10px] text-[#64748B] block">Ref: {param.range} {param.unit}</span>
+                    </div>
+                    <div className="text-right">
+                      <span className="font-mono font-bold text-sm text-[#172B45]">{param.value} {param.unit}</span>
+                      <span className={`block text-[10px] font-extrabold ${param.flag === 'HIGH' ? 'text-amber-600' : 'text-emerald-700'}`}>
+                        {param.flag}
+                      </span>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
-            <span className="px-2 py-0.5 rounded-md bg-[#ECFDF5] text-[#15803D] text-[10px] font-extrabold border border-[#A7F3D0]">
-              Normal
-            </span>
-          </div>
+          ))}
         </div>
       )}
 
       {/* TAB 3: VISIT HISTORY */}
       {activeTab === 'VISITS' && (
         <div className="space-y-2.5 animate-in fade-in">
-          <div className="p-3.5 bg-white rounded-2xl border border-[#E4EAF2] shadow-2xs space-y-1.5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-black text-[#172B45]">Token #{tokenNumber} • General Medicine OPD</span>
-              <span className="px-2 py-0.5 rounded-md bg-blue-100 text-[#2878C7] text-[10px] font-bold">
-                Today
-              </span>
+          {(walletData?.visit_history || [
+            {
+              id: 'visit-past-01',
+              date: '14 Oct 2026',
+              facility: 'District Hospital, Kendrapara',
+              department: 'General Medicine OPD',
+              doctor: 'Dr. Debi Prasad Jena, MD',
+              token: 'GM-024',
+              chief_complaint: 'Acute retrosternal chest pain radiating to left arm',
+              diagnosis: 'Unstable Angina / Acute Coronary Syndrome (Ruled Out) • Essential HTN',
+              status: 'COMPLETED',
+            },
+          ]).map((v) => (
+            <div key={v.id} className="p-3.5 bg-white rounded-2xl border border-[#E4EAF2] shadow-2xs space-y-1.5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-black text-[#172B45]">{v.department} • Token {v.token}</span>
+                <span className="px-2 py-0.5 rounded-md bg-blue-100 text-[#2878C7] text-[10px] font-bold">
+                  {v.date}
+                </span>
+              </div>
+              <p className="text-xs text-[#64748B] font-medium">
+                {v.doctor} • {v.facility}
+              </p>
+              <p className="text-[11px] text-[#172B45] font-semibold bg-slate-50 p-2 rounded-xl">
+                Dx: {v.diagnosis}
+              </p>
             </div>
-            <p className="text-xs text-[#64748B]">
-              Consultation with Dr. Debi Prasad Jena, MD • Room 3
-            </p>
-          </div>
-
-          <div className="p-3.5 bg-white rounded-2xl border border-[#E4EAF2] shadow-2xs space-y-1.5 opacity-80">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-black text-[#172B45]">Token #18 • Cardiology Review</span>
-              <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-bold">
-                14 Oct 2026
-              </span>
-            </div>
-            <p className="text-xs text-[#64748B]">
-              ECG Normal • BP Recorded 128/82 mmHg • Completed
-            </p>
-          </div>
+          ))}
         </div>
       )}
 
       {/* TAB 4: HEALTH RECORDS */}
       {activeTab === 'RECORDS' && (
-        <div className="space-y-2.5 animate-in fade-in">
+        <div className="space-y-3 animate-in fade-in">
+          {/* ABHA ID Card */}
           <div className="p-4 bg-white rounded-2xl border border-[#E4EAF2] shadow-2xs space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-black text-[#172B45]">Ayushman Bharat ABHA Health ID</span>
-              <span className="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-bold">
-                Linked & Verified
+              <span className="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-bold flex items-center gap-1">
+                <ShieldCheck size={12} />
+                <span>Linked & Verified</span>
               </span>
             </div>
             <p className="text-xs text-[#64748B]">
-              ABHA Address: <strong>anil.pradhan@abdm</strong>
+              ABHA ID: <strong>{walletData?.health_records.abha_number || '91-8765-4321-0987'}</strong>
             </p>
-            <p className="text-[11px] text-[#64748B]">
-              Secure clinical records linked with District Hospital Kendrapara electronic registry.
+            <p className="text-xs text-[#64748B]">
+              ABHA Address: <strong>{walletData?.health_records.abha_address || 'anil.pradhan@abdm'}</strong>
             </p>
+            <p className="text-[11px] text-emerald-700 bg-emerald-50 p-2 rounded-xl">
+              DPDP Act 2023 Consent: {walletData?.health_records.dpdp_consent || 'ACTIVE'}
+            </p>
+          </div>
+
+          {/* Allergies & Chronic Conditions */}
+          <div className="p-4 bg-white rounded-2xl border border-[#E4EAF2] shadow-2xs space-y-2">
+            <h4 className="text-xs font-black text-[#172B45]">Known Allergies & Chronic Profile</h4>
+            <div className="space-y-1.5">
+              <div className="p-2 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-between text-xs">
+                <span className="font-bold text-rose-900">Penicillin Allergy</span>
+                <span className="text-[10px] font-extrabold text-rose-700">HIGH SEVERITY</span>
+              </div>
+              <div className="p-2 rounded-xl bg-slate-50 flex items-center justify-between text-xs">
+                <span className="font-semibold text-slate-800">Type 2 Diabetes Mellitus</span>
+                <span className="text-[10px] text-slate-500 font-mono">Active (2018)</span>
+              </div>
+              <div className="p-2 rounded-xl bg-slate-50 flex items-center justify-between text-xs">
+                <span className="font-semibold text-slate-800">Essential Hypertension</span>
+                <span className="text-[10px] text-slate-500 font-mono">Active (2020)</span>
+              </div>
+            </div>
           </div>
         </div>
       )}

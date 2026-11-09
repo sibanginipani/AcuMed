@@ -24,6 +24,13 @@ import {
   recordAuditLog,
   supabase,
 } from '../lib/supabase';
+import {
+  apiSubmitIntake,
+  apiLogVitals,
+  apiCallPatient,
+  apiFetchDepartmentQueue,
+  connectClinicalWebSocket,
+} from '../lib/apiClient';
 
 export type ClinicalEventType = 
   | 'PATIENT_INTAKE_SUBMITTED'
@@ -108,6 +115,30 @@ class ClinicalStoreService {
         })
         .subscribe();
     }
+
+    // Connect to FastAPI live WebSocket stream
+    if (typeof window !== 'undefined') {
+      connectClinicalWebSocket((event) => {
+        if (event.type === 'PATIENT_REGISTERED' || event.type === 'QUEUE_UPDATED' || event.type === 'VITALS_RECORDED') {
+          this.syncFromFastApi();
+        } else if (event.type === 'PATIENT_CALLED') {
+          this.broadcast({
+            type: 'PATIENT_CALLED',
+            payload: event.payload,
+            timestamp: event.timestamp || new Date().toISOString(),
+          });
+        } else if (event.type === 'RED_FLAG_ALERT') {
+          this.broadcast({
+            type: 'RED_FLAG_ALERT',
+            payload: event.payload,
+            timestamp: event.timestamp || new Date().toISOString(),
+          });
+        }
+      });
+
+      // Fetch initial queue from FastAPI backend
+      this.syncFromFastApi();
+    }
   }
 
   /**
@@ -180,6 +211,42 @@ class ClinicalStoreService {
       localStorage.setItem(STORAGE_QUEUE_KEY, JSON.stringify(this.queue));
     } catch {
       // Storage quota exceeded or disabled
+    }
+  }
+
+  /**
+   * Fetches the latest live queue from the FastAPI backend service
+   */
+  public async syncFromFastApi() {
+    try {
+      const res = await apiFetchDepartmentQueue('General Medicine');
+      if (res.data && res.data.length > 0) {
+        const mappedItems: QueueItem[] = res.data.map((item: any) => ({
+          tokenNumber: item.token_number,
+          patientId: item.patient_id,
+          name: item.patient_name,
+          age: item.age,
+          sex: item.biological_sex,
+          arrivedTime: new Date(item.arrived_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          waitMinutes: item.waiting_minutes,
+          tier: item.tier as TriageTier,
+          ruleId: 'FASTAPI_STAGE1',
+          ruleDescription: item.chief_complaint || 'General OPD',
+          chiefComplaint: item.chief_complaint || 'Consultation',
+          vitalsLogged: Boolean(item.vitals),
+          score: item.tier === 'RED' ? 100000 : item.tier === 'ORANGE' ? 1000 : 500,
+          isOverdue: item.waiting_minutes > (item.tier === 'ORANGE' ? 15 : item.tier === 'YELLOW' ? 60 : 120),
+        }));
+        this.queue = mappedItems;
+        this.persistQueue();
+        this.notify({
+          type: 'QUEUE_UPDATED',
+          payload: this.queue,
+          timestamp: new Date().toISOString(),
+        });
+      }
+    } catch {
+      // Non-blocking fallback
     }
   }
 
@@ -265,6 +332,24 @@ class ClinicalStoreService {
       );
     }
 
+    // FastAPI Backend Async Replication
+    apiSubmitIntake({
+      patient: {
+        full_name: newQueueItem.name,
+        year_of_birth: new Date().getFullYear() - (newQueueItem.age || 45),
+        biological_sex: (newQueueItem.sex as any) || 'MALE',
+        phone: patient.phone || '9876543210',
+        preferred_language: patient.preferredLanguage || 'en',
+      },
+      chief_complaint: chiefComplaint,
+      pain_score: painScore,
+      duration: 'DAYS',
+      is_emergency: isEmergency,
+      emergency_rule: emergencyRule,
+    }).catch(() => {
+      // Non-blocking offline fallback
+    });
+
     return newQueueItem;
   }
 
@@ -307,6 +392,19 @@ class ClinicalStoreService {
           `Token #${tokenNumber} SpO2: ${vitals.spo2}%, BP: ${vitals.systolicBp}/${vitals.diastolicBp}`
         );
       }
+
+      // FastAPI Backend Async Replication
+      apiLogVitals(String(tokenNumber), {
+        spo2_percent: vitals.spo2,
+        systolic_bp: vitals.systolicBp,
+        diastolic_bp: vitals.diastolicBp,
+        heart_rate_bpm: vitals.heartRate,
+        resp_rate_cpm: vitals.respirationRate,
+        temp_celsius: vitals.temperatureCelsius,
+        blood_glucose_mg_dl: vitals.bloodGlucoseMgDl,
+      }).catch(() => {
+        // Non-blocking offline fallback
+      });
     }
   }
 
@@ -338,6 +436,11 @@ class ClinicalStoreService {
         `Token #${tokenNumber} summoned to ${roomNumber}`
       );
     }
+
+    // FastAPI Backend Async Replication
+    apiCallPatient(tokenNumber).catch(() => {
+      // Non-blocking offline fallback
+    });
   }
 
   /**

@@ -38,6 +38,8 @@ All automated agents, contributors, and team members must strictly adhere to the
 | [DEC-009](#dec-009-elimination-of-hardware-cutouts-and-outer-chassis-frames-for-true-responsive-mobile-web) | Elimination of Hardware Cutouts & Outer Chassis Frames for True Responsive Mobile Web | 2026-10-26 | **Accepted** | Responsive Web Layout / i18n / UX |
 | [DEC-010](#dec-010-removal-of-figma-design-inspiration-shortcuts-from-production-frontend) | Removal of Figma Design Reference Shortcuts from Production Frontend | 2026-10-31 | **Accepted** | Frontend UX / Production Readiness |
 | [DEC-011](#dec-011-supabase-authentication-row-level-security--role-guarded-protected-routes) | Supabase Authentication, Row-Level Security & Role-Guarded Protected Routes | 2026-11-01 | **Accepted** | Security / DPDP Act / Auth / RBAC |
+| [DEC-012](#dec-012-patient-app-uiux-redesign--kendrapara-district-hospital-reference-alignment) | Patient App UI/UX Redesign & Kendrapara District Hospital Reference Alignment | 2026-11-02 | **Accepted** | Patient UI / Visual Redesign / Navigation |
+| [DEC-013](#dec-013-production-fastapi-backend-service--postgresql-persistence-architecture) | Production FastAPI Backend Service & PostgreSQL Persistence Architecture | 2026-11-09 | **Accepted** | Backend API / PostgreSQL / Triage / Audit |
 
 ---
 
@@ -353,3 +355,34 @@ Previous iterations contained disparate card designs (including unsupported adhe
 
 #### Rationale (Why this choice was made)
 We chose **Option B**. It delivers 100% visual fidelity to the approved District Hospital Kendrapara reference image while retaining full clinical depth, live data synchronization, and trilingual accessibility.
+
+---
+
+### DEC-013: Production FastAPI Backend Service & PostgreSQL Persistence Architecture
+
+* **Date:** 2026-11-09
+* **Status:** **Accepted & Implemented**
+* **Decided by:** Backend, Database & Clinical Safety Engineering Pair (User + Assistant)
+
+#### Context & Problem
+The frontend patient companion and staff portal previously operated using an in-memory client event bus (`clinicalStore.ts`) and direct browser-to-Supabase connections. To fulfill Minor Project academic milestones and production deployment standards:
+1. Clinical triage decision logic (MTS Stage 1 & Stage 2) must execute server-side in deterministic, auditable code with zero LLM hallucinations.
+2. The system requires high-performance RESTful APIs for authentication, kiosk intake, queue sorting, and nurse vitals logging.
+3. Cryptographic tamper-evident audit logging (SHA-256 hash chaining) must be strictly enforced on write operations to comply with the DPDP Act 2023 and ISO 13485.
+4. Real-time synchronization across multi-pod hospital deployments requires an asynchronous WebSocket / pub-sub layer.
+
+#### Options Considered
+1. **Option A (Pure Serverless / Direct PostgREST client queries):**
+   - Perform all triage and queue computations directly in client JavaScript and PostgreSQL RPC functions.
+   - *Downside:* Difficult to unit test complex fair-queue algorithms; limits server-side Python AI pipeline integration (Sarvam AI STT/TTS and document OCR); tightly couples frontend UI to raw database schemas.
+2. **Option B (Dedicated Production FastAPI Service `apps/api` with Async SQLAlchemy 2.0 & PostgreSQL 16):**
+   - Implement `apps/api/` using Python 3.12+, FastAPI, Pydantic v2, and SQLAlchemy async engine.
+   - Dual-database resilience: natively connects to PostgreSQL 16 / Supabase connection poolers, with automatic SQLite async fallback for offline developer simulation.
+   - Pure Python deterministic triage engine (`app/engine/triage_scorer.py`): evaluates symptoms, red flags, and nurse vitals with strict safety invariants (zero AI calls inside the triage engine).
+   - Mathematical Fair Queue Priority Manager (`app/engine/queue_manager.py`): priority weights with age-boosting and tier ceilings (Green ceiling 999, Yellow ceiling 4,999, Orange ceiling 99,999; Red = 100,000).
+   - Deterministic 6-Point SOAP Verifier (`app/engine/soap_verifier.py`): validates note sentences against atomic facts, reverting ungrounded text to clinical templates.
+   - Tamper-Evident Cryptographic Ledger (`app/api/v1/audit.py`): SHA-256 hash chaining (`row_hash = SHA256(prev_hash + canonical_json(row))`) with full chain integrity verification endpoint.
+   - Real-time WebSockets (`app/api/v1/ws.py`): pushes live events (`PATIENT_REGISTERED`, `QUEUE_UPDATED`, `VITALS_RECORDED`, `RED_FLAG_ALERT`, `PATIENT_CALLED`) across kiosks and nurse stations.
+
+#### Rationale (Why this choice was made)
+We chose **Option B**. It fulfills the AcuMed Master Plan Layer 2 architecture, separates clinical business logic from presentation, guarantees deterministic clinical safety, and provides a scalable backend service.

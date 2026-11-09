@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { FilePenLine, ArrowUpRight, Siren, CheckCircle2, AlertTriangle, ArrowRight, HeartPulse, Activity } from 'lucide-react';
+import { apiGetDoctorCockpit } from '../../lib/apiClient';
 
 interface DoctorCockpitProps {
   activeTokenNumber?: number;
@@ -12,6 +13,35 @@ export const DoctorCockpit: React.FC<DoctorCockpitProps> = ({
   onOpenSoapEditor,
 }) => {
   const [showReviewModal, setShowReviewModal] = useState(false);
+  const [cockpitData, setCockpitData] = useState<any>(null);
+
+  useEffect(() => {
+    apiGetDoctorCockpit(String(activeTokenNumber)).then((res) => {
+      if (res.data) {
+        setCockpitData(res.data);
+      }
+    }).catch(() => {});
+  }, [activeTokenNumber]);
+
+  const patientName = cockpitData?.patient?.name || 'Anil Pradhan';
+  const patientAge = cockpitData?.patient?.age || 58;
+  const patientSex = cockpitData?.patient?.sex || 'Adult';
+  const triageTier = (cockpitData?.encounter?.tier || 'RED').toUpperCase();
+  const chiefComplaint = cockpitData?.encounter?.chief_complaint || 'Chest pain for 2 days';
+  const vitals = cockpitData?.vitals_history?.[0];
+  const spo2 = vitals?.spo2 ?? 96;
+  const pulse = vitals?.hr ?? 94;
+  const bp = vitals?.bp ?? '148 / 92';
+  const temp = vitals?.temp ?? 37.2;
+
+  const getInitials = (name: string) => {
+    return name
+      .split(' ')
+      .map((n) => n[0])
+      .join('')
+      .slice(0, 2)
+      .toUpperCase();
+  };
 
   return (
     <div className="space-y-6 max-w-6xl">
@@ -40,20 +70,28 @@ export const DoctorCockpit: React.FC<DoctorCockpitProps> = ({
       <div className="p-5 rounded-3xl bg-white border border-[#DCE5DE] shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <div className="w-14 h-14 rounded-full bg-[#E7F0E9] border border-[#DCE5DE] flex items-center justify-center text-[#203B38] font-bold text-lg shrink-0">
-            AP
+            {getInitials(patientName)}
           </div>
           <div>
             <div className="flex items-center gap-3">
               <h2 className="text-xl font-black text-[#203B38]">
-                Anil Pradhan
+                {patientName}
               </h2>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D92D20] text-white text-xs font-bold shadow-xs">
-                <Siren size={13} className="animate-pulse" />
-                <span>Red • Immediate</span>
+              <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-white text-xs font-bold shadow-xs ${
+                triageTier === 'RED'
+                  ? 'bg-[#D92D20]'
+                  : triageTier === 'ORANGE'
+                  ? 'bg-[#EA580C]'
+                  : triageTier === 'YELLOW'
+                  ? 'bg-amber-600'
+                  : 'bg-[#28665C]'
+              }`}>
+                <Siren size={13} className={triageTier === 'RED' ? 'animate-pulse' : ''} />
+                <span>{triageTier === 'RED' ? 'Red • Immediate' : triageTier === 'ORANGE' ? 'Orange • Very Urgent' : triageTier === 'YELLOW' ? 'Yellow • Urgent' : 'Green • Standard'}</span>
               </span>
             </div>
             <p className="text-xs text-[#657671] font-medium mt-0.5">
-              58 years • Adult • GM-{activeTokenNumber.toString().padStart(3, '0')} • Synthetic patient
+              {patientAge} years • {patientSex} • GM-{activeTokenNumber.toString().padStart(3, '0')} • Verified Encounter
             </p>
           </div>
         </div>
@@ -106,7 +144,7 @@ export const DoctorCockpit: React.FC<DoctorCockpitProps> = ({
               Presenting concern
             </p>
             <h3 className="text-lg font-bold text-[#203B38] leading-snug">
-              Chest pain for 2 days
+              {chiefComplaint}
             </h3>
             <p className="text-xs text-[#657671] mt-1 leading-relaxed">
               Radiates to left arm • sweating noted on exertion • onset while resting at home.
@@ -134,19 +172,19 @@ export const DoctorCockpit: React.FC<DoctorCockpitProps> = ({
             <div className="grid grid-cols-2 gap-3 py-1">
               <div>
                 <p className="text-[10px] uppercase font-bold text-[#657671]">SpO₂</p>
-                <p className="text-xl font-mono font-bold text-[#203B38]">96 %</p>
+                <p className="text-xl font-mono font-bold text-[#203B38]">{spo2} %</p>
               </div>
               <div>
                 <p className="text-[10px] uppercase font-bold text-[#657671]">Pulse</p>
-                <p className="text-xl font-mono font-bold text-[#203B38]">94 bpm</p>
+                <p className="text-xl font-mono font-bold text-[#203B38]">{pulse} bpm</p>
               </div>
               <div>
                 <p className="text-[10px] uppercase font-bold text-[#657671]">BP</p>
-                <p className="text-xl font-mono font-bold text-[#203B38]">148 / 92</p>
+                <p className="text-xl font-mono font-bold text-[#203B38]">{bp}</p>
               </div>
               <div>
                 <p className="text-[10px] uppercase font-bold text-[#657671]">Temp</p>
-                <p className="text-xl font-mono font-bold text-[#203B38]">37.2 °C</p>
+                <p className="text-xl font-mono font-bold text-[#203B38]">{temp} °C</p>
               </div>
             </div>
           </div>

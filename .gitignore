@@ -74,6 +74,9 @@ apps/web/dist-ssr/
 minio-data/
 # PostgreSQL local cluster persistent storage (when volume mapped locally)
 pgdata/
+*.db
+*.sqlite
+*.sqlite3
 # Temporary audio recordings and document OCR crops
 scratch/
 *.wav

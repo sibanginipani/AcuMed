@@ -117,9 +117,9 @@ HIGH_RISK_DDI_PAIRS: List[Dict[str, Any]] = [
         "source": "ACC/AHA Guideline on Coronary Artery Disease & British National Formulary",
     },
     {
-        "pair": ("warfarin", "nsaid"),
+        "pair": ("anticoagulant", "nsaid"),
         "severity": "CONTRAINDICATED",
-        "title": "Severe Gastrointestinal Hemorrhage Risk",
+        "title": "Severe Gastrointestinal Bleeding & Hemorrhage Risk",
         "description": "NSAIDs damage gastric mucosa, inhibit platelet COX-1, and synergistically amplify warfarin bleeding risk. Avoid concurrent prescription.",
         "source": "FDA Boxed Warning & Chest Guidelines on Antithrombotic Therapy",
     },
@@ -358,3 +358,4 @@ def check_clinical_contradictions(
         })
 
     return contradictions
+

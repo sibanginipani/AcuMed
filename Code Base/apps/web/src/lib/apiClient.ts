@@ -762,3 +762,62 @@ export async function apiToggleMedicationTaken(
   });
 }
 
+// ==============================================================================
+// Milestone 12: ABDM & NRCeS FHIR R4 Bundle API
+// ==============================================================================
+
+export interface FhirValidationReport {
+  is_valid: boolean;
+  validation_status: 'PASSED' | 'FAILED';
+  errors: Array<{ path: string; message: string; rule_id: string }>;
+  warnings: string[];
+  resource_count: number;
+  resource_types: string[];
+  profile: string;
+  document_title: string;
+}
+
+export interface FhirSuiteResultItem {
+  test_index: number;
+  bundle_identifier: string;
+  patient_name: string;
+  resource_count: number;
+  status: string;
+  errors_count: number;
+  warnings_count: number;
+}
+
+export interface FhirSuiteReport {
+  status: string;
+  milestone: string;
+  facility: string;
+  total_tested: number;
+  total_passed: number;
+  total_failed: number;
+  all_zero_errors: boolean;
+  compliance_score: string;
+  results: FhirSuiteResultItem[];
+}
+
+export async function apiGetFhirBundle(encounterId: string = '24'): Promise<{ data: any | null; error: string | null }> {
+  return request<any>(`/abdm/fhir/bundle/${encounterId}`);
+}
+
+export async function apiValidateFhirBundle(bundle: any): Promise<{ data: FhirValidationReport | null; error: string | null }> {
+  return request<FhirValidationReport>('/abdm/fhir/validate', {
+    method: 'POST',
+    body: JSON.stringify(bundle),
+  });
+}
+
+export async function apiRunFhirValidationSuite(): Promise<{ data: FhirSuiteReport | null; error: string | null }> {
+  return request<FhirSuiteReport>('/abdm/fhir/test-validation-suite');
+}
+
+export async function apiVerifyAbha(abhaIdentifier: string): Promise<{ data: any | null; error: string | null }> {
+  return request<any>('/abdm/abha/verify', {
+    method: 'POST',
+    body: JSON.stringify({ abha_identifier: abhaIdentifier }),
+  });
+}
+

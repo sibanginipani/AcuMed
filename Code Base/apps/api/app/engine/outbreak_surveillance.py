@@ -220,3 +220,4 @@ def detect_outbreak_clusters(
         "blocks": block_summaries,
         "simulated_events_active": len(_SIMULATED_CLUSTER_EVENTS),
     }
+

@@ -262,3 +262,4 @@ async def export_anonymized_csv(
         media_type="text/csv",
         headers={"Content-Disposition": "attachment; filename=acumed_kendrapara_opd_anonymized.csv"},
     )
+

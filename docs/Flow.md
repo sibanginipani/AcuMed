@@ -267,3 +267,56 @@ PatientHomeCompanion.tsx
         ├── 'Regular OPD Visit / Check-In' -> transitions to Welcome/Consent flow
         └── 'Emergency Triage Check-In (RED)' -> immediate UniversalSafety screening
 ```
+
+---
+
+## 6. Production FastAPI Backend Service & Data Persistence Flow (`apps/api`)
+
+```
+┌────────────────────────────────────────────────────────────────────────────────────────┐
+│                        CLIENT LAYER (Patient Kiosk & Staff Web)                       │
+│  • Patient Intake Form (Touch, Pain, Voice)   • Nurse Vitals Modal   • Doctor Cockpit │
+└───────────────────────────┬──────────────────────────────────┬─────────────────────────┘
+                            │ HTTPS (REST)                     │ WebSocket (/ws/clinical-events)
+┌───────────────────────────▼──────────────────────────────────▼─────────────────────────┐
+│                      FASTAPI PRODUCTION SERVICE (apps/api)                             │
+│                                                                                        │
+│ 1. [app/api/v1/auth.py]                                                                │
+│    └── Verifies staff credentials -> Issues JWT Bearer Token (Role-based access)      │
+│                                                                                        │
+│ 2. [app/api/v1/intake.py] (POST /api/v1/intake/submit)                                 │
+│    ├── Registers or updates Patient in database                                        │
+│    ├── Executes [TriageScorer.evaluate_stage1_symptoms] (Zero AI Invariant)            │
+│    ├── Allocates Next Sequential Token Number (e.g., GM-024)                           │
+│    ├── Creates Encounter with initial status 'WAITING_NURSE'                           │
+│    ├── Records atomic [ClinicalFact] rows (Complaint, Pain, Duration, Voice)           │
+│    └── Appends to Cryptographic [AuditLog] with SHA-256 chain calculation              │
+│                                                                                        │
+│ 3. [app/api/v1/vitals.py] (POST /api/v1/vitals/{encounter_id})                         │
+│    ├── Nurse inputs physiological vitals (SpO2, SBP/DBP, HR, RR, Temp, Glucose)        │
+│    ├── Executes [TriageScorer.evaluate_stage2_vitals] -> Recalculates Acuity Tier      │
+│    ├── Updates Encounter status to 'QUEUED_FOR_DOCTOR'                                 │
+│    └── Broadcasts 'VITALS_RECORDED' & 'QUEUE_UPDATED' to all connected clients         │
+│                                                                                        │
+│ 4. [app/api/v1/queue.py] (GET /api/v1/queue)                                           │
+│    ├── Fetches active encounters across department                                     │
+│    └── Executes [QueueManager.sort_queue] (Acuity weight + elapsed waiting minutes)    │
+│         └── Enforces Tier Ceilings (Green <= 999, Yellow <= 4,999, Orange <= 99,999)   │
+│                                                                                        │
+│ 5. [app/api/v1/doctor.py] (GET /cockpit/{id}, PUT /soap/{id}, POST /soap/{id}/sign)   │
+│    ├── Serves 1-page pre-cached clinical summary                                       │
+│    ├── Saves draft SOAP notes with provenance linking                                  │
+│    └── [Sign Note]: Freezes immutable snapshot in [SoapVersion] & generates FHIR ID    │
+│                                                                                        │
+│ 6. [app/api/v1/audit.py] (GET /audit/verify-chain)                                     │
+│    └── Cryptographically verifies hash continuity: row_hash = SHA256(prev_hash + row)│
+└───────────────────────────┬────────────────────────────────────────────────────────────┘
+                            │ Async SQLAlchemy 2.0 Engine (Connection Pooler)
+┌───────────────────────────▼────────────────────────────────────────────────────────────┐
+│                      DATA PERSISTENCE LAYER (PostgreSQL 16)                            │
+│  • users / staff_profiles    • patients (MRN, Demographics)   • encounters             │
+│  • clinical_facts            • vitals_logs                    • triage_evaluations     │
+│  • alerts                    • soap_notes & soap_versions     • audit_logs & anchors   │
+│  (Supports Supabase PostgreSQL, local Postgres, or offline aiosqlite dev fallback)    │
+└────────────────────────────────────────────────────────────────────────────────────────┘
+```

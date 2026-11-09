@@ -47,3 +47,28 @@ class Encounter(Base):
     def __repr__(self) -> str:
         return f"<Encounter token={self.token_number} tier={self.current_triage_tier} status={self.status}>"
 
+
+async def find_encounter_by_identifier(db, identifier: str):
+    """
+    Finds an encounter by UUID string, or by integer token number (e.g. '24', 'GM-024', 'enc-024').
+    """
+    from sqlalchemy import select
+
+    # 1. Direct ID match
+    result = await db.execute(select(Encounter).where(Encounter.id == identifier))
+    enc = result.scalar_one_or_none()
+    if enc:
+        return enc
+
+    # 2. Match by token number if digits exist
+    digits = "".join(c for c in identifier if c.isdigit())
+    if digits:
+        token_num = int(digits)
+        result = await db.execute(select(Encounter).where(Encounter.token_number == token_num))
+        enc = result.scalar_one_or_none()
+        if enc:
+            return enc
+
+    return None
+
+

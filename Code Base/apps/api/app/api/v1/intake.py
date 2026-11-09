@@ -54,9 +54,10 @@ async def submit_patient_intake(
         patient.biological_sex = patient_data.biological_sex
         patient.preferred_language = patient_data.preferred_language
     else:
-        # Generate clean Kendrapara MRN
-        random_suffix = f"{int(now.timestamp()) % 100000:05d}"
-        mrn = f"MED-GM-{random_suffix}"
+        # Generate clean Kendrapara MRN with unique suffix to prevent collisions
+        import uuid
+        mrn_suffix = f"{int(now.timestamp()) % 10000:04d}-{uuid.uuid4().hex[:4].upper()}"
+        mrn = f"MED-GM-{mrn_suffix}"
         patient = Patient(
             mrn=mrn,
             full_name=patient_data.full_name.strip(),

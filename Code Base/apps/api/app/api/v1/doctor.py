@@ -15,7 +15,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import get_db
 from app.core.security import compute_audit_hash
 from app.core.dependencies import CurrentStaffUser, require_role
-from app.models.encounter import Encounter
+from app.models.base import generate_uuid_str
+from app.models.encounter import Encounter, find_encounter_by_identifier
 from app.models.patient import Patient
 from app.models.clinical_fact import ClinicalFact
 from app.models.vitals import VitalsLog
@@ -38,30 +39,25 @@ async def get_doctor_cockpit(
     Patient demographics, timeline, atomic clinical facts, vitals, and draft SOAP.
     """
     # 1. Fetch encounter and patient
-    result = await db.execute(
-        select(Encounter, Patient)
-        .join(Patient, Encounter.patient_id == Patient.id)
-        .where(Encounter.id == encounter_id)
-    )
-    row = result.first()
-    if not row:
+    encounter = await find_encounter_by_identifier(db, encounter_id)
+    if not encounter:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Encounter not found.")
-    encounter, patient = row
+    patient = encounter.patient
 
     # 2. Fetch facts
     facts_res = await db.execute(
-        select(ClinicalFact).where(ClinicalFact.encounter_id == encounter_id)
+        select(ClinicalFact).where(ClinicalFact.encounter_id == encounter.id)
     )
     facts = facts_res.scalars().all()
 
     # 3. Fetch latest vitals
     vitals_res = await db.execute(
-        select(VitalsLog).where(VitalsLog.encounter_id == encounter_id).order_by(VitalsLog.recorded_at.desc())
+        select(VitalsLog).where(VitalsLog.encounter_id == encounter.id).order_by(VitalsLog.recorded_at.desc())
     )
     vitals = vitals_res.scalars().all()
 
     # 4. Fetch draft SOAP
-    soap_res = await db.execute(select(SoapNote).where(SoapNote.encounter_id == encounter_id))
+    soap_res = await db.execute(select(SoapNote).where(SoapNote.encounter_id == encounter.id))
     soap = soap_res.scalar_one_or_none()
 
     soap_data = None
@@ -132,7 +128,10 @@ async def update_soap_draft(
     """
     Saves working draft Subjective, Objective, Assessment, and Plan note.
     """
-    result = await db.execute(select(SoapNote).where(SoapNote.encounter_id == encounter_id))
+    enc = await find_encounter_by_identifier(db, encounter_id)
+    actual_encounter_id = enc.id if enc else encounter_id
+
+    result = await db.execute(select(SoapNote).where(SoapNote.encounter_id == actual_encounter_id))
     soap = result.scalar_one_or_none()
 
     subj_json = json.dumps([item.model_dump() for item in payload.subjective])
@@ -145,7 +144,7 @@ async def update_soap_draft(
         soap.plan_text = payload.plan_text
     else:
         soap = SoapNote(
-            encounter_id=encounter_id,
+            encounter_id=actual_encounter_id,
             subjective_provenance_json=subj_json,
             objective_provenance_json=obj_json,
             assessment_text=payload.assessment_text,
@@ -173,12 +172,11 @@ async def sign_soap_note(
     now = datetime.now(timezone.utc)
 
     # 1. Fetch encounter and draft
-    enc_res = await db.execute(select(Encounter).where(Encounter.id == encounter_id))
-    encounter = enc_res.scalar_one_or_none()
+    encounter = await find_encounter_by_identifier(db, encounter_id)
     if not encounter:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Encounter not found.")
 
-    soap_res = await db.execute(select(SoapNote).where(SoapNote.encounter_id == encounter_id))
+    soap_res = await db.execute(select(SoapNote).where(SoapNote.encounter_id == encounter.id))
     soap = soap_res.scalar_one_or_none()
     if not soap:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="No SOAP draft to sign.")
@@ -205,7 +203,9 @@ async def sign_soap_note(
         "signed_at": now.isoformat(),
     }
 
+    version_id = generate_uuid_str()
     soap_version = SoapVersion(
+        id=version_id,
         soap_note_id=soap.id,
         version_no=version_no,
         snapshot_json=json.dumps(snapshot),
@@ -242,7 +242,7 @@ async def sign_soap_note(
         actor_role=current_user.role,
         action="SIGN_SOAP_NOTE",
         resource_type="SOAP_VERSION",
-        resource_id=soap_version.id,
+        resource_id=version_id,
         metadata_json=json.dumps({"token_number": encounter.token_number, "version": version_no}),
         prev_hash=prev_hash,
         row_hash=row_hash,

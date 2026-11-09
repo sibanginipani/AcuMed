@@ -14,7 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import get_db
 from app.core.security import compute_audit_hash
 from app.core.dependencies import CurrentStaffUser, require_role
-from app.models.encounter import Encounter
+from app.models.encounter import Encounter, find_encounter_by_identifier
 from app.models.triage import TriageEvaluation
 from app.models.audit import AuditLog
 from app.schemas.vitals import TriageOverrideRequest, TriageResponse
@@ -37,8 +37,7 @@ async def override_triage_tier(
     now = datetime.now(timezone.utc)
 
     # 1. Fetch encounter
-    result = await db.execute(select(Encounter).where(Encounter.id == encounter_id))
-    encounter = result.scalar_one_or_none()
+    encounter = await find_encounter_by_identifier(db, encounter_id)
 
     if not encounter:
         raise HTTPException(

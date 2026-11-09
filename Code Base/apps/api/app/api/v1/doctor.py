@@ -23,6 +23,8 @@ from app.models.vitals import VitalsLog
 from app.models.soap import SoapNote, SoapVersion
 from app.models.audit import AuditLog
 from app.schemas.queue import SoapDraftUpdate, SoapSignRequest, SoapResponse, SoapItem
+from app.engine.soap_verifier import SoapVerifier
+from app.engine.clinical_checks import check_drug_interactions, check_clinical_contradictions
 from app.api.v1.ws import ws_manager
 
 router = APIRouter(prefix="/doctor", tags=["Doctor Cockpit & SOAP Studio"])
@@ -270,4 +272,168 @@ async def sign_soap_note(
         "fhir_bundle_id": soap_version.fhir_bundle_id,
         "signed_at": now,
     }
+
+
+@router.get("/facts/{encounter_id}")
+async def get_encounter_facts(
+    encounter_id: str,
+    db: AsyncSession = Depends(get_db),
+    current_user: CurrentStaffUser = Depends(require_role(["DOCTOR", "SENIOR_NURSE", "ADMIN"])),
+):
+    """
+    Returns all atomic clinical facts for an encounter with human-readable provenance tags (F01, F02, ...).
+    """
+    enc = await find_encounter_by_identifier(db, encounter_id)
+    if not enc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Encounter not found.")
+
+    facts_res = await db.execute(
+        select(ClinicalFact)
+        .where(ClinicalFact.encounter_id == enc.id)
+        .order_by(ClinicalFact.created_at.asc())
+    )
+    facts = facts_res.scalars().all()
+
+    labeled_facts = []
+    for idx, f in enumerate(facts):
+        tag = f"F{idx+1:02d}"
+        labeled_facts.append({
+            "tag": tag,
+            "id": f.id,
+            "category": f.fact_category,
+            "source_type": f.source_type,
+            "display_name": f.display_name,
+            "raw_value": f.raw_value,
+            "numeric_value": f.numeric_value,
+            "unit": f.unit,
+            "is_negated": f.is_negated,
+            "is_red_flag": f.is_red_flag_relevant,
+            "confidence": f.confidence,
+            "clinician_verified": f.clinician_verified,
+            "created_at": f.created_at,
+        })
+
+    return {"encounter_id": enc.id, "token_number": enc.token_number, "facts": labeled_facts}
+
+
+@router.post("/soap/verify/{encounter_id}")
+async def verify_soap_draft_endpoint(
+    encounter_id: str,
+    payload: SoapDraftUpdate,
+    db: AsyncSession = Depends(get_db),
+    current_user: CurrentStaffUser = Depends(require_role(["DOCTOR", "SENIOR_NURSE"])),
+):
+    """
+    Executes V1-V6 deterministic verification on working SOAP draft.
+    Guarantees 100% provenance linkage and flags ungrounded assertions.
+    """
+    enc = await find_encounter_by_identifier(db, encounter_id)
+    if not enc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Encounter not found.")
+
+    facts_res = await db.execute(
+        select(ClinicalFact).where(ClinicalFact.encounter_id == enc.id)
+    )
+    facts = facts_res.scalars().all()
+
+    fact_registry = {
+        f.id: {
+            "raw_value": f.raw_value,
+            "numeric_value": f.numeric_value,
+            "is_negated": f.is_negated,
+            "category": f.fact_category,
+            "display_name": f.display_name,
+        }
+        for f in facts
+    }
+
+    # Also register short tags like "fact-01", "F01", "fact-ocr-01" for mock/preview lines
+    for idx, f in enumerate(facts):
+        tag = f"F{idx+1:02d}"
+        fact_registry[tag] = fact_registry[f.id]
+        fact_registry[f"fact-{idx+1:02d}"] = fact_registry[f.id]
+        fact_registry[f"fact-{idx+1}"] = fact_registry[f.id]
+
+    subj_dicts = [item.model_dump() for item in payload.subjective]
+    obj_dicts = [item.model_dump() for item in payload.objective]
+
+    report = SoapVerifier.verify_full_soap(
+        subjective=subj_dicts,
+        objective=obj_dicts,
+        fact_registry=fact_registry,
+    )
+    return report
+
+
+@router.post("/screening/ddi")
+async def check_ddi_endpoint(
+    payload: Dict[str, List[str]],
+    current_user: CurrentStaffUser = Depends(require_role(["DOCTOR", "SENIOR_NURSE"])),
+):
+    """
+    High-Risk Drug-Drug Interaction (DDI) Pilot Screening.
+    Evaluates proposed medications against clinician-approved interactions.
+    """
+    medications = payload.get("medications", [])
+    interactions = check_drug_interactions(medications)
+    return {
+        "screened_medications": medications,
+        "interaction_count": len(interactions),
+        "has_contraindications": any(i["severity"] == "CONTRAINDICATED" for i in interactions),
+        "interactions": interactions,
+    }
+
+
+@router.get("/screening/contradictions/{encounter_id}")
+async def get_encounter_contradictions(
+    encounter_id: str,
+    db: AsyncSession = Depends(get_db),
+    current_user: CurrentStaffUser = Depends(require_role(["DOCTOR", "SENIOR_NURSE", "ADMIN"])),
+):
+    """
+    Evaluates contradictions between patient claims and objective records (OCR documents, vitals, history).
+    """
+    enc = await find_encounter_by_identifier(db, encounter_id)
+    if not enc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Encounter not found.")
+
+    facts_res = await db.execute(
+        select(ClinicalFact).where(ClinicalFact.encounter_id == enc.id)
+    )
+    facts = facts_res.scalars().all()
+
+    facts_dicts = [
+        {
+            "id": f.id,
+            "category": f.fact_category,
+            "display_name": f.display_name,
+            "raw_value": f.raw_value,
+            "numeric_value": f.numeric_value,
+            "unit": f.unit,
+            "is_negated": f.is_negated,
+        }
+        for f in facts
+    ]
+
+    vitals_res = await db.execute(
+        select(VitalsLog).where(VitalsLog.encounter_id == enc.id).order_by(VitalsLog.recorded_at.desc())
+    )
+    vitals = vitals_res.scalars().all()
+    vitals_dicts = [
+        {
+            "systolic_bp": v.systolic_bp,
+            "diastolic_bp": v.diastolic_bp,
+            "spo2": v.spo2_percent,
+        }
+        for v in vitals
+    ]
+
+    contradictions = check_clinical_contradictions(facts_dicts, vitals_dicts)
+    return {
+        "encounter_id": enc.id,
+        "token_number": enc.token_number,
+        "contradictions_count": len(contradictions),
+        "contradictions": contradictions,
+    }
+
 

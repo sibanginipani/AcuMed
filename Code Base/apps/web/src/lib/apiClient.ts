@@ -276,6 +276,49 @@ export async function apiSignSoapNote(encounterId: string, ddiOverrides: string[
   });
 }
 
+export async function apiGetEncounterFacts(encounterId: string) {
+  return request<{ encounter_id: string; token_number: number; facts: any[] }>(`/doctor/facts/${encounterId}`, {
+    method: 'GET',
+  });
+}
+
+export async function apiVerifySoapDraft(encounterId: string, soapDraft: any) {
+  return request<{
+    is_valid: boolean;
+    total_lines: number;
+    verified_lines: number;
+    grounded_percentage: number;
+    hallucinations_detected: boolean;
+    violations: any[];
+  }>(`/doctor/soap/verify/${encounterId}`, {
+    method: 'POST',
+    body: JSON.stringify(soapDraft),
+  });
+}
+
+export async function apiCheckDdi(medications: string[]) {
+  return request<{
+    screened_medications: string[];
+    interaction_count: number;
+    has_contraindications: boolean;
+    interactions: any[];
+  }>('/doctor/screening/ddi', {
+    method: 'POST',
+    body: JSON.stringify({ medications }),
+  });
+}
+
+export async function apiGetContradictions(encounterId: string) {
+  return request<{
+    encounter_id: string;
+    token_number: number;
+    contradictions_count: number;
+    contradictions: any[];
+  }>(`/doctor/screening/contradictions/${encounterId}`, {
+    method: 'GET',
+  });
+}
+
 // ==============================================================================
 // 7. Cryptographic Audit Ledger API (DPDP Act Compliance)
 // ==============================================================================

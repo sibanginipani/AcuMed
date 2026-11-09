@@ -81,3 +81,67 @@ class SoapVerifier:
         
         return sentence, True, []
 
+    @classmethod
+    def verify_full_soap(
+        cls,
+        subjective: List[Dict[str, Any]],
+        objective: List[Dict[str, Any]],
+        fact_registry: Dict[str, Dict[str, Any]],
+    ) -> Dict[str, Any]:
+        """
+        Runs comprehensive V1-V6 verification across entire Subjective & Objective note sections.
+        Returns aggregate report with grounding percentage and itemized line feedback.
+        """
+        all_violations: List[Dict[str, Any]] = []
+        verified_lines = 0
+        total_lines = len(subjective) + len(objective)
+
+        for idx, item in enumerate(subjective):
+            sent = item.get("sentence") or item.get("text", "")
+            fids = item.get("source_fact_ids", [])
+            _, passed, viols = cls.verify_sentence(
+                sentence=sent,
+                source_fact_ids=fids,
+                fact_registry=fact_registry,
+                template_fallback=sent,
+            )
+            if passed:
+                verified_lines += 1
+            else:
+                all_violations.append({
+                    "section": "SUBJECTIVE",
+                    "line_index": idx,
+                    "sentence": sent,
+                    "violations": viols,
+                })
+
+        for idx, item in enumerate(objective):
+            sent = item.get("sentence") or item.get("text", "")
+            fids = item.get("source_fact_ids", [])
+            _, passed, viols = cls.verify_sentence(
+                sentence=sent,
+                source_fact_ids=fids,
+                fact_registry=fact_registry,
+                template_fallback=sent,
+            )
+            if passed:
+                verified_lines += 1
+            else:
+                all_violations.append({
+                    "section": "OBJECTIVE",
+                    "line_index": idx,
+                    "sentence": sent,
+                    "violations": viols,
+                })
+
+        grounded_pct = (verified_lines / total_lines * 100.0) if total_lines > 0 else 100.0
+
+        return {
+            "is_valid": len(all_violations) == 0,
+            "total_lines": total_lines,
+            "verified_lines": verified_lines,
+            "grounded_percentage": round(grounded_pct, 1),
+            "hallucinations_detected": len(all_violations) > 0,
+            "violations": all_violations,
+        }
+

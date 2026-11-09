@@ -347,6 +347,7 @@ function MainApp() {
                 onSignOut={handleSignOutStaff}
               >
                 <DoctorSoapWorkspace
+                  activeTokenNumber={activeTokenNumber}
                   onBackToCockpit={() => setStaffTab('OVERVIEW')}
                 />
               </ProtectedRoute>

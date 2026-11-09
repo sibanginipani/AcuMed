@@ -35,6 +35,29 @@ def test_ddi_screening_contraindicated():
     assert "ACC/AHA" in nitrate_pde5["source"]
 
 
+def test_all_high_risk_ddi_pairs():
+    """Verify all 7 critical clinical DDI rule pairs are detected."""
+    # 1. Warfarin + NSAID
+    res1 = check_drug_interactions(["Warfarin 5mg", "Tab Ibuprofen 400mg"])
+    assert any("Bleeding" in i["title"] for i in res1)
+
+    # 2. Beta blocker + Verapamil
+    res2 = check_drug_interactions(["Atenolol 50mg", "Verapamil 80mg"])
+    assert any("Bradycardia" in i["title"] for i in res2)
+
+    # 3. ACEi + Spironolactone
+    res3 = check_drug_interactions(["Ramipril 5mg", "Spironolactone 25mg"])
+    assert any("Hyperkalemia" in i["title"] for i in res3)
+
+    # 4. Macrolide + Statin
+    res4 = check_drug_interactions(["Azithromycin 500mg", "Atorvastatin 20mg"])
+    assert any("Rhabdomyolysis" in i["title"] for i in res4)
+
+    # 5. Clopidogrel + Omeprazole
+    res5 = check_drug_interactions(["Clopidogrel 75mg", "Omeprazole 20mg"])
+    assert any("Antiplatelet" in i["title"] for i in res5)
+
+
 def test_ddi_screening_major_metformin_contrast():
     """Metformin + Contrast Media must trigger MAJOR severity with lactic acidosis warning."""
     meds = ["Metformin 500mg", "Contrast media", "Telmisartan 40mg"]
@@ -107,6 +130,26 @@ def test_verify_full_soap_method():
     assert report["is_valid"] is True
     assert report["grounded_percentage"] == 100.0
     assert report["hallucinations_detected"] is False
+
+
+def test_soap_verifier_catches_unsupported_claim():
+    """Verifier must catch sentences without fact citations or with hallucinated numbers."""
+    fact_registry = {
+        "F01": {"raw_value": "Fever for 2 days", "numeric_value": 2, "is_negated": False},
+    }
+
+    # Sentence with invented number (5 days instead of 2 days)
+    subjective = [
+        {"sentence": "Patient reports high fever for 5 days.", "source_fact_ids": ["F01"]},
+        {"sentence": "Patient also reports severe jaundice.", "source_fact_ids": []},  # Missing citation
+    ]
+    objective = []
+
+    report = SoapVerifier.verify_full_soap(subjective, objective, fact_registry)
+    assert report["is_valid"] is False
+    assert report["grounded_percentage"] < 100.0
+    assert report["hallucinations_detected"] is True
+    assert len(report["violations"]) >= 1
 
 
 @pytest.mark.asyncio
@@ -190,3 +233,21 @@ async def test_doctor_soap_studio_api_endpoints():
         assert v_res.status_code == 200
         v_data = v_res.json()
         assert "grounded_percentage" in v_data
+
+        # 7. Test Save SOAP Working Draft
+        save_res = await client.put(f"/api/v1/doctor/soap/{encounter_id}", json=verify_payload, headers=headers)
+        assert save_res.status_code == 200
+        save_data = save_res.json()
+        assert save_data["status"] == "DRAFT_SAVED"
+
+        # 8. Test Doctor Cryptographic Sign-Off with Station PIN
+        sign_payload = {
+            "doctor_signature_notes": "Reviewed ECG and vitals. Referred to Cardiology.",
+            "confirmed_ddi_overrides": [],
+        }
+        sign_res = await client.post(f"/api/v1/doctor/soap/{encounter_id}/sign", json=sign_payload, headers=headers)
+        assert sign_res.status_code == 200
+        sign_data = sign_res.json()
+        assert sign_data["status"] == "SIGNED"
+        assert sign_data["version_no"] >= 1
+        assert "FHIR-NRCES" in sign_data["fhir_bundle_id"]

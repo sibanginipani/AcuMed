@@ -202,3 +202,4 @@ async def test_patient_wallet_and_adherence_endpoints():
         night_med = next((m for m in wallet_res2.json()["today_medicines"] if m["slot"] == "night"), None)
         assert night_med is not None
         assert night_med["taken"] is True
+

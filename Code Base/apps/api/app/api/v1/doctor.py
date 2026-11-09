@@ -270,3 +270,4 @@ async def sign_soap_note(
         "fhir_bundle_id": soap_version.fhir_bundle_id,
         "signed_at": now,
     }
+

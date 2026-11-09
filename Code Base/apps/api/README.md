@@ -81,3 +81,4 @@ All 16 unit and integration tests run in under 2 seconds.
 | `GET` | `/api/v1/audit/logs` | Compliance officer audit ledger | IT / Admin |
 | `GET` | `/api/v1/audit/verify-chain` | Cryptographic SHA-256 chain verification | IT / Admin |
 | `WS` | `/api/v1/ws/clinical-events` | Real-time WebSocket pub/sub bus | Kiosks & Staff |
+

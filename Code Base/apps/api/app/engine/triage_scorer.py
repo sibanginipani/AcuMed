@@ -166,3 +166,4 @@ class TriageScorer:
                 escalate_to(cls.TIER_YELLOW, f"VITAL_TEMP_FEVER: High temp {temp}°C")
 
         return highest_tier, fired_rules
+

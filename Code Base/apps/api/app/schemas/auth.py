@@ -32,3 +32,4 @@ class UserProfileResponse(BaseModel):
     role: str
     department: str
     is_active: bool
+

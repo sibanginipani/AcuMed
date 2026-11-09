@@ -224,3 +224,4 @@ async def submit_patient_intake(
         estimated_wait_minutes=wait_time,
         arrived_at=encounter.arrived_at,
     )
+

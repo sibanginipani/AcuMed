@@ -31,3 +31,4 @@ class TriageEvaluation(Base):
 
     def __repr__(self) -> str:
         return f"<TriageEval stage={self.stage} calc={self.calculated_tier} final={self.final_assigned_tier}>"
+

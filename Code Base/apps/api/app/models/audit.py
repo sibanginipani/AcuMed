@@ -46,3 +46,4 @@ class AuditAnchor(Base):
 
     def __repr__(self) -> str:
         return f"<AuditAnchor date={self.anchor_date} last_id={self.last_audit_id}>"
+

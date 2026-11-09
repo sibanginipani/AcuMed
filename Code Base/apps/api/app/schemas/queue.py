@@ -83,3 +83,4 @@ class AuditVerificationResult(BaseModel):
     corrupted_at_id: Optional[int] = None
     head_hash: Optional[str] = None
     verified_at: datetime
+

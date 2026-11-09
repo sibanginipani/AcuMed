@@ -37,3 +37,4 @@ def test_overdue_thresholds():
 
     assert QueueManager.is_overdue("ORANGE", arrival_20_min_ago, now) is True
     assert QueueManager.is_overdue("ORANGE", arrival_5_min_ago, now) is False
+

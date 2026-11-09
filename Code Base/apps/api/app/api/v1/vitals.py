@@ -163,3 +163,4 @@ async def record_patient_vitals(
         blood_glucose_mg_dl=vitals_log.blood_glucose_mg_dl,
         weight_kg=vitals_log.weight_kg,
     )
+

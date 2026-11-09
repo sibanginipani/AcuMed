@@ -145,3 +145,4 @@ async def call_next_patient(
         "called_by": current_user.full_name,
         "started_at": now,
     }
+

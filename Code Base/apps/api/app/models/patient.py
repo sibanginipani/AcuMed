@@ -36,3 +36,4 @@ class Patient(Base):
 
     def __repr__(self) -> str:
         return f"<Patient mrn={self.mrn} name={self.full_name} age={self.age}>"
+

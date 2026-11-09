@@ -80,3 +80,4 @@ class SoapVerifier:
             return template_fallback, False, violations
         
         return sentence, True, []
+

@@ -69,3 +69,4 @@ async def clinical_events_websocket(websocket: WebSocket):
                 pass
     except WebSocketDisconnect:
         ws_manager.disconnect(websocket)
+

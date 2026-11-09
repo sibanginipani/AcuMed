@@ -24,3 +24,4 @@ api_v1_router.include_router(triage_router)
 api_v1_router.include_router(doctor_router)
 api_v1_router.include_router(audit_router)
 api_v1_router.include_router(ws_router)
+

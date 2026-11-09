@@ -17,3 +17,4 @@ def generate_uuid_str() -> str:
 def utc_now() -> datetime:
     """Returns current timezone-aware UTC datetime."""
     return datetime.now(timezone.utc)
+

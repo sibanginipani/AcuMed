@@ -72,3 +72,4 @@ def test_stage2_vitals_escalation():
     )
     assert tier == TriageScorer.TIER_RED
     assert any("VITAL_SPO2_CRITICAL" in r for r in rules)
+

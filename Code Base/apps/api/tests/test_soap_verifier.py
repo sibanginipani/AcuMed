@@ -62,3 +62,4 @@ def test_soap_verifier_fails_on_invented_numbers():
     assert passed is False
     assert final_text == template
     assert any("V2_FAIL" in v for v in violations)
+

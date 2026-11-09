@@ -46,3 +46,4 @@ class Encounter(Base):
 
     def __repr__(self) -> str:
         return f"<Encounter token={self.token_number} tier={self.current_triage_tier} status={self.status}>"
+

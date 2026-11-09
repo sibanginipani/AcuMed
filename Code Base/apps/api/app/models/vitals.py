@@ -31,3 +31,4 @@ class VitalsLog(Base):
 
     def __repr__(self) -> str:
         return f"<VitalsLog BP={self.systolic_bp}/{self.diastolic_bp} SpO2={self.spo2_percent}% HR={self.heart_rate_bpm}>"
+

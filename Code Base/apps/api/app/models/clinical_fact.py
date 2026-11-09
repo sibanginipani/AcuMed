@@ -45,3 +45,4 @@ class ClinicalFact(Base):
 
     def __repr__(self) -> str:
         return f"<ClinicalFact cat={self.fact_category} name={self.display_name} val={self.raw_value}>"
+

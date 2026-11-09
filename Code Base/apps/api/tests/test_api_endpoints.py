@@ -26,9 +26,10 @@ async def test_health_endpoints():
 
 @pytest.mark.asyncio
 async def test_staff_login_and_auth():
-    """Verify staff authentication with seed account returns valid JWT."""
+    """Verify staff authentication with seed account, pin, and default passwords."""
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as client:
+        # 1. Standard seed password
         login_res = await client.post(
             "/api/v1/auth/login",
             json={"staff_id": "D-003", "password": "doctorpassword123"},
@@ -38,6 +39,22 @@ async def test_staff_login_and_auth():
         assert "access_token" in data
         assert data["role"] == "DOCTOR"
         assert "Dr. Debi Prasad Jena" in data["full_name"]
+
+        # 2. Station PIN login
+        pin_res = await client.post(
+            "/api/v1/auth/login",
+            json={"staff_id": "D-003", "password": "4242"},
+        )
+        assert pin_res.status_code == 200
+        assert "access_token" in pin_res.json()
+
+        # 3. Senior nurse seed login
+        sn_res = await client.post(
+            "/api/v1/auth/login",
+            json={"staff_id": "SN-002", "password": "2044"},
+        )
+        assert sn_res.status_code == 200
+        assert sn_res.json()["role"] == "SENIOR_NURSE"
 
 
 @pytest.mark.asyncio
@@ -91,3 +108,4 @@ async def test_audit_chain_verification():
         verify_data = verify_res.json()
         assert verify_data["is_valid"] is True
         assert verify_data["total_entries"] >= 1
+

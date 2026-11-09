@@ -55,3 +55,4 @@ class SoapVersion(Base):
 
     def __repr__(self) -> str:
         return f"<SoapVersion note={self.soap_note_id} ver={self.version_no} doc={self.signed_by_doctor_id}>"
+

@@ -28,3 +28,4 @@ class User(Base):
 
     def __repr__(self) -> str:
         return f"<User staff_id={self.staff_id} role={self.role} name={self.full_name}>"
+

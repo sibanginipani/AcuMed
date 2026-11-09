@@ -105,3 +105,4 @@ async def verify_audit_ledger_integrity(
         head_hash=logs[-1].row_hash if logs else None,
         verified_at=now,
     )
+

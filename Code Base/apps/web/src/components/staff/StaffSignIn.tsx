@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { UserRole } from '../../types';
 import { useAuth, DEFAULT_STAFF_CREDENTIALS } from '../../contexts/AuthContext';
 import { isSupabaseConfigured } from '../../lib/supabase';
+import { apiStaffLogin } from '../../lib/apiClient';
 import { 
   Stethoscope, 
   ClipboardList, 
@@ -60,17 +61,23 @@ export const StaffSignIn: React.FC<StaffSignInProps> = ({ onSignInSuccess, onCan
     clearError();
     setLocalError(null);
 
+    const cred = DEFAULT_STAFF_CREDENTIALS[selectedRole];
+    const badgeId = cred?.id || staffId.split(' ')[0] || 'D-003';
+    const pwdOrPin = authMethod === 'PIN' ? pin : password;
+    
+    // Authenticate with FastAPI backend (non-blocking fallback)
+    apiStaffLogin(badgeId, pwdOrPin).catch(() => {});
+
     if (authMethod === 'PIN') {
       const success = await signInWithRolePin(selectedRole, pin);
       if (success) {
-        const staffName = DEFAULT_STAFF_CREDENTIALS[selectedRole]?.name || 'Hospital Clinician';
+        const staffName = cred?.name || 'Hospital Clinician';
         onSignInSuccess(selectedRole, staffName);
       }
     } else {
       const success = await signInWithEmail(email, password);
       if (success) {
-        const p = DEFAULT_STAFF_CREDENTIALS[selectedRole];
-        onSignInSuccess(selectedRole, p?.name || email);
+        onSignInSuccess(selectedRole, cred?.name || email);
       }
     }
   };

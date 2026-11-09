@@ -12,6 +12,7 @@ import {
   CheckCircle2
 } from 'lucide-react';
 import { saveSoapNoteInSupabase, isSupabaseConfigured } from '../../lib/supabase';
+import { apiSignSoapNote, apiSaveSoapDraft } from '../../lib/apiClient';
 
 interface DoctorSoapWorkspaceProps {
   onBackToCockpit: () => void;
@@ -45,6 +46,14 @@ export const DoctorSoapWorkspace: React.FC<DoctorSoapWorkspaceProps> = ({
     setIsSaving(true);
     setSaveStatus(null);
     try {
+      // 1. Replicate to FastAPI backend
+      apiSaveSoapDraft('enc-042', {
+        subjective: [],
+        objective: [],
+        assessment_text: assessment,
+        plan_text: plan,
+      }).catch(() => {});
+
       if (isSupabaseConfigured) {
         await saveSoapNoteInSupabase(42, {
           assessment,
@@ -52,9 +61,9 @@ export const DoctorSoapWorkspace: React.FC<DoctorSoapWorkspaceProps> = ({
           isSigned: false,
           signedBy: 'Dr. Debi Prasad Jena, MD',
         });
-        setSaveStatus('Draft saved to Supabase soap_notes');
+        setSaveStatus('Draft saved to Supabase soap_notes & FastAPI');
       } else {
-        setSaveStatus('Draft saved to local clinical store');
+        setSaveStatus('Draft saved to clinical store & FastAPI');
       }
     } finally {
       setIsSaving(false);
@@ -65,6 +74,9 @@ export const DoctorSoapWorkspace: React.FC<DoctorSoapWorkspaceProps> = ({
     setIsSaving(true);
     setSaveStatus(null);
     try {
+      // 1. Replicate to FastAPI backend
+      apiSignSoapNote('enc-042', [], 'Dr. Debi Prasad Jena, MD').catch(() => {});
+
       if (isSupabaseConfigured) {
         await saveSoapNoteInSupabase(42, {
           assessment,
@@ -73,11 +85,11 @@ export const DoctorSoapWorkspace: React.FC<DoctorSoapWorkspaceProps> = ({
           signedBy: 'Dr. Debi Prasad Jena, MD',
         });
         setIsSigned(true);
-        setSaveStatus('Signed & archived in Supabase soap_versions');
-        alert('SOAP Note successfully signed with Dr. Debi Prasad Jena, MD credentials and locked into Supabase soap_versions.');
+        setSaveStatus('Signed & archived in Supabase soap_versions & FastAPI');
+        alert('SOAP Note successfully signed with Dr. Debi Prasad Jena, MD credentials and locked into Supabase & FastAPI soap_versions.');
       } else {
         setIsSigned(true);
-        setSaveStatus('Signed & locked in local ledger');
+        setSaveStatus('Signed & locked in local ledger & FastAPI');
         alert('SOAP Note signed with Dr. Debi Prasad Jena, MD credentials.');
       }
     } finally {

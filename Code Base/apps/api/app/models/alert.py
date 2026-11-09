@@ -28,3 +28,4 @@ class Alert(Base):
 
     def __repr__(self) -> str:
         return f"<Alert type={self.alert_type} token={self.token_number} ack={self.acknowledged_at is not None}>"
+

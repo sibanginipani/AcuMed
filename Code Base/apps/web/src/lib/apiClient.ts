@@ -557,3 +557,208 @@ export async function apiGetEncounterDocumentFacts(encounterId: string): Promise
   return { data: res.data, error: res.error };
 }
 
+// ==============================================================================
+// Milestone 11 / Slice 6: Patient Wallet & Admin Footfall / Outbreak API
+// ==============================================================================
+
+export interface AdminFootfallResponse {
+  status: string;
+  facility: string;
+  shift: string;
+  timestamp: string;
+  summary: {
+    registered_today: number;
+    seen_by_care_team: number;
+    currently_waiting: number;
+    median_wait_minutes: number;
+  };
+  tiers: {
+    red: { count: number; mean_wait_min: number };
+    orange: { count: number; mean_wait_min: number };
+    yellow: { count: number; mean_wait_min: number };
+    green: { count: number; mean_wait_min: number };
+  };
+  hourly_arrivals: Array<{ time: string; count: number; height: string; isPeak?: boolean }>;
+  departments: Record<string, number>;
+}
+
+export interface OutbreakAlert {
+  alert_id: string;
+  syndrome_code: string;
+  syndrome_name: string;
+  block_name: string;
+  case_count: number;
+  threshold: number;
+  risk_level: 'CRITICAL' | 'WARNING';
+  action_plan: string;
+  icd10: string;
+  detected_at: string;
+}
+
+export interface OutbreakSurveillanceResponse {
+  status: string;
+  has_active_outbreak: boolean;
+  critical_alerts_count: number;
+  total_alerts_count: number;
+  alerts: OutbreakAlert[];
+  blocks: Array<{
+    pin_code: string;
+    block_name: string;
+    status: 'CRITICAL' | 'WARNING' | 'NORMAL';
+    total_cases: number;
+    alerts_count: number;
+    phc_count: number;
+  }>;
+  simulated_events_active: number;
+}
+
+export interface PatientWalletData {
+  status: string;
+  patient: {
+    name: string;
+    mrn: string;
+    age: number;
+    sex: string;
+    phone_masked: string;
+    language: string;
+    pin_code: string;
+    block_name: string;
+  };
+  active_visit: {
+    token_number: number;
+    token_display: string;
+    department: string;
+    status: string;
+    triage_tier: string;
+    queue_position: number;
+    estimated_wait_minutes: number;
+    consultation_room: string;
+    doctor_name: string;
+  };
+  today_medicines: Array<{
+    id: string;
+    slot: 'morning' | 'afternoon' | 'night';
+    name: string;
+    brand_name: string;
+    dosage: string;
+    frequency: string;
+    indication: string;
+    taken: boolean;
+  }>;
+  prescriptions: Array<{
+    id: string;
+    encounter_token: string;
+    doctor_name: string;
+    doctor_reg_no: string;
+    facility: string;
+    prescribed_date: string;
+    medications: Array<{
+      name: string;
+      brand: string;
+      dosage: string;
+      frequency: string;
+      duration: string;
+      instructions: string;
+    }>;
+    audio_summary: {
+      en: string;
+      or: string;
+      hi: string;
+    };
+    signed_hash: string;
+    status: string;
+  }>;
+  lab_reports: Array<{
+    id: string;
+    test_name: string;
+    sample_date: string;
+    facility: string;
+    parameters: Array<{
+      name: string;
+      value: string;
+      unit: string;
+      range: string;
+      flag: string;
+    }>;
+  }>;
+  visit_history: Array<{
+    id: string;
+    date: string;
+    facility: string;
+    department: string;
+    doctor: string;
+    token: string;
+    chief_complaint: string;
+    diagnosis: string;
+    status: string;
+  }>;
+  health_records: {
+    abha_number: string;
+    abha_address: string;
+    blood_group: string;
+    dpdp_consent: string;
+    allergies: Array<{ substance: string; reaction: string; severity: string }>;
+    chronic_conditions: Array<{ condition: string; diagnosed_year: number; status: string }>;
+  };
+}
+
+export async function apiGetAdminFootfall(): Promise<{ data: AdminFootfallResponse | null; error: string | null }> {
+  return request<AdminFootfallResponse>('/admin/footfall');
+}
+
+export async function apiGetOutbreakAlerts(): Promise<{ data: OutbreakSurveillanceResponse | null; error: string | null }> {
+  return request<OutbreakSurveillanceResponse>('/admin/outbreak-alerts');
+}
+
+export async function apiSimulateOutbreak(
+  syndromeCode: string = 'ADD',
+  blockPincode: string = '754213',
+  caseCount: number = 5
+): Promise<{ data: any | null; error: string | null }> {
+  return request<any>('/admin/outbreak-alerts/simulate', {
+    method: 'POST',
+    body: JSON.stringify({
+      syndrome_code: syndromeCode,
+      block_pincode: blockPincode,
+      case_count: caseCount,
+    }),
+  });
+}
+
+export async function apiResetOutbreak(): Promise<{ data: any | null; error: string | null }> {
+  return request<any>('/admin/outbreak-alerts/reset', {
+    method: 'POST',
+  });
+}
+
+export async function apiDownloadAnonymizedCsv(): Promise<void> {
+  const token = getApiStaffToken();
+  const res = await fetch(`${API_BASE_URL}/admin/export/csv`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  if (!res.ok) throw new Error('Failed to export CSV');
+  const blob = await res.blob();
+  const url = window.URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'acumed_kendrapara_opd_anonymized.csv';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+export async function apiGetPatientWallet(identifier: string = '24'): Promise<{ data: PatientWalletData | null; error: string | null }> {
+  return request<PatientWalletData>(`/patient/wallet/${identifier}`);
+}
+
+export async function apiToggleMedicationTaken(
+  identifier: string,
+  slot: 'morning' | 'afternoon' | 'night',
+  taken: boolean
+): Promise<{ data: any | null; error: string | null }> {
+  return request<any>(`/patient/wallet/${identifier}/medication-toggle`, {
+    method: 'POST',
+    body: JSON.stringify({ slot, taken }),
+  });
+}
+

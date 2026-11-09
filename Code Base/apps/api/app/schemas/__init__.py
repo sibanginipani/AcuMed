@@ -15,6 +15,12 @@ from app.schemas.queue import (
     AuditLogEntryResponse,
     AuditVerificationResult,
 )
+from app.schemas.document import (
+    ExtractedMedication,
+    ExtractedLabResult,
+    DocumentFactItem,
+    DocumentParseResponse,
+)
 
 __all__ = [
     "LoginRequest",
@@ -37,5 +43,9 @@ __all__ = [
     "SoapResponse",
     "AuditLogEntryResponse",
     "AuditVerificationResult",
+    "ExtractedMedication",
+    "ExtractedLabResult",
+    "DocumentFactItem",
+    "DocumentParseResponse",
 ]
 

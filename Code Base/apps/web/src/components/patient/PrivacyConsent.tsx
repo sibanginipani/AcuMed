@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Language } from '../../types';
-import { TRANSLATIONS } from '../../data/translations';
-import { ShieldCheck, HeartHandshake, MicOff, Check, ArrowRight } from 'lucide-react';
+import { ShieldCheck, HeartHandshake, MicOff, Check, ArrowRight, UserCheck } from 'lucide-react';
 import { SpokenPromptBanner } from './SpokenPromptBanner';
 
 interface PrivacyConsentProps {
@@ -12,8 +11,7 @@ interface PrivacyConsentProps {
 }
 
 /**
- * Screen 2: Privacy and Consent
- * Exact 1:1 implementation of Figma 'Privacy and consent.svg'
+ * Screen 2: Privacy and Consent (Kendrapara District Hospital Design)
  */
 export const PrivacyConsent: React.FC<PrivacyConsentProps> = ({
   language,
@@ -21,19 +19,22 @@ export const PrivacyConsent: React.FC<PrivacyConsentProps> = ({
   onDecline,
 }) => {
   const [keepAudio, setKeepAudio] = useState(false);
+  const [showDeclineNotice, setShowDeclineNotice] = useState(false);
 
   return (
-    <div className="flex flex-col justify-between flex-1 py-1">
-      
-      <div>
+    <div className="flex flex-col justify-between flex-1 py-1 space-y-4">
+      <div className="space-y-3">
         {/* Eyebrow & Title */}
-        <div className="mb-3">
-          <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#657671] block mb-1">
-            {language === 'or' ? 'ଆରମ୍ଭ କରିବା ପୂର୍ବରୁ' : language === 'hi' ? 'आरंभ से पहले' : 'BEFORE WE BEGIN'}
+        <div>
+          <span className="text-[11px] font-bold uppercase tracking-wider text-[#2878C7] block mb-1">
+            {language === 'or' ? 'ଆରମ୍ଭ କରିବା ପୂର୍ବରୁ • ଗୋପନୀୟତା' : language === 'hi' ? 'आरंभ से पहले • गोपनीयता' : 'BEFORE WE BEGIN • PRIVACY'}
           </span>
-          <h1 className="text-2xl sm:text-3xl font-heading font-black text-[#203B38] tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-black text-[#172B45] tracking-tight">
             {language === 'or' ? 'ଆପଣଙ୍କ ପସନ୍ଦ। ଆପଣଙ୍କ ଗୋପନୀୟତା।' : language === 'hi' ? 'आपकी पसंद। आपकी गोपनीयता।' : 'Your choice. Your privacy.'}
           </h1>
+          <p className="text-xs sm:text-sm text-[#64748B] font-medium mt-1">
+            {language === 'or' ? 'କେନ୍ଦ୍ରାପଡ଼ା ଡାକ୍ତରଖାନାରେ ଆପଣଙ୍କ ତଥ୍ୟ ସମ୍ପୂର୍ଣ୍ଣ ସୁରକ୍ଷିତ।' : language === 'hi' ? 'जिला अस्पताल में आपकी जानकारी पूर्णतः सुरक्षित है।' : 'All patient records are strictly protected under the DPDP Act 2023.'}
+          </p>
         </div>
 
         {/* Spoken Prompt Banner */}
@@ -44,32 +45,32 @@ export const PrivacyConsent: React.FC<PrivacyConsentProps> = ({
         />
 
         {/* Card 1: Care Intake (Pre-selected) */}
-        <div className="p-4 rounded-2xl bg-[#E8F1EC] border-2 border-[#203B38] shadow-xs my-3 flex items-start justify-between gap-3">
+        <div className="p-4 rounded-2xl bg-[#EAF3FF] border-2 border-[#2878C7] shadow-xs flex items-start justify-between gap-3">
           <div className="flex items-start gap-3">
-            <div className="p-2 rounded-xl bg-white text-[#28665C] border border-[#DCE5DE] shrink-0 mt-0.5">
+            <div className="p-2.5 rounded-xl bg-white text-[#2878C7] border border-[#BFDBFE] shrink-0 mt-0.5 shadow-2xs">
               <HeartHandshake size={20} />
             </div>
             <div>
-              <h3 className="text-base font-heading font-bold text-[#203B38]">
-                {language === 'or' ? 'ସ୍ୱାସ୍ଥ୍ୟ ସହାୟକ ପଞ୍ଜୀକରଣ' : language === 'hi' ? 'स्वास्थ्य देखभाल इनटेक' : 'Care intake'}
+              <h3 className="text-sm sm:text-base font-bold text-[#172B45]">
+                {language === 'or' ? 'ସ୍ୱାସ୍ଥ୍ୟ ସହାୟକ ପଞ୍ଜୀକରଣ' : language === 'hi' ? 'स्वास्थ्य देखभाल इनटेक' : 'Clinical Care Intake'}
               </h3>
-              <p className="text-xs text-[#657671] font-medium mt-0.5 leading-relaxed">
-                {language === 'or' ? 'ଏହି ଚିକିତ୍ସା ପାଇଁ ଆପଣଙ୍କ ଉତ୍ତର ଡାକ୍ତରଙ୍କ ସହିତ ସୁରକ୍ଷିତ ଭାବେ ବଣ୍ଟନ କରନ୍ତୁ।' : language === 'hi' ? 'इस मुलाकात के लिए अपनी देखभाल टीम के साथ अपने उत्तर साझा करें।' : 'Share your answers with your care team for this visit.'}
+              <p className="text-xs text-[#64748B] font-medium mt-0.5 leading-relaxed">
+                {language === 'or' ? 'ଏହି ଚିକିତ୍ସା ପାଇଁ ଆପଣଙ୍କ ଉତ୍ତର ଡାକ୍ତରଙ୍କ ସହିତ ସୁରକ୍ଷିତ ଭାବେ ବଣ୍ଟନ କରନ୍ତୁ।' : language === 'hi' ? 'इस मुलाकात के लिए अपनी देखभाल टीम के साथ अपने उत्तर साझा करें।' : 'Share your health symptoms safely with your consultation doctor.'}
               </p>
             </div>
           </div>
-          <div className="h-6 w-6 rounded-full bg-[#203B38] text-white flex items-center justify-center shrink-0 mt-1 shadow-xs">
+          <div className="h-6 w-6 rounded-full bg-[#2878C7] text-white flex items-center justify-center shrink-0 mt-1 shadow-xs">
             <Check size={14} strokeWidth={3.5} />
           </div>
         </div>
 
         {/* Card 2: Keep Original Audio Toggle */}
-        <div className="p-4 rounded-2xl bg-white border border-[#DCE5DE] shadow-xs my-3 space-y-2.5">
+        <div className="p-4 rounded-2xl bg-white border border-[#E4EAF2] shadow-2xs space-y-2.5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <MicOff size={18} className="text-[#657671]" />
-              <span className="text-sm font-heading font-bold text-[#203B38]">
-                {language === 'or' ? 'ଅସଲି ଅଡିଓ ସଂରକ୍ଷଣ କରିବେ କି?' : language === 'hi' ? 'मूल ऑडियो सुरक्षित रखें?' : 'Keep original audio?'}
+              <MicOff size={18} className="text-[#64748B]" />
+              <span className="text-sm font-bold text-[#172B45]">
+                {language === 'or' ? 'ଅସଲି ଅଡିଓ ସଂରକ୍ଷଣ କରିବେ କି?' : language === 'hi' ? 'मूल ऑडियो सुरक्षित रखें?' : 'Keep voice recording?'}
               </span>
             </div>
             {/* Toggle switch */}
@@ -77,7 +78,7 @@ export const PrivacyConsent: React.FC<PrivacyConsentProps> = ({
               type="button"
               onClick={() => setKeepAudio(!keepAudio)}
               className={`w-11 h-6 flex items-center rounded-full p-1 cursor-pointer transition-colors duration-200 ${
-                keepAudio ? 'bg-[#28665C]' : 'bg-slate-300'
+                keepAudio ? 'bg-[#2878C7]' : 'bg-slate-300'
               }`}
             >
               <div
@@ -88,41 +89,68 @@ export const PrivacyConsent: React.FC<PrivacyConsentProps> = ({
             </button>
           </div>
 
-          <p className="text-xs text-[#657671] font-medium leading-relaxed">
-            {language === 'or' ? 'ଐଚ୍ଛିକ • ବନ୍ଦ। ଆପଣ ସ୍ୱର ବ୍ୟବହାର କରିପାରିବେ। ଆପଣ ଅନୁମତି ନଦେବା ପର୍ଯ୍ୟନ୍ତ ପ୍ରକ୍ରିୟାକରଣ ପରେ ଅସଲି ରେକର୍ଡିଂ ସ୍ୱତଃ ବିଲୋପ ହୋଇଯିବ।' : language === 'hi' ? 'वैकल्पिक • बंद। आप अभी भी आवाज का उपयोग कर सकते हैं। जब तक आप सहमति नहीं देते, मूल रिकॉर्डिंग हटा दी जाती है।' : 'Optional • Off. You can still use voice. Original recordings are deleted after processing unless you opt in.'}
+          <p className="text-xs text-[#64748B] font-medium leading-relaxed">
+            {language === 'or' ? 'ଐଚ୍ଛିକ • ଆପଣ ଅନୁମତି ନଦେବା ପର୍ଯ୍ୟନ୍ତ ପ୍ରକ୍ରିୟାକରଣ ପରେ ଅସଲି ରେକର୍ଡିଂ ସ୍ୱତଃ ବିଲୋପ ହୋଇଯିବ।' : language === 'hi' ? 'वैकल्पिक • जब तक आप सहमति नहीं देते, मूल रिकॉर्डिंग हटा दी जाती है।' : 'Optional • Voice recordings are automatically deleted after consultation unless explicitly saved.'}
           </p>
 
           <button
             type="button"
-            onClick={onDecline}
-            className="text-xs font-bold text-[#28665C] hover:underline block pt-1"
+            onClick={() => setShowDeclineNotice(true)}
+            className="text-xs font-bold text-[#2878C7] hover:underline block pt-1 cursor-pointer"
           >
-            {language === 'or' ? 'କର୍ମଚାରୀଙ୍କ ସହିତ ଯେକୌଣସି ସମୟରେ ଏହି ପସନ୍ଦ ବଦଳାନ୍ତୁ' : language === 'hi' ? 'स्टाफ के साथ कभी भी यह विकल्प बदलें' : 'Change this choice with staff anytime'}
+            {language === 'or' ? 'ସହାୟତା କର୍ମଚାରୀଙ୍କୁ ପଚାରନ୍ତୁ' : language === 'hi' ? 'स्टाफ से सहायता मांगें' : 'Request assisted check-in with counter staff'}
           </button>
         </div>
 
+        {/* Assisted Check-in Notice Dialog */}
+        {showDeclineNotice && (
+          <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs space-y-2 animate-in fade-in">
+            <div className="flex items-center gap-2 font-bold">
+              <UserCheck size={16} />
+              <span>Assisted Kiosk Mode Available</span>
+            </div>
+            <p>
+              If you prefer not to use the digital touchscreen, our front desk volunteer will assist you in person. You may also proceed with anonymous token generation.
+            </p>
+            <div className="flex gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setShowDeclineNotice(false)}
+                className="px-3 py-1 rounded-lg bg-white border border-amber-300 font-bold"
+              >
+                Continue Digital Intake
+              </button>
+              <button
+                type="button"
+                onClick={onDecline}
+                className="px-3 py-1 rounded-lg bg-amber-600 text-white font-bold"
+              >
+                Call Volunteer
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* DPDP Privacy Badge Notice */}
-        <div className="p-3 rounded-2xl bg-[#E7F0E9] border border-[#DCE5DE] flex items-center gap-2.5 my-2">
-          <ShieldCheck size={18} className="text-[#28665C] shrink-0" />
-          <span className="text-[11px] font-semibold text-[#203B38] leading-tight">
-            {language === 'or' ? 'ଭାରତୀୟ DPDP ଆଇନ ଅନୁଯାୟୀ ଆପଣଙ୍କ ସମସ୍ତ ତଥ୍ୟ ସମ୍ପୂର୍ଣ୍ଣ ଏନକ୍ରିପ୍ଟେଡ୍ ଓ ସୁରକ୍ଷିତ।' : 'Compliant with India DPDP Act 2023. Privacy assured.'}
+        <div className="p-3 rounded-2xl bg-[#EAF3FF]/60 border border-[#BFDBFE] flex items-center gap-2.5">
+          <ShieldCheck size={18} className="text-[#2878C7] shrink-0" />
+          <span className="text-[11px] font-semibold text-[#172B45] leading-tight">
+            {language === 'or' ? 'ଭାରତୀୟ DPDP ଆଇନ ଅନୁଯାୟୀ ଆପଣଙ୍କ ସମସ୍ତ ତଥ୍ୟ ସମ୍ପୂର୍ଣ୍ଣ ଏନକ୍ରିପ୍ଟେଡ୍ ଓ ସୁରକ୍ଷିତ।' : 'Compliant with India DPDP Act 2023. Kendrapara Health Security Certified.'}
           </span>
         </div>
-
       </div>
 
       {/* Primary Action Button */}
-      <div className="pt-3">
+      <div className="pt-2">
         <button
           type="button"
           onClick={onAgree}
-          className="w-full py-4 px-6 rounded-2xl bg-[#28665C] hover:bg-[#203B38] active:scale-[0.99] text-white font-heading font-bold text-base shadow-lg shadow-[#28665C]/20 flex items-center justify-center gap-2.5 transition-all"
+          className="w-full py-4 px-6 rounded-2xl bg-[#2878C7] hover:bg-[#1F67B5] active:scale-[0.99] text-white font-bold text-base shadow-lg shadow-blue-500/20 flex items-center justify-center gap-2.5 transition-all cursor-pointer"
         >
+          <span>{language === 'or' ? 'ସମ୍ମତି ପ୍ରଦାନ କରୁଛି' : language === 'hi' ? 'सहमति देता हूँ' : 'I Agree & Continue'}</span>
           <ArrowRight size={20} />
-          <span>{language === 'or' ? 'ଆଗକୁ ବଢ଼ନ୍ତୁ' : language === 'hi' ? 'आगे बढ़ें' : 'Continue'}</span>
         </button>
       </div>
-
     </div>
   );
 };

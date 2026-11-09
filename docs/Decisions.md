@@ -37,6 +37,7 @@ All automated agents, contributors, and team members must strictly adhere to the
 | [DEC-008](#dec-008-elimination-of-simulated-hardware-status-bar--transition-to-apple-ios-squircle-design-system) | Elimination of Simulated Hardware Status Bar & Transition to Apple iOS Squircle Design System | 2026-10-26 | **Accepted** | Patient UI / iOS Design Aesthetic |
 | [DEC-009](#dec-009-elimination-of-hardware-cutouts-and-outer-chassis-frames-for-true-responsive-mobile-web) | Elimination of Hardware Cutouts & Outer Chassis Frames for True Responsive Mobile Web | 2026-10-26 | **Accepted** | Responsive Web Layout / i18n / UX |
 | [DEC-010](#dec-010-removal-of-figma-design-inspiration-shortcuts-from-production-frontend) | Removal of Figma Design Reference Shortcuts from Production Frontend | 2026-10-31 | **Accepted** | Frontend UX / Production Readiness |
+| [DEC-011](#dec-011-supabase-authentication-row-level-security--role-guarded-protected-routes) | Supabase Authentication, Row-Level Security & Role-Guarded Protected Routes | 2026-11-01 | **Accepted** | Security / DPDP Act / Auth / RBAC |
 
 ---
 
@@ -284,3 +285,71 @@ We chose **Option B**. A healthcare application must feel genuine, secure, and c
 
 
 
+
+---
+
+### DEC-011: Supabase Authentication, Row-Level Security & Role-Guarded Protected Routes
+
+* **Date:** 2026-11-01
+* **Status:** **Accepted & Implemented**
+* **Decided by:** Clinical Architecture & Engineering Pair (User + Assistant)
+
+#### Context & Problem
+AcuMed handles sensitive patient health data (chief complaints, ECG alerts, vitals, and SOAP notes) in public hospital OPDs and triage rooms under the Digital Personal Data Protection (DPDP) Act 2023.
+Previously, the staff portal used mock PIN state without real database authentication or session persistence. Staff members with one role could theoretically navigate to unauthorized tabs without cryptographically enforced access control.
+
+#### Options Considered
+1. **Option A (Pure Client-Side State / Mock Authentication):**
+   - Rely solely on React state without a backend identity provider.
+   - *Downside:* Fails DPDP Act compliance; zero audit integrity; session lost on page refresh; database tables completely exposed without Row Level Security (RLS).
+2. **Option B (End-to-End Supabase Auth + JWT Claims + PostgreSQL RLS + Protected Route Guards):**
+   - Connect to Supabase Auth (`@supabase/supabase-js`) with `persistSession: true` and `autoRefreshToken: true`.
+   - Store clinical roles (`DOCTOR`, `NURSE`, `SENIOR_NURSE`, `ADMIN`, `VOLUNTEER`, `IT_COMPLIANCE`) in `app_metadata` to prevent tampering via user-editable claims.
+   - Maintain a dedicated `staff_profiles` table linked to `auth.users(id)` via automated trigger.
+   - Enforce Row Level Security (RLS) across all 10 public tables (`encounters`, `clinical_facts`, `vitals_logs`, `soap_notes`, `soap_versions`, `audit_logs`, `audit_anchors`, `staff_profiles`, `patients`, `devices`).
+   - Implement `set_audit_log_hash()` trigger for automatic SHA-256 chain calculation and `block_audit_change()` trigger preventing any mutation or deletion of audit logs.
+   - Two-way real-time data replication linking the frontend `clinicalStore` directly to Supabase PostgreSQL and Realtime channels.
+   - Wrap each staff tab with `<ProtectedRoute>`: unauthorized access displays a transparent clinical privilege boundary notice with safe one-click redirection to their authorized workspace.
+   - Support both Fast Station PIN access (for rapid clinical shift handover) and direct Email/Password authentication.
+   - Resilient sandbox fallback if offline or during local simulation so clinical testing is never blocked.
+
+#### Rationale (Why this choice was made)
+We chose **Option B**. It provides real, enterprise-grade clinical authorization compliant with DPDP Act 2023 and ISO 13485 clinical software governance. Clinical staff are strictly scoped to their licensed domain, while public kiosks safely register walk-ins without compromising staff operations.
+
+
+---
+
+### DEC-012: Patient App UI/UX Redesign & Kendrapara District Hospital Reference Alignment
+
+* **Date:** 2026-11-02
+* **Status:** **Accepted & Implemented**
+* **Decided by:** Senior Product Designer & Frontend Architecture Pair (User + Assistant)
+
+#### Context & Problem
+The patient home interface needed to strictly reflect the approved visual identity and composition from the District Hospital Kendrapara reference mockup (`media_1793557647254_75721b51.jpg`).
+The interface serves two distinct user modes:
+1. **Daily Health Companion:** Medication schedule, health overview vitals, active prescriptions, medical records wallet, and health history.
+2. **Hospital Visit Gateway:** Prominent central `+` action button opening an action sheet for Regular OPD Check-In vs Emergency Triage.
+
+Previous iterations contained disparate card designs (including unsupported adherence streak scores and fitness-tracker styling) that did not reflect the dual-mode medical wallet architecture.
+
+#### Options Considered
+1. **Option A (Static visual replica without live integration):**
+   - Hardcode an aesthetic replica of the reference mockup with mock data.
+   - *Downside:* Breaks integration with `clinicalStore`, encounters, Supabase database, and trilingual accessibility.
+2. **Option B (Complete Modular Frontend Architecture Matching Reference Design with Live Store Replication):**
+   - Follow exact visual composition, typography, and light hospital palette (`#F5F7FB`, `#FFFFFF`, `#172B45`, `#64748B`, `#2878C7`, `#EAF3FF`, `#36A99C`, `#299764`, `#E2A13A`, `#D9534F`).
+   - Implement modular components:
+     - `Header.tsx`: AcuMed logo (cross + ECG), hospital name, unread notification bell with red dot, user profile with online dot, trilingual language switcher (`EN | ଓଡ଼ିଆ | हिन्दी`).
+     - `PatientWelcomeCard.tsx`: "Hello, Anil Pradhan 👋", subtitle, Token #24, General Medicine, OPD Today pills, and custom outlined heart + ECG waveform SVG with circular blue glow and floating `+` accents.
+     - `HospitalVisitCard.tsx`: Deep royal blue gradient, Token #24, General Medicine, Waiting status badge, Queue Position (3rd), Est. Wait (~10 min), View Details action, subtle architectural hospital building silhouette.
+     - `TodayMedicinesCard.tsx`: 3 time-period cards (Morning Taken, Afternoon Upcoming, Night Upcoming) with soft pastel backgrounds, time icons, medication count, Web Speech API audio playback in English, Odia, and Hindi, and "View Prescription →" action.
+     - `MedicalWalletGrid.tsx`: 4 modular cards (Prescriptions, Lab Reports, Visit History, Health Records) with soft pastel styling and dedicated functional sub-modals.
+     - `HealthOverviewCard.tsx`: 3-metric responsive grid for Blood Pressure (128/82 mmHg, blue sparkline), Blood Sugar (142 mg/dL, amber sparkline), and Oxygen Saturation (98%, cyan sparkline).
+     - `BottomNavigation.tsx`: Home (active blue pill), elevated '+' floating action button, Records tab.
+   - Implement functional interactive modals: `PrescriptionsModal`, `LabReportsModal`, `VisitHistoryModal`, `HealthRecordsModal`, `QueueDetailsModal`, `LogReadingModal`, `NotificationModal`, and `PatientProfileModal`.
+   - Real-time event synchronization with `clinicalStore`: vitals updates, queue changes, and call alerts reflect dynamically.
+   - Bundle size verified at $\sim 207\text{ KB}$ gzipped ($\le 250\text{ KB}$ budget).
+
+#### Rationale (Why this choice was made)
+We chose **Option B**. It delivers 100% visual fidelity to the approved District Hospital Kendrapara reference image while retaining full clinical depth, live data synchronization, and trilingual accessibility.

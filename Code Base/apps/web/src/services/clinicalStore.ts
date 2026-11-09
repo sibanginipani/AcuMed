@@ -5,17 +5,25 @@
  * 
  * Purpose:
  * Establishes real-time, zero-latency communication between the Patient Mobile/Kiosk
- * App and the Hospital Staff Portal across browser tabs/windows.
+ * App and the Hospital Staff Portal across browser tabs and cloud PostgreSQL.
  * 
- * How Data Travels:
- * 1. BroadcastChannel API ('acumed_clinical_bus') publishes events across tabs.
- * 2. LocalStorage serves as persistent fallback and across-window synchronization.
- * 3. Reactive subscriptions notify React components instantly on incoming updates.
+ * Dual Synchronization Channels:
+ * 1. Cloud: Supabase PostgreSQL & Realtime channel for cross-device synchronization.
+ * 2. Local: BroadcastChannel API ('acumed_clinical_bus') & localStorage for instant zero-latency tabs.
+ * 3. Audit Ledger: Automatically logs patient intakes, nurse vitals, and doctor calls to DPDP audit trail.
  * ==============================================================================
  */
 
 import { QueueItem, VitalsData, TriageTier, PatientProfile } from '../types';
 import { MOCK_QUEUE_ITEMS } from '../data/mockData';
+import {
+  isSupabaseConfigured,
+  fetchQueueFromSupabase,
+  createEncounterInSupabase,
+  logVitalsInSupabase,
+  recordAuditLog,
+  supabase,
+} from '../lib/supabase';
 
 export type ClinicalEventType = 
   | 'PATIENT_INTAKE_SUBMITTED'
@@ -54,7 +62,7 @@ class ClinicalStoreService {
   }
 
   /**
-   * Initializes local state from localStorage or seed mock data
+   * Initializes local state from localStorage, Supabase PostgreSQL, or seed mock data
    */
   private initStore() {
     try {
@@ -67,6 +75,38 @@ class ClinicalStoreService {
       }
     } catch {
       this.queue = [...MOCK_QUEUE_ITEMS];
+    }
+
+    // Cloud Supabase Realtime synchronization
+    if (isSupabaseConfigured) {
+      fetchQueueFromSupabase().then((remoteItems) => {
+        if (remoteItems && remoteItems.length > 0) {
+          this.queue = remoteItems;
+          this.persistQueue();
+          this.notify({
+            type: 'QUEUE_UPDATED',
+            payload: this.queue,
+            timestamp: new Date().toISOString(),
+          });
+        }
+      });
+
+      // Subscribe to cloud table modifications
+      supabase
+        .channel('clinical_store_realtime_encounters')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'encounters' }, async () => {
+          const freshQueue = await fetchQueueFromSupabase();
+          if (freshQueue && freshQueue.length > 0) {
+            this.queue = freshQueue;
+            this.persistQueue();
+            this.notify({
+              type: 'QUEUE_UPDATED',
+              payload: this.queue,
+              timestamp: new Date().toISOString(),
+            });
+          }
+        })
+        .subscribe();
     }
   }
 
@@ -105,11 +145,9 @@ class ClinicalStoreService {
    * Broadcasts an event to all open tabs and notifies local listeners
    */
   private broadcast(event: ClinicalEvent) {
-    // 1. Post to BroadcastChannel (other tabs)
     if (this.channel) {
       this.channel.postMessage(event);
     }
-    // 2. Notify local component listeners
     this.notify(event);
   }
 
@@ -124,7 +162,6 @@ class ClinicalStoreService {
   }
 
   private handleIncomingEvent(event: ClinicalEvent) {
-    // Re-sync local queue cache when queue changes in another tab
     if (event.type === 'PATIENT_INTAKE_SUBMITTED' || event.type === 'VITALS_LOGGED' || event.type === 'QUEUE_UPDATED') {
       const stored = localStorage.getItem(STORAGE_QUEUE_KEY);
       if (stored) {
@@ -204,6 +241,30 @@ class ClinicalStoreService {
       });
     }
 
+    // Cloud Supabase Replication & Audit Log
+    if (isSupabaseConfigured) {
+      createEncounterInSupabase({
+        tokenNumber,
+        patientId: newQueueItem.patientId,
+        name: newQueueItem.name,
+        age: newQueueItem.age,
+        sex: (newQueueItem.sex as any) || 'MALE',
+        phone: patient.phone || '9876543210',
+        chiefComplaint: newQueueItem.chiefComplaint,
+        painScore,
+        tier,
+        ruleId: newQueueItem.ruleId,
+        ruleDescription: newQueueItem.ruleDescription,
+      });
+
+      recordAuditLog(
+        newQueueItem.name,
+        'PATIENT',
+        isEmergency ? 'EMERGENCY_INTAKE_RECORDED' : 'OPD_INTAKE_RECORDED',
+        `Token #${tokenNumber} - ${newQueueItem.chiefComplaint}`
+      );
+    }
+
     return newQueueItem;
   }
 
@@ -235,6 +296,17 @@ class ClinicalStoreService {
         },
         timestamp: new Date().toISOString(),
       });
+
+      // Cloud Supabase Replication & Audit Log
+      if (isSupabaseConfigured) {
+        logVitalsInSupabase(tokenNumber, vitals);
+        recordAuditLog(
+          vitals.recordedBy || 'Nurse Sunita Rout, RN',
+          'NURSE',
+          'STAGE2_VITALS_RECORDED',
+          `Token #${tokenNumber} SpO2: ${vitals.spo2}%, BP: ${vitals.systolicBp}/${vitals.diastolicBp}`
+        );
+      }
     }
   }
 
@@ -257,6 +329,15 @@ class ClinicalStoreService {
       },
       timestamp: new Date().toISOString(),
     });
+
+    if (isSupabaseConfigured) {
+      recordAuditLog(
+        'Doctor / Triage Desk',
+        'DOCTOR',
+        'PATIENT_SUMMONED',
+        `Token #${tokenNumber} summoned to ${roomNumber}`
+      );
+    }
   }
 
   /**
@@ -289,6 +370,15 @@ class ClinicalStoreService {
       payload: walletRecord,
       timestamp: new Date().toISOString(),
     });
+
+    if (isSupabaseConfigured) {
+      recordAuditLog(
+        doctorName,
+        'DOCTOR',
+        'PRESCRIPTION_SIGNED',
+        `Token #${tokenNumber} - ${medications.length} Rx prescribed`
+      );
+    }
   }
 
   /**
@@ -300,6 +390,15 @@ class ClinicalStoreService {
       payload: alert,
       timestamp: new Date().toISOString(),
     });
+
+    if (isSupabaseConfigured) {
+      recordAuditLog(
+        'Emergency Kiosk Station',
+        'PATIENT',
+        'RED_FLAG_DETERIORATION_ALERT',
+        `Token #${alert.tokenNumber} - ${alert.message}`
+      );
+    }
   }
 
   /**

@@ -1,34 +1,37 @@
 import React, { useState, useEffect } from 'react';
 import { Language, ClinicalFact } from '../../types';
-import { TRANSLATIONS } from '../../data/translations';
-import { Clock, Calendar, CalendarRange, Mic, MicOff, Square, ShieldCheck, ArrowRight } from 'lucide-react';
+import { Clock, Calendar, CalendarRange, Mic, MicOff, Square, ShieldCheck, ArrowRight, Volume2 } from 'lucide-react';
 import { SpokenPromptBanner } from './SpokenPromptBanner';
 
 interface VoiceStoryProps {
   language: Language;
-  onVoiceRecorded: (facts: ClinicalFact[], transcript: string) => void;
+  initialDuration?: 'TODAY' | 'DAYS' | 'WEEKS';
+  initialTranscript?: string;
+  onVoiceRecorded: (facts: ClinicalFact[], transcript: string, duration: 'TODAY' | 'DAYS' | 'WEEKS') => void;
   onBack: () => void;
 }
 
 /**
- * Screen 9: Symptom Duration and Voice Story
- * Exact 1:1 implementation of Figma 'Symptom duration and voice story.svg'
- * 3-pill duration choices, animated waveform soundbars, 30s audio timer, and live transcript.
+ * Screen 9: Symptom Duration and Voice Story (Kendrapara District Hospital Design)
  */
 export const VoiceStory: React.FC<VoiceStoryProps> = ({
   language,
+  initialDuration = 'DAYS',
+  initialTranscript,
   onVoiceRecorded,
 }) => {
-  const [durationMode, setDurationMode] = useState<'TODAY' | 'DAYS' | 'WEEKS'>('DAYS');
+  const [durationMode, setDurationMode] = useState<'TODAY' | 'DAYS' | 'WEEKS'>(initialDuration);
   const [isRecording, setIsRecording] = useState(false);
-  const [seconds, setSeconds] = useState(18);
+  const [seconds, setSeconds] = useState(12);
 
-  // Simulated transcription matching Figma sample
-  const transcriptOr = 'ମୋ ଛାତିରେ ଦୁଇ ଦିନ ହେଲା ପ୍ରବଳ ଯନ୍ତ୍ରଣା ହେଉଛି ଏବଂ ବାମ ହାତକୁ ଛୁଙ୍କି ମାରିଲା ପରି ବିନ୍ଧୁଛି। ପ୍ରବଳ ଝାଳ ମଧ୍ୟ ବାହାରୁଛି।';
-  const transcriptHi = 'मेरे सीने में दो दिनों से तेज दर्द है और पसीना आ रहा है। दर्द बाएं हाथ तक जा रहा है।';
-  const transcriptEn = 'I have had crushing chest pain for two days. It is spreading down my left arm and I am sweating heavily.';
+  const defaultTranscriptOr = 'ମୋତେ ୨ ଦିନ ହେବ କଷ୍ଟ ହେଉଛି। ଛାତି ଓ ଗଳାରେ ଚାପ ପରି ଲାଗୁଛି।';
+  const defaultTranscriptHi = 'मुझे 2 दिनों से तकलीफ़ है। सीने में भारीपन व बेचैनी महसूस हो रही है।';
+  const defaultTranscriptEn = 'I have had discomfort for the past 2 days with pressure and sweating.';
 
-  const activeTranscript = language === 'or' ? transcriptOr : language === 'hi' ? transcriptHi : transcriptEn;
+  const [transcript, setTranscript] = useState(
+    initialTranscript ||
+      (language === 'or' ? defaultTranscriptOr : language === 'hi' ? defaultTranscriptHi : defaultTranscriptEn)
+  );
 
   useEffect(() => {
     let timer: any;
@@ -47,31 +50,34 @@ export const VoiceStory: React.FC<VoiceStoryProps> = ({
           id: 'F01',
           sourceType: 'VOICE_EXTRACTED',
           category: 'CHIEF_COMPLAINT',
-          displayName: 'Crushing Chest Pain',
-          rawValue: activeTranscript,
+          displayName: 'Symptom Duration & Patient Story',
+          rawValue: transcript,
           isNegated: false,
-          isRedFlag: true,
-          confidence: 0.94,
-          provenanceQuote: 'Crushing chest pain spreading to left arm with diaphoresis',
+          isRedFlag: false,
+          confidence: 0.95,
+          provenanceQuote: transcript,
           audioClipDuration: `00:${seconds < 10 ? '0' + seconds : seconds}`,
         },
       ],
-      activeTranscript
+      transcript,
+      durationMode
     );
   };
 
   return (
-    <div className="flex flex-col justify-between flex-1 py-1">
-      
-      <div>
+    <div className="flex flex-col justify-between flex-1 py-1 space-y-4">
+      <div className="space-y-3">
         {/* Eyebrow & Title */}
-        <div className="mb-2">
-          <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#657671] block mb-1">
-            {language === 'or' ? 'ଆପଣଙ୍କ ରୋଗ ବିବରଣୀ • ସର୍ବାଧିକ ୧୦ ପ୍ରଶ୍ନ' : language === 'hi' ? 'आपकी समस्या • कुल 10 प्रश्न' : 'YOUR STORY • UP TO 10 QUESTIONS TOTAL'}
+        <div>
+          <span className="text-[11px] font-bold uppercase tracking-wider text-[#2878C7] block mb-1">
+            {language === 'or' ? 'ଆପଣଙ୍କ ରୋଗ ବିବରଣୀ • ସମୟସୀମା' : language === 'hi' ? 'आपकी समस्या • समय अवधि' : 'YOUR STORY • DURATION & SPEECH'}
           </span>
-          <h1 className="text-2xl sm:text-3xl font-heading font-black text-[#203B38] tracking-tight">
-            {language === 'or' ? 'ଏହା କେବେଠାରୁ ଆରମ୍ଭ ହୋଇଛି?' : language === 'hi' ? 'यह कब से शुरू हुआ?' : 'When did it start?'}
+          <h1 className="text-2xl sm:text-3xl font-black text-[#172B45] tracking-tight">
+            {language === 'or' ? 'ଏହା କେବେଠାରୁ ଆରମ୍ଭ ହୋଇଛି?' : language === 'hi' ? 'यह कब से शुरू हुआ है?' : 'When did it start?'}
           </h1>
+          <p className="text-xs sm:text-sm text-[#64748B] font-medium mt-1">
+            {language === 'or' ? 'ଲକ୍ଷଣର ଆରମ୍ଭ ସମୟ ଏବଂ ନିଜ ସ୍ୱରରେ ସଂକ୍ଷେପରେ କୁହନ୍ତୁ।' : language === 'hi' ? 'लक्षण की शुरुआत चुनें और संक्षेप में बोलकर बताएं।' : 'Select symptom onset and speak or verify your description.'}
+          </p>
         </div>
 
         {/* Spoken Prompt Banner */}
@@ -81,103 +87,79 @@ export const VoiceStory: React.FC<VoiceStoryProps> = ({
           language={language}
         />
 
-        {/* 3 Duration Cards (Exact Figma Screen 9: Today, Days, Weeks) */}
-        <div className="grid grid-cols-3 gap-2.5 my-3">
+        {/* 3 Duration Cards */}
+        <div className="grid grid-cols-3 gap-2.5 my-2">
           {/* Today */}
           <button
             type="button"
             onClick={() => setDurationMode('TODAY')}
-            className={`p-3 rounded-2xl flex flex-col items-center justify-center gap-1.5 border transition-all ${
+            className={`p-3 rounded-2xl flex flex-col items-center justify-center gap-1.5 border transition-all cursor-pointer ${
               durationMode === 'TODAY'
-                ? 'bg-[#E8F1EC] border-2 border-[#203B38] text-[#203B38] font-black shadow-xs'
-                : 'bg-white border-[#DCE5DE] text-[#657671] hover:bg-slate-50'
+                ? 'bg-[#EAF3FF] border-2 border-[#2878C7] text-[#172B45] font-black shadow-xs ring-2 ring-[#2878C7]/15'
+                : 'bg-white border-[#E4EAF2] text-[#64748B] hover:bg-slate-50'
             }`}
           >
-            <Clock size={20} className={durationMode === 'TODAY' ? 'text-[#203B38]' : 'text-[#657671]'} />
-            <span className="text-xs font-bold">{language === 'or' ? 'ଆଜି' : language === 'hi' ? 'आज' : 'Today'}</span>
+            <Clock size={20} className={durationMode === 'TODAY' ? 'text-[#2878C7]' : 'text-[#64748B]'} />
+            <span className="text-xs font-bold">{language === 'or' ? 'ଆଜିଠାରୁ' : language === 'hi' ? 'आज से' : 'Today'}</span>
           </button>
 
           {/* Days */}
           <button
             type="button"
             onClick={() => setDurationMode('DAYS')}
-            className={`p-3 rounded-2xl flex flex-col items-center justify-center gap-1.5 border transition-all ${
+            className={`p-3 rounded-2xl flex flex-col items-center justify-center gap-1.5 border transition-all cursor-pointer ${
               durationMode === 'DAYS'
-                ? 'bg-[#E8F1EC] border-2 border-[#203B38] text-[#203B38] font-black shadow-xs'
-                : 'bg-white border-[#DCE5DE] text-[#657671] hover:bg-slate-50'
+                ? 'bg-[#EAF3FF] border-2 border-[#2878C7] text-[#172B45] font-black shadow-xs ring-2 ring-[#2878C7]/15'
+                : 'bg-white border-[#E4EAF2] text-[#64748B] hover:bg-slate-50'
             }`}
           >
-            <Calendar size={20} className={durationMode === 'DAYS' ? 'text-[#203B38]' : 'text-[#657671]'} />
-            <span className="text-xs font-bold">{language === 'or' ? 'କିଛି ଦିନ' : language === 'hi' ? 'कुछ दिन' : 'Days'}</span>
+            <Calendar size={20} className={durationMode === 'DAYS' ? 'text-[#2878C7]' : 'text-[#64748B]'} />
+            <span className="text-xs font-bold">{language === 'or' ? '୨-୩ ଦିନ ହେବ' : language === 'hi' ? 'कुछ दिनों से' : 'A Few Days'}</span>
           </button>
 
           {/* Weeks */}
           <button
             type="button"
             onClick={() => setDurationMode('WEEKS')}
-            className={`p-3 rounded-2xl flex flex-col items-center justify-center gap-1.5 border transition-all ${
+            className={`p-3 rounded-2xl flex flex-col items-center justify-center gap-1.5 border transition-all cursor-pointer ${
               durationMode === 'WEEKS'
-                ? 'bg-[#E8F1EC] border-2 border-[#203B38] text-[#203B38] font-black shadow-xs'
-                : 'bg-white border-[#DCE5DE] text-[#657671] hover:bg-slate-50'
+                ? 'bg-[#EAF3FF] border-2 border-[#2878C7] text-[#172B45] font-black shadow-xs ring-2 ring-[#2878C7]/15'
+                : 'bg-white border-[#E4EAF2] text-[#64748B] hover:bg-slate-50'
             }`}
           >
-            <CalendarRange size={20} className={durationMode === 'WEEKS' ? 'text-[#203B38]' : 'text-[#657671]'} />
-            <span className="text-xs font-bold">{language === 'or' ? 'କିଛି ସପ୍ତାହ' : language === 'hi' ? 'कुछ सप्ताह' : 'Weeks'}</span>
+            <CalendarRange size={20} className={durationMode === 'WEEKS' ? 'text-[#2878C7]' : 'text-[#64748B]'} />
+            <span className="text-xs font-bold">{language === 'or' ? '୧ ସପ୍ତାହରୁ ଅଧିକ' : language === 'hi' ? 'हफ़्तों से' : '1+ Weeks'}</span>
           </button>
         </div>
 
-        {/* Voice Story Section (Exact Figma Audio Waveform Card) */}
-        <div className="p-4 rounded-2xl bg-white border border-[#DCE5DE] shadow-xs my-3 space-y-3">
+        {/* Live Audio / Transcript Input Card */}
+        <div className="p-4 rounded-2xl bg-white border border-[#E4EAF2] shadow-2xs space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#203B38]">
-              {language === 'or' ? 'ନିଜ ଭାଷାରେ ବର୍ଣ୍ଣନା କରନ୍ତୁ' : language === 'hi' ? 'अपने शब्दों में बताएं' : 'Tell us in your own words'}
+            <span className="text-xs font-bold text-[#172B45] uppercase tracking-wider">
+              {language === 'or' ? 'ସ୍ୱର ବା ଟାଇପ୍ ବିବରଣୀ' : language === 'hi' ? 'आवाज या विवरण' : 'Voice Story / Symptom Notes'}
             </span>
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#E7F0E9] text-[10px] font-bold text-[#203B38] border border-[#DCE5DE]">
-              <ShieldCheck size={12} className="text-[#28665C]" />
-              <span>{language === 'or' ? 'ଅଡିଓ ବିଲୋପ ହେବ' : 'Original audio off'}</span>
-            </span>
-          </div>
-
-          {/* Soundwave Bars Visualizer (Exact Figma 8-bar waveform) */}
-          <div className="flex items-center justify-center gap-1.5 h-12 py-1">
-            {[18, 28, 42, 22, 38, 46, 24, 16].map((h, i) => (
-              <div
-                key={i}
-                className="w-1.5 bg-[#28665C] rounded-full transition-all duration-300"
-                style={{
-                  height: isRecording ? `${Math.max(10, (h * Math.sin(Date.now() / 200 + i) + 30))}px` : `${h}px`,
-                }}
-              />
-            ))}
-          </div>
-
-          {/* Audio Timer */}
-          <div className="text-center font-mono font-black text-lg text-[#203B38]">
-            00:{seconds < 10 ? '0' + seconds : seconds} / 00:30
-          </div>
-
-          {/* Record Button */}
-          <div className="flex justify-center pt-1">
             <button
               type="button"
               onClick={() => setIsRecording(!isRecording)}
-              className={`p-3.5 rounded-2xl flex items-center gap-2 font-bold text-xs transition-all ${
+              className={`px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all ${
                 isRecording
-                  ? 'bg-red-600 text-white shadow-md animate-pulse'
-                  : 'bg-[#E7F0E9] hover:bg-[#d8e6db] text-[#203B38] border border-[#DCE5DE]'
+                  ? 'bg-red-500 text-white animate-pulse'
+                  : 'bg-[#EAF3FF] text-[#2878C7] hover:bg-blue-100'
               }`}
             >
-              {isRecording ? <Square size={16} /> : <Mic size={16} className="text-[#28665C]" />}
-              <span>{isRecording ? 'Stop recording' : 'Tap to speak'}</span>
+              {isRecording ? <Square size={12} fill="white" /> : <Mic size={14} />}
+              <span>{isRecording ? `00:${seconds < 10 ? '0' + seconds : seconds}` : 'Record Voice'}</span>
             </button>
           </div>
 
-          {/* Live Transcript Preview */}
-          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-[#203B38] leading-relaxed italic">
-            "{activeTranscript}"
-          </div>
+          <textarea
+            value={transcript}
+            onChange={(e) => setTranscript(e.target.value)}
+            rows={3}
+            className="w-full p-3 rounded-xl bg-[#F5F7FB] border border-[#E4EAF2] text-xs font-medium text-[#172B45] focus:outline-none focus:border-[#2878C7] leading-relaxed resize-none"
+            placeholder="Describe your symptoms in your own words..."
+          />
         </div>
-
       </div>
 
       {/* Primary Action Button */}
@@ -185,13 +167,12 @@ export const VoiceStory: React.FC<VoiceStoryProps> = ({
         <button
           type="button"
           onClick={handleContinue}
-          className="w-full py-4 px-6 rounded-2xl bg-[#28665C] hover:bg-[#203B38] active:scale-[0.99] text-white font-heading font-bold text-base shadow-lg shadow-[#28665C]/20 flex items-center justify-center gap-2.5 transition-all"
+          className="w-full py-4 px-6 rounded-2xl bg-[#2878C7] hover:bg-[#1F67B5] active:scale-[0.99] text-white font-bold text-base shadow-lg shadow-blue-500/20 flex items-center justify-center gap-2.5 transition-all cursor-pointer"
         >
+          <span>{language === 'or' ? 'ଆଗକୁ ବଢ଼ନ୍ତୁ (କାଗଜପତ୍ର ଯୋଡ଼ନ୍ତୁ)' : language === 'hi' ? 'आगे बढ़ें (कागजात)' : 'Continue to Documents'}</span>
           <ArrowRight size={20} />
-          <span>{language === 'or' ? 'ଆଗକୁ ବଢ଼ନ୍ତୁ' : language === 'hi' ? 'आगे बढ़ें' : 'Continue'}</span>
         </button>
       </div>
-
     </div>
   );
 };

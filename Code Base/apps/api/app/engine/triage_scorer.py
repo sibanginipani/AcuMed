@@ -46,7 +46,11 @@ class TriageScorer:
             return cls.TIER_RED, fired_rules
 
         # 2. Acute Coronary Syndrome (Heart Attack) Symptoms
-        if any(term in complaint_lower for term in ["chest discomfort", "chest pain", "crushing", "heart", "radiating"]):
+        if any(term in complaint_lower for term in [
+            "chest discomfort", "chest pain", "crushing", "heart", "radiating",
+            "chest tightness", "tightness", "chest heaviness", "heaviness",
+            "chest aching", "retrosternal",
+        ]):
             if pain_score >= 8:
                 fired_rules.append("RF_ACS_01: Severe acute chest discomfort with high pain intensity")
                 return cls.TIER_RED, fired_rules
@@ -58,7 +62,10 @@ class TriageScorer:
                 return cls.TIER_YELLOW, fired_rules
 
         # 3. Stroke Signs (FAST Criteria)
-        if any(term in complaint_lower for term in ["stroke", "facial droop", "slurred speech", "numbness", "weakness"]):
+        if any(term in complaint_lower for term in [
+            "stroke", "facial droop", "slurred speech", "speech slurring",
+            "slurring", "numbness", "weakness", "hemiplegia", "acute confusion",
+        ]):
             fired_rules.append("RF_STROKE_01: Acute focal neurological deficits")
             return cls.TIER_RED, fired_rules
 

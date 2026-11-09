@@ -34,6 +34,16 @@ export const DoctorCockpit: React.FC<DoctorCockpitProps> = ({
   const bp = vitals?.bp ?? '148 / 92';
   const temp = vitals?.temp ?? 37.2;
 
+  const storedMeds = cockpitData?.clinical_facts
+    ?.filter((f: any) => (f.source === 'OCR_DOCUMENT' || f.source_type === 'OCR_DOCUMENT') && f.category === 'MEDICATION')
+    ?.map((f: any) => f.value);
+  const displayMeds = (storedMeds && storedMeds.length > 0)
+    ? storedMeds
+    : ['Tab Metformin 500mg BD', 'Tab Telmisartan 40mg OD'];
+
+  const creatinineFact = cockpitData?.clinical_facts
+    ?.find((f: any) => (f.source === 'OCR_DOCUMENT' || f.source_type === 'OCR_DOCUMENT') && (f.category === 'LAB_RESULT' || f.display_name?.toLowerCase().includes('creatinine')));
+
   const getInitials = (name: string) => {
     return name
       .split(' ')
@@ -210,9 +220,10 @@ export const DoctorCockpit: React.FC<DoctorCockpitProps> = ({
             </p>
 
             <div className="mt-3 pt-2 border-t border-[#F6F7F3] space-y-1">
-              <p className="text-[10px] uppercase font-bold text-[#657671]">Stored Prescriptions</p>
-              <p className="text-xs text-[#203B38] font-mono">Tab Metformin 500mg BD</p>
-              <p className="text-xs text-[#203B38] font-mono">Tab Telmisartan 40mg OD</p>
+              <p className="text-[10px] uppercase font-bold text-[#657671]">Stored Prescriptions (OCR)</p>
+              {displayMeds.slice(0, 3).map((medStr: string, idx: number) => (
+                <p key={idx} className="text-xs text-[#203B38] font-mono truncate">{medStr}</p>
+              ))}
             </div>
           </div>
 

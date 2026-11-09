@@ -41,6 +41,12 @@ class Settings(BaseSettings):
     SUPABASE_ANON_KEY: str = ""
     SUPABASE_SERVICE_ROLE_KEY: str = ""
 
+    # AI & Document Vision OCR Providers (Gemini 2.5 Flash Free Tier + Sarvam OCR Plug)
+    GEMINI_API_KEY: str = ""
+    GEMINI_MODEL: str = "gemini-2.5-flash"
+    SARVAM_API_KEY: str = ""
+    DOCUMENT_OCR_PROVIDER: str = "gemini"  # "gemini" | "sarvam" | "mock"
+
     # Security & JWT Tokens
     JWT_SECRET_KEY: str = "acumed_kendrapara_district_hospital_secret_key_change_in_production"
     JWT_ALGORITHM: str = "HS256"

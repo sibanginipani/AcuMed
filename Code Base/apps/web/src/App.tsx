@@ -528,6 +528,7 @@ function MainApp() {
             {patientStep === 'DOCUMENT' && (
               <DocumentUpload
                 language={currentLanguage}
+                encounterId={activePatient?.id}
                 onDocumentProcessed={() => {
                   setPatientStep('READ_BACK');
                 }}

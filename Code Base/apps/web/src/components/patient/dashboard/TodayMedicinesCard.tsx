@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pill, Sun, Moon, Sunrise, ChevronRight, Check, Clock, Volume2, CheckCircle2 } from 'lucide-react';
+import { Pill, Sun, Moon, Sunrise, ChevronRight, Check, Clock, Volume2, CheckCircle2, Camera, Sparkles } from 'lucide-react';
 import { Language } from '../../../types';
 
 export interface MedicineItem {
@@ -28,20 +28,26 @@ export interface MedicineItem {
 interface TodayMedicinesCardProps {
   language?: Language;
   onViewPrescription?: () => void;
+  onScanPrescription?: () => void;
   onSelectPeriod?: (period: 'MORNING' | 'AFTERNOON' | 'NIGHT') => void;
+  medicinesList?: MedicineItem[];
+  onMedicinesChange?: (meds: MedicineItem[]) => void;
 }
 
 export const TodayMedicinesCard: React.FC<TodayMedicinesCardProps> = ({
   language = 'en',
   onViewPrescription,
+  onScanPrescription,
   onSelectPeriod,
+  medicinesList,
+  onMedicinesChange,
 }) => {
   // Selected period focus on front screen (Morning, Afternoon, Night)
   const [selectedPeriod, setSelectedPeriod] = useState<'MORNING' | 'AFTERNOON' | 'NIGHT'>('MORNING');
   const [playingId, setPlayingId] = useState<string | null>(null);
 
   // Live interactive medicines schedule state
-  const [medicines, setMedicines] = useState<MedicineItem[]>([
+  const [internalMedicines, setInternalMedicines] = useState<MedicineItem[]>([
     {
       id: 'med-morning',
       name: 'Metformin',
@@ -107,6 +113,14 @@ export const TodayMedicinesCard: React.FC<TodayMedicinesCardProps> = ({
       taken: false,
     },
   ]);
+
+  const medicines = medicinesList && medicinesList.length > 0 ? medicinesList : internalMedicines;
+
+  const setMedicines = (updater: React.SetStateAction<MedicineItem[]>) => {
+    const nextVal = typeof updater === 'function' ? updater(medicines) : updater;
+    setInternalMedicines(nextVal);
+    onMedicinesChange?.(nextVal);
+  };
 
   const t = {
     en: {
@@ -222,14 +236,28 @@ export const TodayMedicinesCard: React.FC<TodayMedicinesCardProps> = ({
           </h3>
         </div>
 
-        <button
-          type="button"
-          onClick={onViewPrescription}
-          className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#2878C7] hover:text-[#1F67B5] transition-colors group cursor-pointer"
-        >
-          <span>{t.viewPrescription}</span>
-          <ChevronRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
-        </button>
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          {onScanPrescription && (
+            <button
+              type="button"
+              onClick={onScanPrescription}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#EAF3FF] hover:bg-[#D4E8FC] text-[#2878C7] hover:text-[#1A62A8] text-[11px] font-bold border border-[#BFDBFE]/70 shadow-2xs transition-all active:scale-95 cursor-pointer"
+              title="Scan Prescription with Camera (AI OCR)"
+            >
+              <Camera size={12} />
+              <span>{language === 'or' ? 'ସ୍କାନ୍' : language === 'hi' ? 'स्कैन' : 'Scan Rx'}</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={onViewPrescription}
+            className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#2878C7] hover:text-[#1F67B5] transition-colors group cursor-pointer"
+          >
+            <span>{t.viewPrescription}</span>
+            <ChevronRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
+          </button>
+        </div>
       </div>
 
       {/* ==================================================================== */}
@@ -240,7 +268,8 @@ export const TodayMedicinesCard: React.FC<TodayMedicinesCardProps> = ({
         {/* CARD 1: MORNING (METFORMIN 500mg)                                */}
         {/* ================================================================ */}
         {(() => {
-          const m = medicines[0];
+          const m = medicines.find((item) => item.timing === 'MORNING') || medicines[0];
+          if (!m) return null;
           const isSelected = selectedPeriod === 'MORNING';
           return (
             <div
@@ -309,7 +338,8 @@ export const TodayMedicinesCard: React.FC<TodayMedicinesCardProps> = ({
         {/* CARD 2: AFTERNOON (VIT D3 & B12)                                 */}
         {/* ================================================================ */}
         {(() => {
-          const m = medicines[1];
+          const m = medicines.find((item) => item.timing === 'AFTERNOON') || medicines[1] || medicines[0];
+          if (!m) return null;
           const isSelected = selectedPeriod === 'AFTERNOON';
           return (
             <div
@@ -378,7 +408,8 @@ export const TodayMedicinesCard: React.FC<TodayMedicinesCardProps> = ({
         {/* CARD 3: NIGHT (TELMISARTAN 40mg)                                 */}
         {/* ================================================================ */}
         {(() => {
-          const m = medicines[2];
+          const m = medicines.find((item) => item.timing === 'NIGHT') || medicines[2] || medicines[0];
+          if (!m) return null;
           const isSelected = selectedPeriod === 'NIGHT';
           return (
             <div

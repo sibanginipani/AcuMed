@@ -200,3 +200,42 @@ async def test_invalid_file_format_rejected():
 
         resp = await client.post("/api/v1/documents/parse", files=files)
         assert resp.status_code == 415
+
+
+@pytest.mark.asyncio
+async def test_companion_app_prescription_scan_endpoint():
+    """
+    Verify mobile patient companion app document OCR workflow:
+    Snaps/uploads OPD slip, parses brand & generic medications for daily schedule,
+    and returns structured lab analytes with abnormal flags.
+    """
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        fake_prescription = io.BytesIO(b"AcuMed-Demo-Prescription-Kendrapara")
+        files = {"file": ("District_Hospital_Kendrapara_OPD_Slip_Anil_Pradhan.jpg", fake_prescription, "image/jpeg")}
+
+        resp = await client.post("/api/v1/documents/parse", files=files)
+        assert resp.status_code == 200
+        data = resp.json()
+
+        # Check provider and metadata
+        assert data["provider_used"] in [
+            "offline-kendrapara-engine",
+            "gemini-2.5-flash-vision",
+            "Gemini 2.5 Flash Document AI",
+            "Kendrapara Clinical Fallback Engine",
+        ]
+        assert "Kendrapara" in data["doctor_clinic"]
+        assert data["document_type"] == "PRESCRIPTION"
+
+        # Check medications extraction for companion schedule
+        assert len(data["medications"]) >= 3
+        med_brands = [m["brand_name"] for m in data["medications"]]
+        assert any("Glycomet" in b or "Metformin" in (m.get("generic_name") or "") for b, m in zip(med_brands, data["medications"]))
+        assert any("Telma" in b or "Telmisartan" in (m.get("generic_name") or "") for b, m in zip(med_brands, data["medications"]))
+
+        # Check lab results extraction
+        assert len(data["lab_results"]) >= 1
+        lab_names = [l["test_name"] for l in data["lab_results"]]
+        assert any("Creatinine" in n for n in lab_names)
+

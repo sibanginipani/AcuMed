@@ -1,16 +1,18 @@
 import React from 'react';
-import { X, Calendar, AlertTriangle, ArrowRight, Stethoscope, ShieldAlert } from 'lucide-react';
+import { X, Calendar, AlertTriangle, ArrowRight, Stethoscope, ShieldAlert, Camera } from 'lucide-react';
 
 interface HospitalVisitModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSelectOption: (isEmergency: boolean) => void;
+  onScanDocument?: () => void;
 }
 
 export const HospitalVisitModal: React.FC<HospitalVisitModalProps> = ({
   isOpen,
   onClose,
   onSelectOption,
+  onScanDocument,
 }) => {
   if (!isOpen) return null;
 
@@ -99,6 +101,38 @@ export const HospitalVisitModal: React.FC<HospitalVisitModalProps> = ({
             </div>
             <ArrowRight size={18} className="text-[#D94B50] group-hover:translate-x-1 transition-all shrink-0 ml-2" />
           </button>
+
+          {/* Scan Prescription / Past Medical Slip Option */}
+          {onScanDocument && (
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onScanDocument();
+              }}
+              className="w-full p-4 rounded-2xl border border-indigo-200 bg-indigo-50/40 hover:bg-indigo-50/80 text-left transition-all active:scale-[0.99] flex items-center justify-between group shadow-2xs cursor-pointer"
+            >
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0 mt-0.5">
+                  <Camera size={20} />
+                </div>
+                <div>
+                  <div className="flex items-center gap-1.5">
+                    <h4 className="text-sm font-bold text-[#101D3A] group-hover:text-indigo-700 transition-colors">
+                      Scan Prescription / Past OPD Slip
+                    </h4>
+                    <span className="px-1.5 py-0.2 rounded-full bg-indigo-600 text-white text-[9px] font-bold uppercase">
+                      AI OCR
+                    </span>
+                  </div>
+                  <p className="text-xs text-[#526582] mt-0.5 leading-relaxed">
+                    Snap or upload past medical slips before OPD visit to extract medicines and lab records.
+                  </p>
+                </div>
+              </div>
+              <ArrowRight size={18} className="text-[#526582] group-hover:text-indigo-700 group-hover:translate-x-1 transition-all shrink-0 ml-2" />
+            </button>
+          )}
 
         </div>
 

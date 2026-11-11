@@ -30,7 +30,7 @@ import { clinicalStore } from '../../services/clinicalStore';
 import { Header } from './dashboard/Header';
 import { PatientWelcomeCard } from './dashboard/PatientWelcomeCard';
 import { HospitalVisitCard } from './dashboard/HospitalVisitCard';
-import { TodayMedicinesCard } from './dashboard/TodayMedicinesCard';
+import { TodayMedicinesCard, MedicineItem } from './dashboard/TodayMedicinesCard';
 import { MedicalWalletGrid, WalletTabType } from './dashboard/MedicalWalletGrid';
 import { HealthOverviewCard } from './dashboard/HealthOverviewCard';
 import { BottomNavigation, NavigationTab } from './dashboard/BottomNavigation';
@@ -45,6 +45,7 @@ import { HealthRecordsModal } from './dashboard/modals/HealthRecordsModal';
 import { NotificationModal } from './dashboard/modals/NotificationModal';
 import { PatientProfileModal } from './dashboard/modals/PatientProfileModal';
 import { LogReadingModal } from './dashboard/modals/LogReadingModal';
+import { ScanDocumentModal } from './dashboard/modals/ScanDocumentModal';
 
 interface PatientHomeCompanionProps {
   language: Language;
@@ -72,6 +73,7 @@ export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
   const [isVisitHistoryOpen, setIsVisitHistoryOpen] = useState(false);
   const [isHealthRecordsOpen, setIsHealthRecordsOpen] = useState(false);
   const [isLogReadingOpen, setIsLogReadingOpen] = useState(false);
+  const [isScanModalOpen, setIsScanModalOpen] = useState(false);
 
   // Live Patient Health Vitals (Defaulting to reference values)
   const [bpSystolic, setBpSystolic] = useState(128);
@@ -174,6 +176,50 @@ export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
     if (readings.spo2) setSpo2(readings.spo2);
   };
 
+  // Live companion medicines list (initialized or loaded from cache)
+  const [medicinesList, setMedicinesList] = useState<MedicineItem[]>(() => {
+    try {
+      const cached = localStorage.getItem('acumed_companion_medicines_v1');
+      if (cached) return JSON.parse(cached);
+    } catch {
+      // fallback
+    }
+    return [];
+  });
+
+  // Handle importing medications extracted via Gemini Document AI OCR
+  const handleImportMedications = (importedMeds: MedicineItem[]) => {
+    setMedicinesList((prev) => {
+      const existingNames = new Set(importedMeds.map((m) => m.name.toLowerCase()));
+      const combined = [...importedMeds, ...prev.filter((p) => !existingNames.has(p.name.toLowerCase()))];
+      try {
+        localStorage.setItem('acumed_companion_medicines_v1', JSON.stringify(combined));
+      } catch {
+        // ignore
+      }
+      return combined;
+    });
+
+    // Mirror to clinicalStore so Doctor Cockpit & Wallet records instantly reflect scanned prescription
+    try {
+      const rxItems = importedMeds.map((m) => ({
+        id: m.id,
+        name: `${m.name} ${m.dosage}`,
+        dose: m.dosage,
+        timing: (m.timing.toLowerCase() === 'night' ? 'night' : m.timing.toLowerCase() === 'afternoon' ? 'afternoon' : 'morning') as any,
+        instruction: m.instructions[language] || m.instructions.en,
+      }));
+      clinicalStore.signDoctorPrescription(
+        tokenNumber,
+        'District Hospital Kendrapara (Prescription OCR)',
+        rxItems,
+        'Imported from physical prescription slip via Gemini Document AI'
+      );
+    } catch (err) {
+      console.error('Failed to sync scanned prescription with clinicalStore:', err);
+    }
+  };
+
   return (
     <div className="w-full max-w-[430px] mx-auto min-h-screen sm:min-h-[880px] sm:my-6 sm:rounded-[44px] sm:shadow-[0_25px_60px_-15px_rgba(16,29,58,0.18)] sm:border sm:border-slate-200/90 overflow-hidden ring-1 ring-black/5 bg-[#F5F7FB] flex flex-col justify-between relative font-sans select-none">
       {/* ==================================================================== */}
@@ -184,6 +230,7 @@ export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
         unreadNotificationsCount={1}
         onNotificationClick={() => setIsNotificationOpen(true)}
         onProfileClick={() => setIsProfileOpen(true)}
+        onScanClick={() => setIsScanModalOpen(true)}
         currentLanguage={language}
         onLanguageChange={onLanguageChange}
       />
@@ -215,7 +262,10 @@ export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
         {/* Section 4.4: Today's Medicines Card */}
         <TodayMedicinesCard
           language={language}
+          medicinesList={medicinesList}
+          onMedicinesChange={setMedicinesList}
           onViewPrescription={() => setIsPrescriptionsOpen(true)}
+          onScanPrescription={() => setIsScanModalOpen(true)}
         />
 
         {/* Section 4.5: My Medical Wallet 4-Card Grid */}
@@ -258,6 +308,10 @@ export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
         isOpen={isVisitGatewayOpen}
         onClose={() => setIsVisitGatewayOpen(false)}
         onSelectOption={handleGatewaySelection}
+        onScanDocument={() => {
+          setIsVisitGatewayOpen(false);
+          setIsScanModalOpen(true);
+        }}
       />
 
       {/* Active Queue Details Modal */}
@@ -274,6 +328,19 @@ export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
         isOpen={isPrescriptionsOpen}
         onClose={() => setIsPrescriptionsOpen(false)}
         language={language}
+        onScanClick={() => {
+          setIsPrescriptionsOpen(false);
+          setIsScanModalOpen(true);
+        }}
+      />
+
+      {/* Document & Prescription AI OCR Scanner Modal */}
+      <ScanDocumentModal
+        isOpen={isScanModalOpen}
+        onClose={() => setIsScanModalOpen(false)}
+        language={language}
+        encounterId={patient.id}
+        onImportMedications={handleImportMedications}
       />
 
       {/* Lab Reports Modal (Section 5.2) */}

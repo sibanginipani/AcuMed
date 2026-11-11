@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { Volume2, Play, RotateCcw } from 'lucide-react';
 import { Language } from '../../types';
+import { apiSynthesizeSpeech } from '../../lib/apiClient';
 
 interface SpokenPromptBannerProps {
   promptText?: string;
@@ -18,14 +19,48 @@ export const SpokenPromptBanner: React.FC<SpokenPromptBannerProps> = ({
   language,
 }) => {
   const [isPlaying, setIsPlaying] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const displayText = promptText || label || 'Listen to question';
   const spokenText = speechText || text || displayText;
 
-  const handlePlayAudio = () => {
-    if (!('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
+  const handlePlayAudio = async () => {
+    if (isPlaying) {
+      if (audioRef.current) {
+        audioRef.current.pause();
+      }
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      setIsPlaying(false);
+      return;
+    }
+
     setIsPlaying(true);
 
+    try {
+      // 1. Try backend neural voice synthesizer (Sarvam AI / Offline Synthesizer)
+      const res = await apiSynthesizeSpeech(spokenText, language);
+      if (res.data && res.data.audio_base64) {
+        const audio = new Audio(`data:${res.data.mime_type};base64,${res.data.audio_base64}`);
+        audioRef.current = audio;
+        audio.onended = () => setIsPlaying(false);
+        audio.onerror = () => fallbackBrowserSpeech();
+        await audio.play();
+        return;
+      }
+    } catch {
+      // ignore & fallback
+    }
+
+    fallbackBrowserSpeech();
+  };
+
+  const fallbackBrowserSpeech = () => {
+    if (!('speechSynthesis' in window)) {
+      setIsPlaying(false);
+      return;
+    }
+    window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(spokenText);
     utterance.lang = language === 'hi' ? 'hi-IN' : language === 'or' ? 'en-IN' : 'en-IN';
     utterance.rate = 0.9;

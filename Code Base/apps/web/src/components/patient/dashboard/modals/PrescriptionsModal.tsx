@@ -1,17 +1,21 @@
 import React, { useState } from 'react';
-import { X, FileText, CheckCircle2, Volume2, Printer, Download, Pill, Stethoscope } from 'lucide-react';
+import { X, FileText, CheckCircle2, Volume2, Printer, Download, Pill, Stethoscope, Camera, Sparkles } from 'lucide-react';
 import { Language } from '../../../../types';
 
 interface PrescriptionsModalProps {
   isOpen: boolean;
   onClose: () => void;
   language?: Language;
+  onScanClick?: () => void;
+  customMedicines?: any[];
 }
 
 export const PrescriptionsModal: React.FC<PrescriptionsModalProps> = ({
   isOpen,
   onClose,
   language = 'en',
+  onScanClick,
+  customMedicines,
 }) => {
   const [playingId, setPlayingId] = useState<string | null>(null);
 
@@ -132,6 +136,40 @@ export const PrescriptionsModal: React.FC<PrescriptionsModalProps> = ({
 
         {/* Scrollable Body */}
         <div className="flex-1 overflow-y-auto py-4 space-y-4 pr-1">
+          {/* Scan Physical Prescription Action Banner */}
+          {onScanClick && (
+            <button
+              type="button"
+              onClick={onScanClick}
+              className="w-full p-3 rounded-2xl bg-gradient-to-r from-[#1D60A5] to-[#2878C7] hover:from-[#17528F] hover:to-[#226DB5] text-white flex items-center justify-between shadow-xs transition-all active:scale-98 cursor-pointer group"
+            >
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+                  <Camera size={16} />
+                </div>
+                <div className="text-left">
+                  <span className="text-xs font-bold block leading-tight">
+                    {language === 'or'
+                      ? 'ନୂଆ ପ୍ରେସକ୍ରିପସନ୍ ସ୍କାନ୍ କରନ୍ତୁ'
+                      : language === 'hi'
+                      ? 'नया पर्चा स्कैन करें (AI OCR)'
+                      : 'Scan Physical Prescription (OCR)'}
+                  </span>
+                  <span className="text-[10px] text-blue-100 font-medium">
+                    {language === 'or'
+                      ? 'କ୍ୟାମେରା ମାଧ୍ୟମରେ ଔଷଧ ଯୋଡ଼ନ୍ତୁ'
+                      : language === 'hi'
+                      ? 'कैमरा से फोटो लेकर दवाइयां जोड़ें'
+                      : 'Snap photo to extract medicines & labs'}
+                  </span>
+                </div>
+              </div>
+              <span className="text-xs font-bold text-white/90 group-hover:text-white group-hover:translate-x-0.5 transition-transform flex items-center gap-1">
+                Scan →
+              </span>
+            </button>
+          )}
+
           {/* Active Card Banner */}
           <div className="rounded-2xl p-4 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200/60">
             <div className="flex items-center justify-between">

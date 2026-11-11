@@ -7,6 +7,7 @@ interface HeaderProps {
   unreadNotificationsCount?: number;
   onNotificationClick?: () => void;
   onProfileClick?: () => void;
+  onScanClick?: () => void;
   currentLanguage: Language;
   onLanguageChange: (lang: Language) => void;
 }
@@ -16,6 +17,7 @@ export const Header: React.FC<HeaderProps> = ({
   unreadNotificationsCount = 1,
   onNotificationClick,
   onProfileClick,
+  onScanClick,
   currentLanguage,
   onLanguageChange,
 }) => {
@@ -23,8 +25,14 @@ export const Header: React.FC<HeaderProps> = ({
     <header className="w-full bg-[#F5F7FB] px-4 pt-3 pb-2 flex items-center justify-between sticky top-0 z-20">
       {/* Left: App Logo + AcuMed Title + Hospital Location */}
       <div className="flex items-center gap-3">
-        {/* Blue Squircle Logo with Medical Cross & ECG */}
-        <div className="w-11 h-11 rounded-2xl bg-[#2878C7] bg-gradient-to-br from-[#2D82D6] to-[#1C64B0] text-white flex items-center justify-center shadow-sm shadow-blue-500/20 shrink-0">
+        {/* Interactive Blue Squircle Logo with Medical Cross & ECG — Clickable to Scan Document */}
+        <button
+          type="button"
+          onClick={onScanClick}
+          className="w-11 h-11 rounded-2xl bg-[#2878C7] bg-gradient-to-br from-[#2D82D6] to-[#1C64B0] text-white flex items-center justify-center shadow-sm shadow-blue-500/20 shrink-0 hover:scale-105 active:scale-95 transition-all cursor-pointer relative group"
+          title="Scan Prescription / Report (Gemini AI OCR)"
+          aria-label="Scan Prescription / Report"
+        >
           <svg className="w-7 h-7" viewBox="0 0 24 24" fill="none">
             {/* Medical Cross */}
             <path
@@ -42,7 +50,8 @@ export const Header: React.FC<HeaderProps> = ({
               strokeLinejoin="round"
             />
           </svg>
-        </div>
+          <span className="sr-only">Scan Document</span>
+        </button>
 
         <div className="flex flex-col">
           <h1 className="text-[19px] font-bold text-[#172B45] tracking-tight leading-tight">

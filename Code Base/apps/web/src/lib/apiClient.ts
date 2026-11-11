@@ -14,13 +14,18 @@
  * ==============================================================================
  */
 
+const defaultHost =
+  typeof window !== 'undefined' && window.location.hostname
+    ? window.location.hostname
+    : 'localhost';
+
 export const API_BASE_URL =
   (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL) ||
-  'http://localhost:8000/api/v1';
+  `http://${defaultHost}:8000/api/v1`;
 
 export const WS_BASE_URL =
   (typeof import.meta !== 'undefined' && import.meta.env?.VITE_WS_URL) ||
-  'ws://localhost:8000/api/v1/ws/clinical-events';
+  `ws://${defaultHost}:8000/api/v1/ws/clinical-events`;
 
 // Active staff JWT token cache
 let cachedStaffToken: string | null = null;

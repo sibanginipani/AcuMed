@@ -62,6 +62,7 @@ class DocumentParseResponse(BaseModel):
     document_date: Optional[str] = Field(None, description="Date identified on slip (e.g. '12 Apr 2026')")
     doctor_clinic: Optional[str] = Field(None, description="Treating clinician / hospital facility identified")
     summary: str = Field(..., description="Clinical prose summary of document contents")
+    extracted_text: Optional[str] = Field(None, description="Raw textual transcription or lines extracted from OCR")
     medications: List[ExtractedMedication] = Field(default_factory=list)
     lab_results: List[ExtractedLabResult] = Field(default_factory=list)
     created_facts_count: int = Field(0, description="Number of atomic clinical facts registered in database")

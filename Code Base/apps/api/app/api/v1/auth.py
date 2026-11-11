@@ -9,8 +9,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import get_db
 from app.core.security import create_access_token, get_password_hash, verify_password
 from app.core.dependencies import CurrentStaffUser, get_current_user
+from app.models.base import generate_uuid_str
 from app.models.user import User
-from app.schemas.auth import LoginRequest, TokenResponse, UserProfileResponse
+from app.models.patient import Patient
+from app.models.encounter import Encounter
+from app.schemas.auth import LoginRequest, TokenResponse, UserProfileResponse, PatientLoginRequest, PatientLoginResponse
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -154,4 +157,93 @@ async def get_my_profile(
         department=current_user.department,
         is_active=True,
     )
+
+
+@router.post("/patient-login", response_model=PatientLoginResponse)
+async def patient_login(
+    payload: PatientLoginRequest,
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Patient Sign-In & Authentication Gateway.
+    Finds or registers the patient in the database, establishes their active OPD encounter,
+    and returns their session details with a valid access token.
+    """
+    phone_clean = payload.phone.strip()
+    target_token = payload.token_number or 24
+
+    # 1. Lookup patient by phone
+    res = await db.execute(select(Patient).where(Patient.phone == phone_clean))
+    patient = res.scalars().first()
+
+    now_year = 2026
+    birth_year = payload.year_of_birth or 1968
+    computed_age = now_year - birth_year
+
+    if not patient:
+        patient = Patient(
+            id=generate_uuid_str(),
+            mrn=f"MRN-KND-{target_token:04d}",
+            full_name=payload.full_name or "Anil Pradhan",
+            year_of_birth=birth_year,
+            biological_sex=payload.biological_sex or "MALE",
+            phone=phone_clean,
+            preferred_language=payload.preferred_language or "en",
+        )
+        db.add(patient)
+        await db.flush()
+    else:
+        # Update details if provided
+        if payload.full_name:
+            patient.full_name = payload.full_name
+        if payload.preferred_language:
+            patient.preferred_language = payload.preferred_language
+
+    # 2. Lookup or create active encounter
+    enc_res = await db.execute(
+        select(Encounter)
+        .where(Encounter.patient_id == patient.id)
+        .order_by(Encounter.arrived_at.desc())
+    )
+    encounter = enc_res.scalars().first()
+
+    if not encounter:
+        encounter = Encounter(
+            id=generate_uuid_str(),
+            patient_id=patient.id,
+            token_number=target_token,
+            department="General Medicine",
+            status="WAITING_CONSULTATION",
+            current_triage_tier="ORANGE",
+            chief_complaint_summary="Follow-up consultation & prescription review",
+        )
+        db.add(encounter)
+        await db.flush()
+
+    await db.commit()
+
+    # 3. Generate token
+    token = create_access_token(
+        subject=patient.id,
+        role="PATIENT",
+        full_name=patient.full_name,
+        department=encounter.department,
+    )
+
+    return PatientLoginResponse(
+        patient_id=patient.id,
+        encounter_id=encounter.id,
+        token_number=encounter.token_number,
+        mrn=patient.mrn,
+        full_name=patient.full_name,
+        phone=patient.phone or phone_clean,
+        age=computed_age if computed_age > 0 else 58,
+        sex=patient.biological_sex or "MALE",
+        preferred_language=patient.preferred_language or "en",
+        department=encounter.department,
+        status=encounter.status,
+        triage_tier=encounter.current_triage_tier or "ORANGE",
+        access_token=token,
+    )
+
 

@@ -25,6 +25,7 @@
 import React, { useState, useEffect } from 'react';
 import { Language, PatientProfile } from '../../types';
 import { clinicalStore } from '../../services/clinicalStore';
+import { DocumentParseResponse } from '../../lib/apiClient';
 
 // Dashboard Modular Components
 import { Header } from './dashboard/Header';
@@ -53,6 +54,7 @@ interface PatientHomeCompanionProps {
   patient: Partial<PatientProfile>;
   onStartHospitalVisit: (isEmergency?: boolean) => void;
   onOpenWallet: () => void;
+  onSignOut?: () => void;
 }
 
 export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
@@ -61,6 +63,7 @@ export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
   patient,
   onStartHospitalVisit,
   onOpenWallet,
+  onSignOut,
 }) => {
   // Navigation & Modal Visibility States
   const [activeTab, setActiveTab] = useState<NavigationTab>('HOME');
@@ -140,6 +143,9 @@ export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
       setIsHealthRecordsOpen(true);
     } else if (tab === 'HOSPITAL_VISIT') {
       setIsVisitGatewayOpen(true);
+    } else if (tab === 'HOME') {
+      setIsHealthRecordsOpen(false);
+      setIsVisitGatewayOpen(false);
     }
   };
 
@@ -186,6 +192,97 @@ export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
     }
     return [];
   });
+
+  const DEFAULT_KENDRAPARA_OCR_DOC: DocumentParseResponse = {
+    document_id: 'DOC-KENDRAPARA-01',
+    filename: 'District_Hospital_Kendrapara_OPD_Slip_Anil_Pradhan.jpg',
+    mime_type: 'image/jpeg',
+    document_type: 'PRESCRIPTION',
+    provider_used: 'sarvam-doc-ai',
+    is_fallback: false,
+    patient_name_detected: 'Anil Pradhan',
+    document_date: '12 Apr 2026',
+    doctor_clinic: 'District Hospital Kendrapara - OPD Medicine (Dr. D. P. Jena)',
+    summary: 'Handwritten OPD prescription slip detailing anti-diabetic (Metformin 500mg BD), vitamin supplementation (Vit D3 & B12 60k IU), and anti-hypertensive (Telmisartan 40mg OD) maintenance therapy.',
+    extracted_text: `District Hospital Kendrapara - Outpatient Department (OPD)
+Department: General Medicine | Counter 3
+Consultant: Dr. Debi Prasad Jena, MD (OMC-48192-A)
+Patient: Anil Pradhan | Age: 58 Yrs | Sex: Male | Token #24
+Date: 12 Apr 2026
+
+Clinical Diagnosis: Type 2 Diabetes Mellitus, Essential HTN, Hyperlipidemia
+
+Rx (Prescription):
+1. Tab Glycomet 500mg (Metformin HCl) - 1 tab BD after meals x 30 days
+2. Tab Calcirol 60K (Vit D3 & B12 60,000 IU) - 1 cap weekly after lunch x 15 days
+3. Tab Telma 40mg (Telmisartan) - 1 tab OD at night x 30 days
+
+Investigations Ordered:
+• Serum Creatinine: 1.5 mg/dL (High - monitor renal profile)`,
+    medications: [
+      {
+        brand_name: 'Tab Glycomet 500',
+        generic_name: 'Metformin Hydrochloride',
+        dosage: '500 mg',
+        frequency: 'BD (Morning with breakfast)',
+        duration: '30 days',
+        instructions: 'Take 1 tablet in morning with breakfast for sugar control',
+        confidence: 0.96,
+        needs_review: false,
+      },
+      {
+        brand_name: 'Tab Calcirol 60K',
+        generic_name: 'Vit D3 & B12',
+        dosage: '60,000 IU',
+        frequency: 'Once weekly (Afternoon after lunch)',
+        duration: '15 days',
+        instructions: 'Take 1 capsule after lunch with water',
+        confidence: 0.94,
+        needs_review: false,
+      },
+      {
+        brand_name: 'Tab Telma 40',
+        generic_name: 'Telmisartan',
+        dosage: '40 mg',
+        frequency: 'OD (Night after dinner)',
+        duration: '30 days',
+        instructions: 'Take 1 tablet at night after dinner for blood pressure',
+        confidence: 0.95,
+        needs_review: false,
+      },
+    ],
+    lab_results: [
+      {
+        test_name: 'Serum Creatinine',
+        loinc_code: '2160-0',
+        value_numeric: 1.5,
+        value_text: '1.5 mg/dL',
+        unit: 'mg/dL',
+        reference_range: '0.7 - 1.2 mg/dL',
+        is_abnormal: true,
+        abnormal_flag: 'HIGH',
+        confidence: 0.95,
+        needs_review: false,
+      },
+    ],
+    created_facts_count: 4,
+    clinical_facts_created: [],
+  };
+
+  const [scannedDoc, setScannedDoc] = useState<DocumentParseResponse>(() => {
+    try {
+      const cached = localStorage.getItem('acumed_scanned_ocr_doc_v1');
+      if (cached) return JSON.parse(cached);
+    } catch {}
+    return DEFAULT_KENDRAPARA_OCR_DOC;
+  });
+
+  const handleSaveParsedDoc = (doc: DocumentParseResponse) => {
+    setScannedDoc(doc);
+    try {
+      localStorage.setItem('acumed_scanned_ocr_doc_v1', JSON.stringify(doc));
+    } catch {}
+  };
 
   // Handle importing medications extracted via Gemini Document AI OCR
   const handleImportMedications = (importedMeds: MedicineItem[]) => {
@@ -238,7 +335,7 @@ export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
       {/* ==================================================================== */}
       {/* 2. SCROLLABLE DASHBOARD FEED (MATCHING EXACT REFERENCE COMPOSITION)  */}
       {/* ==================================================================== */}
-      <main className="flex-1 overflow-y-auto px-4 py-3 space-y-4 pb-28">
+      <main className="flex-1 overflow-y-auto px-3.5 sm:px-4 py-3 space-y-3.5 sm:space-y-4 pb-28">
         {/* Section 4.2: Patient Welcome Card */}
         <PatientWelcomeCard
           patientName={patient.fullName || 'Anil Pradhan'}
@@ -266,6 +363,7 @@ export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
           onMedicinesChange={setMedicinesList}
           onViewPrescription={() => setIsPrescriptionsOpen(true)}
           onScanPrescription={() => setIsScanModalOpen(true)}
+          scannedDoc={scannedDoc}
         />
 
         {/* Section 4.5: My Medical Wallet 4-Card Grid */}
@@ -297,7 +395,7 @@ export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
         activeTab={activeTab}
         language={language}
         onSelectTab={handleNavSelect}
-        onPlusAction={() => setIsVisitGatewayOpen(true)}
+        onPlusAction={() => handleNavSelect('HOSPITAL_VISIT')}
       />
 
       {/* ==================================================================== */}
@@ -306,12 +404,31 @@ export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
       {/* Hospital Visit Gateway Action Sheet (Section 4.7) */}
       <HospitalVisitModal
         isOpen={isVisitGatewayOpen}
-        onClose={() => setIsVisitGatewayOpen(false)}
-        onSelectOption={handleGatewaySelection}
+        onClose={() => {
+          setIsVisitGatewayOpen(false);
+          setActiveTab('HOME');
+        }}
+        onSelectOption={(opt) => {
+          setIsVisitGatewayOpen(false);
+          setActiveTab('HOME');
+          handleGatewaySelection(opt);
+        }}
         onScanDocument={() => {
           setIsVisitGatewayOpen(false);
+          setActiveTab('HOME');
           setIsScanModalOpen(true);
         }}
+        onViewActiveQueue={() => {
+          setIsVisitGatewayOpen(false);
+          setActiveTab('HOME');
+          setIsQueueDetailsOpen(true);
+        }}
+        activeToken={tokenNumber}
+        department={department}
+        queuePosition={queuePosition}
+        estimatedWait={estimatedWait}
+        statusLabel={visitStatus}
+        language={language}
       />
 
       {/* Active Queue Details Modal */}
@@ -332,6 +449,8 @@ export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
           setIsPrescriptionsOpen(false);
           setIsScanModalOpen(true);
         }}
+        scannedDoc={scannedDoc}
+        customMedicines={medicinesList}
       />
 
       {/* Document & Prescription AI OCR Scanner Modal */}
@@ -339,8 +458,9 @@ export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
         isOpen={isScanModalOpen}
         onClose={() => setIsScanModalOpen(false)}
         language={language}
-        encounterId={patient.id}
+        encounterId={patient.encounterId || patient.id}
         onImportMedications={handleImportMedications}
+        onDocumentParsed={handleSaveParsedDoc}
       />
 
       {/* Lab Reports Modal (Section 5.2) */}
@@ -361,9 +481,13 @@ export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
       {/* Health Records Modal (Section 5.4) */}
       <HealthRecordsModal
         isOpen={isHealthRecordsOpen}
-        onClose={() => setIsHealthRecordsOpen(false)}
+        onClose={() => {
+          setIsHealthRecordsOpen(false);
+          setActiveTab('HOME');
+        }}
         patient={patient}
         language={language}
+        scannedDoc={scannedDoc}
       />
 
       {/* Log Health Readings Modal */}
@@ -389,6 +513,7 @@ export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
         isOpen={isProfileOpen}
         onClose={() => setIsProfileOpen(false)}
         patient={patient}
+        onSignOut={onSignOut}
       />
     </div>
   );

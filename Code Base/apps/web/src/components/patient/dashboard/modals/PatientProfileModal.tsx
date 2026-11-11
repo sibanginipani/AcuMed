@@ -1,23 +1,41 @@
-import React from 'react';
-import { X, User, Phone, ShieldCheck, Stethoscope, HeartHandshake } from 'lucide-react';
+import React, { useEffect } from 'react';
+import { X, User, Phone, ShieldCheck, Stethoscope, HeartHandshake, LogOut } from 'lucide-react';
 import { PatientProfile } from '../../../../types';
 
 interface PatientProfileModalProps {
   isOpen: boolean;
   onClose: () => void;
   patient?: Partial<PatientProfile>;
+  onSignOut?: () => void;
 }
 
 export const PatientProfileModal: React.FC<PatientProfileModalProps> = ({
   isOpen,
   onClose,
   patient,
+  onSignOut,
 }) => {
+  // Prevent background body scroll when modal is active (mobile & desktop)
+  useEffect(() => {
+    if (!isOpen) return;
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = originalOverflow;
+    };
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/40 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="w-full max-w-lg bg-white rounded-t-[28px] sm:rounded-[28px] p-5 sm:p-6 shadow-xl border border-[#E5EBF3] space-y-4">
+    <div 
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/50 backdrop-blur-xs overscroll-none touch-none animate-in fade-in duration-200 cursor-pointer"
+    >
+      <div 
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-lg bg-white rounded-t-[28px] sm:rounded-3xl p-5 sm:p-6 shadow-2xl border border-[#E4EAF2] space-y-4 max-h-[85vh] sm:max-h-[88vh] overflow-y-auto overscroll-contain touch-pan-y cursor-default select-none"
+      >
         
         {/* Header */}
         <div className="flex items-center justify-between pb-2 border-b border-slate-100">
@@ -79,14 +97,30 @@ export const PatientProfileModal: React.FC<PatientProfileModalProps> = ({
           </div>
         </div>
 
-        {/* Close Button */}
-        <button
-          type="button"
-          onClick={onClose}
-          className="w-full py-2.5 rounded-xl bg-[#1688E8] text-white font-bold text-xs hover:bg-blue-600 active:scale-98 transition-all"
-        >
-          Close Profile
-        </button>
+        {/* Actions */}
+        <div className="space-y-2 pt-1">
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-full py-2.5 rounded-xl bg-[#1688E8] text-white font-bold text-xs hover:bg-blue-600 active:scale-98 transition-all"
+          >
+            Close Profile
+          </button>
+
+          {onSignOut && (
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onSignOut();
+              }}
+              className="w-full py-2.5 rounded-xl bg-red-50 text-red-600 font-bold text-xs hover:bg-red-100 border border-red-200/80 active:scale-98 transition-all flex items-center justify-center gap-2"
+            >
+              <LogOut size={14} />
+              <span>Sign Out / Switch Patient</span>
+            </button>
+          )}
+        </div>
 
       </div>
     </div>

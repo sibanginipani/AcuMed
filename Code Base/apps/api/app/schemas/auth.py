@@ -33,3 +33,31 @@ class UserProfileResponse(BaseModel):
     department: str
     is_active: bool
 
+
+class PatientLoginRequest(BaseModel):
+    """Patient mobile sign-in or quick authentication payload."""
+    phone: str = Field(..., description="10-digit Indian mobile number")
+    full_name: Optional[str] = Field("Anil Pradhan", description="Patient full name")
+    year_of_birth: Optional[int] = Field(1968, description="Year of birth")
+    biological_sex: Optional[str] = Field("MALE", description="Biological sex")
+    preferred_language: Optional[str] = Field("en", description="Preferred language (en, or, hi)")
+    token_number: Optional[int] = Field(24, description="Target hospital token number")
+
+
+class PatientLoginResponse(BaseModel):
+    """Authenticated patient session response."""
+    patient_id: str
+    encounter_id: str
+    token_number: int
+    mrn: str
+    full_name: str
+    phone: str
+    age: int
+    sex: str
+    preferred_language: str
+    department: str
+    status: str
+    triage_tier: str
+    access_token: str
+
+

@@ -107,7 +107,7 @@ export const MedicalWalletGrid: React.FC<MedicalWalletGridProps> = ({
       </div>
 
       {/* 4-Card Grid */}
-      <div className="grid grid-cols-4 gap-2.5">
+      <div className="grid grid-cols-4 gap-1.5 sm:gap-2.5">
         {walletCards.map((card) => {
           const IconComponent = card.icon;
           return (
@@ -115,15 +115,15 @@ export const MedicalWalletGrid: React.FC<MedicalWalletGridProps> = ({
               key={card.id}
               type="button"
               onClick={() => onSelectTab(card.id)}
-              className={`rounded-2xl p-3 flex flex-col items-center justify-center gap-2.5 border ${card.cardBg} ${card.border} hover:shadow-xs active:scale-95 transition-all text-center cursor-pointer group`}
+              className={`rounded-2xl p-2 sm:p-3 flex flex-col items-center justify-center gap-1.5 sm:gap-2 border ${card.cardBg} ${card.border} hover:shadow-xs active:scale-95 transition-all text-center cursor-pointer group overflow-hidden`}
             >
               <div
-                className={`w-11 h-11 rounded-2xl ${card.iconBg} flex items-center justify-center ${card.iconColor} shadow-2xs group-hover:scale-105 transition-transform`}
+                className={`w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl ${card.iconBg} flex items-center justify-center ${card.iconColor} shadow-2xs group-hover:scale-105 transition-transform shrink-0`}
               >
-                <IconComponent size={22} strokeWidth={2.2} />
+                <IconComponent size={18} strokeWidth={2.2} className="sm:w-[22px] sm:h-[22px]" />
               </div>
 
-              <span className="text-[12px] font-semibold text-[#172B45] leading-tight line-clamp-1">
+              <span className="text-[10px] sm:text-[11.5px] font-bold text-[#172B45] leading-tight truncate w-full px-0.5">
                 {card.title}
               </span>
             </button>

@@ -1,12 +1,14 @@
-import React from 'react';
-import { X, HeartPulse, ShieldCheck, QrCode, Phone, AlertTriangle, User } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { X, HeartPulse, ShieldCheck, QrCode, Phone, AlertTriangle, User, FileText, Copy, CheckCircle2, Stethoscope } from 'lucide-react';
 import { Language, PatientProfile } from '../../../../types';
+import { DocumentParseResponse } from '../../../../lib/apiClient';
 
 interface HealthRecordsModalProps {
   isOpen: boolean;
   onClose: () => void;
   patient?: Partial<PatientProfile>;
   language?: Language;
+  scannedDoc?: DocumentParseResponse | null;
 }
 
 export const HealthRecordsModal: React.FC<HealthRecordsModalProps> = ({
@@ -14,8 +16,48 @@ export const HealthRecordsModal: React.FC<HealthRecordsModalProps> = ({
   onClose,
   patient,
   language = 'en',
+  scannedDoc,
 }) => {
+  const [copiedText, setCopiedText] = useState<boolean>(false);
+
+  // Prevent background body scroll when modal is active (mobile & desktop)
+  useEffect(() => {
+    if (!isOpen) return;
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = originalOverflow;
+    };
+  }, [isOpen]);
+
   if (!isOpen) return null;
+
+  const fallbackOcrText = `District Hospital Kendrapara - Outpatient Department (OPD)
+Department: General Medicine | Counter 3
+Consultant: Dr. Debi Prasad Jena, MD (OMC-48192-A)
+Patient: Anil Pradhan | Age: 58 Yrs | Sex: Male | Token #24
+Date: 12 Apr 2026
+
+Clinical Diagnosis: Type 2 Diabetes Mellitus, Essential HTN, Hyperlipidemia
+
+Rx (Prescription):
+1. Tab Glycomet 500mg (Metformin HCl) - 1 tab BD after meals x 30 days
+2. Tab Calcirol 60K (Vit D3 & B12 60,000 IU) - 1 cap weekly after lunch x 15 days
+3. Tab Telma 40mg (Telmisartan) - 1 tab OD at night x 30 days
+
+Investigations Ordered:
+• Serum Creatinine: 1.5 mg/dL (High - monitor renal profile)`;
+
+  const activeExtractedText = scannedDoc?.extracted_text || fallbackOcrText;
+  const activeSummary = scannedDoc?.summary || 'Handwritten OPD prescription slip detailing anti-diabetic (Metformin 500mg BD), vitamin supplementation (Vit D3 & B12 60k IU), and anti-hypertensive (Telmisartan 40mg OD) maintenance therapy.';
+
+  const handleCopyText = () => {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(activeExtractedText);
+      setCopiedText(true);
+      setTimeout(() => setCopiedText(false), 2000);
+    }
+  };
 
   const t = {
     en: {
@@ -64,8 +106,14 @@ export const HealthRecordsModal: React.FC<HealthRecordsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/40 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="w-full max-w-lg bg-white rounded-t-[28px] sm:rounded-3xl p-5 sm:p-6 shadow-xl border border-[#E4EAF2] max-h-[90vh] flex flex-col">
+    <div 
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/50 backdrop-blur-xs overscroll-none touch-none animate-in fade-in duration-200 cursor-pointer"
+    >
+      <div 
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-lg bg-white rounded-t-[28px] sm:rounded-3xl p-5 sm:p-6 shadow-2xl border border-[#E4EAF2] max-h-[85vh] sm:max-h-[88vh] flex flex-col overflow-hidden overscroll-contain cursor-default select-none"
+      >
         {/* Header */}
         <div className="flex items-center justify-between pb-3 border-b border-[#E4EAF2]">
           <div className="flex items-center gap-2.5">
@@ -87,7 +135,7 @@ export const HealthRecordsModal: React.FC<HealthRecordsModalProps> = ({
         </div>
 
         {/* Scrollable Body */}
-        <div className="flex-1 overflow-y-auto py-4 space-y-4 pr-1">
+        <div className="flex-1 overflow-y-auto py-3 space-y-4 pr-1 overscroll-contain touch-pan-y">
           {/* ABHA Card Banner */}
           <div className="p-4 rounded-2xl bg-gradient-to-r from-purple-700 to-indigo-800 text-white space-y-3 shadow-sm">
             <div className="flex items-start justify-between">
@@ -178,6 +226,52 @@ export const HealthRecordsModal: React.FC<HealthRecordsModalProps> = ({
                   Sunita Pradhan (Spouse) — +91 98765 43211
                 </span>
               </div>
+            </div>
+          </div>
+
+          {/* AI Scanned Prescriptions & OCR Transcripts Section */}
+          <div className="p-4 rounded-2xl border border-blue-200/80 bg-blue-50/30 space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center">
+                  <FileText size={15} />
+                </div>
+                <div>
+                  <h5 className="text-xs font-bold text-[#172B45]">
+                    {language === 'or' ? 'ସ୍କାନ୍ ହୋଇଥିବା ପ୍ରେସକ୍ରିପସନ୍ ତଥ୍ୟ (OCR)' : language === 'hi' ? 'स्कैन किए गए पर्चे का OCR पाठ' : 'Digitized Prescriptions & OCR Transcripts'}
+                  </h5>
+                  <span className="text-[10px] text-blue-700 font-medium">
+                    Sarvam AI Document AI • Sub-3s Indic OCR
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={handleCopyText}
+                className="text-[11px] font-bold text-[#2878C7] hover:text-blue-800 flex items-center gap-1 transition-colors cursor-pointer"
+              >
+                {copiedText ? (
+                  <>
+                    <CheckCircle2 size={12} className="text-emerald-600" />
+                    <span className="text-emerald-600">Copied!</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy size={12} />
+                    <span>Copy Text</span>
+                  </>
+                )}
+              </button>
+            </div>
+
+            {/* Clinical Notes */}
+            <p className="text-xs text-slate-700 font-medium bg-white/70 p-2.5 rounded-xl border border-blue-100">
+              {activeSummary}
+            </p>
+
+            {/* Raw Extracted OCR Terminal Box */}
+            <div className="p-3 rounded-xl bg-slate-900 border border-slate-700 text-slate-100 font-mono text-[11px] leading-relaxed max-h-40 overflow-y-auto whitespace-pre-wrap select-text">
+              {activeExtractedText}
             </div>
           </div>
 

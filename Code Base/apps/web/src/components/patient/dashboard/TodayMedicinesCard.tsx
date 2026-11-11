@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
-import { Pill, Sun, Moon, Sunrise, ChevronRight, Check, Clock, Volume2, CheckCircle2, Camera, Sparkles } from 'lucide-react';
+import { Pill, Sun, Moon, Sunrise, ChevronRight, Check, Clock, Volume2, CheckCircle2, Camera, Sparkles, FileText, Copy, ChevronDown, ChevronUp } from 'lucide-react';
 import { Language } from '../../../types';
+import { DocumentParseResponse } from '../../../lib/apiClient';
+import { resolveMedicineProfile } from '../../../services/clinicalMedicineResolver';
 
 export interface MedicineItem {
   id: string;
@@ -32,6 +34,8 @@ interface TodayMedicinesCardProps {
   onSelectPeriod?: (period: 'MORNING' | 'AFTERNOON' | 'NIGHT') => void;
   medicinesList?: MedicineItem[];
   onMedicinesChange?: (meds: MedicineItem[]) => void;
+  scannedDoc?: DocumentParseResponse | null;
+  onOpenOcrTranscript?: () => void;
 }
 
 export const TodayMedicinesCard: React.FC<TodayMedicinesCardProps> = ({
@@ -41,10 +45,42 @@ export const TodayMedicinesCard: React.FC<TodayMedicinesCardProps> = ({
   onSelectPeriod,
   medicinesList,
   onMedicinesChange,
+  scannedDoc,
+  onOpenOcrTranscript,
 }) => {
   // Selected period focus on front screen (Morning, Afternoon, Night)
   const [selectedPeriod, setSelectedPeriod] = useState<'MORNING' | 'AFTERNOON' | 'NIGHT'>('MORNING');
   const [playingId, setPlayingId] = useState<string | null>(null);
+  const [showOcrTranscript, setShowOcrTranscript] = useState<boolean>(false);
+  const [copiedOcr, setCopiedOcr] = useState<boolean>(false);
+
+  const fallbackOcrText = `District Hospital Kendrapara - Outpatient Department (OPD)
+Department: General Medicine | Counter 3
+Consultant: Dr. Debi Prasad Jena, MD (OMC-48192-A)
+Patient: Anil Pradhan | Age: 58 Yrs | Sex: Male | Token #24
+Date: 12 Apr 2026
+
+Clinical Diagnosis: Type 2 Diabetes Mellitus, Essential HTN, Hyperlipidemia
+
+Rx (Prescription):
+1. Tab Glycomet 500mg (Metformin HCl) - 1 tab BD after meals x 30 days
+2. Tab Calcirol 60K (Vit D3 & B12 60,000 IU) - 1 cap weekly after lunch x 15 days
+3. Tab Telma 40mg (Telmisartan) - 1 tab OD at night x 30 days
+
+Investigations Ordered:
+• Serum Creatinine: 1.5 mg/dL (High - monitor renal profile)`;
+
+  const activeExtractedText = scannedDoc?.extracted_text || fallbackOcrText;
+  const activeSummary = scannedDoc?.summary || 'Handwritten OPD prescription slip detailing anti-diabetic (Metformin 500mg BD), vitamin supplementation (Vit D3 & B12 60k IU), and anti-hypertensive (Telmisartan 40mg OD) maintenance therapy.';
+
+  const handleCopyOcr = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(activeExtractedText);
+      setCopiedOcr(true);
+      setTimeout(() => setCopiedOcr(false), 2000);
+    }
+  };
 
   // Live interactive medicines schedule state
   const [internalMedicines, setInternalMedicines] = useState<MedicineItem[]>([
@@ -204,6 +240,20 @@ export const TodayMedicinesCard: React.FC<TodayMedicinesCardProps> = ({
     );
   };
 
+  const selectedMed = medicines.find((m) => m.timing === selectedPeriod) || medicines[0];
+
+  // Resolve clinical profile defensively in case extracted text was route/dosage jargon like "IV Stat"
+  const resolvedProfile = resolveMedicineProfile(
+    selectedMed.name,
+    selectedMed.genericName || selectedMed.brandName,
+    selectedMed.indication?.[language] || selectedMed.indication?.en,
+    selectedMed.instructions?.[language] || selectedMed.instructions?.en,
+    selectedMed.dosage
+  );
+
+  const displayIndication = resolvedProfile.indication[language] || resolvedProfile.indication.en;
+  const displayInstructions = resolvedProfile.instructions[language] || resolvedProfile.instructions.en;
+
   // Speak speech synthesis audio instructions
   const handleSpeak = (e: React.MouseEvent, item: MedicineItem) => {
     e.stopPropagation();
@@ -211,7 +261,8 @@ export const TodayMedicinesCard: React.FC<TodayMedicinesCardProps> = ({
     window.speechSynthesis.cancel();
     setPlayingId(item.id);
 
-    const utterance = new SpeechSynthesisUtterance(item.instructions[language]);
+    const speechText = displayInstructions || item.instructions[language] || item.instructions.en;
+    const utterance = new SpeechSynthesisUtterance(speechText);
     utterance.lang = language === 'hi' ? 'hi-IN' : language === 'or' ? 'en-IN' : 'en-IN';
     utterance.rate = 0.9;
     utterance.onend = () => setPlayingId(null);
@@ -219,43 +270,66 @@ export const TodayMedicinesCard: React.FC<TodayMedicinesCardProps> = ({
     window.speechSynthesis.speak(utterance);
   };
 
-  const selectedMed = medicines.find((m) => m.timing === selectedPeriod) || medicines[0];
-
   return (
-    <div className="w-full bg-white rounded-3xl p-4 sm:p-5 border border-[#E4EAF2] shadow-xs space-y-3.5 transition-all">
+    <div className="w-full bg-white rounded-3xl p-3.5 sm:p-5 border border-[#E4EAF2] shadow-xs space-y-3.5 transition-all overflow-hidden">
       {/* ==================================================================== */}
-      {/* 1. SECTION HEADER ROW: TITLE & PRESCRIPTION LINK                      */}
+      {/* 1. SECTION HEADER & QUICK ACTION TOOLBAR (ZERO COLLISION / OVERFLOW)  */}
       {/* ==================================================================== */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-[#EAF3FF] text-[#2878C7] flex items-center justify-center">
-            <Pill size={16} />
+      <div className="space-y-2.5">
+        {/* Row 1: Title & View Prescription Link */}
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[#EAF3FF] text-[#2878C7] flex items-center justify-center shrink-0 shadow-2xs">
+              <Pill size={16} />
+            </div>
+            <h3 className="text-[16px] sm:text-[17px] font-bold text-[#172B45] tracking-tight truncate">
+              {t.title}
+            </h3>
           </div>
-          <h3 className="text-[17px] font-bold text-[#172B45] tracking-tight">
-            {t.title}
-          </h3>
+
+          <button
+            type="button"
+            onClick={onViewPrescription}
+            className="inline-flex items-center gap-1 text-[12px] sm:text-[13px] font-semibold text-[#2878C7] hover:text-[#1F67B5] transition-colors shrink-0 group cursor-pointer"
+          >
+            <span className="whitespace-nowrap">{t.viewPrescription}</span>
+            <ChevronRight size={14} className="group-hover:translate-x-0.5 transition-transform shrink-0" />
+          </button>
         </div>
 
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        {/* Row 2: Clean Action Toolbar for OCR & Camera Scan */}
+        <div className="flex items-center gap-1.5 sm:gap-2 pt-0.5">
           {onScanPrescription && (
             <button
               type="button"
               onClick={onScanPrescription}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#EAF3FF] hover:bg-[#D4E8FC] text-[#2878C7] hover:text-[#1A62A8] text-[11px] font-bold border border-[#BFDBFE]/70 shadow-2xs transition-all active:scale-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#EAF3FF] hover:bg-[#D4E8FC] text-[#2878C7] hover:text-[#1A62A8] text-[11px] font-bold border border-[#BFDBFE]/80 shadow-2xs transition-all active:scale-95 cursor-pointer shrink-0"
               title="Scan Prescription with Camera (AI OCR)"
             >
-              <Camera size={12} />
-              <span>{language === 'or' ? 'ସ୍କାନ୍' : language === 'hi' ? 'स्कैन' : 'Scan Rx'}</span>
+              <Camera size={12} className="shrink-0" />
+              <span className="whitespace-nowrap">
+                {language === 'or' ? 'ପ୍ରେସକ୍ରିପସନ୍ ସ୍କାନ୍' : language === 'hi' ? 'पर्चा स्कैन' : 'Scan Rx'}
+              </span>
             </button>
           )}
 
           <button
             type="button"
-            onClick={onViewPrescription}
-            className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#2878C7] hover:text-[#1F67B5] transition-colors group cursor-pointer"
+            onClick={() => setShowOcrTranscript(!showOcrTranscript)}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold border transition-all active:scale-95 cursor-pointer shrink-0 ${
+              showOcrTranscript
+                ? 'bg-[#172B45] text-white border-[#172B45] shadow-xs'
+                : 'bg-white hover:bg-slate-50 text-[#172B45] border-[#CBD5E1] shadow-2xs'
+            }`}
+            title="Toggle Extracted Prescription OCR Text Transcript"
           >
-            <span>{t.viewPrescription}</span>
-            <ChevronRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
+            <FileText size={12} className={`shrink-0 ${showOcrTranscript ? 'text-cyan-300' : 'text-[#2878C7]'}`} />
+            <span className="whitespace-nowrap">
+              {showOcrTranscript
+                ? (language === 'or' ? 'OCR ଲୁଚାନ୍ତୁ' : language === 'hi' ? 'OCR छुपाएं' : 'Hide OCR')
+                : (language === 'or' ? 'OCR ତଥ୍ୟ' : language === 'hi' ? 'OCR पाठ' : 'OCR Text')}
+            </span>
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
           </button>
         </div>
       </div>
@@ -263,7 +337,7 @@ export const TodayMedicinesCard: React.FC<TodayMedicinesCardProps> = ({
       {/* ==================================================================== */}
       {/* 2. THE 3 BALANCED PERIOD CARDS (ZERO TEXT TRUNCATION, FULL HEADERS)  */}
       {/* ==================================================================== */}
-      <div className="grid grid-cols-3 gap-2 sm:gap-2.5 items-stretch">
+      <div className="grid grid-cols-3 gap-1.5 sm:gap-2.5 items-stretch">
         {/* ================================================================ */}
         {/* CARD 1: MORNING (METFORMIN 500mg)                                */}
         {/* ================================================================ */}
@@ -277,41 +351,41 @@ export const TodayMedicinesCard: React.FC<TodayMedicinesCardProps> = ({
                 setSelectedPeriod('MORNING');
                 onSelectPeriod?.('MORNING');
               }}
-              className={`min-h-[148px] rounded-2xl p-2.5 sm:p-3 flex flex-col justify-between cursor-pointer transition-all relative select-none ${
+              className={`min-h-[142px] sm:min-h-[148px] rounded-2xl p-2 sm:p-2.5 flex flex-col justify-between overflow-hidden cursor-pointer transition-all relative select-none ${
                 isSelected
                   ? 'bg-[#FFF9EB] border-2 border-[#F59E0B] shadow-xs ring-2 ring-[#F59E0B]/20'
                   : 'bg-[#FFF9EB]/70 border border-[#FDE68A]/70 hover:bg-[#FFF9EB] hover:border-[#F59E0B]/50'
               }`}
             >
               {/* Row 1: Header (Icon + Full Period Name, NO Truncation) */}
-              <div className="flex items-center gap-1.5 h-6">
-                <div className="w-5 h-5 rounded-md bg-amber-100 flex items-center justify-center text-[#F59E0B] shrink-0">
-                  <Sunrise size={13} />
+              <div className="flex items-center gap-1 min-w-0 h-5">
+                <div className="w-4.5 h-4.5 rounded-md bg-amber-100 flex items-center justify-center text-[#F59E0B] shrink-0">
+                  <Sunrise size={12} />
                 </div>
-                <span className="text-[12px] font-black text-amber-950 tracking-tight leading-none">
+                <span className="text-[11px] sm:text-[11.5px] font-black text-amber-950 tracking-tight leading-none truncate">
                   {t.morning}
                 </span>
               </div>
 
               {/* Row 2: Medicine Name & Combined Dose/Time */}
-              <div className="my-auto py-1 space-y-0.5">
-                <h4 className="text-[13px] font-black text-[#172B45] leading-snug line-clamp-1">
+              <div className="my-auto py-1 min-w-0 space-y-0.5">
+                <h4 className="text-[12px] sm:text-[13px] font-black text-[#172B45] leading-tight truncate tracking-tight" title={m.name}>
                   {m.name}
                 </h4>
-                <div className="text-[10px] font-bold text-amber-900/90 leading-tight">
+                <div className="text-[9.5px] sm:text-[10px] font-bold text-amber-900/90 leading-tight truncate">
                   {m.dosage}
                 </div>
-                <div className="text-[9px] font-semibold text-[#64748B] leading-none">
+                <div className="text-[9px] font-semibold text-[#64748B] leading-none truncate">
                   {m.timeLabel}
                 </div>
               </div>
 
               {/* Row 3: Fixed Height Status Button */}
-              <div className="h-[28px] w-full mt-auto">
+              <div className="h-[26px] w-full mt-auto">
                 <button
                   type="button"
                   onClick={(e) => toggleTaken(e, m.id)}
-                  className={`w-full h-full rounded-xl text-[10px] font-bold flex items-center justify-center gap-1 transition-all ${
+                  className={`w-full h-full rounded-lg text-[9.5px] sm:text-[10px] font-bold flex items-center justify-center gap-1 transition-all ${
                     m.taken
                       ? 'bg-[#ECFDF5] text-[#15803D] border border-[#A7F3D0] shadow-2xs hover:bg-emerald-100'
                       : 'bg-white text-amber-900 border border-amber-300 hover:bg-amber-50 shadow-2xs'
@@ -319,13 +393,13 @@ export const TodayMedicinesCard: React.FC<TodayMedicinesCardProps> = ({
                 >
                   {m.taken ? (
                     <>
-                      <Check size={11} strokeWidth={3} />
-                      <span>{t.taken}</span>
+                      <Check size={10} strokeWidth={3} className="shrink-0" />
+                      <span className="truncate">{t.taken}</span>
                     </>
                   ) : (
                     <>
-                      <Clock size={10} />
-                      <span>{t.upcoming}</span>
+                      <Clock size={9} className="shrink-0" />
+                      <span className="truncate">{t.upcoming}</span>
                     </>
                   )}
                 </button>
@@ -347,41 +421,41 @@ export const TodayMedicinesCard: React.FC<TodayMedicinesCardProps> = ({
                 setSelectedPeriod('AFTERNOON');
                 onSelectPeriod?.('AFTERNOON');
               }}
-              className={`min-h-[148px] rounded-2xl p-2.5 sm:p-3 flex flex-col justify-between cursor-pointer transition-all relative select-none ${
+              className={`min-h-[142px] sm:min-h-[148px] rounded-2xl p-2 sm:p-2.5 flex flex-col justify-between overflow-hidden cursor-pointer transition-all relative select-none ${
                 isSelected
                   ? 'bg-[#F0F7FF] border-2 border-[#2878C7] shadow-xs ring-2 ring-[#2878C7]/20'
                   : 'bg-[#F0F7FF]/70 border border-[#BFDBFE]/70 hover:bg-[#F0F7FF] hover:border-[#2878C7]/50'
               }`}
             >
               {/* Row 1: Header (Icon + Full Period Name, NO Truncation) */}
-              <div className="flex items-center gap-1.5 h-6">
-                <div className="w-5 h-5 rounded-md bg-blue-100 flex items-center justify-center text-[#2878C7] shrink-0">
-                  <Sun size={13} />
+              <div className="flex items-center gap-1 min-w-0 h-5">
+                <div className="w-4.5 h-4.5 rounded-md bg-blue-100 flex items-center justify-center text-[#2878C7] shrink-0">
+                  <Sun size={12} />
                 </div>
-                <span className="text-[12px] font-black text-blue-950 tracking-tight leading-none">
+                <span className="text-[11px] sm:text-[11.5px] font-black text-blue-950 tracking-tight leading-none truncate">
                   {t.afternoon}
                 </span>
               </div>
 
               {/* Row 2: Medicine Name & Combined Dose/Time */}
-              <div className="my-auto py-1 space-y-0.5">
-                <h4 className="text-[13px] font-black text-[#172B45] leading-snug line-clamp-1">
+              <div className="my-auto py-1 min-w-0 space-y-0.5">
+                <h4 className="text-[12px] sm:text-[13px] font-black text-[#172B45] leading-tight truncate tracking-tight" title={m.name}>
                   {m.name}
                 </h4>
-                <div className="text-[10px] font-bold text-blue-900/90 leading-tight">
+                <div className="text-[9.5px] sm:text-[10px] font-bold text-blue-900/90 leading-tight truncate">
                   {m.dosage}
                 </div>
-                <div className="text-[9px] font-semibold text-[#64748B] leading-none">
+                <div className="text-[9px] font-semibold text-[#64748B] leading-none truncate">
                   {m.timeLabel}
                 </div>
               </div>
 
               {/* Row 3: Fixed Height Status Button */}
-              <div className="h-[28px] w-full mt-auto">
+              <div className="h-[26px] w-full mt-auto">
                 <button
                   type="button"
                   onClick={(e) => toggleTaken(e, m.id)}
-                  className={`w-full h-full rounded-xl text-[10px] font-bold flex items-center justify-center gap-1 transition-all ${
+                  className={`w-full h-full rounded-lg text-[9.5px] sm:text-[10px] font-bold flex items-center justify-center gap-1 transition-all ${
                     m.taken
                       ? 'bg-[#ECFDF5] text-[#15803D] border border-[#A7F3D0] shadow-2xs hover:bg-emerald-100'
                       : 'bg-white text-blue-900 border border-blue-300 hover:bg-blue-50 shadow-2xs'
@@ -389,13 +463,13 @@ export const TodayMedicinesCard: React.FC<TodayMedicinesCardProps> = ({
                 >
                   {m.taken ? (
                     <>
-                      <Check size={11} strokeWidth={3} />
-                      <span>{t.taken}</span>
+                      <Check size={10} strokeWidth={3} className="shrink-0" />
+                      <span className="truncate">{t.taken}</span>
                     </>
                   ) : (
                     <>
-                      <Clock size={10} />
-                      <span>{t.upcoming}</span>
+                      <Clock size={9} className="shrink-0" />
+                      <span className="truncate">{t.upcoming}</span>
                     </>
                   )}
                 </button>
@@ -417,41 +491,41 @@ export const TodayMedicinesCard: React.FC<TodayMedicinesCardProps> = ({
                 setSelectedPeriod('NIGHT');
                 onSelectPeriod?.('NIGHT');
               }}
-              className={`min-h-[148px] rounded-2xl p-2.5 sm:p-3 flex flex-col justify-between cursor-pointer transition-all relative select-none ${
+              className={`min-h-[142px] sm:min-h-[148px] rounded-2xl p-2 sm:p-2.5 flex flex-col justify-between overflow-hidden cursor-pointer transition-all relative select-none ${
                 isSelected
                   ? 'bg-[#F6F3FF] border-2 border-[#8B5CF6] shadow-xs ring-2 ring-[#8B5CF6]/20'
                   : 'bg-[#F6F3FF]/70 border border-[#DDD6FE]/70 hover:bg-[#F6F3FF] hover:border-[#8B5CF6]/50'
               }`}
             >
               {/* Row 1: Header (Icon + Full Period Name, NO Truncation) */}
-              <div className="flex items-center gap-1.5 h-6">
-                <div className="w-5 h-5 rounded-md bg-purple-100 flex items-center justify-center text-[#8B5CF6] shrink-0">
-                  <Moon size={13} />
+              <div className="flex items-center gap-1 min-w-0 h-5">
+                <div className="w-4.5 h-4.5 rounded-md bg-purple-100 flex items-center justify-center text-[#8B5CF6] shrink-0">
+                  <Moon size={12} />
                 </div>
-                <span className="text-[12px] font-black text-purple-950 tracking-tight leading-none">
+                <span className="text-[11px] sm:text-[11.5px] font-black text-purple-950 tracking-tight leading-none truncate">
                   {t.night}
                 </span>
               </div>
 
               {/* Row 2: Medicine Name & Combined Dose/Time */}
-              <div className="my-auto py-1 space-y-0.5">
-                <h4 className="text-[13px] font-black text-[#172B45] leading-snug line-clamp-1">
+              <div className="my-auto py-1 min-w-0 space-y-0.5">
+                <h4 className="text-[12px] sm:text-[13px] font-black text-[#172B45] leading-tight truncate tracking-tight" title={m.name}>
                   {m.name}
                 </h4>
-                <div className="text-[10px] font-bold text-purple-900/90 leading-tight">
+                <div className="text-[9.5px] sm:text-[10px] font-bold text-purple-900/90 leading-tight truncate">
                   {m.dosage}
                 </div>
-                <div className="text-[9px] font-semibold text-[#64748B] leading-none">
+                <div className="text-[9px] font-semibold text-[#64748B] leading-none truncate">
                   {m.timeLabel}
                 </div>
               </div>
 
               {/* Row 3: Fixed Height Status Button */}
-              <div className="h-[28px] w-full mt-auto">
+              <div className="h-[26px] w-full mt-auto">
                 <button
                   type="button"
                   onClick={(e) => toggleTaken(e, m.id)}
-                  className={`w-full h-full rounded-xl text-[10px] font-bold flex items-center justify-center gap-1 transition-all ${
+                  className={`w-full h-full rounded-lg text-[9.5px] sm:text-[10px] font-bold flex items-center justify-center gap-1 transition-all ${
                     m.taken
                       ? 'bg-[#ECFDF5] text-[#15803D] border border-[#A7F3D0] shadow-2xs hover:bg-emerald-100'
                       : 'bg-white text-purple-900 border border-purple-300 hover:bg-purple-50 shadow-2xs'
@@ -459,13 +533,13 @@ export const TodayMedicinesCard: React.FC<TodayMedicinesCardProps> = ({
                 >
                   {m.taken ? (
                     <>
-                      <Check size={11} strokeWidth={3} />
-                      <span>{t.taken}</span>
+                      <Check size={10} strokeWidth={3} className="shrink-0" />
+                      <span className="truncate">{t.taken}</span>
                     </>
                   ) : (
                     <>
-                      <Clock size={10} />
-                      <span>{t.upcoming}</span>
+                      <Clock size={9} className="shrink-0" />
+                      <span className="truncate">{t.upcoming}</span>
                     </>
                   )}
                 </button>
@@ -532,11 +606,11 @@ export const TodayMedicinesCard: React.FC<TodayMedicinesCardProps> = ({
         <div className="space-y-1 text-xs pt-1 border-t border-slate-200/60">
           <div className="flex items-center justify-between text-[10px] text-[#64748B] font-bold">
             <span className="uppercase tracking-wider">
-              {t.purpose}: <strong className="text-[#172B45] font-semibold normal-case">{selectedMed.indication[language]}</strong>
+              {t.purpose}: <strong className="text-[#172B45] font-semibold normal-case">{displayIndication}</strong>
             </span>
           </div>
           <p className="text-[11px] text-[#172B45] font-medium leading-relaxed italic bg-white p-2.5 rounded-xl border border-slate-200/80">
-            "{selectedMed.instructions[language]}"
+            "{displayInstructions}"
           </p>
         </div>
 
@@ -564,6 +638,91 @@ export const TodayMedicinesCard: React.FC<TodayMedicinesCardProps> = ({
           )}
         </button>
       </div>
+
+      {/* ==================================================================== */}
+      {/* 4. INLINE SCANNED PRESCRIPTION OCR TRANSCRIPT ACCORDION              */}
+      {/* ==================================================================== */}
+      {showOcrTranscript ? (
+        <div className="rounded-2xl border border-blue-200/90 bg-gradient-to-b from-[#F0F7FF] to-[#E8F2FD] p-3.5 space-y-2.5 animate-in fade-in slide-in-from-top-1">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <div className="w-7 h-7 rounded-lg bg-[#2878C7] text-white flex items-center justify-center shrink-0">
+                <FileText size={14} />
+              </div>
+              <div>
+                <span className="text-xs font-bold text-[#172B45] block">
+                  {language === 'or' ? 'ପ୍ରେସକ୍ରିପସନ୍ ମୂଳ OCR ତଥ୍ୟ' : language === 'hi' ? 'पर्चे का मूल पाठ (AI OCR)' : 'Scanned Prescription OCR Transcript'}
+                </span>
+                <span className="text-[10px] text-blue-700 font-semibold">
+                  Sarvam AI Document AI • Kendrapara OPD Slip
+                </span>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={handleCopyOcr}
+                className="text-[11px] font-bold text-[#2878C7] hover:text-blue-800 flex items-center gap-1 transition-colors cursor-pointer px-2 py-1 rounded-lg hover:bg-blue-100/70"
+              >
+                {copiedOcr ? (
+                  <>
+                    <CheckCircle2 size={12} className="text-emerald-600" />
+                    <span className="text-emerald-600">Copied!</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy size={12} />
+                    <span>Copy Text</span>
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowOcrTranscript(false)}
+                className="p-1 text-slate-500 hover:text-slate-800 rounded-lg hover:bg-blue-100/60 cursor-pointer"
+                title="Collapse OCR Text"
+              >
+                <ChevronUp size={16} />
+              </button>
+            </div>
+          </div>
+
+          {/* Clinical Summary & Doctor Notes */}
+          <div className="p-2.5 rounded-xl bg-white/90 border border-blue-100 text-xs text-slate-700 font-medium">
+            <span className="text-[10px] uppercase font-bold text-blue-800 block mb-0.5">
+              Clinical Summary & Doctor Notes
+            </span>
+            <p className="leading-relaxed text-[11px] text-[#172B45]">
+              {activeSummary}
+            </p>
+          </div>
+
+          {/* Dark Terminal Box with Extracted Lines */}
+          <div className="p-3 rounded-xl bg-slate-900 border border-slate-700 text-slate-100 font-mono text-[11px] leading-relaxed max-h-52 overflow-y-auto overflow-x-hidden whitespace-pre-wrap break-words select-text shadow-inner">
+            {activeExtractedText}
+          </div>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setShowOcrTranscript(true)}
+          className="w-full py-2 px-3 rounded-xl bg-[#F8FAFC] hover:bg-[#EAF3FF] border border-slate-200 hover:border-blue-300 text-[#2878C7] text-xs font-bold flex items-center justify-between gap-2 transition-colors cursor-pointer group shadow-2xs overflow-hidden"
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="w-5 h-5 rounded-md bg-blue-100 text-[#2878C7] flex items-center justify-center shrink-0">
+              <FileText size={12} />
+            </div>
+            <span className="truncate text-left">
+              {language === 'or' ? 'ପ୍ରେସକ୍ରିପସନ୍ OCR ତଥ୍ୟ' : language === 'hi' ? 'पर्चे का मूल OCR पाठ' : 'Prescription OCR Transcript'}
+            </span>
+          </div>
+          <span className="text-[10px] text-slate-500 group-hover:text-[#2878C7] flex items-center gap-1 font-semibold shrink-0">
+            <span>Show</span>
+            <ChevronDown size={13} className="shrink-0" />
+          </span>
+        </button>
+      )}
     </div>
   );
 };

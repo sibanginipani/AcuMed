@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { X, CalendarCheck, ChevronRight, Stethoscope, FileText, CheckCircle2 } from 'lucide-react';
 import { Language } from '../../../../types';
 
@@ -15,6 +15,16 @@ export const VisitHistoryModal: React.FC<VisitHistoryModalProps> = ({
   language = 'en',
   onOpenPrescriptions,
 }) => {
+  // Prevent background body scroll when modal is active (mobile & desktop)
+  useEffect(() => {
+    if (!isOpen) return;
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = originalOverflow;
+    };
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   const t = {
@@ -78,12 +88,18 @@ export const VisitHistoryModal: React.FC<VisitHistoryModalProps> = ({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/40 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="w-full max-w-lg bg-white rounded-t-[28px] sm:rounded-3xl p-5 sm:p-6 shadow-xl border border-[#E4EAF2] max-h-[90vh] flex flex-col">
+    <div 
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/50 backdrop-blur-xs overscroll-none touch-none animate-in fade-in duration-200 cursor-pointer"
+    >
+      <div 
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-lg bg-white rounded-t-[28px] sm:rounded-3xl p-5 sm:p-6 shadow-2xl border border-[#E4EAF2] max-h-[85vh] sm:max-h-[88vh] flex flex-col overflow-hidden overscroll-contain cursor-default select-none"
+      >
         {/* Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-[#E4EAF2]">
+        <div className="flex items-center justify-between pb-3 border-b border-[#E4EAF2] shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-2xl bg-[#FFFBEB] text-[#F59E0B] flex items-center justify-center">
+            <div className="w-10 h-10 rounded-2xl bg-[#FFFBEB] text-[#F59E0B] flex items-center justify-center shrink-0">
               <CalendarCheck size={20} />
             </div>
             <div>
@@ -94,14 +110,14 @@ export const VisitHistoryModal: React.FC<VisitHistoryModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-slate-100 text-[#64748B] hover:text-[#172B45] flex items-center justify-center transition-colors"
+            className="w-8 h-8 rounded-full bg-slate-100 text-[#64748B] hover:text-[#172B45] flex items-center justify-center transition-colors cursor-pointer shrink-0"
           >
             <X size={16} />
           </button>
         </div>
 
         {/* Scrollable Body */}
-        <div className="flex-1 overflow-y-auto py-4 space-y-3.5 pr-1">
+        <div className="flex-1 overflow-y-auto py-3 space-y-3.5 pr-1 overscroll-contain touch-pan-y">
           {visits.map((vis) => (
             <div
               key={vis.id}

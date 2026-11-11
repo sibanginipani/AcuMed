@@ -202,13 +202,13 @@ export const HealthOverviewCard: React.FC<HealthOverviewCardProps> = ({
       {/* ==================================================================== */}
       {/* 2. THE 3 BALANCED METRIC CARDS (IDENTICAL HEIGHT & ALIGNED SLOTS)    */}
       {/* ==================================================================== */}
-      <div className="grid grid-cols-3 gap-2.5 sm:gap-3 items-stretch">
+      <div className="grid grid-cols-3 gap-1.5 sm:gap-3 items-stretch">
         {/* ================================================================== */}
         {/* CARD 1: BLOOD PRESSURE & PULSE                                      */}
         {/* ================================================================== */}
         <div
           onClick={() => setSelectedVital('BP')}
-          className={`rounded-2xl p-3 flex flex-col justify-between cursor-pointer transition-all relative select-none min-h-[162px] ${
+          className={`rounded-2xl p-2 sm:p-3 flex flex-col justify-between overflow-hidden cursor-pointer transition-all relative select-none min-h-[156px] sm:min-h-[162px] ${
             selectedVital === 'BP'
               ? 'bg-[#F0F7FF] border-2 border-[#2878C7] shadow-xs ring-2 ring-[#2878C7]/15'
               : 'bg-[#F0F7FF]/70 border border-[#BFDBFE]/70 hover:bg-[#F0F7FF] hover:border-[#2878C7]/50'
@@ -275,7 +275,7 @@ export const HealthOverviewCard: React.FC<HealthOverviewCardProps> = ({
         {/* ================================================================== */}
         <div
           onClick={() => setSelectedVital('SUGAR')}
-          className={`rounded-2xl p-3 flex flex-col justify-between cursor-pointer transition-all relative select-none min-h-[162px] ${
+          className={`rounded-2xl p-2 sm:p-3 flex flex-col justify-between overflow-hidden cursor-pointer transition-all relative select-none min-h-[156px] sm:min-h-[162px] ${
             selectedVital === 'SUGAR'
               ? 'bg-[#FFFBEB] border-2 border-[#F59E0B] shadow-xs ring-2 ring-[#F59E0B]/15'
               : 'bg-[#FFFBEB]/70 border border-[#FDE68A]/70 hover:bg-[#FFFBEB] hover:border-[#F59E0B]/50'
@@ -343,7 +343,7 @@ export const HealthOverviewCard: React.FC<HealthOverviewCardProps> = ({
         {/* ================================================================== */}
         <div
           onClick={() => setSelectedVital('SPO2')}
-          className={`rounded-2xl p-3 flex flex-col justify-between cursor-pointer transition-all relative select-none min-h-[162px] ${
+          className={`rounded-2xl p-2 sm:p-3 flex flex-col justify-between overflow-hidden cursor-pointer transition-all relative select-none min-h-[156px] sm:min-h-[162px] ${
             selectedVital === 'SPO2'
               ? 'bg-[#ECFEFF] border-2 border-[#06B6D4] shadow-xs ring-2 ring-[#06B6D4]/15'
               : 'bg-[#ECFEFF]/70 border border-[#A5F3FC]/70 hover:bg-[#ECFEFF] hover:border-[#06B6D4]/50'

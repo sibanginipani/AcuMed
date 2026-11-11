@@ -332,7 +332,7 @@ Investigations Ordered:
       {/* ==================================================================== */}
       {/* 2. SCROLLABLE DASHBOARD FEED (MATCHING EXACT REFERENCE COMPOSITION)  */}
       {/* ==================================================================== */}
-      <main className="flex-1 overflow-y-auto px-4 py-3 space-y-4 pb-28">
+      <main className="flex-1 overflow-y-auto px-3.5 sm:px-4 py-3 space-y-3.5 sm:space-y-4 pb-28">
         {/* Section 4.2: Patient Welcome Card */}
         <PatientWelcomeCard
           patientName={patient.fullName || 'Anil Pradhan'}

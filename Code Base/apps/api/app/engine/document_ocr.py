@@ -230,6 +230,16 @@ class OfflineKendraparaProvider(BaseOCRProvider):
                 "document_date": "10 Apr 2026",
                 "doctor_clinic": "District Hospital Kendrapara Central Diagnostic Laboratory",
                 "summary": "Biochemical investigations reveal elevated Serum Creatinine (1.5 mg/dL) indicating impaired baseline renal clearance, and Fasting Blood Sugar of 142 mg/dL indicating uncontrolled glycemic control.",
+                "extracted_text": (
+                    "District Hospital Kendrapara - Central Diagnostic Laboratory\n"
+                    "Patient: Anil Pradhan (Token #24) | Date: 10 Apr 2026\n"
+                    "Attending Clinician: Dr. Debi Prasad Jena, MD\n\n"
+                    "CLINICAL BIOCHEMISTRY INVESTIGATIONS:\n"
+                    "• Serum Creatinine: 1.5 mg/dL [Reference: 0.7 - 1.2 mg/dL] (HIGH)\n"
+                    "• Fasting Blood Sugar: 142 mg/dL [Reference: 70 - 100 mg/dL] (HIGH)\n"
+                    "• Total Serum Cholesterol: 210 mg/dL [Reference: 120 - 200 mg/dL] (HIGH)\n\n"
+                    "Impression: Mild elevation in renal markers; impaired fasting glycaemia."
+                ),
                 "medications": [],
                 "lab_results": [
                     {
@@ -275,6 +285,23 @@ class OfflineKendraparaProvider(BaseOCRProvider):
                 "document_date": "12 Apr 2026",
                 "doctor_clinic": "District Hospital Kendrapara - OPD Medicine (Dr. D. P. Jena)",
                 "summary": "Handwritten OPD prescription slip detailing anti-diabetic (Metformin 500mg BD), anti-hypertensive (Telmisartan 40mg OD), and lipid-lowering (Atorvastatin 20mg HS) maintenance therapy.",
+                "extracted_text": (
+                    "District Hospital Kendrapara - Outpatient Department (OPD)\n"
+                    "Department: General Medicine | Counter 3\n"
+                    "Consultant: Dr. Debi Prasad Jena, MD (OMC-48192-A)\n"
+                    "Patient: Anil Pradhan | Age: 58 Yrs | Sex: Male | Token #24\n"
+                    "Date: 12 Apr 2026\n\n"
+                    "Clinical Diagnosis: Type 2 Diabetes Mellitus, Essential HTN, Hyperlipidemia\n\n"
+                    "Rx (Prescription):\n"
+                    "1. Tab Glycomet 500mg (Metformin HCl) - 1 tab BD after meals x 30 days\n"
+                    "2. Tab Telma 40mg (Telmisartan) - 1 tab OD at night x 30 days\n"
+                    "3. Tab Atorva 20mg (Atorvastatin) - 1 tab HS bedtime x 30 days\n\n"
+                    "Investigations Ordered:\n"
+                    "• Serum Creatinine: 1.5 mg/dL (High - monitor renal profile)\n\n"
+                    "Advice:\n"
+                    "• Diabetic diet, salt restriction, regular walking 30 min daily.\n"
+                    "• Review in OPD after 30 days or SOS if chest discomfort recurs."
+                ),
                 "medications": [
                     {
                         "brand_name": "Tab Glycomet 500",
@@ -419,6 +446,10 @@ class GeminiVisionProvider(BaseOCRProvider):
                         response_json = resp.json()
                         raw_text = response_json["candidates"][0]["content"]["parts"][0]["text"]
                         parsed_dict = json.loads(raw_text)
+                        if not parsed_dict.get("extracted_text"):
+                            med_summary = "\n".join([f"• {m.get('brand_name')} {m.get('dosage') or ''} ({m.get('frequency') or ''})" for m in parsed_dict.get("medications", [])])
+                            lab_summary = "\n".join([f"• {l.get('test_name')}: {l.get('value_text', '')} ({l.get('abnormal_flag') or 'NORMAL'})" for l in parsed_dict.get("lab_results", [])])
+                            parsed_dict["extracted_text"] = f"District Hospital Kendrapara\n{parsed_dict.get('summary', '')}\n\nPrescribed Medicines:\n{med_summary}\n\nLab Analytes:\n{lab_summary}".strip()
                         parsed_dict["is_fallback"] = False
                         parsed_dict["provider_used"] = f"Gemini ({model_name})"
                         return parsed_dict
@@ -639,6 +670,7 @@ class SarvamDocProvider(BaseOCRProvider):
                         content = content.split("```")[1].split("```")[0].strip()
 
                     parsed_dict = json.loads(content)
+                    parsed_dict["extracted_text"] = clean_text
                     parsed_dict["is_fallback"] = False
                     parsed_dict["provider_used"] = "Sarvam AI (Vision Doc-AI + Sarvam-105b)"
                     logger.info("Successfully parsed document with Sarvam AI Vision Doc-AI + Sarvam-105b!")
@@ -652,6 +684,7 @@ class SarvamDocProvider(BaseOCRProvider):
                         "document_date": datetime.now(timezone.utc).strftime("%d %b %Y"),
                         "doctor_clinic": "District Hospital Kendrapara",
                         "summary": f"Document processed by Sarvam AI Vision OCR with {len(meds)} medications and {len(labs)} lab findings.",
+                        "extracted_text": clean_text,
                         "medications": meds,
                         "lab_results": labs,
                         "is_fallback": False,
@@ -860,6 +893,35 @@ async def process_document_and_register_facts(
                 )
             )
 
+        # Ingest Raw Extracted OCR Document Transcript Fact
+        extracted_text_content = raw_result.get("extracted_text") or summary
+        if extracted_text_content:
+            transcript_fact_id = generate_uuid_str()
+            transcript_fact = ClinicalFact(
+                id=transcript_fact_id,
+                encounter_id=encounter.id,
+                patient_id=patient_id,
+                source_type="OCR_DOCUMENT",
+                fact_category="DOCUMENT_TEXT",
+                display_name=f"OCR Transcript: {filename}",
+                raw_value=extracted_text_content,
+                confidence=0.96,
+                is_red_flag_relevant=False,
+                clinician_verified=False,
+            )
+            db.add(transcript_fact)
+            persisted_fact_items.append(
+                DocumentFactItem(
+                    id=transcript_fact_id,
+                    encounter_id=encounter.id,
+                    patient_id=patient_id,
+                    fact_category="DOCUMENT_TEXT",
+                    display_name=transcript_fact.display_name,
+                    raw_value=transcript_fact.raw_value,
+                    confidence=0.96,
+                )
+            )
+
         # Write Tamper-Evident Cryptographic Audit Log
         last_audit_res = await db.execute(
             select(AuditLog).order_by(AuditLog.id.desc()).limit(1)
@@ -910,6 +972,7 @@ async def process_document_and_register_facts(
         document_date=doc_date,
         doctor_clinic=doctor_clinic,
         summary=summary,
+        extracted_text=raw_result.get("extracted_text") or summary,
         medications=processed_medications,
         lab_results=processed_labs,
         created_facts_count=len(persisted_fact_items),

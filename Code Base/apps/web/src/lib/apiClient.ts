@@ -477,6 +477,7 @@ export interface DocumentParseResponse {
   document_date?: string;
   doctor_clinic?: string;
   summary: string;
+  extracted_text?: string;
   medications: ExtractedMedication[];
   lab_results: ExtractedLabResult[];
   created_facts_count: number;
@@ -537,6 +538,21 @@ export async function apiParseDocument(
       document_date: '12 Apr 2026',
       doctor_clinic: 'District Hospital Kendrapara - OPD Medicine (Dr. D. P. Jena)',
       summary: 'Handwritten OPD prescription slip detailing anti-diabetic (Metformin 500mg BD), anti-hypertensive (Telmisartan 40mg OD), and lipid-lowering (Atorvastatin 20mg HS) maintenance therapy.',
+      extracted_text: `District Hospital Kendrapara - Outpatient Department (OPD)
+Department: General Medicine | Counter 3
+Consultant: Dr. Debi Prasad Jena, MD (OMC-48192-A)
+Patient: Anil Pradhan | Age: 58 Yrs | Sex: Male | Token #24
+Date: 12 Apr 2026
+
+Clinical Diagnosis: Type 2 Diabetes Mellitus, Essential HTN, Hyperlipidemia
+
+Rx (Prescription):
+1. Tab Glycomet 500mg (Metformin HCl) - 1 tab BD after meals x 30 days
+2. Tab Calcirol 60K (Vit D3 & B12 60,000 IU) - 1 cap weekly after lunch x 15 days
+3. Tab Telma 40mg (Telmisartan) - 1 tab OD at night x 30 days
+
+Investigations Ordered:
+• Serum Creatinine: 1.5 mg/dL (High - monitor renal profile)`,
       medications: [
         {
           brand_name: 'Tab Glycomet 500',
@@ -708,6 +724,7 @@ export interface PatientWalletData {
     };
     signed_hash: string;
     status: string;
+    extracted_text?: string;
   }>;
   lab_reports: Array<{
     id: string;
@@ -740,6 +757,15 @@ export interface PatientWalletData {
     dpdp_consent: string;
     allergies: Array<{ substance: string; reaction: string; severity: string }>;
     chronic_conditions: Array<{ condition: string; diagnosed_year: number; status: string }>;
+    scanned_documents?: Array<{
+      id: string;
+      title: string;
+      date: string;
+      provider: string;
+      confidence: string;
+      summary: string;
+      extracted_text: string;
+    }>;
   };
 }
 

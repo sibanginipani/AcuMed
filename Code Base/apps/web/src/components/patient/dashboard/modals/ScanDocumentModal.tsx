@@ -30,6 +30,9 @@ import {
   PlusCircle,
   Clock,
   ArrowRight,
+  FileText,
+  Copy,
+  Stethoscope,
 } from 'lucide-react';
 import { Language } from '../../../../types';
 import { apiParseDocument, DocumentParseResponse, ExtractedMedication, ExtractedLabResult } from '../../../../lib/apiClient';
@@ -41,6 +44,7 @@ interface ScanDocumentModalProps {
   language?: Language;
   encounterId?: string;
   onImportMedications?: (importedMedicines: MedicineItem[]) => void;
+  onDocumentParsed?: (parsedDoc: DocumentParseResponse) => void;
 }
 
 export const ScanDocumentModal: React.FC<ScanDocumentModalProps> = ({
@@ -49,6 +53,7 @@ export const ScanDocumentModal: React.FC<ScanDocumentModalProps> = ({
   language = 'en',
   encounterId,
   onImportMedications,
+  onDocumentParsed,
 }) => {
   const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
   const [parsedDoc, setParsedDoc] = useState<DocumentParseResponse | null>(null);
@@ -56,6 +61,7 @@ export const ScanDocumentModal: React.FC<ScanDocumentModalProps> = ({
   const [docName, setDocName] = useState<string>('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [importSuccess, setImportSuccess] = useState<boolean>(false);
+  const [copiedText, setCopiedText] = useState<boolean>(false);
 
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -215,6 +221,7 @@ export const ScanDocumentModal: React.FC<ScanDocumentModalProps> = ({
       const res = await apiParseDocument(file, file.name, encounterId);
       if (res.data) {
         setParsedDoc(res.data);
+        onDocumentParsed?.(res.data);
       } else {
         setErrorMessage(res.error || 'Failed to analyze document');
       }
@@ -238,6 +245,7 @@ export const ScanDocumentModal: React.FC<ScanDocumentModalProps> = ({
       const res = await apiParseDocument(dummyBlob, 'District_Hospital_Kendrapara_OPD_Slip.jpg', encounterId);
       if (res.data) {
         setParsedDoc(res.data);
+        onDocumentParsed?.(res.data);
       } else {
         setErrorMessage(res.error || 'Failed to parse demo document');
       }
@@ -253,6 +261,7 @@ export const ScanDocumentModal: React.FC<ScanDocumentModalProps> = ({
     if (!parsedDoc || !parsedDoc.medications) return;
     const items = convertToMedicineItems(parsedDoc.medications);
     onImportMedications?.(items);
+    onDocumentParsed?.(parsedDoc);
     setImportSuccess(true);
     setTimeout(() => {
       onClose();
@@ -467,6 +476,58 @@ export const ScanDocumentModal: React.FC<ScanDocumentModalProps> = ({
                 >
                   <RefreshCw size={14} />
                 </button>
+              </div>
+
+              {/* Clinical Prose Summary & Attending Notes */}
+              {parsedDoc.summary && (
+                <div className="p-3.5 rounded-2xl bg-[#E9F4FF]/90 border border-[#CDE4FE] flex items-start gap-2.5">
+                  <div className="w-7 h-7 rounded-lg bg-[#1688E8] text-white flex items-center justify-center shrink-0 mt-0.5">
+                    <Stethoscope size={15} />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <span className="text-[10px] font-bold text-[#1688E8] uppercase tracking-wider block">
+                      {language === 'or' ? 'ଡାକ୍ତରୀ ସାରାଂଶ' : (language === 'hi' ? 'चिकित्सकीय सारांश' : 'Clinical Summary & Doctor Notes')}
+                    </span>
+                    <p className="text-xs text-[#101D3A] leading-relaxed mt-0.5 font-medium">
+                      {parsedDoc.summary}
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {/* Raw OCR Extracted Text Card */}
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between px-1">
+                  <span className="text-xs font-bold text-[#172B45] flex items-center gap-1.5">
+                    <FileText size={14} className="text-[#1688E8]" />
+                    <span>{language === 'or' ? 'କାଗଜରୁ ପଢ଼ାଯାଇଥିବା ମୂଳ ତଥ୍ୟ (OCR Text)' : (language === 'hi' ? 'पर्चे से निकाला गया मूल पाठ (OCR Text)' : 'Raw Extracted Document Text (OCR Transcript)')}</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard?.writeText(parsedDoc.extracted_text || parsedDoc.summary || '');
+                      setCopiedText(true);
+                      setTimeout(() => setCopiedText(false), 2000);
+                    }}
+                    className="text-[11px] font-bold text-[#1688E8] hover:text-blue-700 flex items-center gap-1 transition-colors cursor-pointer"
+                  >
+                    {copiedText ? (
+                      <>
+                        <CheckCircle2 size={12} className="text-emerald-600" />
+                        <span className="text-emerald-600">Copied!</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy size={12} />
+                        <span>Copy Text</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                <div className="p-3.5 rounded-2xl bg-slate-900 border border-slate-700/80 text-slate-100 font-mono text-xs leading-relaxed max-h-48 overflow-y-auto whitespace-pre-wrap select-text shadow-inner">
+                  {parsedDoc.extracted_text || parsedDoc.summary || 'No raw text blocks extracted.'}
+                </div>
               </div>
 
               {/* Detected Medications Section */}

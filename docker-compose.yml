@@ -67,3 +67,4 @@ networks:
   acumed-network:
     name: acumed-network
     driver: bridge
+

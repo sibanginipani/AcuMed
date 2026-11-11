@@ -125,3 +125,4 @@ npm run dev
 1. **Not an Autonomous Diagnostic Device**: AcuMed is a clinical decision-support and workflow orchestration prototype. It assists care teams; diagnosis remains the exclusive prerogative of registered medical practitioners.
 2. **Zero Generative AI in Critical Rules**: Triage categorization, drug-drug interaction alerts, and queue sorting are calculated deterministically. LLMs are strictly confined to vernacular speech transcription and structured JSON extraction.
 3. **Data Privacy**: Fully compliant with the Digital Personal Data Protection (DPDP) Act 2023. Telephones are masked (`98765*****`), names are scrubbed from exported datasets, and all audit entries are hash-chained.
+

@@ -178,3 +178,4 @@ async def get_voice_pipeline_status():
         "supported_languages": ["or", "hi", "en"],
         "offline_fallback_ready": True,
     }
+

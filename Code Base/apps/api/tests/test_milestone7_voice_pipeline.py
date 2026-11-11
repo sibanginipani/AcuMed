@@ -235,3 +235,4 @@ async def test_api_voice_transcribe_with_encounter_persists_fact_and_audit():
         chain_res = await client.get("/api/v1/audit/verify-chain", headers=it_headers)
         assert chain_res.status_code == 200
         assert chain_res.json()["is_valid"] is True
+

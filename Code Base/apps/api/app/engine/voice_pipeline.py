@@ -523,3 +523,4 @@ class VoicePipelineOrchestrator:
 
 # Global Voice Pipeline Singleton
 voice_pipeline = VoicePipelineOrchestrator()
+

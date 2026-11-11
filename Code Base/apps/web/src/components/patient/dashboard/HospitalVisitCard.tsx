@@ -60,7 +60,10 @@ export const HospitalVisitCard: React.FC<HospitalVisitCardProps> = ({
   };
 
   return (
-    <div className="w-full relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#175296] via-[#1F67B5] to-[#2878C7] text-white p-5 shadow-md shadow-blue-900/15">
+    <div 
+      onClick={onViewDetails}
+      className="w-full relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#175296] via-[#1F67B5] to-[#2878C7] text-white p-5 shadow-md shadow-blue-900/15 cursor-pointer hover:shadow-lg hover:brightness-105 active:scale-[0.99] transition-all select-none"
+    >
       {/* Background Architectural Hospital Illustration Blend */}
       <div
         className="absolute right-0 bottom-0 top-0 w-1/2 pointer-events-none select-none opacity-20 mix-blend-screen flex items-end justify-end overflow-hidden"

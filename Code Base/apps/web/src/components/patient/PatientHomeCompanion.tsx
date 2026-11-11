@@ -395,7 +395,7 @@ Investigations Ordered:
         activeTab={activeTab}
         language={language}
         onSelectTab={handleNavSelect}
-        onPlusAction={() => setIsVisitGatewayOpen(true)}
+        onPlusAction={() => handleNavSelect('HOSPITAL_VISIT')}
       />
 
       {/* ==================================================================== */}
@@ -418,6 +418,17 @@ Investigations Ordered:
           setActiveTab('HOME');
           setIsScanModalOpen(true);
         }}
+        onViewActiveQueue={() => {
+          setIsVisitGatewayOpen(false);
+          setActiveTab('HOME');
+          setIsQueueDetailsOpen(true);
+        }}
+        activeToken={tokenNumber}
+        department={department}
+        queuePosition={queuePosition}
+        estimatedWait={estimatedWait}
+        statusLabel={visitStatus}
+        language={language}
       />
 
       {/* Active Queue Details Modal */}

@@ -72,17 +72,28 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({
             type="button"
             onClick={onPlusAction}
             aria-label="Start hospital visit or emergency check-in"
-            className="relative -top-4 w-12 h-12 rounded-full bg-gradient-to-tr from-[#1D60A5] to-[#2878C7] text-white flex items-center justify-center shadow-lg shadow-blue-500/35 border-4 border-white hover:scale-105 active:scale-95 transition-all focus:outline-none"
+            className={`relative -top-4 w-12 h-12 rounded-full text-white flex items-center justify-center shadow-lg transition-all focus:outline-none cursor-pointer ${
+              activeTab === 'HOSPITAL_VISIT'
+                ? 'bg-gradient-to-tr from-[#164E87] to-[#2878C7] border-4 border-[#BFDBFE] ring-4 ring-[#2878C7]/20 scale-105 shadow-blue-600/40'
+                : 'bg-gradient-to-tr from-[#1D60A5] to-[#2878C7] border-4 border-white shadow-blue-500/35 hover:scale-105 active:scale-95'
+            }`}
           >
             <Plus size={24} strokeWidth={2.8} />
           </button>
 
           <button
             type="button"
-            onClick={() => onSelectTab('HOSPITAL_VISIT')}
-            className="-mt-3.5 text-[#172B45] hover:text-[#2878C7] transition-colors"
+            onClick={() => {
+              onSelectTab('HOSPITAL_VISIT');
+              onPlusAction();
+            }}
+            className={`-mt-3.5 transition-colors cursor-pointer ${
+              activeTab === 'HOSPITAL_VISIT'
+                ? 'text-[#2878C7] font-black'
+                : 'text-[#172B45] hover:text-[#2878C7] font-bold'
+            }`}
           >
-            <span className="text-[11px] font-bold tracking-tight">
+            <span className="text-[11px] tracking-tight">
               {t.hospitalVisit}
             </span>
           </button>

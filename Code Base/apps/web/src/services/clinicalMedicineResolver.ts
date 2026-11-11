@@ -384,3 +384,4 @@ export function resolveMedicineProfile(
 
   return { indication, instructions };
 }
+

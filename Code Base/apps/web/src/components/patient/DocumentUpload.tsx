@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Language } from '../../types';
 import {
   Camera,
@@ -42,40 +42,90 @@ export const DocumentUpload: React.FC<DocumentUploadProps> = ({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [copiedText, setCopiedText] = useState<boolean>(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
+
+  // Clean up any pending OCR request on unmount
+  useEffect(() => {
+    return () => {
+      if (abortControllerRef.current) {
+        try {
+          abortControllerRef.current.abort();
+        } catch {}
+        abortControllerRef.current = null;
+      }
+    };
+  }, []);
 
   // Trigger file parser
   const handleFile = async (file: File) => {
+    if (abortControllerRef.current) {
+      try {
+        abortControllerRef.current.abort();
+      } catch {}
+    }
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
     setIsAnalyzing(true);
     setErrorMessage(null);
     setDocName(file.name);
 
     try {
-      const res = await apiParseDocument(file, file.name, encounterId);
+      const res = await apiParseDocument(file, file.name, encounterId, controller.signal);
+      if (controller.signal.aborted || res.cancelled) {
+        return;
+      }
       if (res.data) {
         setParsedDoc(res.data);
       } else {
         setErrorMessage(res.error || 'Failed to parse document');
       }
     } catch (e: any) {
+      if (e?.name === 'AbortError' || controller.signal.aborted) {
+        return;
+      }
       setErrorMessage(e?.message || 'Error uploading document');
     } finally {
+      if (abortControllerRef.current === controller) {
+        abortControllerRef.current = null;
+      }
       setIsAnalyzing(false);
     }
   };
 
   // One-click demo slip for flawless college presentation
   const handleDemoPrescription = async () => {
+    if (abortControllerRef.current) {
+      try {
+        abortControllerRef.current.abort();
+      } catch {}
+    }
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
     setIsAnalyzing(true);
     setErrorMessage(null);
     setDocName('District_Hospital_Kendrapara_OPD_Slip_Anil_Pradhan.jpg');
 
     // Create a tiny simulated jpeg blob for the request
     const dummyBlob = new Blob(['AcuMed-Demo-Prescription-Kendrapara'], { type: 'image/jpeg' });
-    const res = await apiParseDocument(dummyBlob, 'District_Hospital_Kendrapara_OPD_Slip.jpg', encounterId);
-
-    setIsAnalyzing(false);
-    if (res.data) {
-      setParsedDoc(res.data);
+    try {
+      const res = await apiParseDocument(dummyBlob, 'District_Hospital_Kendrapara_OPD_Slip.jpg', encounterId, controller.signal);
+      if (controller.signal.aborted || res.cancelled) {
+        return;
+      }
+      if (res.data) {
+        setParsedDoc(res.data);
+      }
+    } catch (e: any) {
+      if (e?.name === 'AbortError' || controller.signal.aborted) {
+        return;
+      }
+    } finally {
+      if (abortControllerRef.current === controller) {
+        abortControllerRef.current = null;
+      }
+      setIsAnalyzing(false);
     }
   };
 

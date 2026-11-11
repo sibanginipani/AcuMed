@@ -491,8 +491,9 @@ export interface DocumentParseResponse {
 export async function apiParseDocument(
   fileOrBlob: File | Blob,
   filename: string = 'prescription.jpg',
-  encounterId?: string
-): Promise<{ data: DocumentParseResponse | null; error: string | null }> {
+  encounterId?: string,
+  signal?: AbortSignal
+): Promise<{ data: DocumentParseResponse | null; error: string | null; cancelled?: boolean }> {
   const url = `${API_BASE_URL}/documents/parse`;
   const formData = new FormData();
   formData.append('file', fileOrBlob, filename);
@@ -511,6 +512,7 @@ export async function apiParseDocument(
       method: 'POST',
       body: formData,
       headers,
+      signal,
     });
 
     if (!response.ok) {
@@ -525,6 +527,10 @@ export async function apiParseDocument(
     const data: DocumentParseResponse = await response.json();
     return { data, error: null };
   } catch (err: any) {
+    // If request was explicitly aborted / cancelled by the caller, do not fallback to mock
+    if (err?.name === 'AbortError' || signal?.aborted) {
+      return { data: null, error: 'Document analysis was cancelled', cancelled: true };
+    }
     console.warn('[AcuMed OCR] Backend call failed, using local offline fallback:', err);
     // Offline safe mock for Kendrapara pilot presentation
     const mockData: DocumentParseResponse = {

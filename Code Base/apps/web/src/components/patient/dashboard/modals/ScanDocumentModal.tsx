@@ -66,6 +66,8 @@ export const ScanDocumentModal: React.FC<ScanDocumentModalProps> = ({
 
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
+  const isCancelledRef = useRef<boolean>(false);
 
   // Prevent background body scroll when modal is active (mobile & desktop)
   useEffect(() => {
@@ -75,6 +77,37 @@ export const ScanDocumentModal: React.FC<ScanDocumentModalProps> = ({
     return () => {
       document.body.style.overflow = originalOverflow;
     };
+  }, [isOpen]);
+
+  // Instantly abort in-flight OCR requests and reset state when modal unmounts or closes
+  useEffect(() => {
+    return () => {
+      isCancelledRef.current = true;
+      if (abortControllerRef.current) {
+        try {
+          abortControllerRef.current.abort();
+        } catch {}
+        abortControllerRef.current = null;
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isOpen) {
+      isCancelledRef.current = true;
+      if (abortControllerRef.current) {
+        try {
+          abortControllerRef.current.abort();
+        } catch {}
+        abortControllerRef.current = null;
+      }
+      setIsAnalyzing(false);
+      setParsedDoc(null);
+      setImagePreviewUrl(null);
+      setErrorMessage(null);
+      setImportSuccess(false);
+      setDocName('');
+    }
   }, [isOpen]);
 
   if (!isOpen) return null;
@@ -98,6 +131,7 @@ export const ScanDocumentModal: React.FC<ScanDocumentModalProps> = ({
       importDone: 'Added to your daily schedule & prescriptions!',
       scanAnother: 'Scan Another Slip',
       close: 'Close',
+      cancelScan: 'Cancel Scan',
       abnormalFlag: 'Abnormal Flag',
       confidence: 'OCR Confidence',
     },
@@ -119,6 +153,7 @@ export const ScanDocumentModal: React.FC<ScanDocumentModalProps> = ({
       importDone: 'ଆପଣଙ୍କ ଦୈନିକ ଔଷଧ ତାଲିକାରେ ଯୋଡ଼ାଗଲା!',
       scanAnother: 'ଅନ୍ୟ ସ୍ଲିପ୍ ସ୍କାନ୍ କରନ୍ତୁ',
       close: 'ବନ୍ଦ କରନ୍ତୁ',
+      cancelScan: 'ସ୍କାନ୍ ବାତିଲ କରନ୍ତୁ',
       abnormalFlag: 'ଅସ୍ୱାଭାବିକ ସୂଚକ',
       confidence: 'ଯାଞ୍ଚ ନିର୍ଭୁଲତା',
     },
@@ -140,6 +175,7 @@ export const ScanDocumentModal: React.FC<ScanDocumentModalProps> = ({
       importDone: 'आपकी दवा सूची में जोड़ दिया गया!',
       scanAnother: 'दूसरा पर्चा स्कैन करें',
       close: 'बंद करें',
+      cancelScan: 'स्कैन रद्द करें',
       abnormalFlag: 'असामान्य सूचक',
       confidence: 'OCR सटीकता',
     },
@@ -161,6 +197,7 @@ export const ScanDocumentModal: React.FC<ScanDocumentModalProps> = ({
     importDone: 'Added to your daily schedule & prescriptions!',
     scanAnother: 'Scan Another Slip',
     close: 'Close',
+    cancelScan: 'Cancel Scan',
     abnormalFlag: 'Abnormal Flag',
     confidence: 'OCR Confidence',
   };
@@ -213,8 +250,43 @@ export const ScanDocumentModal: React.FC<ScanDocumentModalProps> = ({
     });
   };
 
-  // Handle live file processing
+  // Cancel active analysis, abort fetch signal, and release preview resources
+  const cancelAnalysis = () => {
+    isCancelledRef.current = true;
+    if (abortControllerRef.current) {
+      try {
+        abortControllerRef.current.abort();
+      } catch {}
+      abortControllerRef.current = null;
+    }
+    setIsAnalyzing(false);
+    if (imagePreviewUrl) {
+      try {
+        URL.revokeObjectURL(imagePreviewUrl);
+      } catch {}
+      setImagePreviewUrl(null);
+    }
+    if (cameraInputRef.current) cameraInputRef.current.value = '';
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
+  const handleClose = () => {
+    cancelAnalysis();
+    resetScanner();
+    onClose();
+  };
+
+  // Handle live file processing with cancellable AbortController
   const handleProcessFile = async (file: File) => {
+    if (abortControllerRef.current) {
+      try {
+        abortControllerRef.current.abort();
+      } catch {}
+    }
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+    isCancelledRef.current = false;
+
     setIsAnalyzing(true);
     setErrorMessage(null);
     setImportSuccess(false);
@@ -228,7 +300,13 @@ export const ScanDocumentModal: React.FC<ScanDocumentModalProps> = ({
     }
 
     try {
-      const res = await apiParseDocument(file, file.name, encounterId);
+      const res = await apiParseDocument(file, file.name, encounterId, controller.signal);
+      
+      // If user backed out, closed the modal, or clicked cancel, discard result immediately
+      if (isCancelledRef.current || controller.signal.aborted || res.cancelled) {
+        return;
+      }
+
       if (res.data) {
         setParsedDoc(res.data);
         onDocumentParsed?.(res.data);
@@ -236,14 +314,31 @@ export const ScanDocumentModal: React.FC<ScanDocumentModalProps> = ({
         setErrorMessage(res.error || 'Failed to analyze document');
       }
     } catch (e: any) {
+      if (e?.name === 'AbortError' || isCancelledRef.current || controller.signal.aborted) {
+        return;
+      }
       setErrorMessage(e?.message || 'Network error occurred during document parsing');
     } finally {
-      setIsAnalyzing(false);
+      if (abortControllerRef.current === controller) {
+        abortControllerRef.current = null;
+      }
+      if (!isCancelledRef.current) {
+        setIsAnalyzing(false);
+      }
     }
   };
 
-  // Handle instant demo OPD slip
+  // Handle instant demo OPD slip with cancellable AbortController
   const handleDemoSlip = async () => {
+    if (abortControllerRef.current) {
+      try {
+        abortControllerRef.current.abort();
+      } catch {}
+    }
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+    isCancelledRef.current = false;
+
     setIsAnalyzing(true);
     setErrorMessage(null);
     setImportSuccess(false);
@@ -252,7 +347,13 @@ export const ScanDocumentModal: React.FC<ScanDocumentModalProps> = ({
 
     const dummyBlob = new Blob(['AcuMed-Demo-Prescription-Kendrapara'], { type: 'image/jpeg' });
     try {
-      const res = await apiParseDocument(dummyBlob, 'District_Hospital_Kendrapara_OPD_Slip.jpg', encounterId);
+      const res = await apiParseDocument(dummyBlob, 'District_Hospital_Kendrapara_OPD_Slip.jpg', encounterId, controller.signal);
+      
+      // If user backed out or cancelled, do not update state or invoke callbacks
+      if (isCancelledRef.current || controller.signal.aborted || res.cancelled) {
+        return;
+      }
+
       if (res.data) {
         setParsedDoc(res.data);
         onDocumentParsed?.(res.data);
@@ -260,9 +361,17 @@ export const ScanDocumentModal: React.FC<ScanDocumentModalProps> = ({
         setErrorMessage(res.error || 'Failed to parse demo document');
       }
     } catch (e: any) {
+      if (e?.name === 'AbortError' || isCancelledRef.current || controller.signal.aborted) {
+        return;
+      }
       setErrorMessage(e?.message || 'Error executing demo OCR');
     } finally {
-      setIsAnalyzing(false);
+      if (abortControllerRef.current === controller) {
+        abortControllerRef.current = null;
+      }
+      if (!isCancelledRef.current) {
+        setIsAnalyzing(false);
+      }
     }
   };
 
@@ -274,11 +383,12 @@ export const ScanDocumentModal: React.FC<ScanDocumentModalProps> = ({
     onDocumentParsed?.(parsedDoc);
     setImportSuccess(true);
     setTimeout(() => {
-      onClose();
+      handleClose();
     }, 1200);
   };
 
   const resetScanner = () => {
+    cancelAnalysis();
     setParsedDoc(null);
     setImagePreviewUrl(null);
     setErrorMessage(null);
@@ -288,7 +398,7 @@ export const ScanDocumentModal: React.FC<ScanDocumentModalProps> = ({
 
   return (
     <div 
-      onClick={onClose}
+      onClick={handleClose}
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/50 backdrop-blur-xs overscroll-none touch-none animate-in fade-in duration-200 cursor-pointer"
     >
       <div 
@@ -334,8 +444,9 @@ export const ScanDocumentModal: React.FC<ScanDocumentModalProps> = ({
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleClose}
             className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-[#64748B] hover:text-[#172B45] flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+            title={isAnalyzing ? t.cancelScan : t.close}
           >
             <X size={16} />
           </button>
@@ -452,9 +563,21 @@ export const ScanDocumentModal: React.FC<ScanDocumentModalProps> = ({
                 <div className="w-1/2 h-full bg-gradient-to-r from-transparent via-cyan-400 to-transparent animate-pulse" />
               </div>
 
-              <div className="flex items-center gap-2 text-[10px] text-cyan-300 font-mono">
-                <ShieldCheck size={12} />
-                <span>Sarvam AI Vision Doc-AI • Fast Indic Engine</span>
+              <div className="flex items-center justify-between w-full pt-1 px-1 text-[10px] text-cyan-300 font-mono">
+                <div className="flex items-center gap-1.5">
+                  <ShieldCheck size={12} />
+                  <span>Sarvam AI Vision Doc-AI • Fast Indic Engine</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    cancelAnalysis();
+                    resetScanner();
+                  }}
+                  className="text-rose-300 hover:text-white underline font-sans font-bold cursor-pointer transition-colors"
+                >
+                  {t.cancelScan}
+                </button>
               </div>
             </div>
           )}
@@ -703,10 +826,31 @@ export const ScanDocumentModal: React.FC<ScanDocumentModalProps> = ({
                 <span>{t.scanAnother}</span>
               </button>
             </div>
+          ) : isAnalyzing ? (
+            <div className="flex items-center gap-2 w-full">
+              <button
+                type="button"
+                onClick={() => {
+                  cancelAnalysis();
+                  resetScanner();
+                }}
+                className="flex-1 py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs sm:text-sm font-semibold transition-colors cursor-pointer flex items-center justify-center gap-2 active:scale-98"
+              >
+                <X size={15} />
+                <span>{t.cancelScan}</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleClose}
+                className="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#172B45] text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+              >
+                {t.close}
+              </button>
+            </div>
           ) : (
             <button
               type="button"
-              onClick={onClose}
+              onClick={handleClose}
               className="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#172B45] text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
             >
               {t.close}

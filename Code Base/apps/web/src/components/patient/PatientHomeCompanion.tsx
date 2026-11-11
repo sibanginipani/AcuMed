@@ -287,8 +287,10 @@ Investigations Ordered:
   // Handle importing medications extracted via Gemini Document AI OCR
   const handleImportMedications = (importedMeds: MedicineItem[]) => {
     setMedicinesList((prev) => {
-      const existingNames = new Set(importedMeds.map((m) => m.name.toLowerCase()));
-      const combined = [...importedMeds, ...prev.filter((p) => !existingNames.has(p.name.toLowerCase()))];
+      // Key by name + timing slot so multiple doses (e.g. BD morning + night) and multiple meds in same slot are preserved
+      const importedKeys = new Set(importedMeds.map((m) => `${m.name.toLowerCase()}-${m.timing}`));
+      const remainingPrev = prev.filter((p) => !importedKeys.has(`${p.name.toLowerCase()}-${p.timing}`));
+      const combined = [...importedMeds, ...remainingPrev];
       try {
         localStorage.setItem('acumed_companion_medicines_v1', JSON.stringify(combined));
       } catch {

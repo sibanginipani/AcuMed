@@ -787,9 +787,19 @@ async def process_document_and_register_facts(
     if encounter:
         patient_id = encounter.patient_id
 
+        # Query existing unverified OCR facts for this encounter to update rather than endlessly duplicating
+        existing_facts_stmt = select(ClinicalFact).where(
+            ClinicalFact.encounter_id == encounter.id,
+            ClinicalFact.source_type == "OCR_DOCUMENT",
+        )
+        existing_facts_res = await db.execute(existing_facts_stmt)
+        existing_facts_map = {
+            (f.fact_category, f.display_name.strip().lower()): f
+            for f in existing_facts_res.scalars().all()
+        }
+
         # Ingest Medications
         for med in processed_medications:
-            fact_id = generate_uuid_str()
             val_str = f"{med.brand_name}"
             if med.dosage:
                 val_str += f" {med.dosage}"
@@ -798,19 +808,29 @@ async def process_document_and_register_facts(
             if med.generic_name:
                 val_str += f" [Generic: {med.generic_name}]"
 
-            fact = ClinicalFact(
-                id=fact_id,
-                encounter_id=encounter.id,
-                patient_id=patient_id,
-                source_type="OCR_DOCUMENT",
-                fact_category="MEDICATION",
-                display_name=f"Prescription: {med.brand_name}",
-                raw_value=val_str,
-                confidence=med.confidence,
-                is_red_flag_relevant=False,
-                clinician_verified=False,
-            )
-            db.add(fact)
+            med_key = ("MEDICATION", f"prescription: {med.brand_name}".strip().lower())
+            if med_key in existing_facts_map:
+                fact = existing_facts_map[med_key]
+                fact.raw_value = val_str
+                fact.confidence = med.confidence
+                fact_id = fact.id
+            else:
+                fact_id = generate_uuid_str()
+                fact = ClinicalFact(
+                    id=fact_id,
+                    encounter_id=encounter.id,
+                    patient_id=patient_id,
+                    source_type="OCR_DOCUMENT",
+                    fact_category="MEDICATION",
+                    display_name=f"Prescription: {med.brand_name}",
+                    raw_value=val_str,
+                    confidence=med.confidence,
+                    is_red_flag_relevant=False,
+                    clinician_verified=False,
+                )
+                db.add(fact)
+                existing_facts_map[med_key] = fact
+
             persisted_fact_items.append(
                 DocumentFactItem(
                     id=fact_id,
@@ -825,23 +845,35 @@ async def process_document_and_register_facts(
 
         # Ingest Lab Results
         for lab in processed_labs:
-            fact_id = generate_uuid_str()
-            fact = ClinicalFact(
-                id=fact_id,
-                encounter_id=encounter.id,
-                patient_id=patient_id,
-                source_type="OCR_DOCUMENT",
-                fact_category="LAB_RESULT",
-                snomed_or_loinc_code=lab.loinc_code,
-                display_name=lab.test_name,
-                raw_value=f"{lab.test_name}: {lab.value_text} ({lab.abnormal_flag or 'NORMAL'})",
-                numeric_value=lab.value_numeric,
-                unit=lab.unit,
-                confidence=lab.confidence,
-                is_red_flag_relevant=lab.is_abnormal,
-                clinician_verified=False,
-            )
-            db.add(fact)
+            lab_key = ("LAB_RESULT", lab.test_name.strip().lower())
+            if lab_key in existing_facts_map:
+                fact = existing_facts_map[lab_key]
+                fact.raw_value = f"{lab.test_name}: {lab.value_text} ({lab.abnormal_flag or 'NORMAL'})"
+                fact.numeric_value = lab.value_numeric
+                fact.unit = lab.unit
+                fact.confidence = lab.confidence
+                fact.is_red_flag_relevant = lab.is_abnormal
+                fact_id = fact.id
+            else:
+                fact_id = generate_uuid_str()
+                fact = ClinicalFact(
+                    id=fact_id,
+                    encounter_id=encounter.id,
+                    patient_id=patient_id,
+                    source_type="OCR_DOCUMENT",
+                    fact_category="LAB_RESULT",
+                    snomed_or_loinc_code=lab.loinc_code,
+                    display_name=lab.test_name,
+                    raw_value=f"{lab.test_name}: {lab.value_text} ({lab.abnormal_flag or 'NORMAL'})",
+                    numeric_value=lab.value_numeric,
+                    unit=lab.unit,
+                    confidence=lab.confidence,
+                    is_red_flag_relevant=lab.is_abnormal,
+                    clinician_verified=False,
+                )
+                db.add(fact)
+                existing_facts_map[lab_key] = fact
+
             persisted_fact_items.append(
                 DocumentFactItem(
                     id=fact_id,
@@ -860,14 +892,27 @@ async def process_document_and_register_facts(
         # Ingest Raw Extracted OCR Document Transcript Fact
         extracted_text_content = raw_result.get("extracted_text") or summary
         if extracted_text_content:
-            transcript_fact_id = generate_uuid_str()
-            transcript_fact = ClinicalFact(
-                id=transcript_fact_id,
-                encounter_id=encounter.id,
-                patient_id=patient_id,
-                source_type="OCR_DOCUMENT",
-                fact_category="DOCUMENT_TEXT",
-                display_name=f"OCR Transcript: {filename}",
+            transcript_key = ("DOCUMENT_TEXT", f"ocr transcript: {filename}".strip().lower())
+            if transcript_key in existing_facts_map:
+                transcript_fact = existing_facts_map[transcript_key]
+                transcript_fact.raw_value = extracted_text_content
+                transcript_fact_id = transcript_fact.id
+            else:
+                transcript_fact_id = generate_uuid_str()
+                transcript_fact = ClinicalFact(
+                    id=transcript_fact_id,
+                    encounter_id=encounter.id,
+                    patient_id=patient_id,
+                    source_type="OCR_DOCUMENT",
+                    fact_category="DOCUMENT_TEXT",
+                    display_name=f"OCR Transcript: {filename}",
+                    raw_value=extracted_text_content,
+                    confidence=0.95,
+                    is_red_flag_relevant=False,
+                    clinician_verified=False,
+                )
+                db.add(transcript_fact)
+                existing_facts_map[transcript_key] = transcript_fact
                 raw_value=extracted_text_content,
                 confidence=0.96,
                 is_red_flag_relevant=False,

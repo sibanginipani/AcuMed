@@ -424,41 +424,52 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
                 { name: 'Serum Creatinine', value: '1.1', unit: 'mg/dL', range: '0.7 - 1.3', flag: 'NORMAL' },
               ],
             },
-          ]).map((report) => (
-            <div key={report.id} className="p-4 bg-white rounded-2xl border border-[#E4EAF2] shadow-2xs space-y-3">
-              <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-2">
-                <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
-                    <FlaskConical size={16} />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-black text-[#172B45]">{report.test_name}</h4>
-                    <p className="text-[10px] text-[#64748B]">{report.facility} • {report.sample_date}</p>
-                  </div>
-                </div>
-                <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 text-[10px] font-bold">
-                  Verified
-                </span>
-              </div>
+          ]).map((report) => {
+            // Deduplicate parameters so duplicate test facts never repeat
+            const seenParams = new Set<string>();
+            const uniqueParams = (report.parameters || []).filter((param) => {
+              const key = param.name.toLowerCase().trim();
+              if (seenParams.has(key)) return false;
+              seenParams.add(key);
+              return true;
+            });
 
-              <div className="space-y-2">
-                {report.parameters.map((param, pIdx) => (
-                  <div key={pIdx} className="flex items-center justify-between text-xs py-1 px-1.5 rounded-lg hover:bg-slate-50">
-                    <div>
-                      <span className="font-semibold text-[#172B45]">{param.name}</span>
-                      <span className="text-[10px] text-[#64748B] block">Ref: {param.range} {param.unit}</span>
+            return (
+              <div key={report.id} className="p-4 bg-white rounded-2xl border border-[#E4EAF2] shadow-2xs space-y-3">
+                <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-2">
+                  <div className="flex items-center gap-2">
+                    <div className="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                      <FlaskConical size={16} />
                     </div>
-                    <div className="text-right">
-                      <span className="font-mono font-bold text-sm text-[#172B45]">{param.value} {param.unit}</span>
-                      <span className={`block text-[10px] font-extrabold ${param.flag === 'HIGH' ? 'text-amber-600' : 'text-emerald-700'}`}>
-                        {param.flag}
-                      </span>
+                    <div>
+                      <h4 className="text-xs font-black text-[#172B45]">{report.test_name}</h4>
+                      <p className="text-[10px] text-[#64748B]">{report.facility} • {report.sample_date}</p>
                     </div>
                   </div>
-                ))}
+                  <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 text-[10px] font-bold">
+                    Verified
+                  </span>
+                </div>
+
+                <div className="space-y-2">
+                  {uniqueParams.map((param, pIdx) => (
+                    <div key={pIdx} className="flex items-center justify-between text-xs py-1 px-1.5 rounded-lg hover:bg-slate-50">
+                      <div>
+                        <span className="font-semibold text-[#172B45]">{param.name}</span>
+                        <span className="text-[10px] text-[#64748B] block">Ref: {param.range} {param.unit}</span>
+                      </div>
+                      <div className="text-right">
+                        <span className="font-mono font-bold text-sm text-[#172B45]">{param.value} {param.unit}</span>
+                        <span className={`block text-[10px] font-extrabold ${param.flag === 'HIGH' ? 'text-amber-600' : 'text-emerald-700'}`}>
+                          {param.flag}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 

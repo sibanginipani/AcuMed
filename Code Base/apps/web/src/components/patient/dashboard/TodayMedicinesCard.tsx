@@ -173,6 +173,11 @@ Investigations Ordered:
       purpose: 'Clinical Purpose',
       activeDose: 'Selected Dose Details',
       listen: 'Listen',
+      allTaken: 'All Taken',
+      medsCount: 'meds',
+      medCount: 'med',
+      noMedsScheduled: 'No medications scheduled for this period',
+      periodSchedule: 'Prescribed Doses',
     },
     or: {
       title: 'ଆଜିର ଔଷଧ ସାରଣୀ',
@@ -188,6 +193,11 @@ Investigations Ordered:
       purpose: 'ନିରାକରଣ ଉଦ୍ଦେଶ୍ୟ',
       activeDose: 'ନିର୍ଦ୍ଦିଷ୍ଟ ଔଷଧ ବିବରଣୀ',
       listen: 'ଶୁଣନ୍ତୁ',
+      allTaken: 'ସବୁ ଖିଆସରିଛି',
+      medsCount: 'ଔଷଧ',
+      medCount: 'ଔଷଧ',
+      noMedsScheduled: 'ଏହି ସମୟ ପାଇଁ କୌଣସି ଔଷଧ ନାହିଁ',
+      periodSchedule: 'ନିର୍ଦ୍ଧାରିତ ଔଷଧ ତାଲିକା',
     },
     hi: {
       title: 'आज की दवाइयां',
@@ -203,6 +213,11 @@ Investigations Ordered:
       purpose: 'चिकित्सीय उद्देश्य',
       activeDose: 'विशिष्ट खुराक विवरण',
       listen: 'सुनें',
+      allTaken: 'सभी ली गईं',
+      medsCount: 'दवाइयां',
+      medCount: 'दवा',
+      noMedsScheduled: 'इस समय के लिए कोई दवा निर्धारित नहीं है',
+      periodSchedule: 'निर्धारित दवाइयां',
     },
   }[language] || {
     title: "Today's Medicines",
@@ -218,6 +233,11 @@ Investigations Ordered:
     purpose: 'Clinical Purpose',
     activeDose: 'Selected Dose Details',
     listen: 'Listen',
+    allTaken: 'All Taken',
+    medsCount: 'meds',
+    medCount: 'med',
+    noMedsScheduled: 'No medications scheduled for this period',
+    periodSchedule: 'Prescribed Doses',
   };
 
   // Toggle taken state for a medicine right from the front screen
@@ -240,28 +260,22 @@ Investigations Ordered:
     );
   };
 
-  const selectedMed = medicines.find((m) => m.timing === selectedPeriod) || medicines[0];
-
-  // Resolve clinical profile defensively in case extracted text was route/dosage jargon like "IV Stat"
-  const resolvedProfile = resolveMedicineProfile(
-    selectedMed.name,
-    selectedMed.genericName || selectedMed.brandName,
-    selectedMed.indication?.[language] || selectedMed.indication?.en,
-    selectedMed.instructions?.[language] || selectedMed.instructions?.en,
-    selectedMed.dosage
-  );
-
-  const displayIndication = resolvedProfile.indication[language] || resolvedProfile.indication.en;
-  const displayInstructions = resolvedProfile.instructions[language] || resolvedProfile.instructions.en;
-
-  // Speak speech synthesis audio instructions
+  // Speak speech synthesis audio instructions per medicine
   const handleSpeak = (e: React.MouseEvent, item: MedicineItem) => {
     e.stopPropagation();
     if (!('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
     setPlayingId(item.id);
 
-    const speechText = displayInstructions || item.instructions[language] || item.instructions.en;
+    const resolved = resolveMedicineProfile(
+      item.name,
+      item.genericName || item.brandName,
+      item.indication?.[language] || item.indication?.en,
+      item.instructions?.[language] || item.instructions?.en,
+      item.dosage
+    );
+
+    const speechText = resolved.instructions[language] || resolved.instructions.en || item.instructions[language] || item.instructions.en;
     const utterance = new SpeechSynthesisUtterance(speechText);
     utterance.lang = language === 'hi' ? 'hi-IN' : language === 'or' ? 'en-IN' : 'en-IN';
     utterance.rate = 0.9;
@@ -335,308 +349,310 @@ Investigations Ordered:
       </div>
 
       {/* ==================================================================== */}
-      {/* 2. THE 3 BALANCED PERIOD CARDS (ZERO TEXT TRUNCATION, FULL HEADERS)  */}
+      {/* 2. THE 3 BALANCED PERIOD CARDS (DYNAMIC MULTI-MEDICINE SUPPORT)      */}
       {/* ==================================================================== */}
       <div className="grid grid-cols-3 gap-1.5 sm:gap-2.5 items-stretch">
-        {/* ================================================================ */}
-        {/* CARD 1: MORNING (METFORMIN 500mg)                                */}
-        {/* ================================================================ */}
-        {(() => {
-          const m = medicines.find((item) => item.timing === 'MORNING') || medicines[0];
-          if (!m) return null;
-          const isSelected = selectedPeriod === 'MORNING';
+        {[
+          {
+            key: 'MORNING' as const,
+            label: t.morning,
+            icon: Sunrise,
+            iconColor: 'text-[#F59E0B]',
+            iconBg: 'bg-amber-100',
+            activeBg: 'bg-[#FFF9EB] border-2 border-[#F59E0B] shadow-xs ring-2 ring-[#F59E0B]/20',
+            inactiveBg: 'bg-[#FFF9EB]/70 border border-[#FDE68A]/70 hover:bg-[#FFF9EB] hover:border-[#F59E0B]/50',
+            textColor: 'text-amber-950',
+            subColor: 'text-amber-900/90',
+            statusBorder: 'border-amber-300',
+            statusText: 'text-amber-900',
+          },
+          {
+            key: 'AFTERNOON' as const,
+            label: t.afternoon,
+            icon: Sun,
+            iconColor: 'text-[#2878C7]',
+            iconBg: 'bg-blue-100',
+            activeBg: 'bg-[#F0F7FF] border-2 border-[#2878C7] shadow-xs ring-2 ring-[#2878C7]/20',
+            inactiveBg: 'bg-[#F0F7FF]/70 border border-[#BFDBFE]/70 hover:bg-[#F0F7FF] hover:border-[#2878C7]/50',
+            textColor: 'text-blue-950',
+            subColor: 'text-blue-900/90',
+            statusBorder: 'border-blue-300',
+            statusText: 'text-blue-900',
+          },
+          {
+            key: 'NIGHT' as const,
+            label: t.night,
+            icon: Moon,
+            iconColor: 'text-[#8B5CF6]',
+            iconBg: 'bg-purple-100',
+            activeBg: 'bg-[#F6F3FF] border-2 border-[#8B5CF6] shadow-xs ring-2 ring-[#8B5CF6]/20',
+            inactiveBg: 'bg-[#F6F3FF]/70 border border-[#DDD6FE]/70 hover:bg-[#F6F3FF] hover:border-[#8B5CF6]/50',
+            textColor: 'text-purple-950',
+            subColor: 'text-purple-900/90',
+            statusBorder: 'border-purple-300',
+            statusText: 'text-purple-900',
+          },
+        ].map((period) => {
+          const PeriodIcon = period.icon;
+          const pMeds = medicines.filter((item) => item.timing === period.key);
+          const count = pMeds.length;
+          const takenCount = pMeds.filter((item) => item.taken).length;
+          const allTaken = count > 0 && takenCount === count;
+          const isSelected = selectedPeriod === period.key;
+
           return (
             <div
+              key={period.key}
               onClick={() => {
-                setSelectedPeriod('MORNING');
-                onSelectPeriod?.('MORNING');
+                setSelectedPeriod(period.key);
+                onSelectPeriod?.(period.key);
               }}
               className={`min-h-[142px] sm:min-h-[148px] rounded-2xl p-2 sm:p-2.5 flex flex-col justify-between overflow-hidden cursor-pointer transition-all relative select-none ${
-                isSelected
-                  ? 'bg-[#FFF9EB] border-2 border-[#F59E0B] shadow-xs ring-2 ring-[#F59E0B]/20'
-                  : 'bg-[#FFF9EB]/70 border border-[#FDE68A]/70 hover:bg-[#FFF9EB] hover:border-[#F59E0B]/50'
+                isSelected ? period.activeBg : period.inactiveBg
               }`}
             >
-              {/* Row 1: Header (Icon + Full Period Name, NO Truncation) */}
-              <div className="flex items-center gap-1 min-w-0 h-5">
-                <div className="w-4.5 h-4.5 rounded-md bg-amber-100 flex items-center justify-center text-[#F59E0B] shrink-0">
-                  <Sunrise size={12} />
+              {/* Row 1: Header (Icon + Full Period Name + Count Badge) */}
+              <div className="flex items-center justify-between min-w-0 h-5">
+                <div className="flex items-center gap-1 min-w-0">
+                  <div className={`w-4.5 h-4.5 rounded-md ${period.iconBg} flex items-center justify-center ${period.iconColor} shrink-0`}>
+                    <PeriodIcon size={12} />
+                  </div>
+                  <span className={`text-[11px] sm:text-[11.5px] font-black ${period.textColor} tracking-tight leading-none truncate`}>
+                    {period.label}
+                  </span>
                 </div>
-                <span className="text-[11px] sm:text-[11.5px] font-black text-amber-950 tracking-tight leading-none truncate">
-                  {t.morning}
-                </span>
-              </div>
-
-              {/* Row 2: Medicine Name & Combined Dose/Time */}
-              <div className="my-auto py-1 min-w-0 space-y-0.5">
-                <h4 className="text-[12px] sm:text-[13px] font-black text-[#172B45] leading-tight truncate tracking-tight" title={m.name}>
-                  {m.name}
-                </h4>
-                <div className="text-[9.5px] sm:text-[10px] font-bold text-amber-900/90 leading-tight truncate">
-                  {m.dosage}
-                </div>
-                <div className="text-[9px] font-semibold text-[#64748B] leading-none truncate">
-                  {m.timeLabel}
-                </div>
-              </div>
-
-              {/* Row 3: Fixed Height Status Button */}
-              <div className="h-[26px] w-full mt-auto">
-                <button
-                  type="button"
-                  onClick={(e) => toggleTaken(e, m.id)}
-                  className={`w-full h-full rounded-lg text-[9.5px] sm:text-[10px] font-bold flex items-center justify-center gap-1 transition-all ${
-                    m.taken
-                      ? 'bg-[#ECFDF5] text-[#15803D] border border-[#A7F3D0] shadow-2xs hover:bg-emerald-100'
-                      : 'bg-white text-amber-900 border border-amber-300 hover:bg-amber-50 shadow-2xs'
-                  }`}
-                >
-                  {m.taken ? (
-                    <>
-                      <Check size={10} strokeWidth={3} className="shrink-0" />
-                      <span className="truncate">{t.taken}</span>
-                    </>
-                  ) : (
-                    <>
-                      <Clock size={9} className="shrink-0" />
-                      <span className="truncate">{t.upcoming}</span>
-                    </>
-                  )}
-                </button>
-              </div>
-            </div>
-          );
-        })()}
-
-        {/* ================================================================ */}
-        {/* CARD 2: AFTERNOON (VIT D3 & B12)                                 */}
-        {/* ================================================================ */}
-        {(() => {
-          const m = medicines.find((item) => item.timing === 'AFTERNOON') || medicines[1] || medicines[0];
-          if (!m) return null;
-          const isSelected = selectedPeriod === 'AFTERNOON';
-          return (
-            <div
-              onClick={() => {
-                setSelectedPeriod('AFTERNOON');
-                onSelectPeriod?.('AFTERNOON');
-              }}
-              className={`min-h-[142px] sm:min-h-[148px] rounded-2xl p-2 sm:p-2.5 flex flex-col justify-between overflow-hidden cursor-pointer transition-all relative select-none ${
-                isSelected
-                  ? 'bg-[#F0F7FF] border-2 border-[#2878C7] shadow-xs ring-2 ring-[#2878C7]/20'
-                  : 'bg-[#F0F7FF]/70 border border-[#BFDBFE]/70 hover:bg-[#F0F7FF] hover:border-[#2878C7]/50'
-              }`}
-            >
-              {/* Row 1: Header (Icon + Full Period Name, NO Truncation) */}
-              <div className="flex items-center gap-1 min-w-0 h-5">
-                <div className="w-4.5 h-4.5 rounded-md bg-blue-100 flex items-center justify-center text-[#2878C7] shrink-0">
-                  <Sun size={12} />
-                </div>
-                <span className="text-[11px] sm:text-[11.5px] font-black text-blue-950 tracking-tight leading-none truncate">
-                  {t.afternoon}
-                </span>
-              </div>
-
-              {/* Row 2: Medicine Name & Combined Dose/Time */}
-              <div className="my-auto py-1 min-w-0 space-y-0.5">
-                <h4 className="text-[12px] sm:text-[13px] font-black text-[#172B45] leading-tight truncate tracking-tight" title={m.name}>
-                  {m.name}
-                </h4>
-                <div className="text-[9.5px] sm:text-[10px] font-bold text-blue-900/90 leading-tight truncate">
-                  {m.dosage}
-                </div>
-                <div className="text-[9px] font-semibold text-[#64748B] leading-none truncate">
-                  {m.timeLabel}
-                </div>
-              </div>
-
-              {/* Row 3: Fixed Height Status Button */}
-              <div className="h-[26px] w-full mt-auto">
-                <button
-                  type="button"
-                  onClick={(e) => toggleTaken(e, m.id)}
-                  className={`w-full h-full rounded-lg text-[9.5px] sm:text-[10px] font-bold flex items-center justify-center gap-1 transition-all ${
-                    m.taken
-                      ? 'bg-[#ECFDF5] text-[#15803D] border border-[#A7F3D0] shadow-2xs hover:bg-emerald-100'
-                      : 'bg-white text-blue-900 border border-blue-300 hover:bg-blue-50 shadow-2xs'
-                  }`}
-                >
-                  {m.taken ? (
-                    <>
-                      <Check size={10} strokeWidth={3} className="shrink-0" />
-                      <span className="truncate">{t.taken}</span>
-                    </>
-                  ) : (
-                    <>
-                      <Clock size={9} className="shrink-0" />
-                      <span className="truncate">{t.upcoming}</span>
-                    </>
-                  )}
-                </button>
-              </div>
-            </div>
-          );
-        })()}
-
-        {/* ================================================================ */}
-        {/* CARD 3: NIGHT (TELMISARTAN 40mg)                                 */}
-        {/* ================================================================ */}
-        {(() => {
-          const m = medicines.find((item) => item.timing === 'NIGHT') || medicines[2] || medicines[0];
-          if (!m) return null;
-          const isSelected = selectedPeriod === 'NIGHT';
-          return (
-            <div
-              onClick={() => {
-                setSelectedPeriod('NIGHT');
-                onSelectPeriod?.('NIGHT');
-              }}
-              className={`min-h-[142px] sm:min-h-[148px] rounded-2xl p-2 sm:p-2.5 flex flex-col justify-between overflow-hidden cursor-pointer transition-all relative select-none ${
-                isSelected
-                  ? 'bg-[#F6F3FF] border-2 border-[#8B5CF6] shadow-xs ring-2 ring-[#8B5CF6]/20'
-                  : 'bg-[#F6F3FF]/70 border border-[#DDD6FE]/70 hover:bg-[#F6F3FF] hover:border-[#8B5CF6]/50'
-              }`}
-            >
-              {/* Row 1: Header (Icon + Full Period Name, NO Truncation) */}
-              <div className="flex items-center gap-1 min-w-0 h-5">
-                <div className="w-4.5 h-4.5 rounded-md bg-purple-100 flex items-center justify-center text-[#8B5CF6] shrink-0">
-                  <Moon size={12} />
-                </div>
-                <span className="text-[11px] sm:text-[11.5px] font-black text-purple-950 tracking-tight leading-none truncate">
-                  {t.night}
-                </span>
-              </div>
-
-              {/* Row 2: Medicine Name & Combined Dose/Time */}
-              <div className="my-auto py-1 min-w-0 space-y-0.5">
-                <h4 className="text-[12px] sm:text-[13px] font-black text-[#172B45] leading-tight truncate tracking-tight" title={m.name}>
-                  {m.name}
-                </h4>
-                <div className="text-[9.5px] sm:text-[10px] font-bold text-purple-900/90 leading-tight truncate">
-                  {m.dosage}
-                </div>
-                <div className="text-[9px] font-semibold text-[#64748B] leading-none truncate">
-                  {m.timeLabel}
-                </div>
-              </div>
-
-              {/* Row 3: Fixed Height Status Button */}
-              <div className="h-[26px] w-full mt-auto">
-                <button
-                  type="button"
-                  onClick={(e) => toggleTaken(e, m.id)}
-                  className={`w-full h-full rounded-lg text-[9.5px] sm:text-[10px] font-bold flex items-center justify-center gap-1 transition-all ${
-                    m.taken
-                      ? 'bg-[#ECFDF5] text-[#15803D] border border-[#A7F3D0] shadow-2xs hover:bg-emerald-100'
-                      : 'bg-white text-purple-900 border border-purple-300 hover:bg-purple-50 shadow-2xs'
-                  }`}
-                >
-                  {m.taken ? (
-                    <>
-                      <Check size={10} strokeWidth={3} className="shrink-0" />
-                      <span className="truncate">{t.taken}</span>
-                    </>
-                  ) : (
-                    <>
-                      <Clock size={9} className="shrink-0" />
-                      <span className="truncate">{t.upcoming}</span>
-                    </>
-                  )}
-                </button>
-              </div>
-            </div>
-          );
-        })()}
-      </div>
-
-      {/* ==================================================================== */}
-      {/* 3. ROBUST SPOTLIGHT DETAIL TRAY: EXPANDED ACTIVE DOSE ON FRONT SCREEN */}
-      {/* ==================================================================== */}
-      <div className="rounded-2xl p-3.5 bg-gradient-to-r from-slate-50 to-[#F5F7FB] border border-[#E4EAF2] space-y-2.5">
-        {/* Row 1: Medicine Generic Name + Brand Tag + Voice Button */}
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5 min-w-0">
-            {/* Visual Pill Squircle Badge */}
-            <div
-              className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 shadow-2xs ${
-                selectedMed.timing === 'MORNING'
-                  ? 'bg-amber-100 text-amber-700'
-                  : selectedMed.timing === 'AFTERNOON'
-                  ? 'bg-blue-100 text-blue-700'
-                  : 'bg-purple-100 text-purple-700'
-              }`}
-            >
-              <Pill size={16} />
-            </div>
-
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <h4 className="text-xs font-bold text-[#172B45] leading-tight truncate">
-                  {selectedMed.genericName}
-                </h4>
-                {selectedMed.brandName && (
-                  <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-md bg-white border border-[#E2E8F0] text-[#64748B]">
-                    {selectedMed.brandName}
+                {count > 0 && (
+                  <span className={`text-[9px] font-black px-1.5 py-0.2 rounded-full ${isSelected ? 'bg-white/90 shadow-2xs' : 'bg-white/60'} ${period.textColor} shrink-0`}>
+                    {count}
                   </span>
                 )}
               </div>
-              <p className="text-[10px] font-semibold text-[#2878C7] leading-none mt-0.5 truncate">
-                {selectedMed.timeLabel} • {selectedMed.foodRelation}
-              </p>
+
+              {/* Row 2: Medicines Summary */}
+              <div className="my-auto py-1 min-w-0 space-y-0.5">
+                {count === 0 ? (
+                  <div className="text-[10px] text-slate-400 font-medium italic py-1">
+                    None scheduled
+                  </div>
+                ) : count === 1 ? (
+                  <>
+                    <h4 className="text-[12px] sm:text-[13px] font-black text-[#172B45] leading-tight truncate tracking-tight" title={pMeds[0].name}>
+                      {pMeds[0].name}
+                    </h4>
+                    <div className={`text-[9.5px] sm:text-[10px] font-bold ${period.subColor} leading-tight truncate`}>
+                      {pMeds[0].dosage}
+                    </div>
+                    <div className="text-[9px] font-semibold text-[#64748B] leading-none truncate">
+                      {pMeds[0].timeLabel}
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <h4 className="text-[12px] sm:text-[13px] font-black text-[#172B45] leading-tight truncate tracking-tight" title={pMeds.map(m => m.name).join(', ')}>
+                      {pMeds[0].name}
+                    </h4>
+                    <div className={`text-[9.5px] font-extrabold ${period.subColor} leading-tight truncate flex items-center gap-1`}>
+                      <span className="px-1 py-0.2 rounded bg-white/80 border border-black/5 text-[8.5px] font-black shrink-0">
+                        +{count - 1} more
+                      </span>
+                      <span className="truncate">{pMeds[1]?.name}</span>
+                    </div>
+                    <div className="text-[9px] font-semibold text-[#64748B] leading-none truncate">
+                      {pMeds[0].timeLabel}
+                    </div>
+                  </>
+                )}
+              </div>
+
+              {/* Row 3: Fixed Height Status Button */}
+              <div className="h-[26px] w-full mt-auto">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (count === 1) {
+                      toggleTaken(e, pMeds[0].id);
+                    } else if (count > 1) {
+                      setSelectedPeriod(period.key);
+                      onSelectPeriod?.(period.key);
+                    }
+                  }}
+                  className={`w-full h-full rounded-lg text-[9.5px] sm:text-[10px] font-bold flex items-center justify-center gap-1 transition-all ${
+                    count === 0
+                      ? 'bg-slate-100 text-slate-400 border border-slate-200 cursor-default'
+                      : allTaken
+                      ? 'bg-[#ECFDF5] text-[#15803D] border border-[#A7F3D0] shadow-2xs hover:bg-emerald-100 cursor-pointer'
+                      : takenCount > 0
+                      ? 'bg-amber-100 text-amber-900 border border-amber-300 shadow-2xs cursor-pointer'
+                      : `bg-white ${period.statusText} border ${period.statusBorder} hover:bg-white/80 shadow-2xs cursor-pointer`
+                  }`}
+                >
+                  {count === 0 ? (
+                    <span>—</span>
+                  ) : allTaken ? (
+                    <>
+                      <Check size={10} strokeWidth={3} className="shrink-0" />
+                      <span className="truncate">{count === 1 ? t.taken : `${t.allTaken} (${count})`}</span>
+                    </>
+                  ) : takenCount > 0 ? (
+                    <>
+                      <Check size={10} strokeWidth={3} className="shrink-0" />
+                      <span className="truncate">{takenCount}/{count} {t.taken}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Clock size={9} className="shrink-0" />
+                      <span className="truncate">{count > 1 ? `${count} ${t.upcoming}` : t.upcoming}</span>
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
-          </div>
+          );
+        })}
+      </div>
 
-          {/* Audio Instruction Button */}
-          <button
-            type="button"
-            onClick={(e) => handleSpeak(e, selectedMed)}
-            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl border text-[11px] font-bold transition-all shrink-0 cursor-pointer ${
-              playingId === selectedMed.id
-                ? 'bg-[#2878C7] text-white border-[#2878C7] animate-pulse'
-                : 'bg-white border-[#CBD5E1] text-[#172B45] hover:border-blue-400 hover:text-[#2878C7]'
-            }`}
-            title="Listen to medicine instructions"
-          >
-            <Volume2 size={13} />
-            <span>{t.listen}</span>
-          </button>
-        </div>
-
-        {/* Row 2: Purpose & Detailed Doctor Instructions */}
-        <div className="space-y-1 text-xs pt-1 border-t border-slate-200/60">
-          <div className="flex items-center justify-between text-[10px] text-[#64748B] font-bold">
-            <span className="uppercase tracking-wider">
-              {t.purpose}: <strong className="text-[#172B45] font-semibold normal-case">{displayIndication}</strong>
+      {/* ==================================================================== */}
+      {/* 3. ROBUST SPOTLIGHT DETAIL TRAY: EXPANDED ACTIVE DOSES FOR PERIOD     */}
+      {/* ==================================================================== */}
+      <div className="space-y-2.5">
+        <div className="flex items-center justify-between px-1">
+          <span className="text-xs font-bold text-[#172B45] flex items-center gap-1.5">
+            <span>
+              {selectedPeriod === 'MORNING'
+                ? t.morning
+                : selectedPeriod === 'AFTERNOON'
+                ? t.afternoon
+                : t.night}{' '}
+              {t.periodSchedule}
             </span>
-          </div>
-          <p className="text-[11px] text-[#172B45] font-medium leading-relaxed italic bg-white p-2.5 rounded-xl border border-slate-200/80">
-            "{displayInstructions}"
-          </p>
+            <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-[#EAF3FF] text-[#2878C7]">
+              {medicines.filter((m) => m.timing === selectedPeriod).length}
+            </span>
+          </span>
+          <span className="text-[10px] font-semibold text-[#64748B]">
+            {selectedPeriod === 'MORNING' ? '08:00 AM' : selectedPeriod === 'AFTERNOON' ? '01:30 PM' : '08:30 PM'}
+          </span>
         </div>
 
-        {/* Row 3: Action Button (Full Width, Zero Overlap, Perfect Alignment) */}
-        <button
-          type="button"
-          onClick={(e) => toggleTaken(e, selectedMed.id)}
-          className={`w-full py-2.5 px-3 rounded-xl font-bold text-xs transition-all active:scale-[0.98] shadow-2xs flex items-center justify-center gap-2 cursor-pointer ${
-            selectedMed.taken
-              ? 'bg-[#ECFDF5] text-[#15803D] border border-[#A7F3D0] hover:bg-emerald-100'
-              : 'bg-[#2878C7] hover:bg-[#1F67B5] text-white'
-          }`}
-        >
-          {selectedMed.taken ? (
-            <>
-              <CheckCircle2 size={15} className="text-[#10B981]" />
-              <span>{t.takenAt} {selectedMed.takenTime || '08:15 AM'}</span>
-              <span className="text-[10px] font-normal underline ml-1 text-emerald-800/80">({t.tapToUndo})</span>
-            </>
-          ) : (
-            <>
-              <Check size={14} strokeWidth={2.8} />
-              <span>{t.markTaken} ({selectedMed.timeLabel})</span>
-            </>
-          )}
-        </button>
+        {(() => {
+          const activePeriodMeds = medicines.filter((m) => m.timing === selectedPeriod);
+
+          if (activePeriodMeds.length === 0) {
+            return (
+              <div className="rounded-2xl p-4 bg-slate-50 border border-slate-200 text-center text-xs text-[#64748B]">
+                {t.noMedsScheduled}
+              </div>
+            );
+          }
+
+          return activePeriodMeds.map((med) => {
+            const resolved = resolveMedicineProfile(
+              med.name,
+              med.genericName || med.brandName,
+              med.indication?.[language] || med.indication?.en,
+              med.instructions?.[language] || med.instructions?.en,
+              med.dosage
+            );
+
+            const displayIndication = resolved.indication[language] || resolved.indication.en;
+            const displayInstructions = resolved.instructions[language] || resolved.instructions.en;
+
+            return (
+              <div
+                key={med.id}
+                className="rounded-2xl p-3.5 bg-gradient-to-r from-slate-50 to-[#F5F7FB] border border-[#E4EAF2] space-y-2.5 shadow-2xs"
+              >
+                {/* Row 1: Medicine Generic Name + Brand Tag + Voice Button */}
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div
+                      className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 shadow-2xs ${
+                        med.timing === 'MORNING'
+                          ? 'bg-amber-100 text-amber-700'
+                          : med.timing === 'AFTERNOON'
+                          ? 'bg-blue-100 text-blue-700'
+                          : 'bg-purple-100 text-purple-700'
+                      }`}
+                    >
+                      <Pill size={16} />
+                    </div>
+
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <h4 className="text-xs font-bold text-[#172B45] leading-tight truncate">
+                          {med.genericName || med.name}
+                        </h4>
+                        {med.brandName && (
+                          <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-md bg-white border border-[#E2E8F0] text-[#64748B]">
+                            {med.brandName}
+                          </span>
+                        )}
+                        <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-blue-50 text-blue-700 border border-blue-200">
+                          {med.dosage}
+                        </span>
+                      </div>
+                      <p className="text-[10px] font-semibold text-[#2878C7] leading-none mt-0.5 truncate">
+                        {med.timeLabel} • {med.foodRelation}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Audio Instruction Button */}
+                  <button
+                    type="button"
+                    onClick={(e) => handleSpeak(e, med)}
+                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl border text-[11px] font-bold transition-all shrink-0 cursor-pointer ${
+                      playingId === med.id
+                        ? 'bg-[#2878C7] text-white border-[#2878C7] animate-pulse'
+                        : 'bg-white border-[#CBD5E1] text-[#172B45] hover:border-blue-400 hover:text-[#2878C7]'
+                    }`}
+                    title="Listen to medicine instructions"
+                  >
+                    <Volume2 size={13} />
+                    <span>{t.listen}</span>
+                  </button>
+                </div>
+
+                {/* Row 2: Purpose & Detailed Doctor Instructions */}
+                <div className="space-y-1 text-xs pt-1 border-t border-slate-200/60">
+                  <div className="flex items-center justify-between text-[10px] text-[#64748B] font-bold">
+                    <span className="uppercase tracking-wider">
+                      {t.purpose}: <strong className="text-[#172B45] font-semibold normal-case">{displayIndication}</strong>
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-[#172B45] font-medium leading-relaxed italic bg-white p-2.5 rounded-xl border border-slate-200/80">
+                    "{displayInstructions}"
+                  </p>
+                </div>
+
+                {/* Row 3: Action Button */}
+                <button
+                  type="button"
+                  onClick={(e) => toggleTaken(e, med.id)}
+                  className={`w-full py-2.5 px-3 rounded-xl font-bold text-xs transition-all active:scale-[0.98] shadow-2xs flex items-center justify-center gap-2 cursor-pointer ${
+                    med.taken
+                      ? 'bg-[#ECFDF5] text-[#15803D] border border-[#A7F3D0] hover:bg-emerald-100'
+                      : 'bg-[#2878C7] hover:bg-[#1F67B5] text-white'
+                  }`}
+                >
+                  {med.taken ? (
+                    <>
+                      <CheckCircle2 size={15} className="text-[#10B981]" />
+                      <span>{t.takenAt} {med.takenTime || '08:15 AM'}</span>
+                      <span className="text-[10px] font-normal underline ml-1 text-emerald-800/80">({t.tapToUndo})</span>
+                    </>
+                  ) : (
+                    <>
+                      <Check size={14} strokeWidth={2.8} />
+                      <span>{t.markTaken} ({med.timeLabel})</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            );
+          });
+        })()}
       </div>
 
       {/* ==================================================================== */}

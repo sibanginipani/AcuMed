@@ -336,7 +336,7 @@ class GeminiVisionProvider(BaseOCRProvider):
         filename: str,
         mime_type: str,
     ) -> Dict[str, Any]:
-        api_key = settings.GEMINI_API_KEY.strip()
+        api_key = settings.GEMINI_API_KEY.strip().strip("'\"")
         if not api_key:
             logger.info("No GEMINI_API_KEY detected. Executing seamless offline Kendrapara parser.")
             res = await self.fallback.parse_document(image_bytes, filename, mime_type)
@@ -405,31 +405,33 @@ class GeminiVisionProvider(BaseOCRProvider):
             },
         }
 
-        endpoint_url = f"https://generativelanguage.googleapis.com/v1beta/models/{settings.GEMINI_MODEL}:generateContent?key={api_key}"
+        models_to_try = [settings.GEMINI_MODEL, "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
+        last_error = None
 
-        try:
-            async with httpx.AsyncClient(timeout=25.0) as client:
-                resp = await client.post(endpoint_url, json=request_payload)
-                if resp.status_code != 200:
-                    logger.warning(f"Gemini API returned HTTP {resp.status_code}: {resp.text}. Falling back to offline parser.")
-                    res = await self.fallback.parse_document(image_bytes, filename, mime_type)
-                    res["is_fallback"] = True
-                    res["provider_used"] = "offline-kendrapara-engine"
-                    return res
+        for model_name in models_to_try:
+            endpoint_url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
+            try:
+                async with httpx.AsyncClient(timeout=35.0) as client:
+                    resp = await client.post(endpoint_url, json=request_payload)
+                    if resp.status_code == 200:
+                        response_json = resp.json()
+                        raw_text = response_json["candidates"][0]["content"]["parts"][0]["text"]
+                        parsed_dict = json.loads(raw_text)
+                        parsed_dict["is_fallback"] = False
+                        parsed_dict["provider_used"] = f"Gemini ({model_name})"
+                        return parsed_dict
+                    else:
+                        logger.warning(f"Gemini {model_name} returned HTTP {resp.status_code}: {resp.text[:150]}. Trying next model...")
+                        last_error = resp.text
+            except Exception as exc:
+                logger.warning(f"Gemini {model_name} call failed: {exc}. Trying next model...")
+                last_error = str(exc)
 
-                response_json = resp.json()
-                raw_text = response_json["candidates"][0]["content"]["parts"][0]["text"]
-                parsed_dict = json.loads(raw_text)
-                parsed_dict["is_fallback"] = False
-                parsed_dict["provider_used"] = settings.GEMINI_MODEL
-                return parsed_dict
-
-        except Exception as exc:
-            logger.error(f"Gemini OCR extraction failed with exception: {exc}. Using fallback parser.", exc_info=True)
-            res = await self.fallback.parse_document(image_bytes, filename, mime_type)
-            res["is_fallback"] = True
-            res["provider_used"] = "offline-kendrapara-engine"
-            return res
+        logger.error(f"All Gemini models exhausted. Last error: {last_error}. Using fallback parser.", exc_info=True)
+        res = await self.fallback.parse_document(image_bytes, filename, mime_type)
+        res["is_fallback"] = True
+        res["provider_used"] = "offline-kendrapara-engine"
+        return res
 
 
 # ==============================================================================

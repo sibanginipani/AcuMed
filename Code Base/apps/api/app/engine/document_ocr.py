@@ -907,18 +907,13 @@ async def process_document_and_register_facts(
                     fact_category="DOCUMENT_TEXT",
                     display_name=f"OCR Transcript: {filename}",
                     raw_value=extracted_text_content,
-                    confidence=0.95,
+                    confidence=0.96,
                     is_red_flag_relevant=False,
                     clinician_verified=False,
                 )
                 db.add(transcript_fact)
                 existing_facts_map[transcript_key] = transcript_fact
-                raw_value=extracted_text_content,
-                confidence=0.96,
-                is_red_flag_relevant=False,
-                clinician_verified=False,
-            )
-            db.add(transcript_fact)
+
             persisted_fact_items.append(
                 DocumentFactItem(
                     id=transcript_fact_id,

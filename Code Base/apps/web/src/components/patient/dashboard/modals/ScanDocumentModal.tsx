@@ -641,3 +641,4 @@ export const ScanDocumentModal: React.FC<ScanDocumentModalProps> = ({
     </div>
   );
 };
+

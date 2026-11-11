@@ -6,6 +6,7 @@ Reads environment variables, manages secrets, database URLs,
 CORS policies, and hospital clinical defaults for District Hospital, Kendrapara.
 """
 
+from pathlib import Path
 from typing import List, Union
 from pydantic import AnyHttpUrl, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -41,9 +42,9 @@ class Settings(BaseSettings):
     SUPABASE_ANON_KEY: str = ""
     SUPABASE_SERVICE_ROLE_KEY: str = ""
 
-    # AI & Document Vision OCR Providers (Gemini 2.5 Flash Free Tier + Sarvam OCR Plug)
+    # AI & Document Vision OCR Providers (Gemini 3.5 Flash Free Tier + Sarvam OCR Plug)
     GEMINI_API_KEY: str = ""
-    GEMINI_MODEL: str = "gemini-2.5-flash"
+    GEMINI_MODEL: str = "gemini-3.5-flash"
     SARVAM_API_KEY: str = ""
     SARVAM_BASE_URL: str = "https://api.sarvam.ai"
     DOCUMENT_OCR_PROVIDER: str = "gemini"  # "gemini" | "sarvam" | "mock"
@@ -74,7 +75,11 @@ class Settings(BaseSettings):
     MINIO_BUCKET_DOCS: str = "acumed-docs"
 
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=[
+            str(Path(__file__).resolve().parent.parent.parent / ".env"),
+            ".env",
+            "Code Base/apps/api/.env",
+        ],
         env_file_encoding="utf-8",
         case_sensitive=True,
         extra="ignore",

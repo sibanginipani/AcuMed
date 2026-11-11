@@ -37,6 +37,7 @@ import {
 import { Language } from '../../../../types';
 import { apiParseDocument, DocumentParseResponse, ExtractedMedication, ExtractedLabResult } from '../../../../lib/apiClient';
 import { MedicineItem } from '../TodayMedicinesCard';
+import { resolveMedicineProfile } from '../../../../services/clinicalMedicineResolver';
 
 interface ScanDocumentModalProps {
   isOpen: boolean;
@@ -178,6 +179,13 @@ export const ScanDocumentModal: React.FC<ScanDocumentModalProps> = ({
       }
 
       const displayName = med.brand_name || med.generic_name || 'Prescribed Medicine';
+      const resolved = resolveMedicineProfile(
+        displayName,
+        med.generic_name,
+        med.instructions,
+        med.instructions,
+        med.dosage
+      );
 
       return {
         id: `scanned-med-${idx}-${Date.now()}`,
@@ -188,16 +196,8 @@ export const ScanDocumentModal: React.FC<ScanDocumentModalProps> = ({
         timing,
         timeLabel,
         foodRelation: lowerInstr.includes('empty') ? 'Before food' : 'After meals',
-        indication: {
-          en: med.instructions || 'Cardiometabolic & General Health',
-          or: 'ନିୟମିତ ସେବନ ପାଇଁ ଡାକ୍ତରୀ ନିର୍ଦ୍ଦେଶ',
-          hi: 'चिकित्सक द्वारा निर्देशित दवा',
-        },
-        instructions: {
-          en: med.instructions || `Take ${med.dosage || '1 dose'} as prescribed by doctor.`,
-          or: 'ଡାକ୍ତରଙ୍କ ପରାମର୍ଶ ଅନୁଯାୟୀ ନିର୍ଦ୍ଧାରିତ ସମୟରେ ଖାଆନ୍ତୁ।',
-          hi: 'डॉक्टर के निर्देशानुसार समय पर लें।',
-        },
+        indication: resolved.indication,
+        instructions: resolved.instructions,
         taken: false,
       };
     });

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Pill, Sun, Moon, Sunrise, ChevronRight, Check, Clock, Volume2, CheckCircle2, Camera, Sparkles, FileText, Copy, ChevronDown, ChevronUp } from 'lucide-react';
 import { Language } from '../../../types';
 import { DocumentParseResponse } from '../../../lib/apiClient';
+import { resolveMedicineProfile } from '../../../services/clinicalMedicineResolver';
 
 export interface MedicineItem {
   id: string;
@@ -239,6 +240,20 @@ Investigations Ordered:
     );
   };
 
+  const selectedMed = medicines.find((m) => m.timing === selectedPeriod) || medicines[0];
+
+  // Resolve clinical profile defensively in case extracted text was route/dosage jargon like "IV Stat"
+  const resolvedProfile = resolveMedicineProfile(
+    selectedMed.name,
+    selectedMed.genericName || selectedMed.brandName,
+    selectedMed.indication?.[language] || selectedMed.indication?.en,
+    selectedMed.instructions?.[language] || selectedMed.instructions?.en,
+    selectedMed.dosage
+  );
+
+  const displayIndication = resolvedProfile.indication[language] || resolvedProfile.indication.en;
+  const displayInstructions = resolvedProfile.instructions[language] || resolvedProfile.instructions.en;
+
   // Speak speech synthesis audio instructions
   const handleSpeak = (e: React.MouseEvent, item: MedicineItem) => {
     e.stopPropagation();
@@ -246,15 +261,14 @@ Investigations Ordered:
     window.speechSynthesis.cancel();
     setPlayingId(item.id);
 
-    const utterance = new SpeechSynthesisUtterance(item.instructions[language]);
+    const speechText = displayInstructions || item.instructions[language] || item.instructions.en;
+    const utterance = new SpeechSynthesisUtterance(speechText);
     utterance.lang = language === 'hi' ? 'hi-IN' : language === 'or' ? 'en-IN' : 'en-IN';
     utterance.rate = 0.9;
     utterance.onend = () => setPlayingId(null);
     utterance.onerror = () => setPlayingId(null);
     window.speechSynthesis.speak(utterance);
   };
-
-  const selectedMed = medicines.find((m) => m.timing === selectedPeriod) || medicines[0];
 
   return (
     <div className="w-full bg-white rounded-3xl p-3.5 sm:p-5 border border-[#E4EAF2] shadow-xs space-y-3.5 transition-all overflow-hidden">
@@ -592,11 +606,11 @@ Investigations Ordered:
         <div className="space-y-1 text-xs pt-1 border-t border-slate-200/60">
           <div className="flex items-center justify-between text-[10px] text-[#64748B] font-bold">
             <span className="uppercase tracking-wider">
-              {t.purpose}: <strong className="text-[#172B45] font-semibold normal-case">{selectedMed.indication[language]}</strong>
+              {t.purpose}: <strong className="text-[#172B45] font-semibold normal-case">{displayIndication}</strong>
             </span>
           </div>
           <p className="text-[11px] text-[#172B45] font-medium leading-relaxed italic bg-white p-2.5 rounded-xl border border-slate-200/80">
-            "{selectedMed.instructions[language]}"
+            "{displayInstructions}"
           </p>
         </div>
 

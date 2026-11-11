@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { X, FileText, CheckCircle2, Volume2, Printer, Pill, Stethoscope, Camera, Sparkles, Copy } from 'lucide-react';
 import { Language } from '../../../../types';
 import { DocumentParseResponse } from '../../../../lib/apiClient';
+import { resolveMedicineProfile } from '../../../../services/clinicalMedicineResolver';
 
 interface PrescriptionsModalProps {
   isOpen: boolean;
@@ -99,18 +100,24 @@ Investigations Ordered:
   const activeSummary = scannedDoc?.summary || 'Handwritten OPD prescription slip detailing anti-diabetic (Metformin 500mg BD), vitamin supplementation (Vit D3 & B12 60k IU), and anti-hypertensive (Telmisartan 40mg OD) maintenance therapy.';
 
   // Build dynamic medicines if available
-  const displayMedicines = customMedicines && customMedicines.length > 0 ? customMedicines.map((m, idx) => ({
-    id: m.id || `rx-custom-${idx}`,
-    name: m.brandName || m.name,
-    type: m.dosage?.includes('Cap') ? 'Capsule' : 'Tablet',
-    dosage: m.dosage ? `${m.dosage} — ${m.timing || 'Once Daily'}` : '1 Tab — Once Daily',
-    duration: '30 Days',
-    instruction: m.instructions || {
-      en: `Take as prescribed (${m.foodRelation || 'after meals'}).`,
-      or: 'ଡାକ୍ତରଙ୍କ ପରାମର୍ଶ ଅନୁଯାୟୀ ଖାଆନ୍ତୁ।',
-      hi: 'डॉक्टर के निर्देशानुसार भोजन के बाद लें।',
-    },
-  })) : [
+  const displayMedicines = customMedicines && customMedicines.length > 0 ? customMedicines.map((m, idx) => {
+    const resolved = resolveMedicineProfile(
+      m.name,
+      m.genericName || m.brandName,
+      m.indication?.[language] || m.indication?.en,
+      m.instructions?.[language] || m.instructions?.en,
+      m.dosage
+    );
+
+    return {
+      id: m.id || `rx-custom-${idx}`,
+      name: m.brandName || m.name,
+      type: m.dosage?.includes('Cap') ? 'Capsule' : 'Tablet',
+      dosage: m.dosage ? `${m.dosage} — ${m.timing || 'Once Daily'}` : '1 Tab — Once Daily',
+      duration: '30 Days',
+      instruction: resolved.instructions,
+    };
+  }) : [
     {
       id: 'rx-1',
       name: 'Metformin Hydrochloride 500mg',

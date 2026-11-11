@@ -91,3 +91,4 @@ async def test_backend_cors_supports_mobile_lan_origin():
         h_res = await client.get("/healthz", headers={"Origin": "http://192.168.29.189:3000"})
         assert h_res.status_code == 200
         assert h_res.headers.get("access-control-allow-origin") == "http://192.168.29.189:3000"
+

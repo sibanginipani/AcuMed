@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, HeartPulse, ShieldCheck, QrCode, Phone, AlertTriangle, User, FileText, Copy, CheckCircle2, Stethoscope } from 'lucide-react';
 import { Language, PatientProfile } from '../../../../types';
 import { DocumentParseResponse } from '../../../../lib/apiClient';
@@ -19,6 +19,17 @@ export const HealthRecordsModal: React.FC<HealthRecordsModalProps> = ({
   scannedDoc,
 }) => {
   const [copiedText, setCopiedText] = useState<boolean>(false);
+
+  // Prevent background body scroll when modal is active (mobile & desktop)
+  useEffect(() => {
+    if (!isOpen) return;
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = originalOverflow;
+    };
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   const fallbackOcrText = `District Hospital Kendrapara - Outpatient Department (OPD)
@@ -97,11 +108,11 @@ Investigations Ordered:
   return (
     <div 
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/40 backdrop-blur-xs animate-in fade-in duration-200 cursor-pointer"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/50 backdrop-blur-xs overscroll-none touch-none animate-in fade-in duration-200 cursor-pointer"
     >
       <div 
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg bg-white rounded-t-[28px] sm:rounded-3xl p-5 sm:p-6 shadow-xl border border-[#E4EAF2] max-h-[90vh] flex flex-col cursor-default select-none"
+        className="w-full max-w-lg bg-white rounded-t-[28px] sm:rounded-3xl p-5 sm:p-6 shadow-2xl border border-[#E4EAF2] max-h-[85vh] sm:max-h-[88vh] flex flex-col overflow-hidden overscroll-contain cursor-default select-none"
       >
         {/* Header */}
         <div className="flex items-center justify-between pb-3 border-b border-[#E4EAF2]">
@@ -124,7 +135,7 @@ Investigations Ordered:
         </div>
 
         {/* Scrollable Body */}
-        <div className="flex-1 overflow-y-auto py-4 space-y-4 pr-1">
+        <div className="flex-1 overflow-y-auto py-3 space-y-4 pr-1 overscroll-contain touch-pan-y">
           {/* ABHA Card Banner */}
           <div className="p-4 rounded-2xl bg-gradient-to-r from-purple-700 to-indigo-800 text-white space-y-3 shadow-sm">
             <div className="flex items-start justify-between">

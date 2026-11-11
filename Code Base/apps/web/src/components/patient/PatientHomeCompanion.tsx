@@ -143,6 +143,9 @@ export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
       setIsHealthRecordsOpen(true);
     } else if (tab === 'HOSPITAL_VISIT') {
       setIsVisitGatewayOpen(true);
+    } else if (tab === 'HOME') {
+      setIsHealthRecordsOpen(false);
+      setIsVisitGatewayOpen(false);
     }
   };
 
@@ -401,10 +404,18 @@ Investigations Ordered:
       {/* Hospital Visit Gateway Action Sheet (Section 4.7) */}
       <HospitalVisitModal
         isOpen={isVisitGatewayOpen}
-        onClose={() => setIsVisitGatewayOpen(false)}
-        onSelectOption={handleGatewaySelection}
+        onClose={() => {
+          setIsVisitGatewayOpen(false);
+          setActiveTab('HOME');
+        }}
+        onSelectOption={(opt) => {
+          setIsVisitGatewayOpen(false);
+          setActiveTab('HOME');
+          handleGatewaySelection(opt);
+        }}
         onScanDocument={() => {
           setIsVisitGatewayOpen(false);
+          setActiveTab('HOME');
           setIsScanModalOpen(true);
         }}
       />
@@ -459,7 +470,10 @@ Investigations Ordered:
       {/* Health Records Modal (Section 5.4) */}
       <HealthRecordsModal
         isOpen={isHealthRecordsOpen}
-        onClose={() => setIsHealthRecordsOpen(false)}
+        onClose={() => {
+          setIsHealthRecordsOpen(false);
+          setActiveTab('HOME');
+        }}
         patient={patient}
         language={language}
         scannedDoc={scannedDoc}

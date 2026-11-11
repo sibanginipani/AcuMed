@@ -158,87 +158,257 @@ Minor Project/
 
 ---
 
-## 🚀 Quick Start Guide
+## 🚀 Step-by-Step Guide: Running AcuMed Locally
 
-### Prerequisites
-* **Node.js**: v18.0.0 or higher
-* **Python**: v3.12 or v3.14
-* **npm** or **pnpm**
-* **Git**
+AcuMed consists of two core services that run concurrently:
+1. **Backend Service (`apps/api`)**: Python FastAPI server on **Port 8000** (REST API, WebSocket hub, Triage engine, Hybrid OCR).
+2. **Frontend Application (`apps/web`)**: React 19 + TypeScript + Vite server on **Port 3000** (Patient Kiosk, PWA Companion, Staff Portal).
+
+Follow these exact steps to run both services properly on **Windows**, **macOS**, or **Linux**.
 
 ---
 
-### Step 1: Clone the Repository
+### 📋 Prerequisites
+
+Before starting, ensure you have the following installed on your machine:
+
+| Requirement | Minimum Version | Check Installation Command |
+| :--- | :--- | :--- |
+| **Python** | `3.12+` or `3.14` | `python --version` *(or `python3 --version`)* |
+| **Node.js** | `v18.0.0+` (LTS recommended) | `node --version` |
+| **npm** or **pnpm** | `npm v9+` or `pnpm v8+` | `npm --version` |
+| **Git** | `v2.30+` | `git --version` |
+
+---
+
+### Step 1: Clone & Open the Repository
+
+Open your terminal or command prompt:
 
 ```bash
+# Clone the repository
 git clone https://github.com/sibanginipani/AcuMed.git
+
+# Navigate into the project root directory
 cd AcuMed
 ```
 
 ---
 
-### Step 2: Configure & Start the FastAPI Backend
+### Step 2: Start the FastAPI Backend (Terminal 1)
 
+Open **Terminal 1** and run the following commands:
+
+#### 2.1 Navigate to the API Directory
 ```bash
-# 1. Navigate to the API application
 cd "Code Base/apps/api"
-
-# 2. Create and activate a Python virtual environment
-python -m venv .venv
-
-# On Windows (PowerShell):
-.venv\Scripts\Activate.ps1
-# On Linux / macOS:
-source .venv/bin/activate
-
-# 3. Install dependencies
-pip install -r requirements.txt
-
-# 4. Configure environment variables
-# Copy or edit .env in Code Base/apps/api/.env
 ```
 
-Ensure your `.env` contains the required keys:
+#### 2.2 Create a Python Virtual Environment
+```bash
+# Create a local virtual environment named .venv
+python -m venv .venv
+```
+
+#### 2.3 Activate the Virtual Environment
+
+* **On Windows (PowerShell)**:
+  ```powershell
+  # If PowerShell blocks script execution, first enable it for the current process:
+  Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+
+  # Activate the virtual environment
+  .venv\Scripts\Activate.ps1
+  ```
+
+* **On Windows (Command Prompt / CMD)**:
+  ```cmd
+  .venv\Scripts\activate.bat
+  ```
+
+* **On macOS / Linux (bash/zsh)**:
+  ```bash
+  source .venv/bin/activate
+  ```
+
+*(Your terminal prompt should now show `(.venv)` at the beginning).*
+
+#### 2.4 Install Python Dependencies
+```bash
+pip install -r requirements.txt
+```
+
+#### 2.5 Configure the Environment File (`.env`)
+Verify or create the `.env` file in `Code Base/apps/api/.env`:
+
 ```ini
+# ==============================================================================
+# AcuMed Clinical Backend Configuration
+# ==============================================================================
+ENVIRONMENT=dev
+DEBUG=true
+PORT=8000
+HOST=0.0.0.0
+
+# Database: Uses local SQLite dev fallback (zero database setup needed)
 DATABASE_URL=sqlite+aiosqlite:///./acumed_dev.db
+
+# AI & Document Vision OCR Providers
 GEMINI_API_KEY=your_gemini_api_key_here
 GEMINI_MODEL=gemini-flash-latest
 SARVAM_API_KEY=your_sarvam_api_key_here
 DOCUMENT_OCR_PROVIDER=sarvam
+
+# Voice STT & TTS Providers
 VOICE_STT_PROVIDER=auto
 VOICE_TTS_PROVIDER=auto
+
+# Security & CORS
+JWT_SECRET_KEY=acumed_kendrapara_district_hospital_secret_key_change_in_production
+CORS_ORIGINS=["http://localhost:3000", "http://localhost:5173", "http://127.0.0.1:3000"]
 ```
 
+> **Note on Database**: AcuMed defaults to `sqlite+aiosqlite:///./acumed_dev.db`. The repository includes a pre-seeded development database containing test patients (e.g. Token #24, Anil Pradhan), so **no external PostgreSQL installation is required** for development or evaluation.
+
+#### 2.6 Start the FastAPI Server
 ```bash
-# 5. Start the FastAPI development server with hot-reload
 uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
-The backend is now live at:
-* **API Base URL**: `http://localhost:8000`
-* **Interactive OpenAPI Swagger Docs**: `http://localhost:8000/docs`
-* **Alternative ReDoc API Docs**: `http://localhost:8000/redoc`
+#### 2.7 Verify Backend is Running
+When started successfully, you will see:
+```text
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+```
+
+Test it in your browser:
+* **Interactive OpenAPI Swagger Docs**: [`http://localhost:8000/docs`](http://localhost:8000/docs)
+* **Alternative ReDoc API Docs**: [`http://localhost:8000/redoc`](http://localhost:8000/redoc)
+* **Wallet API for Demo Patient**: [`http://localhost:8000/api/v1/patient/wallet/24`](http://localhost:8000/api/v1/patient/wallet/24)
+
+*(Leave this Terminal 1 open and running).*
 
 ---
 
-### Step 3: Configure & Start the React Frontend
+### Step 3: Start the React Frontend Application (Terminal 2)
 
-Open a new terminal window:
+Open a **new terminal window (Terminal 2)**:
 
+#### 3.1 Navigate to the Web Directory
 ```bash
-# 1. Navigate to the web application
+# From the project root
 cd "Code Base/apps/web"
+```
 
-# 2. Install Node dependencies
+#### 3.2 Install Node Dependencies
+```bash
 npm install
+```
 
-# 3. Start Vite development server
+#### 3.3 Verify Environment File (`.env.local`)
+The web application automatically connects to the backend at `http://localhost:8000/api/v1` and WebSocket at `ws://localhost:8000/api/v1/ws/clinical-events`.
+
+If you are using Supabase authentication, confirm `Code Base/apps/web/.env.local` exists:
+```ini
+VITE_SUPABASE_URL=https://xrxbpstlxvupkymfpksm.supabase.co
+VITE_SUPABASE_ANON_KEY=your_supabase_anon_key_here
+```
+
+#### 3.4 Start the Vite Development Server
+```bash
 npm run dev -- --host 0.0.0.0 --port 3000
 ```
 
-The web application is now live at:
-* **Patient Mobile & Kiosk Companion**: `http://localhost:3000`
-* **Hospital Staff Clinical Portal**: `http://localhost:3000?app=staff` (or navigate via header)
+#### 3.5 Verify Frontend is Running
+When started successfully, you will see:
+```text
+  VITE v8.3.4  ready in 290 ms
+
+  ➜  Local:   http://localhost:3000/
+  ➜  Network: http://192.168.x.x:3000/
+```
+
+Open your web browser and navigate to:
+* 📱 **Patient App / Sign-In**: [`http://localhost:3000`](http://localhost:3000)
+* 🖥️ **Hospital Staff Portal**: [`http://localhost:3000?app=staff`](http://localhost:3000?app=staff)
+
+---
+
+### Step 4: Step-by-Step Feature Walkthrough
+
+Now that both servers are running, follow this test workflow to verify all features:
+
+#### 1. Patient Sign-In & Health Companion
+1. Open [`http://localhost:3000`](http://localhost:3000).
+2. Enter Token Number: **`24`** and Phone Number: **`9876543210`**.
+3. Click **"Verify & Open Health Pass"**.
+4. You will be taken to the **Patient Home Companion**:
+   * View today's medication schedule (*Metformin 500mg, Telmisartan 40mg*).
+   * Tap checkboxes to toggle morning/afternoon adherence (persists to backend).
+   * View live queue position (**Token GM-024**, Room 4, Dr. Debi Prasad Jena).
+
+#### 2. Hybrid Prescription OCR Scanning
+1. On the patient home screen, click **"+ Scan Prescription"** (or open the **Prescriptions** modal).
+2. Upload or take a picture of any medical prescription slip (e.g. sample handwritten OPD slip).
+3. The system processes the image through the **Hybrid Pipeline**:
+   * **Phase 1 (Sarvam Doc-AI)** extracts printed clinic headers and table blocks.
+   * **Phase 2 (Gemini Flash Vision)** decodes cursive handwriting, medications, dosages, and BP readings.
+4. View the **raw extracted OCR text** in the dark terminal box with one-click copy, and see medications added to your clinical record.
+
+#### 3. Hospital Staff Portal
+1. Open [`http://localhost:3000?app=staff`](http://localhost:3000?app=staff) (or click *"Hospital Staff Portal"* in the top navigation).
+2. Choose your role:
+   * **Doctor Cockpit (`D-003`)**: View waiting patients, click **"Call Next Patient"** (triggers WebSocket announcement), and open the **Doctor SOAP Workspace**.
+   * **Triage Nurse Board (`N-007`)**: View live priority queue sorted by ESI urgency (RED / ORANGE / YELLOW / GREEN), log vitals, and test red-flag emergency triggers.
+   * **Hospital Admin Insights (`A-002`)**: View OPD load, disease surveillance across Kendrapara blocks, and wait time analytics.
+   * **IT & Compliance (`IT-004`)**: Audit ledger with live cryptographic SHA-256 hash-chain verification.
+
+---
+
+### 🛠️ Common Troubleshooting & FAQs
+
+#### Q1: "Running scripts is disabled on this system" (Windows PowerShell)
+**Cause**: Windows restricts unsigned PowerShell scripts by default.  
+**Fix**: Run this command in PowerShell before activating `.venv`:
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+```
+
+#### Q2: "Port 8000 or Port 3000 already in use"
+**Cause**: A previous instance of uvicorn or vite is still running in the background.  
+**Fix (Windows PowerShell)**:
+```powershell
+# Find and terminate process on Port 8000
+Get-NetTCPConnection -LocalPort 8000 -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }
+
+# Find and terminate process on Port 3000
+Get-NetTCPConnection -LocalPort 3000 -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }
+```
+**Fix (macOS / Linux)**:
+```bash
+lsof -ti :8000 | xargs kill -9
+lsof -ti :3000 | xargs kill -9
+```
+
+#### Q3: "WebSocket connection to ws://localhost:8000/... failed"
+**Cause**: Frontend started before the backend was running.  
+**Fix**: Ensure Terminal 1 (uvicorn backend) is started and healthy before opening `http://localhost:3000`. The frontend auto-reconnects with exponential backoff once the backend is up.
+
+#### Q4: "Missing API keys for Gemini / Sarvam"
+**Behavior**: If no API keys are provided in `.env`, AcuMed automatically activates the **Offline Kendrapara Deterministic Fallback Engine**. All UI features, prescription models, and triage calculations continue working smoothly for offline hospital demonstrations.
+
+---
+
+### ⚡ One-Line Command (Running Both Together)
+
+For developers on Windows who want to launch both services in separate windows with one command:
+
+```powershell
+# From project root in PowerShell:
+Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd 'Code Base/apps/api'; .venv/Scripts/Activate.ps1; uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd 'Code Base/apps/web'; npm run dev -- --host 0.0.0.0 --port 3000"
+```
 
 ---
 

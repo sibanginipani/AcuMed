@@ -3,8 +3,6 @@
 # District Hospital Kendrapara Pilot Package (Milestone 14)
 # ==============================================================================
 
-version: '3.8'
-
 services:
   # ----------------------------------------------------------------------------
   # Backend API Service (FastAPI + Deterministic Triage & Clinical Engines)

@@ -158,7 +158,7 @@ export const AdminDashboard: React.FC = () => {
 
       {/* Active Outbreak Siren Banner */}
       {outbreak?.has_active_outbreak && (
-        <div className="p-4 sm:p-5 rounded-3xl bg-linear-to-r from-red-600 to-rose-700 text-white shadow-lg animate-pulse-subtle flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border border-red-500">
+        <div className="p-4 sm:p-5 rounded-3xl bg-red-600 bg-gradient-to-r from-red-600 to-rose-700 text-white shadow-lg animate-pulse-subtle flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border border-red-500">
           <div className="flex items-start gap-3.5">
             <div className="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-white shrink-0">
               <ShieldAlert size={22} className="animate-bounce" />

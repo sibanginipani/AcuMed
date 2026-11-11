@@ -217,15 +217,15 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
       </div>
 
       {/* Active Hospital Visit Banner with Live Queue Position */}
-      <div className="p-4 rounded-3xl bg-linear-to-br from-[#2878C7] via-[#246FB8] to-[#1C64B0] text-white shadow-md shadow-blue-500/20 space-y-3">
+      <div className="p-4 rounded-3xl bg-[#2878C7] bg-gradient-to-br from-[#2878C7] via-[#246FB8] to-[#1C64B0] text-white shadow-md shadow-blue-500/20 space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
               <Stethoscope size={18} />
             </div>
             <div>
-              <p className="text-sm font-black">{doctorName}</p>
-              <p className="text-[11px] text-blue-100">{t.roomStatus}</p>
+              <p className="text-sm font-black text-white">{doctorName}</p>
+              <p className="text-[11px] text-blue-100 font-medium">{t.roomStatus}</p>
             </div>
           </div>
           <span className="px-3 py-1 rounded-full bg-white text-[#2878C7] text-xs font-black shadow-xs">
@@ -233,16 +233,16 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
           </span>
         </div>
 
-        <div className="p-2.5 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-between text-xs">
+        <div className="p-2.5 rounded-2xl bg-white/15 backdrop-blur-md flex items-center justify-between text-xs">
           <div className="flex items-center gap-2">
-            <Clock size={14} className="text-blue-200" />
-            <span className="font-semibold">{t.queueStatus}</span>
+            <Clock size={14} className="text-blue-100" />
+            <span className="font-semibold text-white">{t.queueStatus}</span>
           </div>
           <button
             type="button"
             onClick={loadWallet}
             disabled={loading}
-            className="text-[11px] font-bold text-white/90 hover:text-white flex items-center gap-1"
+            className="text-[11px] font-bold text-white/95 hover:text-white flex items-center gap-1 cursor-pointer bg-white/10 px-2 py-0.5 rounded-lg transition-colors"
           >
             <RefreshCw size={12} className={loading ? 'animate-spin' : ''} />
             <span>Sync</span>
@@ -306,9 +306,9 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
         <div className="space-y-3 animate-in fade-in">
           {/* Audio Prescription Player Card */}
           {walletData?.prescriptions[0] && (
-            <div className="p-3.5 bg-linear-to-r from-blue-50 to-indigo-50 rounded-2xl border border-blue-200 shadow-2xs flex items-center justify-between">
+            <div className="p-3.5 bg-blue-50 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl border border-blue-200 shadow-xs flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
+                <div className="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-xs">
                   <Volume2 size={16} className={isPlayingAudio ? 'animate-pulse' : ''} />
                 </div>
                 <div>
@@ -323,7 +323,7 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
               <button
                 type="button"
                 onClick={() => playVoicePrescription(walletData?.prescriptions[0]?.audio_summary)}
-                className="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold flex items-center gap-1.5 transition-all shadow-xs"
+                className="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold flex items-center gap-1.5 transition-all shadow-xs cursor-pointer active:scale-95"
               >
                 <Volume2 size={13} />
                 <span>{isPlayingAudio ? 'Playing...' : 'Play Voice'}</span>
@@ -366,7 +366,7 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
                 </button>
               </div>
 
-              <div className="text-slate-100 font-mono text-[11px] leading-relaxed max-h-40 overflow-y-auto whitespace-pre-wrap select-text pr-1">
+              <div className="text-slate-200 font-mono text-[11px] leading-relaxed max-h-28 overflow-y-auto whitespace-pre-wrap select-text pr-1 bg-slate-950/60 p-2.5 rounded-xl border border-slate-800">
                 {walletData.prescriptions[0].extracted_text}
               </div>
             </div>

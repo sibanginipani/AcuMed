@@ -40,6 +40,8 @@ export default {
         mono: ['JetBrains Mono', 'monospace'],
       },
       boxShadow: {
+        '2xs': '0 1px 2px 0 rgba(0, 0, 0, 0.03)',
+        'xs': '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
         'tactile': '0 4px 16px -2px rgba(15, 23, 42, 0.05), 0 2px 4px -1px rgba(15, 23, 42, 0.03)',
         'tactile-hover': '0 8px 24px -4px rgba(13, 148, 136, 0.15)',
         'glow-red': '0 0 24px -4px rgba(220, 38, 38, 0.35)',

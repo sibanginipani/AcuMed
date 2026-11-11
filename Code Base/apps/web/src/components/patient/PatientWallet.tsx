@@ -20,7 +20,8 @@ import {
   Home,
   RefreshCw,
   QrCode,
-  Sparkles
+  Sparkles,
+  Copy
 } from 'lucide-react';
 import { 
   apiGetPatientWallet, 
@@ -48,6 +49,7 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
   const [walletData, setWalletData] = useState<PatientWalletData | null>(null);
   const [loading, setLoading] = useState(false);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
+  const [copiedOcrText, setCopiedOcrText] = useState(false);
 
   const tokenNumber = patient?.tokenNumber || 24;
 
@@ -326,6 +328,47 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
                 <Volume2 size={13} />
                 <span>{isPlayingAudio ? 'Playing...' : 'Play Voice'}</span>
               </button>
+            </div>
+          )}
+
+          {/* Raw Extracted OCR Document Transcript Box */}
+          {walletData?.prescriptions[0]?.extracted_text && (
+            <div className="p-3.5 bg-slate-900 rounded-2xl border border-slate-700 space-y-2 shadow-xs">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <FileText size={14} className="text-cyan-400" />
+                  <span className="text-xs font-bold text-white">
+                    Raw Extracted Document OCR Text
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (walletData?.prescriptions[0]?.extracted_text) {
+                      navigator.clipboard.writeText(walletData.prescriptions[0].extracted_text);
+                      setCopiedOcrText(true);
+                      setTimeout(() => setCopiedOcrText(false), 2000);
+                    }
+                  }}
+                  className="text-[11px] font-bold text-cyan-400 hover:text-cyan-300 flex items-center gap-1 cursor-pointer transition-colors"
+                >
+                  {copiedOcrText ? (
+                    <>
+                      <CheckCircle2 size={12} className="text-emerald-400" />
+                      <span className="text-emerald-400">Copied!</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy size={12} />
+                      <span>Copy Text</span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              <div className="text-slate-100 font-mono text-[11px] leading-relaxed max-h-40 overflow-y-auto whitespace-pre-wrap select-text pr-1">
+                {walletData.prescriptions[0].extracted_text}
+              </div>
             </div>
           )}
 

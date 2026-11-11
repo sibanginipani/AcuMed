@@ -56,7 +56,7 @@ async def find_encounter_by_identifier(db, identifier: str):
 
     # 1. Direct ID match
     result = await db.execute(select(Encounter).where(Encounter.id == identifier))
-    enc = result.scalar_one_or_none()
+    enc = result.scalars().first()
     if enc:
         return enc
 
@@ -64,8 +64,10 @@ async def find_encounter_by_identifier(db, identifier: str):
     digits = "".join(c for c in identifier if c.isdigit())
     if digits:
         token_num = int(digits)
-        result = await db.execute(select(Encounter).where(Encounter.token_number == token_num))
-        enc = result.scalar_one_or_none()
+        result = await db.execute(
+            select(Encounter).where(Encounter.token_number == token_num).order_by(Encounter.arrived_at.desc())
+        )
+        enc = result.scalars().first()
         if enc:
             return enc
 

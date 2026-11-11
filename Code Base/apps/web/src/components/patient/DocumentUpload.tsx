@@ -13,6 +13,7 @@ import {
   AlertCircle,
   FileCheck2,
   Pill,
+  Copy,
 } from 'lucide-react';
 import { SpokenPromptBanner } from './SpokenPromptBanner';
 import { apiParseDocument, DocumentParseResponse } from '../../lib/apiClient';
@@ -39,6 +40,7 @@ export const DocumentUpload: React.FC<DocumentUploadProps> = ({
   const [parsedDoc, setParsedDoc] = useState<DocumentParseResponse | null>(null);
   const [docName, setDocName] = useState<string>('Kendrapara_OPD_Slip_Previous.pdf');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [copiedText, setCopiedText] = useState<boolean>(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Trigger file parser
@@ -242,6 +244,48 @@ export const DocumentUpload: React.FC<DocumentUploadProps> = ({
               >
                 Change
               </button>
+            </div>
+
+            {/* Clinical Summary Banner */}
+            {parsedDoc.summary && (
+              <div className="p-3 rounded-2xl bg-[#E9F4FF] border border-[#CDE4FE] text-xs text-[#1E3A8A]">
+                <span className="font-bold block uppercase text-[10px] text-[#1688E8] tracking-wider mb-0.5">
+                  Clinical Summary & Findings
+                </span>
+                <p className="leading-relaxed">{parsedDoc.summary}</p>
+              </div>
+            )}
+
+            {/* Raw Extracted Document OCR Text */}
+            <div className="p-3.5 rounded-2xl bg-white border border-[#E4EAF2] shadow-2xs space-y-2">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-[#172B45]">
+                  <FileText size={14} className="text-[#1688E8]" />
+                  <span>Extracted Document Text (OCR Transcript)</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(parsedDoc.extracted_text || parsedDoc.summary || '');
+                    setCopiedText(true);
+                    setTimeout(() => setCopiedText(false), 2000);
+                  }}
+                  className="text-[11px] font-bold text-[#1688E8] hover:text-blue-700 flex items-center gap-1 cursor-pointer"
+                >
+                  {copiedText ? (
+                    <span className="text-emerald-600">Copied!</span>
+                  ) : (
+                    <>
+                      <Copy size={12} />
+                      <span>Copy</span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              <div className="p-3 rounded-xl bg-slate-900 border border-slate-700 text-slate-100 font-mono text-[11px] leading-relaxed max-h-40 overflow-y-auto whitespace-pre-wrap select-text">
+                {parsedDoc.extracted_text || parsedDoc.summary || 'No raw text blocks extracted.'}
+              </div>
             </div>
 
             {/* Extracted Medications */}

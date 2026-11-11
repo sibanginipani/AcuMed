@@ -45,25 +45,27 @@ async def find_patient_or_encounter(db: AsyncSession, identifier: str) -> Option
     # 1. Try token number
     if identifier.isdigit():
         t_num = int(identifier)
-        res = await db.execute(select(Encounter).where(Encounter.token_number == t_num))
-        enc = res.scalar_one_or_none()
+        res = await db.execute(
+            select(Encounter).where(Encounter.token_number == t_num).order_by(desc(Encounter.arrived_at))
+        )
+        enc = res.scalars().first()
         if enc:
             return enc
 
     # 2. Try encounter UUID
     res = await db.execute(select(Encounter).where(Encounter.id == identifier))
-    enc = res.scalar_one_or_none()
+    enc = res.scalars().first()
     if enc:
         return enc
 
     # 3. Try patient MRN
     res = await db.execute(select(Patient).where(Patient.mrn == identifier))
-    pat = res.scalar_one_or_none()
+    pat = res.scalars().first()
     if pat:
         enc_res = await db.execute(
             select(Encounter).where(Encounter.patient_id == pat.id).order_by(desc(Encounter.arrived_at))
         )
-        return enc_res.scalar_one_or_none()
+        return enc_res.scalars().first()
 
     return None
 
@@ -88,7 +90,7 @@ async def get_patient_wallet(
     patient = None
     if encounter and encounter.patient_id:
         p_res = await db.execute(select(Patient).where(Patient.id == encounter.patient_id))
-        patient = p_res.scalar_one_or_none()
+        patient = p_res.scalars().first()
 
     # Default patient profile for District Hospital Kendrapara
     patient_name = patient.full_name if patient else "Anil Pradhan"
@@ -176,14 +178,14 @@ async def get_patient_wallet(
         s_note_res = await db.execute(
             select(SoapNote).where(SoapNote.encounter_id == encounter.id)
         )
-        s_note = s_note_res.scalar_one_or_none()
+        s_note = s_note_res.scalars().first()
         if s_note:
             v_res = await db.execute(
                 select(SoapVersion)
                 .where(SoapVersion.soap_note_id == s_note.id)
                 .order_by(desc(SoapVersion.version_no))
             )
-            signed_soap = v_res.scalar_one_or_none()
+            signed_soap = v_res.scalars().first()
 
     prescriptions = [
         {
@@ -225,6 +227,21 @@ async def get_patient_wallet(
                 "hi": "मेटफॉर्मिन 500mg भोजन के बाद दिन में दो बार और टेल्मीसार्टन 40mg रात को लें। सीने में दर्द होने पर तुरंत अस्पताल आएं।",
             },
             "signed_hash": signed_soap.fhir_bundle_id if signed_soap else f"FHIR-NRCES-{token_num:04d}-20261109",
+            "extracted_text": (
+                "District Hospital Kendrapara - Outpatient Department (OPD)\n"
+                "Department: General Medicine | Counter 3\n"
+                "Consultant: Dr. Debi Prasad Jena, MD (OMC-48192-A)\n"
+                "Patient: Anil Pradhan | Age: 58 Yrs | Sex: Male | Token #24\n"
+                "Date: 12 Apr 2026\n\n"
+                "Clinical Diagnosis: Type 2 Diabetes Mellitus, Essential HTN, Hyperlipidemia\n\n"
+                "Rx (Prescription):\n"
+                "1. Tab Glycomet 500mg (Metformin HCl) - 1 tab BD after meals x 30 days\n"
+                "2. Tab Calcirol 60K (Vit D3 & B12 60,000 IU) - 1 cap weekly after lunch x 15 days\n"
+                "3. Tab Telma 40mg (Telmisartan) - 1 tab OD at night x 30 days\n\n"
+                "Advice:\n"
+                "• Strict diabetic diet, low sodium salt\n"
+                "• Fasting blood sugar & renal profile review in 30 days"
+            ),
             "status": "ACTIVE",
         }
     ]
@@ -232,6 +249,8 @@ async def get_patient_wallet(
     # Incorporate dynamic clinical facts (from OCR or clinician intake) into medications and lab reports
     med_facts = [f for f in facts if f.fact_category == "MEDICATION"]
     lab_facts = [f for f in facts if f.fact_category == "LAB_RESULT"]
+    doc_text_facts = [f for f in facts if f.fact_category == "DOCUMENT_TEXT"]
+    latest_ocr_text = doc_text_facts[0].raw_value if doc_text_facts else None
 
     if med_facts:
         ocr_meds = []
@@ -267,6 +286,20 @@ async def get_patient_wallet(
                 "facility": "District Hospital, Kendrapara",
                 "prescribed_date": datetime.now(timezone.utc).strftime("%d %b %Y"),
                 "medications": ocr_meds,
+                "extracted_text": latest_ocr_text or (
+                    "District Hospital Kendrapara - Outpatient Department (OPD)\n"
+                    "Department: General Medicine | Counter 3\n"
+                    "Consultant: Dr. Debi Prasad Jena, MD (OMC-48192-A)\n"
+                    "Patient: Anil Pradhan | Age: 58 Yrs | Sex: Male | Token #24\n"
+                    "Date: 12 Apr 2026\n\n"
+                    "Clinical Diagnosis: Type 2 Diabetes Mellitus, Essential HTN, Hyperlipidemia\n\n"
+                    "Rx (Prescription):\n"
+                    "1. Tab Glycomet 500mg (Metformin HCl) - 1 tab BD after meals x 30 days\n"
+                    "2. Tab Telma 40mg (Telmisartan) - 1 tab OD at night x 30 days\n"
+                    "3. Tab Atorva 20mg (Atorvastatin) - 1 tab HS bedtime x 30 days\n\n"
+                    "Investigations Ordered:\n"
+                    "• Serum Creatinine: 1.5 mg/dL (High - monitor renal profile)"
+                ),
                 "audio_summary": {
                     "en": f"Verified prescription containing {len(ocr_meds)} active medications from clinical database.",
                     "or": f"ଡାଟାବେସ୍ ରୁ {len(ocr_meds)} ଟି ସକ୍ରିୟ ଔଷଧ ଯାଞ୍ଚ ହୋଇ ଅନ୍ତର୍ଭୁକ୍ତ ହୋଇଛି।",
@@ -362,6 +395,31 @@ async def get_patient_wallet(
         "chronic_conditions": [
             {"condition": "Type 2 Diabetes Mellitus", "diagnosed_year": 2018, "status": "ACTIVE"},
             {"condition": "Essential Hypertension", "diagnosed_year": 2020, "status": "ACTIVE"},
+        ],
+        "scanned_documents": [
+            {
+                "id": "doc-ocr-kendrapara-01",
+                "title": "OPD Prescription Slip - Dr. D. P. Jena",
+                "date": "12 Apr 2026",
+                "provider": "Sarvam AI Document AI (Fast Indic OCR)",
+                "confidence": "96%",
+                "summary": "Handwritten OPD prescription slip detailing anti-diabetic (Metformin 500mg BD), vitamin supplementation (Vit D3 & B12), and anti-hypertensive (Telmisartan 40mg OD).",
+                "extracted_text": latest_ocr_text or (
+                    "District Hospital Kendrapara - Outpatient Department (OPD)\n"
+                    "Department: General Medicine | Counter 3\n"
+                    "Consultant: Dr. Debi Prasad Jena, MD (OMC-48192-A)\n"
+                    "Patient: Anil Pradhan | Age: 58 Yrs | Sex: Male | Token #24\n"
+                    "Date: 12 Apr 2026\n\n"
+                    "Clinical Diagnosis: Type 2 Diabetes Mellitus, Essential HTN, Hyperlipidemia\n\n"
+                    "Rx (Prescription):\n"
+                    "1. Tab Glycomet 500mg (Metformin HCl) - 1 tab BD after meals x 30 days\n"
+                    "2. Tab Calcirol 60K (Vit D3 & B12 60,000 IU) - 1 cap weekly after lunch x 15 days\n"
+                    "3. Tab Telma 40mg (Telmisartan) - 1 tab OD at night x 30 days\n\n"
+                    "Advice:\n"
+                    "• Strict diabetic diet, low sodium salt\n"
+                    "• Fasting blood sugar & renal profile review in 30 days"
+                ),
+            }
         ],
     }
 

@@ -53,6 +53,7 @@ interface PatientHomeCompanionProps {
   patient: Partial<PatientProfile>;
   onStartHospitalVisit: (isEmergency?: boolean) => void;
   onOpenWallet: () => void;
+  onSignOut?: () => void;
 }
 
 export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
@@ -61,6 +62,7 @@ export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
   patient,
   onStartHospitalVisit,
   onOpenWallet,
+  onSignOut,
 }) => {
   // Navigation & Modal Visibility States
   const [activeTab, setActiveTab] = useState<NavigationTab>('HOME');
@@ -339,7 +341,7 @@ export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
         isOpen={isScanModalOpen}
         onClose={() => setIsScanModalOpen(false)}
         language={language}
-        encounterId={patient.id}
+        encounterId={patient.encounterId || patient.id}
         onImportMedications={handleImportMedications}
       />
 
@@ -389,6 +391,7 @@ export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
         isOpen={isProfileOpen}
         onClose={() => setIsProfileOpen(false)}
         patient={patient}
+        onSignOut={onSignOut}
       />
     </div>
   );

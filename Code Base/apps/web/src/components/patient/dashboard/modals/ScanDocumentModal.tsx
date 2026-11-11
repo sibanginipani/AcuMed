@@ -65,15 +65,15 @@ export const ScanDocumentModal: React.FC<ScanDocumentModalProps> = ({
   const t = {
     en: {
       title: 'Scan Prescription / Report',
-      hospital: 'District Hospital, Kendrapara • Gemini Document AI',
+      hospital: 'District Hospital, Kendrapara • Sarvam AI Document AI',
       cameraBtn: 'Take Photo (Camera)',
       cameraSubtitle: 'Snap paper slip with phone camera',
       uploadBtn: 'Upload Photo / PDF',
       uploadSubtitle: 'Select saved prescription image',
       demoBtn: 'Try Kendrapara OPD Slip (Instant Demo)',
       demoSubtitle: 'Metformin, Telmisartan & Creatinine test',
-      analyzingTitle: 'Analyzing Document with AI OCR...',
-      analyzingSubtitle: 'Extracting handwritten doctor notes, medicines & laboratory analytes...',
+      analyzingTitle: 'Analyzing Document with Sarvam AI...',
+      analyzingSubtitle: 'Extracting handwritten doctor notes, Indian trade medicines & lab values...',
       docParsed: 'Document Successfully Analyzed',
       medicationsHeader: 'Detected Medications',
       labsHeader: 'Detected Laboratory Analytes',
@@ -86,14 +86,14 @@ export const ScanDocumentModal: React.FC<ScanDocumentModalProps> = ({
     },
     or: {
       title: 'ପ୍ରେସକ୍ରିପସନ୍ ବା ରିପୋର୍ଟ ସ୍କାନ୍ କରନ୍ତୁ',
-      hospital: 'ଜିଲ୍ଲା ମୁଖ୍ୟ ଚିକିତ୍ସାଳୟ, କେନ୍ଦ୍ରାପଡ଼ା • Gemini OCR',
+      hospital: 'ଜିଲ୍ଲା ମୁଖ୍ୟ ଚିକିତ୍ସାଳୟ, କେନ୍ଦ୍ରାପଡ଼ା • Sarvam AI OCR',
       cameraBtn: 'କ୍ୟାମେରା ଫଟୋ ଉଠାନ୍ତୁ',
       cameraSubtitle: 'ମୋବାଇଲ୍ କ୍ୟାମେରାରେ କାଗଜ ଫଟୋ ନିଅନ୍ତୁ',
       uploadBtn: 'ଫଟୋ ବା ପିଡିଏଫ୍ ଅପଲୋଡ୍',
       uploadSubtitle: 'ଗ୍ୟାଲେରୀରୁ ପ୍ରେସକ୍ରିପସନ୍ ଚୟନ କରନ୍ତୁ',
       demoBtn: 'କେନ୍ଦ୍ରାପଡ଼ା OPD ସ୍ଲିପ୍ ଟେଷ୍ଟ କରନ୍ତୁ (ଡେମୋ)',
       demoSubtitle: 'ମେଟଫର୍ମିନ୍, ଟେଲମିସାର୍ଟାନ୍ ଓ କ୍ରିଏଟିନିନ୍',
-      analyzingTitle: 'AI ଦ୍ୱାରା ପ୍ରେସକ୍ରିପସନ୍ ଯାଞ୍ଚ ଚାଲିଛି...',
+      analyzingTitle: 'Sarvam AI ଦ୍ୱାରା ପ୍ରେସକ୍ରିପସନ୍ ଯାଞ୍ଚ ଚାଲିଛି...',
       analyzingSubtitle: 'ହସ୍ତଲିଖିତ ଔଷଧ ନାମ ଓ ଡୋଜ୍ ବାହାର କରାଯାଉଛି...',
       docParsed: 'ପ୍ରେସକ୍ରିପସନ୍ ସଫଳତାର ସହ ଯାଞ୍ଚ ହୋଇଛି',
       medicationsHeader: 'ମିଳିଥିବା ଔଷଧ ସମୂହ',
@@ -107,14 +107,14 @@ export const ScanDocumentModal: React.FC<ScanDocumentModalProps> = ({
     },
     hi: {
       title: 'पर्चा या लैब रिपोर्ट स्कैन करें',
-      hospital: 'जिला अस्पताल, केंद्रपाड़ा • Gemini OCR',
+      hospital: 'जिला अस्पताल, केंद्रपाड़ा • Sarvam AI OCR',
       cameraBtn: 'कैमरा से फोटो लें',
       cameraSubtitle: 'मोबाइल कैमरे से पर्चे की फोटो खींचें',
       uploadBtn: 'फोटो या पीडीएफ अपलोड',
       uploadSubtitle: 'गैलरी से पर्चा चुनें',
       demoBtn: 'केंद्रपाड़ा OPD पर्चा आज़माएं (डेमो)',
       demoSubtitle: 'मेटफॉर्मिन, टेल्मिसार्टन व क्रिएटिनिन',
-      analyzingTitle: 'दस्तावेज़ की AI OCR जाँच जारी है...',
+      analyzingTitle: 'Sarvam AI द्वारा दस्तावेज़ की जाँच जारी है...',
       analyzingSubtitle: 'हस्तलिखित दवाओं के नाम व ख़ुराक निकाली जा रही है...',
       docParsed: 'दस्तावेज़ सफलतापूर्वक जाँचा गया',
       medicationsHeader: 'पहचानी गई दवाइयां',
@@ -128,15 +128,15 @@ export const ScanDocumentModal: React.FC<ScanDocumentModalProps> = ({
     },
   }[language] || {
     title: 'Scan Prescription / Report',
-    hospital: 'District Hospital, Kendrapara • Gemini Document AI',
+    hospital: 'District Hospital, Kendrapara • Sarvam AI Document AI',
     cameraBtn: 'Take Photo (Camera)',
     cameraSubtitle: 'Snap paper slip with phone camera',
     uploadBtn: 'Upload Photo / PDF',
     uploadSubtitle: 'Select saved prescription image',
     demoBtn: 'Try Kendrapara OPD Slip (Instant Demo)',
     demoSubtitle: 'Metformin, Telmisartan & Creatinine test',
-    analyzingTitle: 'Analyzing Document with AI OCR...',
-    analyzingSubtitle: 'Extracting handwritten doctor notes, medicines & laboratory analytes...',
+    analyzingTitle: 'Analyzing Document with Sarvam AI...',
+    analyzingSubtitle: 'Extracting handwritten doctor notes, Indian trade medicines & lab values...',
     docParsed: 'Document Successfully Analyzed',
     medicationsHeader: 'Detected Medications',
     labsHeader: 'Detected Laboratory Analytes',
@@ -429,7 +429,7 @@ export const ScanDocumentModal: React.FC<ScanDocumentModalProps> = ({
 
               <div className="flex items-center gap-2 text-[10px] text-cyan-300 font-mono">
                 <ShieldCheck size={12} />
-                <span>Gemini 2.5 Flash Vision / Kendrapara Fallback</span>
+                <span>Sarvam AI Vision Doc-AI • Fast Indic Engine</span>
               </div>
             </div>
           )}
@@ -450,7 +450,7 @@ export const ScanDocumentModal: React.FC<ScanDocumentModalProps> = ({
                         {docName || 'OPD Prescription Slip'}
                       </span>
                       <span className="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-[#10B981] text-white shrink-0">
-                        {parsedDoc.provider_used.includes('Gemini') ? 'Gemini AI' : 'Kendrapara Engine'}
+                        {parsedDoc.provider_used.includes('Sarvam') ? 'Sarvam AI' : (parsedDoc.provider_used.includes('Gemini') ? 'Gemini AI' : 'Kendrapara Engine')}
                       </span>
                     </div>
                     <span className="text-[10px] text-[#047857]">

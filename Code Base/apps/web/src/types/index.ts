@@ -9,6 +9,7 @@ export type TriageTier = 'RED' | 'ORANGE' | 'YELLOW' | 'GREEN';
 export type UserRole = 'PATIENT' | 'DOCTOR' | 'NURSE' | 'SENIOR_NURSE' | 'ADMIN' | 'VOLUNTEER' | 'IT_COMPLIANCE';
 
 export type PatientStep =
+  | 'SIGN_IN'
   | 'HOME'
   | 'WELCOME'
   | 'CONSENT'
@@ -28,6 +29,8 @@ export type PatientStep =
 
 export interface PatientProfile {
   id: string;
+  encounterId?: string;
+  mrn?: string;
   tokenNumber: number;
   fullName: string;
   yearOfBirth: number;
@@ -35,6 +38,8 @@ export interface PatientProfile {
   sex: 'MALE' | 'FEMALE' | 'OTHER';
   phone: string;
   preferredLanguage: Language;
+  department?: string;
+  triageTier?: string;
   isProxy: boolean;
   proxyRelation?: string;
   isChild: boolean;

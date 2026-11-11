@@ -1,0 +1,19 @@
+{
+  "name": "AcuMed Clinical Support Platform",
+  "short_name": "AcuMed",
+  "description": "Multimodal AI-Powered Patient Intake & Clinical Decision Support Service",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#0F766E",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

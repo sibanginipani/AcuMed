@@ -42,9 +42,9 @@ class Settings(BaseSettings):
     SUPABASE_ANON_KEY: str = ""
     SUPABASE_SERVICE_ROLE_KEY: str = ""
 
-    # AI & Document Vision OCR Providers (Gemini 3.5 Flash Free Tier + Sarvam OCR Plug)
+    # AI & Document Vision OCR Providers (Gemini Flash Tier + Sarvam OCR Plug)
     GEMINI_API_KEY: str = ""
-    GEMINI_MODEL: str = "gemini-3.5-flash"
+    GEMINI_MODEL: str = "gemini-flash-latest"
     SARVAM_API_KEY: str = ""
     SARVAM_BASE_URL: str = "https://api.sarvam.ai"
     DOCUMENT_OCR_PROVIDER: str = "sarvam"  # "sarvam" | "gemini" | "mock"

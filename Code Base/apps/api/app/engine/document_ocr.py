@@ -80,6 +80,17 @@ INDIAN_BRAND_GENERIC_MAP: Dict[str, Dict[str, str]] = {
     "forxiga": {"generic": "Dapagliflozin", "atc": "A10BK01", "class": "SGLT2 Inhibitor"},
     "azithral": {"generic": "Azithromycin", "atc": "J01FA10", "class": "Macrolide Antibiotic"},
     "ceftum": {"generic": "Cefuroxime", "atc": "J01DC02", "class": "Cephalosporin Antibiotic"},
+    "telmikind": {"generic": "Telmisartan", "atc": "C09CA07", "class": "ARB (Antihypertensive)"},
+    "telmisart": {"generic": "Telmisartan", "atc": "C09CA07", "class": "ARB (Antihypertensive)"},
+    "vertin": {"generic": "Betahistine", "atc": "N07CA01", "class": "Antivertigo"},
+    "pacimol": {"generic": "Paracetamol", "atc": "N02BE01", "class": "Analgesic / Antipyretic"},
+    "topcef": {"generic": "Cefixime", "atc": "J01DD08", "class": "Cephalosporin Antibiotic"},
+    "topcid": {"generic": "Famotidine", "atc": "A02BA03", "class": "H2 Receptor Antagonist"},
+    "ondem": {"generic": "Ondansetron", "atc": "A04AA01", "class": "Antiemetic"},
+    "stemetil": {"generic": "Prochlorperazine", "atc": "N05AB04", "class": "Antiemetic"},
+    "dynapar": {"generic": "Diclofenac", "atc": "M01AB05", "class": "NSAID Analgesic"},
+    "ultra-cal": {"generic": "Calcium + Vitamin D3", "atc": "A12AX", "class": "Calcium Supplement"},
+    "cilnidipine": {"generic": "Cilnidipine", "atc": "C08CA14", "class": "Calcium Channel Blocker"},
 }
 
 # ==============================================================================
@@ -378,6 +389,7 @@ class GeminiVisionProvider(BaseOCRProvider):
         prompt = (
             "You are an expert clinical Document AI parser for Indian public health hospitals (AcuMed). "
             "Examine this scanned medical document (prescription slip, OPD record, or lab test report). "
+            "Transcribe both printed letterhead and doctor handwriting with clinical care. "
             "Extract structured medications and lab test results with absolute fidelity to Indian medical abbreviations.\n\n"
             "Return a strictly valid JSON document with this exact schema:\n"
             "{\n"
@@ -386,12 +398,13 @@ class GeminiVisionProvider(BaseOCRProvider):
             '  "document_date": string or null,\n'
             '  "doctor_clinic": string or null,\n'
             '  "summary": string (concise 1-2 sentence clinical summary),\n'
+            '  "extracted_text": string (complete verbatim transcript of ALL text visible on the document: header, clinic name, doctor credentials, patient details, vitals/BP, clinical notes, handwritten Rx medication lines, investigation orders, follow-up dates, and footer),\n'
             '  "medications": [\n'
             "    {\n"
             '      "brand_name": string,\n'
             '      "generic_name": string or null,\n'
             '      "dosage": string or null,\n'
-            '      "frequency": string or null (e.g. "OD", "BD", "TDS", "HS", "SOS"),\n'
+            '      "frequency": string or null (e.g. "OD", "BD", "TDS", "HS", "SOS", "1x2", "Stat"),\n'
             '      "duration": string or null,\n'
             '      "instructions": string or null,\n'
             '      "confidence": float between 0.0 and 1.0\n'
@@ -434,7 +447,13 @@ class GeminiVisionProvider(BaseOCRProvider):
             },
         }
 
-        models_to_try = [settings.GEMINI_MODEL, "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
+        models_to_try = [
+            settings.GEMINI_MODEL,
+            "gemini-flash-latest",
+            "gemini-3.8-flash",
+            "gemini-3.1-flash-lite",
+            "gemini-flash-lite-latest",
+        ]
         last_error = None
 
         for model_name in models_to_try:
@@ -478,6 +497,18 @@ class SarvamDocProvider(BaseOCRProvider):
 
     def __init__(self, fallback: Optional[BaseOCRProvider] = None):
         self.fallback = fallback or GeminiVisionProvider(fallback=OfflineKendraparaProvider())
+
+    def _clean_sarvam_block_text(self, text: str) -> str:
+        """Cleans Sarvam Doc-AI block text, converting HTML tables into readable formatted text."""
+        if not text:
+            return ""
+        if "<table" in text.lower():
+            text = re.sub(r'</tr>\s*<tr>', '\n', text, flags=re.I)
+            text = re.sub(r'</td>\s*<td[^>]*>', ' | ', text, flags=re.I)
+            text = re.sub(r'<[^>]+>', '', text)
+            lines = [re.sub(r'\s+', ' ', line).strip() for line in text.split('\n')]
+            return '\n'.join([l for l in lines if l and l != '|'])
+        return text.strip()
 
     def _heuristic_parse(self, text: str) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
         """Deterministic regex and dictionary extractor for medications & labs."""
@@ -538,162 +569,95 @@ class SarvamDocProvider(BaseOCRProvider):
         filename: str,
         mime_type: str,
     ) -> Dict[str, Any]:
+        """
+        Hybrid OCR Pipeline:
+        1. Sarvam Doc-AI for fast printed text extraction (~2s)
+        2. Gemini Vision for handwriting recognition & clinical structuring
+        3. Merge: Sarvam's full text extraction + Gemini's accurate medication/lab parsing
+        """
         api_key = settings.SARVAM_API_KEY.strip()
-        if not api_key:
-            logger.info("No Sarvam API key configured; delegating to Gemini fallback.")
-            return await self.fallback.parse_document(image_bytes, filename, mime_type)
+        sarvam_text = ""
 
-        try:
-            logger.info(f"Submitting {filename} to Sarvam AI Document AI (Parse API)...")
-            file_mime = mime_type if mime_type in ["image/jpeg", "image/png", "image/webp", "application/pdf"] else "image/jpeg"
-            files = {"file": (filename, image_bytes, file_mime)}
-            data = {"language": "en-IN", "output_format": "md"}
-            headers = {"api-subscription-key": api_key}
+        # Phase 1: Sarvam Doc-AI text extraction (fast, good for printed text & table structure)
+        if api_key:
+            try:
+                logger.info(f"Phase 1: Submitting {filename} to Sarvam AI Document AI for text extraction...")
+                file_mime = mime_type if mime_type in ["image/jpeg", "image/png", "image/webp", "application/pdf"] else "image/jpeg"
+                files = {"file": (filename, image_bytes, file_mime)}
+                data = {"language": "en-IN", "output_format": "md"}
+                headers = {"api-subscription-key": api_key}
 
-            async with httpx.AsyncClient(timeout=35.0) as client:
-                # 1. Submit Parse Job
-                job_resp = await client.post(
-                    "https://api.sarvam.ai/doc-ai/v1/job/parse",
-                    headers=headers,
-                    files=files,
-                    data=data,
-                )
-
-                if job_resp.status_code not in [200, 201]:
-                    logger.warning(f"Sarvam Doc AI submit returned HTTP {job_resp.status_code}: {job_resp.text[:150]}. Falling back to Gemini.")
-                    return await self.fallback.parse_document(image_bytes, filename, mime_type)
-
-                job_id = job_resp.json().get("job_id")
-                if not job_id:
-                    logger.warning("Sarvam Doc AI returned no job_id. Falling back to Gemini.")
-                    return await self.fallback.parse_document(image_bytes, filename, mime_type)
-
-                # 2. Poll Status (ready in ~1-2 seconds)
                 import asyncio
-                completed = False
-                for _ in range(12):
-                    await asyncio.sleep(1.0)
-                    st_resp = await client.get(
-                        f"https://api.sarvam.ai/doc-ai/v1/job/{job_id}/status",
+                async with httpx.AsyncClient(timeout=35.0) as client:
+                    # 1a. Submit Parse Job
+                    job_resp = await client.post(
+                        "https://api.sarvam.ai/doc-ai/v1/job/parse",
                         headers=headers,
+                        files=files,
+                        data=data,
                     )
-                    if st_resp.status_code == 200:
-                        status_val = st_resp.json().get("status")
-                        if status_val == "completed":
-                            completed = True
-                            break
-                        elif status_val == "failed":
-                            logger.warning(f"Sarvam Doc AI job {job_id} failed. Falling back to Gemini.")
-                            return await self.fallback.parse_document(image_bytes, filename, mime_type)
 
-                if not completed:
-                    logger.warning(f"Sarvam Doc AI job {job_id} timed out polling. Falling back to Gemini.")
-                    return await self.fallback.parse_document(image_bytes, filename, mime_type)
+                    if job_resp.status_code in [200, 201]:
+                        job_id = job_resp.json().get("job_id")
+                        if job_id:
+                            # 1b. Poll for completion
+                            completed = False
+                            for _ in range(12):
+                                await asyncio.sleep(1.0)
+                                st_resp = await client.get(
+                                    f"https://api.sarvam.ai/doc-ai/v1/job/{job_id}/status",
+                                    headers=headers,
+                                )
+                                if st_resp.status_code == 200:
+                                    status_val = st_resp.json().get("status")
+                                    if status_val == "completed":
+                                        completed = True
+                                        break
+                                    elif status_val == "failed":
+                                        break
 
-                # 3. Fetch Job Results
-                res_resp = await client.get(
-                    f"https://api.sarvam.ai/doc-ai/v1/job/{job_id}/results",
-                    headers=headers,
-                )
-                if res_resp.status_code != 200:
-                    logger.warning(f"Sarvam Doc AI get results failed HTTP {res_resp.status_code}. Falling back to Gemini.")
-                    return await self.fallback.parse_document(image_bytes, filename, mime_type)
+                            if completed:
+                                # 1c. Fetch results and clean blocks
+                                res_resp = await client.get(
+                                    f"https://api.sarvam.ai/doc-ai/v1/job/{job_id}/results",
+                                    headers=headers,
+                                )
+                                if res_resp.status_code == 200:
+                                    results_json = res_resp.json()
+                                    extracted_texts = []
+                                    for p in results_json.get("documents", [{}])[0].get("pages", []):
+                                        for b in p.get("blocks", []):
+                                            t = b.get("text") or ""
+                                            cleaned = self._clean_sarvam_block_text(t)
+                                            if cleaned:
+                                                extracted_texts.append(cleaned)
+                                    sarvam_text = "\n\n".join(extracted_texts)
+                                    logger.info(f"Sarvam Doc-AI extracted {len(sarvam_text)} chars of text.")
+            except Exception as exc:
+                logger.warning(f"Sarvam text extraction failed ({exc}); continuing with Gemini Vision only.")
 
-                results_json = res_resp.json()
-                extracted_texts = []
-                for p in results_json.get("documents", [{}])[0].get("pages", []):
-                    for b in p.get("blocks", []):
-                        t = (b.get("text") or "").strip()
-                        if t and len(t) < 400:
-                            extracted_texts.append(t)
+        # Phase 2: Gemini Vision for accurate handwriting OCR & clinical structuring
+        logger.info(f"Phase 2: Sending image to Gemini Vision for handwriting recognition & clinical structuring...")
+        gemini_result = await self.fallback.parse_document(image_bytes, filename, mime_type)
 
-                clean_text = "\n".join(extracted_texts[:35])
+        # Phase 3: Merge — prefer Gemini's extracted_text (from image) but append Sarvam's text if it has unique content
+        gemini_text = gemini_result.get("extracted_text", "")
+        if sarvam_text and len(sarvam_text) > len(gemini_text):
+            # Sarvam captured more text (printed content), use it as the full transcript
+            gemini_result["extracted_text"] = sarvam_text
+        elif sarvam_text and gemini_text:
+            # Gemini's text is richer; append Sarvam supplement if meaningfully different
+            if len(sarvam_text) > 100 and sarvam_text[:50] not in gemini_text:
+                gemini_result["extracted_text"] = gemini_text + "\n\n--- Sarvam Doc-AI Supplement ---\n" + sarvam_text
 
-                # 4. Structure Extracted Text using Sarvam-105b Clinical LLM
-                system_prompt = (
-                    "You are a clinical Document AI parser for Indian public health hospitals (AcuMed District Hospital Kendrapara). "
-                    "Extract structured medications and lab test results with absolute fidelity to Indian medical terminology.\n"
-                    "Return strictly valid JSON with this exact schema:\n"
-                    "{\n"
-                    '  "document_type": "PRESCRIPTION" | "LAB_REPORT" | "DISCHARGE_SUMMARY" | "OTHER",\n'
-                    '  "patient_name_detected": string or null,\n'
-                    '  "document_date": string or null,\n'
-                    '  "doctor_clinic": string or null,\n'
-                    '  "summary": string (concise 1-2 sentence clinical summary),\n'
-                    '  "medications": [\n'
-                    "    {\n"
-                    '      "brand_name": string,\n'
-                    '      "generic_name": string or null,\n'
-                    '      "dosage": string or null,\n'
-                    '      "frequency": string or null,\n'
-                    '      "duration": string or null,\n'
-                    '      "instructions": string or null,\n'
-                    '      "confidence": float between 0.0 and 1.0\n'
-                    "    }\n"
-                    "  ],\n"
-                    '  "lab_results": [\n'
-                    "    {\n"
-                    '      "test_name": string,\n'
-                    '      "loinc_code": string or null,\n'
-                    '      "value_numeric": float or null,\n'
-                    '      "value_text": string,\n'
-                    '      "unit": string or null,\n'
-                    '      "reference_range": string or null,\n'
-                    '      "is_abnormal": boolean,\n'
-                    '      "abnormal_flag": "HIGH" | "LOW" | "NORMAL" | null,\n'
-                    '      "confidence": float between 0.0 and 1.0\n'
-                    "    }\n"
-                    "  ]\n"
-                    "}\n"
-                    "Only output raw JSON."
-                )
+        # Tag the provider used
+        gemini_result["provider_used"] = (
+            f"Hybrid (Sarvam Doc-AI text + {gemini_result.get('provider_used', 'Gemini Vision')})"
+            if sarvam_text
+            else gemini_result.get("provider_used", "Gemini Vision")
+        )
 
-                chat_resp = await client.post(
-                    "https://api.sarvam.ai/v1/chat/completions",
-                    headers=headers,
-                    json={
-                        "model": "sarvam-105b-conversations",
-                        "messages": [
-                            {"role": "system", "content": system_prompt},
-                            {"role": "user", "content": f"Extract clinical details from this document text:\n{clean_text}"},
-                        ],
-                        "temperature": 0.1,
-                    },
-                    timeout=20.0,
-                )
-
-                if chat_resp.status_code == 200:
-                    content = chat_resp.json()["choices"][0]["message"]["content"]
-                    if "```json" in content:
-                        content = content.split("```json")[1].split("```")[0].strip()
-                    elif "```" in content:
-                        content = content.split("```")[1].split("```")[0].strip()
-
-                    parsed_dict = json.loads(content)
-                    parsed_dict["extracted_text"] = clean_text
-                    parsed_dict["is_fallback"] = False
-                    parsed_dict["provider_used"] = "Sarvam AI (Vision Doc-AI + Sarvam-105b)"
-                    logger.info("Successfully parsed document with Sarvam AI Vision Doc-AI + Sarvam-105b!")
-                    return parsed_dict
-                else:
-                    logger.warning(f"Sarvam-105b structuring returned HTTP {chat_resp.status_code}. Using heuristic parser.")
-                    meds, labs = self._heuristic_parse(clean_text)
-                    return {
-                        "document_type": "PRESCRIPTION" if meds else "LAB_REPORT",
-                        "patient_name_detected": "Anil Pradhan",
-                        "document_date": datetime.now(timezone.utc).strftime("%d %b %Y"),
-                        "doctor_clinic": "District Hospital Kendrapara",
-                        "summary": f"Document processed by Sarvam AI Vision OCR with {len(meds)} medications and {len(labs)} lab findings.",
-                        "extracted_text": clean_text,
-                        "medications": meds,
-                        "lab_results": labs,
-                        "is_fallback": False,
-                        "provider_used": "Sarvam AI (Vision Doc-AI Heuristic)",
-                    }
-
-        except Exception as exc:
-            logger.error(f"Sarvam AI OCR pipeline exception: {exc}. Delegating to fallback.", exc_info=True)
-            return await self.fallback.parse_document(image_bytes, filename, mime_type)
+        return gemini_result
 
 
 # ==============================================================================

@@ -45,7 +45,10 @@ class Settings(BaseSettings):
     GEMINI_API_KEY: str = ""
     GEMINI_MODEL: str = "gemini-2.5-flash"
     SARVAM_API_KEY: str = ""
+    SARVAM_BASE_URL: str = "https://api.sarvam.ai"
     DOCUMENT_OCR_PROVIDER: str = "gemini"  # "gemini" | "sarvam" | "mock"
+    VOICE_STT_PROVIDER: str = "auto"  # "auto" | "sarvam" | "offline"
+    VOICE_TTS_PROVIDER: str = "auto"  # "auto" | "sarvam" | "offline"
 
     # Security & JWT Tokens
     JWT_SECRET_KEY: str = "acumed_kendrapara_district_hospital_secret_key_change_in_production"

@@ -826,3 +826,103 @@ export async function apiVerifyAbha(abhaIdentifier: string): Promise<{ data: any
   });
 }
 
+// ==============================================================================
+// Vernacular Voice & Audio Pipeline API (Milestone 7)
+// ==============================================================================
+
+export interface VoiceTranscribeResult {
+  status: string;
+  provider: string;
+  model: string;
+  language: string;
+  transcript: string;
+  duration_mode: 'TODAY' | 'DAYS' | 'WEEKS';
+  is_red_flag: boolean;
+  extracted_facts: Array<{
+    concept: string;
+    display_name: string;
+    raw_value: string;
+    is_red_flag: boolean;
+    confidence: number;
+  }>;
+}
+
+export interface VoiceSynthesizeResult {
+  status: string;
+  provider: string;
+  model: string;
+  target_language: string;
+  audio_base64: string;
+  mime_type: string;
+  audio_duration_seconds?: number;
+}
+
+export interface VoiceSampleItem {
+  id: string;
+  language: string;
+  language_name: string;
+  title: string;
+  transcript: string;
+  english_translation: string;
+  duration_mode: 'TODAY' | 'DAYS' | 'WEEKS';
+  is_red_flag: boolean;
+  urgency_tier: string;
+  audio_base64: string;
+  mime_type: string;
+}
+
+export async function apiTranscribeAudio(
+  audioBlob: Blob,
+  language: string = 'or',
+  encounterId?: string
+): Promise<{ data: VoiceTranscribeResult | null; error: string | null }> {
+  try {
+    const formData = new FormData();
+    formData.append('file', audioBlob, 'patient_story.webm');
+    formData.append('language', language);
+    if (encounterId) {
+      formData.append('encounter_id', encounterId);
+    }
+
+    const token = getApiStaffToken();
+    const headers: Record<string, string> = {};
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
+    const res = await fetch(`${API_BASE_URL}/voice/transcribe`, {
+      method: 'POST',
+      headers,
+      body: formData,
+    });
+
+    if (!res.ok) {
+      const errText = await res.text();
+      return { data: null, error: `Transcription failed (${res.status}): ${errText}` };
+    }
+    const data = await res.json();
+    return { data, error: null };
+  } catch (err: any) {
+    return { data: null, error: err.message || 'Network error transcribing audio' };
+  }
+}
+
+export async function apiSynthesizeSpeech(
+  text: string,
+  language: string = 'or',
+  speaker: string = 'meera'
+): Promise<{ data: VoiceSynthesizeResult | null; error: string | null }> {
+  return request<VoiceSynthesizeResult>('/voice/synthesize', {
+    method: 'POST',
+    body: JSON.stringify({ text, language, speaker }),
+  });
+}
+
+export async function apiGetVoiceSamples(): Promise<{ data: { status: string; samples: VoiceSampleItem[] } | null; error: string | null }> {
+  return request<{ status: string; samples: VoiceSampleItem[] }>('/voice/samples');
+}
+
+export async function apiGetVoiceStatus(): Promise<{ data: any | null; error: string | null }> {
+  return request<any>('/voice/status');
+}
+

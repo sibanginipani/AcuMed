@@ -16,6 +16,7 @@ from app.api.v1.admin import router as admin_router
 from app.api.v1.wallet import router as wallet_router
 from app.api.v1.abdm import router as abdm_router
 from app.api.v1.evaluation import router as evaluation_router
+from app.api.v1.voice import router as voice_router
 from app.api.v1.ws import router as ws_router
 
 api_v1_router = APIRouter()
@@ -33,5 +34,6 @@ api_v1_router.include_router(admin_router)
 api_v1_router.include_router(wallet_router)
 api_v1_router.include_router(abdm_router)
 api_v1_router.include_router(evaluation_router)
+api_v1_router.include_router(voice_router)
 api_v1_router.include_router(ws_router)
 

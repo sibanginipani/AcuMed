@@ -24,6 +24,7 @@ import { PatientWallet } from './components/patient/PatientWallet';
 import { ElderlyIntake } from './components/patient/ElderlyIntake';
 import { ChildIntake } from './components/patient/ChildIntake';
 import { PatientHomeCompanion } from './components/patient/PatientHomeCompanion';
+import { PatientSignIn } from './components/patient/PatientSignIn';
 
 // Staff Workspaces (Screens 17 to 24)
 import { StaffSignIn } from './components/staff/StaffSignIn';
@@ -64,7 +65,7 @@ function MainApp() {
 
   const [currentLanguage, setCurrentLanguage] = useState<Language>('en');
   const [isElderlyMode] = useState<boolean>(false);
-  const [patientStep, setPatientStep] = useState<PatientStep>('HOME');
+  const [patientStep, setPatientStep] = useState<PatientStep>('SIGN_IN');
 
   // Staff State
   const [staffTab, setStaffTab] = useState<StaffTab>('OVERVIEW');
@@ -405,7 +406,20 @@ function MainApp() {
   return (
     <div className="min-h-screen bg-[#F5F7FB] flex flex-col justify-between items-center select-none font-sans">
       <main className="flex-1 w-full flex flex-col items-center justify-start">
-        {patientStep === 'HOME' ? (
+        {patientStep === 'SIGN_IN' ? (
+          <PatientSignIn
+            currentLanguage={currentLanguage}
+            onLanguageChange={setCurrentLanguage}
+            onSignInSuccess={(patientData) => {
+              setActivePatient(patientData);
+              if (patientData.preferredLanguage) {
+                setCurrentLanguage(patientData.preferredLanguage);
+              }
+              setPatientStep('HOME');
+            }}
+            onOpenStaffPortal={handleOpenStaffPortal}
+          />
+        ) : patientStep === 'HOME' ? (
           <PatientHomeCompanion
             language={currentLanguage}
             onLanguageChange={setCurrentLanguage}
@@ -419,6 +433,7 @@ function MainApp() {
               }
             }}
             onOpenWallet={() => setPatientStep('WALLET')}
+            onSignOut={() => setPatientStep('SIGN_IN')}
           />
         ) : (
           <KioskFrame

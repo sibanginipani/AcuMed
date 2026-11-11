@@ -1,17 +1,19 @@
 import React from 'react';
-import { X, User, Phone, ShieldCheck, Stethoscope, HeartHandshake } from 'lucide-react';
+import { X, User, Phone, ShieldCheck, Stethoscope, HeartHandshake, LogOut } from 'lucide-react';
 import { PatientProfile } from '../../../../types';
 
 interface PatientProfileModalProps {
   isOpen: boolean;
   onClose: () => void;
   patient?: Partial<PatientProfile>;
+  onSignOut?: () => void;
 }
 
 export const PatientProfileModal: React.FC<PatientProfileModalProps> = ({
   isOpen,
   onClose,
   patient,
+  onSignOut,
 }) => {
   if (!isOpen) return null;
 
@@ -79,14 +81,30 @@ export const PatientProfileModal: React.FC<PatientProfileModalProps> = ({
           </div>
         </div>
 
-        {/* Close Button */}
-        <button
-          type="button"
-          onClick={onClose}
-          className="w-full py-2.5 rounded-xl bg-[#1688E8] text-white font-bold text-xs hover:bg-blue-600 active:scale-98 transition-all"
-        >
-          Close Profile
-        </button>
+        {/* Actions */}
+        <div className="space-y-2 pt-1">
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-full py-2.5 rounded-xl bg-[#1688E8] text-white font-bold text-xs hover:bg-blue-600 active:scale-98 transition-all"
+          >
+            Close Profile
+          </button>
+
+          {onSignOut && (
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onSignOut();
+              }}
+              className="w-full py-2.5 rounded-xl bg-red-50 text-red-600 font-bold text-xs hover:bg-red-100 border border-red-200/80 active:scale-98 transition-all flex items-center justify-center gap-2"
+            >
+              <LogOut size={14} />
+              <span>Sign Out / Switch Patient</span>
+            </button>
+          )}
+        </div>
 
       </div>
     </div>

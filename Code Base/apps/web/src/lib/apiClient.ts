@@ -167,6 +167,42 @@ export async function apiGetMyProfile() {
   return request<any>('/auth/me', { method: 'GET' });
 }
 
+export interface PatientLoginPayload {
+  phone: string;
+  full_name?: string;
+  year_of_birth?: number;
+  biological_sex?: string;
+  preferred_language?: string;
+  token_number?: number;
+}
+
+export interface PatientLoginApiResponse {
+  patient_id: string;
+  encounter_id: string;
+  token_number: number;
+  mrn: string;
+  full_name: string;
+  phone: string;
+  age: number;
+  sex: string;
+  preferred_language: string;
+  department: string;
+  status: string;
+  triage_tier: string;
+  access_token: string;
+}
+
+export async function apiPatientLogin(payload: PatientLoginPayload) {
+  const result = await request<PatientLoginApiResponse>('/auth/patient-login', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+  if (result.data?.access_token) {
+    setApiStaffToken(result.data.access_token);
+  }
+  return result;
+}
+
 // ==============================================================================
 // 3. Patient Kiosk Intake Submission API
 // ==============================================================================

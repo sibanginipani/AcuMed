@@ -47,7 +47,7 @@ class Settings(BaseSettings):
     GEMINI_MODEL: str = "gemini-3.5-flash"
     SARVAM_API_KEY: str = ""
     SARVAM_BASE_URL: str = "https://api.sarvam.ai"
-    DOCUMENT_OCR_PROVIDER: str = "gemini"  # "gemini" | "sarvam" | "mock"
+    DOCUMENT_OCR_PROVIDER: str = "sarvam"  # "sarvam" | "gemini" | "mock"
     VOICE_STT_PROVIDER: str = "auto"  # "auto" | "sarvam" | "offline"
     VOICE_TTS_PROVIDER: str = "auto"  # "auto" | "sarvam" | "offline"
 

@@ -210,3 +210,4 @@ class NrcesFhirValidator:
             "profile": "NRCeS OPD Clinical Consultation Record (ABDM FHIR R4)",
             "document_title": composition.get("title", "Clinical Consultation"),
         }
+

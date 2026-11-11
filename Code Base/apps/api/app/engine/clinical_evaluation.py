@@ -330,3 +330,4 @@ def generate_evaluation_markdown_report() -> str:
 3. **SOAP Verifier V1-V6 Gate:** All clinical notes must cite atomic source fact IDs with zero invented numbers or negated claims.
 """
     return md
+

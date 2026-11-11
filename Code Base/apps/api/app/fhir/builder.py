@@ -655,3 +655,4 @@ class FhirBundleBuilder:
             "entry": all_entries,
         }
         return bundle
+

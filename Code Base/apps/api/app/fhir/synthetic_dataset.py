@@ -174,3 +174,4 @@ def generate_synthetic_bundles() -> List[Dict[str, Any]]:
         )
         bundles.append(bundle)
     return bundles
+

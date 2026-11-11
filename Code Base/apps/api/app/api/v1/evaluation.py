@@ -71,3 +71,4 @@ async def get_evaluation_markdown():
         media_type="text/markdown",
         headers={"Content-Disposition": "inline; filename=acumed_clinical_evaluation_report.md"},
     )
+

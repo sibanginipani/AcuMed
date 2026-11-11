@@ -166,3 +166,4 @@ async def test_abdm_rest_api_endpoints():
         status_res = await client.get(f"/api/v1/abdm/consent/{c_id}")
         assert status_res.status_code == 200
         assert status_res.json()["status"] == "GRANTED"
+

@@ -3,6 +3,7 @@ import { UserRole } from '../../types';
 import { useAuth, DEFAULT_STAFF_CREDENTIALS } from '../../contexts/AuthContext';
 import { isSupabaseConfigured } from '../../lib/supabase';
 import { apiStaffLogin } from '../../lib/apiClient';
+import { AcuMedLogo } from '../common/AcuMedLogo';
 import { 
   Stethoscope, 
   ClipboardList, 
@@ -100,9 +101,7 @@ export const StaffSignIn: React.FC<StaffSignInProps> = ({ onSignInSuccess, onCan
         <div>
           {/* Brand */}
           <div className="flex items-center gap-2.5 mb-12">
-            <div className="h-8 w-8 rounded-lg bg-[#28665C] flex items-center justify-center text-white font-black text-lg">
-              ✚
-            </div>
+            <AcuMedLogo size="sm" idPrefix="staffSignInLogo" />
             <span className="font-heading font-black text-2xl text-[#203B38] tracking-tight">
               AcuMed
             </span>

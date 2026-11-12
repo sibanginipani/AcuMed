@@ -1,22 +1,16 @@
 import React, { useState } from 'react';
 import { 
-  HeartPulse, 
   User, 
   Phone, 
   KeyRound, 
   ArrowRight, 
   ShieldCheck, 
-  Database, 
-  Stethoscope, 
-  Sparkles, 
   CheckCircle2, 
-  AlertCircle,
-  Building2,
-  Calendar,
-  Languages
+  AlertCircle
 } from 'lucide-react';
 import { Language, PatientProfile } from '../../types';
 import { apiPatientLogin, PatientLoginApiResponse } from '../../lib/apiClient';
+import { AcuMedLogo } from '../common/AcuMedLogo';
 
 interface PatientSignInProps {
   currentLanguage: Language;
@@ -244,16 +238,14 @@ export const PatientSignIn: React.FC<PatientSignInProps> = ({
       <div className="w-full max-w-[440px] bg-white rounded-[32px] sm:rounded-[36px] shadow-[0_20px_50px_rgba(16,29,58,0.08)] border border-[#E5EBF3] overflow-hidden flex flex-col">
         
         {/* Top Header Banner */}
-        <div className="bg-gradient-to-br from-[#1688E8] via-[#1070C5] to-[#0A4E8C] text-white p-6 sm:p-7 relative overflow-hidden">
+        <div className="bg-gradient-to-br from-[#1688E8] via-[#1070C5] to-[#0A4E8C] text-white px-5 py-4 sm:px-6 sm:py-5 relative overflow-hidden">
           {/* Subtle Ambient Decorative Circles */}
           <div className="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-white/10 blur-xl pointer-events-none" />
           <div className="absolute right-12 bottom-0 w-24 h-24 rounded-full bg-cyan-400/15 blur-lg pointer-events-none" />
 
-          <div className="relative z-10 flex items-center justify-between mb-4">
+          <div className="relative z-10 flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-white border border-white/25 shadow-xs">
-                <HeartPulse size={22} className="stroke-[2.5]" />
-              </div>
+              <AcuMedLogo size="md" idPrefix="patientSignInLogo" className="border border-white/25 shadow-xs" />
               <div>
                 <span className="font-extrabold text-base tracking-tight block leading-tight">AcuMed</span>
                 <span className="text-[11px] text-blue-100 font-medium block">{t.subtitle}</span>
@@ -278,37 +270,12 @@ export const PatientSignIn: React.FC<PatientSignInProps> = ({
               ))}
             </div>
           </div>
-
-          <div className="relative z-10">
-            <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight leading-snug">
-              {t.title}
-            </h1>
-            <p className="text-xs text-blue-100/90 mt-1 leading-relaxed">
-              {t.instruction}
-            </p>
-          </div>
-
-          {/* Database Connected Pill */}
-          <div className="relative z-10 mt-4 flex items-center gap-2 bg-black/20 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/15 w-fit">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <Database size={12} className="text-emerald-300" />
-            <span className="text-[10px] font-semibold text-emerald-200">
-              {t.dbConnected}
-            </span>
-          </div>
         </div>
 
         {/* Form Body */}
-        <div className="p-5 sm:p-6 space-y-5">
-          {/* 1-Click Demo Profiles for Viva/Defense */}
+        <div className="p-5 sm:p-6 space-y-4">
+          {/* 1-Click Patient Profiles */}
           <div>
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-[11px] font-bold text-[#526582] uppercase tracking-wider flex items-center gap-1.5">
-                <Sparkles size={13} className="text-[#1688E8]" />
-                {t.demoLabel}
-              </span>
-            </div>
-
             <div className="grid grid-cols-3 gap-2">
               {DEMO_PATIENTS.map((p) => {
                 const isSelected = selectedToken === p.tokenNumber && phoneNumber === p.phone;

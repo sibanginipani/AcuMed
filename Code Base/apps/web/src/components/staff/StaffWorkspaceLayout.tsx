@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { UserRole } from '../../types';
 import { isSupabaseConfigured } from '../../lib/supabase';
+import { AcuMedLogo } from '../common/AcuMedLogo';
 
 export type StaffTab = 
   | 'OVERVIEW' 
@@ -67,9 +68,7 @@ export const StaffWorkspaceLayout: React.FC<StaffWorkspaceLayoutProps> = ({
         <div>
           {/* Brand */}
           <div className="flex items-center gap-2 mb-4">
-            <div className="h-7 w-7 rounded-lg bg-[#28665C] flex items-center justify-center text-white font-black text-base">
-              ✚
-            </div>
+            <AcuMedLogo size="sm" idPrefix="staffLayoutLogo" />
             <span className="font-heading font-black text-xl text-[#203B38] tracking-tight">
               AcuMed
             </span>

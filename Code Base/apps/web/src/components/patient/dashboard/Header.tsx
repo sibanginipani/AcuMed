@@ -5,6 +5,7 @@ import { Language } from '../../../types';
 interface HeaderProps {
   hospitalName?: string;
   unreadNotificationsCount?: number;
+  hasProfileNotification?: boolean;
   onNotificationClick?: () => void;
   onProfileClick?: () => void;
   onScanClick?: () => void;
@@ -14,7 +15,8 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({
   hospitalName = 'District Hospital, Kendrapara',
-  unreadNotificationsCount = 1,
+  unreadNotificationsCount = 0,
+  hasProfileNotification = false,
   onNotificationClick,
   onProfileClick,
   onScanClick,
@@ -99,7 +101,7 @@ export const Header: React.FC<HeaderProps> = ({
           )}
         </button>
 
-        {/* Profile Avatar with Green Active Dot */}
+        {/* Profile Avatar with Green Dot (active only until profile is visited) */}
         <button
           type="button"
           onClick={onProfileClick}
@@ -109,7 +111,9 @@ export const Header: React.FC<HeaderProps> = ({
           <div className="w-8 h-8 rounded-full bg-[#EAF3FF] flex items-center justify-center text-[#2878C7]">
             <User size={18} />
           </div>
-          <span className="w-2.5 h-2.5 rounded-full bg-[#299764] absolute bottom-0.5 right-0.5 border-2 border-white" />
+          {hasProfileNotification && (
+            <span className="w-2.5 h-2.5 rounded-full bg-[#299764] absolute bottom-0.5 right-0.5 border-2 border-white" />
+          )}
         </button>
       </div>
     </header>

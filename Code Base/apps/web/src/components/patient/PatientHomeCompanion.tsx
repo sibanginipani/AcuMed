@@ -80,6 +80,43 @@ export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
   const [isScanModalOpen, setIsScanModalOpen] = useState(false);
   const [isInsuranceModalOpen, setIsInsuranceModalOpen] = useState(false);
 
+  // Notification and profile dot status with localStorage persistence
+  const [unreadNotificationsCount, setUnreadNotificationsCount] = useState<number>(() => {
+    try {
+      return localStorage.getItem('acumed_notifications_read') === 'true' ? 0 : 1;
+    } catch {
+      return 1;
+    }
+  });
+
+  const [hasProfileNotification, setHasProfileNotification] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('acumed_profile_visited') === 'true' ? false : true;
+    } catch {
+      return true;
+    }
+  });
+
+  const handleNotificationClick = () => {
+    setIsNotificationOpen(true);
+    setUnreadNotificationsCount(0);
+    try {
+      localStorage.setItem('acumed_notifications_read', 'true');
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleProfileClick = () => {
+    setIsProfileOpen(true);
+    setHasProfileNotification(false);
+    try {
+      localStorage.setItem('acumed_profile_visited', 'true');
+    } catch {
+      // ignore
+    }
+  };
+
   // Live Patient Health Vitals (Defaulting to reference values)
   const [bpSystolic, setBpSystolic] = useState(128);
   const [bpDiastolic, setBpDiastolic] = useState(82);
@@ -331,9 +368,10 @@ Investigations Ordered:
       {/* ==================================================================== */}
       <Header
         hospitalName="District Hospital, Kendrapara"
-        unreadNotificationsCount={1}
-        onNotificationClick={() => setIsNotificationOpen(true)}
-        onProfileClick={() => setIsProfileOpen(true)}
+        unreadNotificationsCount={unreadNotificationsCount}
+        hasProfileNotification={hasProfileNotification}
+        onNotificationClick={handleNotificationClick}
+        onProfileClick={handleProfileClick}
         onScanClick={() => setIsScanModalOpen(true)}
         currentLanguage={language}
         onLanguageChange={onLanguageChange}

@@ -994,3 +994,189 @@ export async function apiGetVoiceStatus(): Promise<{ data: any | null; error: st
   return request<any>('/voice/status');
 }
 
+// ==============================================================================
+// 14. HEALTH INSURANCE & CASHLESS SCHEMES (BSKY, PM-JAY, PRIVATE TPA)
+// ==============================================================================
+
+export interface InsuranceFamilyMember {
+  name: string;
+  relation: string;
+  age: number;
+  gender: string;
+  is_eligible: boolean;
+  extended_limit?: number | null;
+}
+
+export interface InsuranceClaimItem {
+  id: string;
+  claim_number: string;
+  treatment_name: string;
+  package_code: string;
+  department: string;
+  attending_doctor: string;
+  claimed_amount: number;
+  approved_amount: number;
+  out_of_pocket_copay: number;
+  status: 'SUBMITTED' | 'DESK_VERIFIED' | 'DOCTOR_APPROVED' | 'SETTLED' | 'REJECTED';
+  swasthya_mitra_notes?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface InsurancePolicyItem {
+  id: string;
+  scheme_type: 'BSKY' | 'PMJAY' | 'PRIVATE' | 'EMERGENCY_RELIEF';
+  scheme_name: string;
+  policy_number: string;
+  card_number: string;
+  beneficiary_name: string;
+  family_head_name?: string;
+  family_id?: string;
+  abha_number?: string;
+  total_annual_cover: number;
+  remaining_balance: number;
+  is_female_head_extended: boolean;
+  status: string;
+  empanelled_facility: string;
+  valid_until: string;
+  claims: InsuranceClaimItem[];
+  family_members: InsuranceFamilyMember[];
+}
+
+export interface InsuranceStatusResponse {
+  patient_id: string;
+  patient_name: string;
+  active_token?: number | null;
+  has_active_insurance: boolean;
+  primary_policy?: InsurancePolicyItem | null;
+  all_policies: InsurancePolicyItem[];
+  pending_preauth_count: number;
+  recent_claims: InsuranceClaimItem[];
+}
+
+export interface VerifyEligibilityResponse {
+  is_eligible: boolean;
+  scheme_type: string;
+  scheme_name: string;
+  beneficiary_name: string;
+  family_head_name: string;
+  family_id: string;
+  card_number: string;
+  total_annual_cover: number;
+  remaining_balance: number;
+  extended_women_cover: number;
+  valid_until: string;
+  empanelled_facility: string;
+  family_members: InsuranceFamilyMember[];
+  message: string;
+}
+
+export interface ApplyPreAuthResponse {
+  success: boolean;
+  claim_number: string;
+  status: string;
+  approved_amount: number;
+  out_of_pocket: number;
+  treatment_name: string;
+  package_code: string;
+  desk_name: string;
+  queue_wait_minutes: number;
+  message: string;
+}
+
+export interface CardScanResponse {
+  success: boolean;
+  scheme_type: string;
+  card_number: string;
+  beneficiary_name: string;
+  family_head_name: string;
+  family_id: string;
+  confidence: number;
+  raw_text: string;
+  message: string;
+}
+
+export interface TreatmentPackage {
+  code: string;
+  name: string;
+  category: string;
+  is_100_percent_cashless: boolean;
+  standard_rate: number;
+  hospital_tier: string;
+  description: string;
+}
+
+export async function apiGetPatientInsurance(
+  identifier: string | number = 24
+): Promise<{ data: InsuranceStatusResponse | null; error: string | null }> {
+  return request<InsuranceStatusResponse>(`/insurance/${identifier}`);
+}
+
+export async function apiVerifyInsuranceEligibility(
+  identifier: string,
+  schemeType: string = 'BSKY',
+  phone?: string
+): Promise<{ data: VerifyEligibilityResponse | null; error: string | null }> {
+  return request<VerifyEligibilityResponse>('/insurance/verify-eligibility', {
+    method: 'POST',
+    body: JSON.stringify({
+      identifier,
+      scheme_type: schemeType,
+      phone,
+    }),
+  });
+}
+
+export async function apiApplyInsurancePreAuth(payload: {
+  scheme_type: string;
+  card_number: string;
+  token_number?: number;
+  treatment_name?: string;
+  package_code?: string;
+  estimated_cost?: number;
+  signature_data?: string;
+}): Promise<{ data: ApplyPreAuthResponse | null; error: string | null }> {
+  return request<ApplyPreAuthResponse>('/insurance/apply-preauth', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function apiScanInsuranceCard(
+  imageBlob: Blob,
+  filename: string = 'insurance_card.jpg'
+): Promise<{ data: CardScanResponse | null; error: string | null }> {
+  try {
+    const formData = new FormData();
+    formData.append('file', imageBlob, filename);
+
+    const token = getApiStaffToken();
+    const headers: Record<string, string> = {};
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
+    const res = await fetch(`${API_BASE_URL}/insurance/scan-card`, {
+      method: 'POST',
+      headers,
+      body: formData,
+    });
+
+    if (!res.ok) {
+      const errText = await res.text();
+      return { data: null, error: `Card scan failed (${res.status}): ${errText}` };
+    }
+    const data = await res.json();
+    return { data, error: null };
+  } catch (err: any) {
+    return { data: null, error: err.message || 'Network error scanning insurance card' };
+  }
+}
+
+export async function apiSearchTreatmentPackages(
+  query: string = ''
+): Promise<{ data: TreatmentPackage[] | null; error: string | null }> {
+  const qParam = query ? `?q=${encodeURIComponent(query)}` : '';
+  return request<TreatmentPackage[]>(`/insurance/packages/search${qParam}`);
+}
+

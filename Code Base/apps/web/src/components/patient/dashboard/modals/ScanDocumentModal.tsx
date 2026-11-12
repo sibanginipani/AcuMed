@@ -203,26 +203,81 @@ export const ScanDocumentModal: React.FC<ScanDocumentModalProps> = ({
   };
 
   // Convert ExtractedMedication[] to UI MedicineItem[]
+  // Clinically recognizes OD, BD (twice a day), TDS (thrice a day) and maps to appropriate morning/afternoon/night slots
   const convertToMedicineItems = (meds: ExtractedMedication[]): MedicineItem[] => {
-    return meds.map((med, idx) => {
+    const result: MedicineItem[] = [];
+
+    meds.forEach((med, idx) => {
       const lowerFreq = (med.frequency || '').toLowerCase();
       const lowerInstr = (med.instructions || '').toLowerCase();
+      const lowerName = (med.brand_name || med.generic_name || '').toLowerCase();
 
-      let timing: 'MORNING' | 'AFTERNOON' | 'NIGHT' = 'MORNING';
-      let timeLabel = '08:00 AM';
+      // Detect multi-dose schedules (BD / BID = 2 times, TDS / TID = 3 times)
+      const isBD = lowerFreq.includes('bd') || lowerFreq.includes('bid') || lowerFreq.includes('twice') || lowerFreq.includes('2 times') || lowerFreq.includes('2x') || lowerInstr.includes('twice') || lowerInstr.includes('bd');
+      const isTDS = lowerFreq.includes('tds') || lowerFreq.includes('tid') || lowerFreq.includes('thrice') || lowerFreq.includes('3 times') || lowerFreq.includes('3x') || lowerInstr.includes('thrice') || lowerInstr.includes('tds');
 
-      if (lowerFreq.includes('night') || lowerFreq.includes('hs') || lowerInstr.includes('night') || lowerInstr.includes('dinner')) {
-        timing = 'NIGHT';
-        timeLabel = '08:30 PM';
-      } else if (lowerFreq.includes('noon') || lowerFreq.includes('afternoon') || lowerInstr.includes('lunch')) {
-        timing = 'AFTERNOON';
-        timeLabel = '01:30 PM';
-      } else if (idx === 1) {
-        timing = 'AFTERNOON';
-        timeLabel = '01:30 PM';
-      } else if (idx >= 2) {
-        timing = 'NIGHT';
-        timeLabel = '08:30 PM';
+      const hasMorning = lowerFreq.includes('morning') || lowerFreq.includes('breakfast') || lowerFreq.includes('empty stomach') || lowerInstr.includes('morning') || lowerInstr.includes('breakfast') || lowerInstr.includes('empty stomach');
+      const hasNoon = lowerFreq.includes('noon') || lowerFreq.includes('afternoon') || lowerFreq.includes('lunch') || lowerInstr.includes('noon') || lowerInstr.includes('afternoon') || lowerInstr.includes('lunch');
+      const hasNight = lowerFreq.includes('night') || lowerFreq.includes('hs') || lowerFreq.includes('bedtime') || lowerFreq.includes('dinner') || lowerInstr.includes('night') || lowerInstr.includes('hs') || lowerInstr.includes('bedtime') || lowerInstr.includes('dinner');
+
+      // Build target slots for this specific medicine
+      const slots: Array<{ timing: 'MORNING' | 'AFTERNOON' | 'NIGHT'; timeLabel: string; foodRelation: string }> = [];
+
+      if (isTDS) {
+        slots.push(
+          { timing: 'MORNING', timeLabel: '08:00 AM', foodRelation: 'With breakfast' },
+          { timing: 'AFTERNOON', timeLabel: '01:30 PM', foodRelation: 'After lunch with water' },
+          { timing: 'NIGHT', timeLabel: '08:30 PM', foodRelation: 'After dinner' }
+        );
+      } else if (isBD) {
+        slots.push(
+          { timing: 'MORNING', timeLabel: '08:00 AM', foodRelation: 'With breakfast' },
+          { timing: 'NIGHT', timeLabel: '08:30 PM', foodRelation: 'After dinner' }
+        );
+      } else if (hasMorning || hasNoon || hasNight) {
+        if (hasMorning) {
+          slots.push({
+            timing: 'MORNING',
+            timeLabel: '08:00 AM',
+            foodRelation: lowerInstr.includes('empty') ? 'Before breakfast (empty stomach)' : 'With breakfast',
+          });
+        }
+        if (hasNoon) {
+          slots.push({
+            timing: 'AFTERNOON',
+            timeLabel: '01:30 PM',
+            foodRelation: 'After lunch with water',
+          });
+        }
+        if (hasNight) {
+          slots.push({
+            timing: 'NIGHT',
+            timeLabel: '08:30 PM',
+            foodRelation: 'After dinner / bedtime',
+          });
+        }
+      } else {
+        // Clinical class-based resolution (no artificial round-robin!)
+        if (lowerName.includes('statin') || lowerName.includes('atorva') || lowerName.includes('telma') || lowerName.includes('telmisartan')) {
+          slots.push({
+            timing: 'NIGHT',
+            timeLabel: '08:30 PM',
+            foodRelation: 'After dinner',
+          });
+        } else if (lowerName.includes('calcirol') || lowerName.includes('vitamin') || lowerName.includes('d3') || lowerName.includes('b12')) {
+          slots.push({
+            timing: 'AFTERNOON',
+            timeLabel: '01:30 PM',
+            foodRelation: 'After lunch with water',
+          });
+        } else {
+          // Default: Morning with breakfast (e.g. Metformin, Pantoprazole, Amlodipine, Thyroxine)
+          slots.push({
+            timing: 'MORNING',
+            timeLabel: '08:00 AM',
+            foodRelation: lowerInstr.includes('empty') ? 'Before breakfast (empty stomach)' : 'With breakfast',
+          });
+        }
       }
 
       const displayName = med.brand_name || med.generic_name || 'Prescribed Medicine';
@@ -234,20 +289,24 @@ export const ScanDocumentModal: React.FC<ScanDocumentModalProps> = ({
         med.dosage
       );
 
-      return {
-        id: `scanned-med-${idx}-${Date.now()}`,
-        name: displayName,
-        brandName: med.brand_name,
-        genericName: med.generic_name,
-        dosage: med.dosage ? `${med.dosage} • 1 Tab` : '1 Tab',
-        timing,
-        timeLabel,
-        foodRelation: lowerInstr.includes('empty') ? 'Before food' : 'After meals',
-        indication: resolved.indication,
-        instructions: resolved.instructions,
-        taken: false,
-      };
+      slots.forEach((slot, sIdx) => {
+        result.push({
+          id: `scanned-med-${idx}-${slot.timing.toLowerCase()}-${sIdx}-${Date.now()}`,
+          name: displayName,
+          brandName: med.brand_name,
+          genericName: med.generic_name,
+          dosage: med.dosage ? `${med.dosage} • 1 Tab` : '1 Tab',
+          timing: slot.timing,
+          timeLabel: slot.timeLabel,
+          foodRelation: slot.foodRelation,
+          indication: resolved.indication,
+          instructions: resolved.instructions,
+          taken: false,
+        });
+      });
     });
+
+    return result;
   };
 
   // Cancel active analysis, abort fetch signal, and release preview resources

@@ -47,6 +47,7 @@ import { NotificationModal } from './dashboard/modals/NotificationModal';
 import { PatientProfileModal } from './dashboard/modals/PatientProfileModal';
 import { LogReadingModal } from './dashboard/modals/LogReadingModal';
 import { ScanDocumentModal } from './dashboard/modals/ScanDocumentModal';
+import { InsuranceModal } from './dashboard/modals/InsuranceModal';
 
 interface PatientHomeCompanionProps {
   language: Language;
@@ -77,6 +78,44 @@ export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
   const [isHealthRecordsOpen, setIsHealthRecordsOpen] = useState(false);
   const [isLogReadingOpen, setIsLogReadingOpen] = useState(false);
   const [isScanModalOpen, setIsScanModalOpen] = useState(false);
+  const [isInsuranceModalOpen, setIsInsuranceModalOpen] = useState(false);
+
+  // Notification and profile dot status with localStorage persistence
+  const [unreadNotificationsCount, setUnreadNotificationsCount] = useState<number>(() => {
+    try {
+      return localStorage.getItem('acumed_notifications_read') === 'true' ? 0 : 1;
+    } catch {
+      return 1;
+    }
+  });
+
+  const [hasProfileNotification, setHasProfileNotification] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('acumed_profile_visited') === 'true' ? false : true;
+    } catch {
+      return true;
+    }
+  });
+
+  const handleNotificationClick = () => {
+    setIsNotificationOpen(true);
+    setUnreadNotificationsCount(0);
+    try {
+      localStorage.setItem('acumed_notifications_read', 'true');
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleProfileClick = () => {
+    setIsProfileOpen(true);
+    setHasProfileNotification(false);
+    try {
+      localStorage.setItem('acumed_profile_visited', 'true');
+    } catch {
+      // ignore
+    }
+  };
 
   // Live Patient Health Vitals (Defaulting to reference values)
   const [bpSystolic, setBpSystolic] = useState(128);
@@ -163,6 +202,9 @@ export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
         break;
       case 'HEALTH_RECORDS':
         setIsHealthRecordsOpen(true);
+        break;
+      case 'INSURANCE':
+        setIsInsuranceModalOpen(true);
         break;
     }
   };
@@ -287,8 +329,10 @@ Investigations Ordered:
   // Handle importing medications extracted via Gemini Document AI OCR
   const handleImportMedications = (importedMeds: MedicineItem[]) => {
     setMedicinesList((prev) => {
-      const existingNames = new Set(importedMeds.map((m) => m.name.toLowerCase()));
-      const combined = [...importedMeds, ...prev.filter((p) => !existingNames.has(p.name.toLowerCase()))];
+      // Key by name + timing slot so multiple doses (e.g. BD morning + night) and multiple meds in same slot are preserved
+      const importedKeys = new Set(importedMeds.map((m) => `${m.name.toLowerCase()}-${m.timing}`));
+      const remainingPrev = prev.filter((p) => !importedKeys.has(`${p.name.toLowerCase()}-${p.timing}`));
+      const combined = [...importedMeds, ...remainingPrev];
       try {
         localStorage.setItem('acumed_companion_medicines_v1', JSON.stringify(combined));
       } catch {
@@ -330,9 +374,10 @@ Investigations Ordered:
             ? 'जिला अस्पताल, केंद्रपाड़ा'
             : 'District Hospital, Kendrapara'
         }
-        unreadNotificationsCount={1}
-        onNotificationClick={() => setIsNotificationOpen(true)}
-        onProfileClick={() => setIsProfileOpen(true)}
+        unreadNotificationsCount={unreadNotificationsCount}
+        hasProfileNotification={hasProfileNotification}
+        onNotificationClick={handleNotificationClick}
+        onProfileClick={handleProfileClick}
         onScanClick={() => setIsScanModalOpen(true)}
         currentLanguage={language}
         onLanguageChange={onLanguageChange}
@@ -372,11 +417,12 @@ Investigations Ordered:
           scannedDoc={scannedDoc}
         />
 
-        {/* Section 4.5: My Medical Wallet 4-Card Grid */}
+        {/* Section 4.5: My Medical Wallet 4-Card Grid & BSKY Pass */}
         <MedicalWalletGrid
           language={language}
           onSelectTab={handleWalletSelect}
           onViewAll={onOpenWallet}
+          onOpenInsurance={() => setIsInsuranceModalOpen(true)}
         />
 
         {/* Section 4.6: My Health Overview Card */}
@@ -482,6 +528,7 @@ Investigations Ordered:
         onClose={() => setIsVisitHistoryOpen(false)}
         language={language}
         onOpenPrescriptions={() => setIsPrescriptionsOpen(true)}
+        activeToken={tokenNumber}
       />
 
       {/* Health Records Modal (Section 5.4) */}
@@ -523,6 +570,15 @@ Investigations Ordered:
         patient={patient}
         onSignOut={onSignOut}
         language={language}
+      />
+
+      {/* BSKY & Ayushman Bharat Insurance & Pre-Auth Modal */}
+      <InsuranceModal
+        isOpen={isInsuranceModalOpen}
+        onClose={() => setIsInsuranceModalOpen(false)}
+        language={language}
+        patient={patient}
+        tokenNumber={tokenNumber}
       />
     </div>
   );

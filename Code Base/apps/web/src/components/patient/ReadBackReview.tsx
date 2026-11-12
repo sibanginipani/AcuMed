@@ -52,7 +52,7 @@ export const ReadBackReview: React.FC<ReadBackReviewProps> = ({
       title: 'Did we get it right?',
       subtitle: 'Review your clinical summary before generating your OPD token.',
       notice: isEmergency
-        ? 'Priority Emergency Triage logged. Red-flag clinical alert active for immediate doctor call.'
+        ? 'Priority Emergency Care logged. Red-flag clinical alert active for immediate doctor call.'
         : 'General Medicine OPD verification for District Hospital, Kendrapara.',
       confirmBtn: 'Confirm & Generate Token',
       editBtn: 'Edit details',

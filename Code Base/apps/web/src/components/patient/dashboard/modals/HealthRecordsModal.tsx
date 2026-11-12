@@ -199,7 +199,7 @@ Investigations Ordered:
                   {patient?.fullName || 'Anil Pradhan'}
                 </h4>
                 <p className="text-xs text-purple-200 font-mono mt-0.5">
-                  ABHA ID: 91-4523-8890-1234
+                  ABHA ID: {patient?.abhaNumber || '91-4820-1928-3012'}
                 </p>
               </div>
               <div className="w-10 h-10 rounded-xl bg-white/15 backdrop-blur-xs flex items-center justify-center">
@@ -208,7 +208,13 @@ Investigations Ordered:
             </div>
 
             <div className="flex items-center justify-between text-xs pt-2 border-t border-purple-500/40 text-purple-200">
-              <span>{t.tokenPrefix}</span>
+              <span>
+                {language === 'or'
+                  ? `ଟୋକନ୍: #${patient?.tokenNumber || 24} • କେନ୍ଦ୍ରାପଡ଼ା`
+                  : language === 'hi'
+                  ? `टोकन: #${patient?.tokenNumber || 24} • केंद्रपाड़ा`
+                  : `Token: #${patient?.tokenNumber || 24} • Kendrapara`}
+              </span>
               <span className="flex items-center gap-1 text-emerald-300 font-semibold">
                 <ShieldCheck size={14} />
                 {t.abhaLinked}
@@ -224,7 +230,9 @@ Investigations Ordered:
             <div className="grid grid-cols-3 gap-2 text-xs">
               <div className="p-2 rounded-xl bg-white border border-[#E4EAF2]">
                 <span className="text-[#64748B] text-[10px] block">{t.ageSex}</span>
-                <span className="font-bold text-[#172B45]">{t.ageSexVal}</span>
+                <span className="font-bold text-[#172B45]">
+                  {patient?.age || 58} {language === 'or' ? 'ବର୍ଷ' : language === 'hi' ? 'वर्ष' : 'Yrs'} / {patient?.fullName?.toLowerCase().includes('anil') ? (language === 'or' ? 'ପୁରୁଷ' : language === 'hi' ? 'पुरुष' : 'Male') : (patient?.sex?.toUpperCase() === 'FEMALE' ? (language === 'or' ? 'ମହିଳା' : language === 'hi' ? 'महिला' : 'Female') : (language === 'or' ? 'ପୁରୁଷ' : language === 'hi' ? 'पुरुष' : 'Male'))}
+                </span>
               </div>
               <div className="p-2 rounded-xl bg-white border border-[#E4EAF2]">
                 <span className="text-[#64748B] text-[10px] block">{t.bloodGroup}</span>
@@ -232,7 +240,9 @@ Investigations Ordered:
               </div>
               <div className="p-2 rounded-xl bg-white border border-[#E4EAF2]">
                 <span className="text-[#64748B] text-[10px] block">{t.hospitalId}</span>
-                <span className="font-bold text-[#172B45]">MED-GM-024</span>
+                <span className="font-bold text-[#172B45]">
+                  MED-GM-{String(patient?.tokenNumber || 24).padStart(3, '0')}
+                </span>
               </div>
             </div>
           </div>

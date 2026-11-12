@@ -109,7 +109,7 @@ export const ComplaintSelection: React.FC<ComplaintSelectionProps> = ({
         {/* Safety Negative Badge */}
         <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[11px] font-bold text-[#15803D]">
           <ShieldCheck size={14} className="text-[#10B981]" />
-          <span>{language === 'or' ? 'ସୁରକ୍ଷା ଯାଞ୍ଚ ସଫଳ • ସାଧାରଣ ଓପିଡି ଧାରା' : language === 'hi' ? 'सुरक्षा जांच सफल • सामान्य ओपीडी' : 'Safety screen cleared • Standard OPD triage'}</span>
+          <span>{language === 'or' ? 'ସୁରକ୍ଷା ଯାଞ୍ଚ ସଫଳ • ସାଧାରଣ ଓପିଡି ଧାରା' : language === 'hi' ? 'सुरक्षा जांच सफल • सामान्य ओपीडी' : 'Safety screen cleared • Standard OPD care'}</span>
         </div>
 
         {/* Spoken Prompt Banner */}

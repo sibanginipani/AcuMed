@@ -850,7 +850,7 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       title: 'Your Privacy & Clinical Consent',
       subtitle: 'Your spoken answers will assist the doctor in preparing your consultation chart',
       listenBtn: 'Listen to this privacy policy',
-      p1Title: 'Used Solely for Medical Triage',
+      p1Title: 'Used Solely for Medical Care',
       p1Desc: 'Voice data is transcribed solely into clinical notes for doctor review.',
       p2Title: 'Fully Encrypted & Protected',
       p2Desc: 'Data is protected on secure hospital servers under strict privacy safeguards.',
@@ -915,7 +915,7 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
     emergency: {
       badge: 'Immediate Medical Attention Required',
       title: 'Emergency Team Dispatched!',
-      subtitle: 'Please remain seated. A triage nurse is arriving at your kiosk now.',
+      subtitle: 'Please remain seated. A hospital nurse is arriving at your kiosk now.',
       tokenLabel: 'Emergency Token',
       slaLabel: 'Nurse Response Target SLA:',
       roomTitle: 'Room 1 (Emergency Trauma Bay)',
@@ -1068,7 +1068,7 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
     },
     child: {
       badge: 'Pediatric Care Mode',
-      title: 'Child Health Triage Intake',
+      title: 'Child Health Check-In',
       subtitle: 'Provide child weight and age for accurate pediatric dosing',
       ageLabel: 'Child Age',
       months: 'Months',
@@ -1079,7 +1079,7 @@ export const TRANSLATIONS: Record<Language, TranslationDictionary> = {
       danger3: 'Lethargic, unusually sleepy, or unconscious',
       danger4: 'Chest indrawing (sucking in) while breathing',
       dangerCheck: 'Yes, child has one or more of these danger signs',
-      continueBtn: 'Proceed to Pediatric Triage',
+      continueBtn: 'Proceed to Pediatric Care',
     },
     stepper: {
       language: 'Language',

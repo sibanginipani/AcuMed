@@ -253,29 +253,60 @@ async def get_patient_wallet(
     latest_ocr_text = doc_text_facts[0].raw_value if doc_text_facts else None
 
     if med_facts:
+        seen_med_names = set()
         ocr_meds = []
-        for idx, mf in enumerate(med_facts):
+        for mf in med_facts:
             clean_name = mf.display_name.replace("Prescription: ", "").strip()
+            med_key = clean_name.lower()
+            if med_key in seen_med_names:
+                continue
+            seen_med_names.add(med_key)
+
+            # Determine clinical timing slots intelligently
+            lower_val = (mf.raw_value or "").lower()
+            name_lower = clean_name.lower()
+
+            is_bd = any(k in lower_val for k in ["bd", "bid", "twice", "2 times", "2x"])
+            is_tds = any(k in lower_val for k in ["tds", "tid", "thrice", "3 times", "3x"])
+            is_night = any(k in lower_val or k in name_lower for k in ["night", "hs", "bedtime", "dinner", "telma", "telmisartan", "atorva", "statin"])
+            is_noon = any(k in lower_val or k in name_lower for k in ["noon", "afternoon", "lunch", "calcirol", "vitamin d"])
+
+            slots = []
+            if is_tds:
+                slots = ["morning", "afternoon", "night"]
+            elif is_bd:
+                slots = ["morning", "night"]
+            elif is_night:
+                slots = ["night"]
+            elif is_noon:
+                slots = ["afternoon"]
+            else:
+                slots = ["morning"]
+
+            freq_label = "Twice Daily (Morning & Night)" if is_bd else ("Thrice Daily (Morning, Noon & Night)" if is_tds else ("At Night (Bedtime)" if is_night else ("Afternoon (Post-Lunch)" if is_noon else "Morning (With Breakfast)")))
+
             ocr_meds.append({
                 "name": clean_name or "Prescribed Medication",
                 "brand": clean_name.split()[0] if clean_name else "Prescription",
                 "dosage": mf.raw_value or "1 tablet",
-                "frequency": "As directed by physician",
+                "frequency": freq_label,
                 "duration": "30 days",
                 "instructions": "Imported and verified from prescription record via AI OCR",
             })
-            slot_choice = "morning" if idx % 3 == 0 else ("afternoon" if idx % 3 == 1 else "night")
-            if not any(m.get("name", "").lower().startswith(clean_name[:8].lower()) for m in today_medicines):
-                today_medicines.append({
-                    "id": f"med-fact-{mf.id[:8]}",
-                    "slot": slot_choice,
-                    "name": clean_name,
-                    "brand_name": clean_name.split()[0] if clean_name else "Prescribed",
-                    "dosage": mf.raw_value or "1 dose",
-                    "frequency": f"Prescribed ({slot_choice.title()})",
-                    "indication": "Clinical condition management",
-                    "taken": False,
-                })
+
+            for s_choice in slots:
+                slot_id = f"med-fact-{mf.id[:6]}-{s_choice}"
+                if not any(m.get("name", "").lower() == clean_name.lower() and m.get("slot") == s_choice for m in today_medicines):
+                    today_medicines.append({
+                        "id": slot_id,
+                        "slot": s_choice,
+                        "name": clean_name,
+                        "brand_name": clean_name.split()[0] if clean_name else "Prescribed",
+                        "dosage": mf.raw_value or "1 dose",
+                        "frequency": f"{clean_name} • {s_choice.title()}",
+                        "indication": "Clinical condition management",
+                        "taken": False,
+                    })
 
         if ocr_meds:
             prescriptions.insert(0, {
@@ -336,12 +367,20 @@ async def get_patient_wallet(
     ]
 
     if lab_facts:
+        seen_tests = set()
         ocr_lab_params = []
-        for lf in lab_facts:
+        # Reverse iterate so latest extracted lab fact wins, strictly deduplicating repeated tests
+        for lf in reversed(lab_facts):
+            clean_test_name = (lf.display_name or "Lab Analytes").strip()
+            test_key = clean_test_name.lower()
+            if test_key in seen_tests:
+                continue
+            seen_tests.add(test_key)
+
             raw_flag = "HIGH" if "HIGH" in (lf.raw_value or "").upper() else ("LOW" if "LOW" in (lf.raw_value or "").upper() else "NORMAL")
             val_str = str(lf.numeric_value) if lf.numeric_value is not None else (lf.raw_value.split(":")[-1].strip() if ":" in (lf.raw_value or "") else lf.raw_value)
             ocr_lab_params.append({
-                "name": lf.display_name or "Lab Analytes",
+                "name": clean_test_name,
                 "value": val_str,
                 "unit": lf.unit or "mg/dL",
                 "range": "Normal Reference Range",

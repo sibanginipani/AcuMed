@@ -28,6 +28,7 @@ import {
   apiToggleMedicationTaken, 
   PatientWalletData 
 } from '../../lib/apiClient';
+import { InsuranceModal } from './dashboard/modals/InsuranceModal';
 
 interface PatientWalletProps {
   language: Language;
@@ -45,11 +46,12 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
   patient,
   onBack,
 }) => {
-  const [activeTab, setActiveTab] = useState<'PRESCRIPTIONS' | 'LABS' | 'VISITS' | 'RECORDS'>('PRESCRIPTIONS');
+  const [activeTab, setActiveTab] = useState<'PRESCRIPTIONS' | 'LABS' | 'VISITS' | 'RECORDS' | 'INSURANCE'>('PRESCRIPTIONS');
   const [walletData, setWalletData] = useState<PatientWalletData | null>(null);
   const [loading, setLoading] = useState(false);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
   const [copiedOcrText, setCopiedOcrText] = useState(false);
+  const [isInsuranceModalOpen, setIsInsuranceModalOpen] = useState(false);
 
   const tokenNumber = patient?.tokenNumber || 24;
 
@@ -88,6 +90,7 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
       tabLabs: 'Lab Reports',
       tabVisits: 'Visit History',
       tabRecords: 'Health Records',
+      tabInsurance: 'Insurance & Schemes',
       backToHome: 'Return to Dashboard',
       queueStatus: `Position ${queuePos} in Queue • ~${estWait} min wait`,
       roomStatus: `${consultationRoom} • ${doctorName}`,
@@ -112,6 +115,7 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
       tabLabs: 'लैब रिपोर्ट',
       tabVisits: 'विज़िट इतिहास',
       tabRecords: 'स्वास्थ्य रिकॉर्ड',
+      tabInsurance: 'बीमा व योजनाएं',
       backToHome: 'डैशबोर्ड पर वापस जाएं',
       queueStatus: `कतार में ${queuePos}वां स्थान • ~${estWait} मिनट प्रतीक्षा`,
       roomStatus: `${consultationRoom} • ${doctorName}`,
@@ -136,6 +140,7 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
       tabLabs: 'ଲାବ୍ ରିପୋର୍ଟ',
       tabVisits: 'ପରାମର୍ଶ ଇତିହାସ',
       tabRecords: 'ସ୍ୱାସ୍ଥ୍ୟ ରେକର୍ଡ',
+      tabInsurance: 'ବିମା ଓ ଯୋଜନା',
       backToHome: 'ମୁଖ୍ୟ ଡ୍ୟାସବୋର୍ଡକୁ ଫେରନ୍ତୁ',
       queueStatus: `ଧାଡ଼ିରେ ${queuePos} ନମ୍ବର • ~${estWait} ମିନିଟ୍ ଅପେକ୍ଷା`,
       roomStatus: `${consultationRoom} • ${doctorName}`,
@@ -274,12 +279,12 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
         </div>
       </div>
 
-      {/* 4 Wallet Category Tabs */}
-      <div className="grid grid-cols-4 gap-1.5 p-1 bg-[#F5F7FB] rounded-2xl border border-[#E4EAF2]">
+      {/* 5 Wallet Category Tabs */}
+      <div className="grid grid-cols-5 gap-1 p-1 bg-[#F5F7FB] rounded-2xl border border-[#E4EAF2]">
         <button
           type="button"
           onClick={() => setActiveTab('PRESCRIPTIONS')}
-          className={`py-2 px-1 rounded-xl text-center text-[11px] font-bold transition-all cursor-pointer ${
+          className={`py-2 px-0.5 rounded-xl text-center text-[10.5px] font-bold transition-all cursor-pointer truncate ${
             activeTab === 'PRESCRIPTIONS'
               ? 'bg-[#2878C7] text-white shadow-xs'
               : 'text-[#64748B] hover:text-[#172B45]'
@@ -291,7 +296,7 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
         <button
           type="button"
           onClick={() => setActiveTab('LABS')}
-          className={`py-2 px-1 rounded-xl text-center text-[11px] font-bold transition-all cursor-pointer ${
+          className={`py-2 px-0.5 rounded-xl text-center text-[10.5px] font-bold transition-all cursor-pointer truncate ${
             activeTab === 'LABS'
               ? 'bg-[#2878C7] text-white shadow-xs'
               : 'text-[#64748B] hover:text-[#172B45]'
@@ -303,7 +308,7 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
         <button
           type="button"
           onClick={() => setActiveTab('VISITS')}
-          className={`py-2 px-1 rounded-xl text-center text-[11px] font-bold transition-all cursor-pointer ${
+          className={`py-2 px-0.5 rounded-xl text-center text-[10.5px] font-bold transition-all cursor-pointer truncate ${
             activeTab === 'VISITS'
               ? 'bg-[#2878C7] text-white shadow-xs'
               : 'text-[#64748B] hover:text-[#172B45]'
@@ -315,13 +320,25 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
         <button
           type="button"
           onClick={() => setActiveTab('RECORDS')}
-          className={`py-2 px-1 rounded-xl text-center text-[11px] font-bold transition-all cursor-pointer ${
+          className={`py-2 px-0.5 rounded-xl text-center text-[10.5px] font-bold transition-all cursor-pointer truncate ${
             activeTab === 'RECORDS'
               ? 'bg-[#2878C7] text-white shadow-xs'
               : 'text-[#64748B] hover:text-[#172B45]'
           }`}
         >
           {t.tabRecords}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('INSURANCE')}
+          className={`py-2 px-0.5 rounded-xl text-center text-[10.5px] font-bold transition-all cursor-pointer truncate ${
+            activeTab === 'INSURANCE'
+              ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 shadow-xs font-black'
+              : 'text-[#64748B] hover:text-[#172B45]'
+          }`}
+        >
+          {t.tabInsurance}
         </button>
       </div>
 
@@ -448,41 +465,52 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
                 { name: 'Serum Creatinine', value: '1.1', unit: 'mg/dL', range: '0.7 - 1.3', flag: 'NORMAL' },
               ],
             },
-          ]).map((report) => (
-            <div key={report.id} className="p-4 bg-white rounded-2xl border border-[#E4EAF2] shadow-2xs space-y-3">
-              <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-2">
-                <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
-                    <FlaskConical size={16} />
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-black text-[#172B45]">{report.test_name}</h4>
-                    <p className="text-[10px] text-[#64748B]">{report.facility} • {report.sample_date}</p>
-                  </div>
-                </div>
-                <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 text-[10px] font-bold">
-                  {t.verified}
-                </span>
-              </div>
+          ]).map((report) => {
+            // Deduplicate parameters so duplicate test facts never repeat
+            const seenParams = new Set<string>();
+            const uniqueParams = (report.parameters || []).filter((param) => {
+              const key = param.name.toLowerCase().trim();
+              if (seenParams.has(key)) return false;
+              seenParams.add(key);
+              return true;
+            });
 
-              <div className="space-y-2">
-                {report.parameters.map((param, pIdx) => (
-                  <div key={pIdx} className="flex items-center justify-between text-xs py-1 px-1.5 rounded-lg hover:bg-slate-50">
-                    <div>
-                      <span className="font-semibold text-[#172B45]">{param.name}</span>
-                      <span className="text-[10px] text-[#64748B] block">Ref: {param.range} {param.unit}</span>
+            return (
+              <div key={report.id} className="p-4 bg-white rounded-2xl border border-[#E4EAF2] shadow-2xs space-y-3">
+                <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-2">
+                  <div className="flex items-center gap-2">
+                    <div className="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                      <FlaskConical size={16} />
                     </div>
-                    <div className="text-right">
-                      <span className="font-mono font-bold text-sm text-[#172B45]">{param.value} {param.unit}</span>
-                      <span className={`block text-[10px] font-extrabold ${param.flag === 'HIGH' ? 'text-amber-600' : 'text-emerald-700'}`}>
-                        {param.flag}
-                      </span>
+                    <div>
+                      <h4 className="text-xs font-black text-[#172B45]">{report.test_name}</h4>
+                      <p className="text-[10px] text-[#64748B]">{report.facility} • {report.sample_date}</p>
                     </div>
                   </div>
-                ))}
+                  <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 text-[10px] font-bold">
+                    {t.verified}
+                  </span>
+                </div>
+
+                <div className="space-y-2">
+                  {uniqueParams.map((param, pIdx) => (
+                    <div key={pIdx} className="flex items-center justify-between text-xs py-1 px-1.5 rounded-lg hover:bg-slate-50">
+                      <div>
+                        <span className="font-semibold text-[#172B45]">{param.name}</span>
+                        <span className="text-[10px] text-[#64748B] block">Ref: {param.range} {param.unit}</span>
+                      </div>
+                      <div className="text-right">
+                        <span className="font-mono font-bold text-sm text-[#172B45]">{param.value} {param.unit}</span>
+                        <span className={`block text-[10px] font-extrabold ${param.flag === 'HIGH' ? 'text-amber-600' : 'text-emerald-700'}`}>
+                          {param.flag}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
@@ -564,6 +592,129 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
         </div>
       )}
 
+      {/* TAB 5: INSURANCE & CASHLESS SCHEMES */}
+      {activeTab === 'INSURANCE' && (
+        <div className="space-y-3.5 animate-in fade-in">
+          {/* Digital Cashless Pass Card */}
+          <div className="relative overflow-hidden rounded-3xl bg-linear-to-br from-[#0F3968] via-[#1A5C9B] to-[#0A2544] p-5 text-white shadow-xl border border-blue-400/30">
+            {/* Holographic Watermark / Subtle background decoration */}
+            <div className="absolute -top-12 -right-12 w-36 h-36 rounded-full bg-blue-400/10 blur-2xl pointer-events-none" />
+            <div className="absolute bottom-0 right-0 p-4 opacity-10 pointer-events-none">
+              <ShieldCheck size={110} />
+            </div>
+
+            <div className="relative z-10 space-y-4">
+              {/* Header inside Card */}
+              <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-500 to-yellow-400 text-slate-950 flex items-center justify-center font-black shadow-sm">
+                    <ShieldCheck size={20} />
+                  </div>
+                  <div>
+                    <span className="text-[10px] font-black uppercase tracking-wider text-amber-300 block">
+                      BSKY • Biju Swasthya Kalyan Yojana
+                    </span>
+                    <h3 className="text-sm font-bold text-white leading-tight">
+                      District Hospital, Kendrapara
+                    </h3>
+                  </div>
+                </div>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold border border-emerald-400/30">
+                  <Sparkles size={10} />
+                  <span>ACTIVE</span>
+                </span>
+              </div>
+
+              {/* Cardholder & Card Number */}
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                <div>
+                  <span className="text-[10px] text-blue-200/80 uppercase tracking-wider block font-semibold">
+                    Head of Family
+                  </span>
+                  <p className="font-bold text-white text-sm">
+                    {patientName}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <span className="text-[10px] text-blue-200/80 uppercase tracking-wider block font-semibold">
+                    Card Number
+                  </span>
+                  <p className="font-mono font-bold text-amber-300 text-sm">
+                    2408-1928-3012
+                  </p>
+                </div>
+              </div>
+
+              {/* Cashless Balance Gauge */}
+              <div className="p-3 rounded-2xl bg-white/10 backdrop-blur-md border border-white/10 space-y-1.5">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-blue-200 font-semibold text-[11px]">
+                    Available Cashless Balance:
+                  </span>
+                  <span className="font-mono font-black text-amber-300 text-sm">
+                    ₹4,75,000 / ₹5,00,000
+                  </span>
+                </div>
+                {/* Progress bar */}
+                <div className="w-full bg-white/20 h-2 rounded-full overflow-hidden">
+                  <div className="bg-gradient-to-r from-emerald-400 to-amber-300 h-full rounded-full w-[95%]" />
+                </div>
+                <p className="text-[10px] text-blue-200/90 pt-0.5">
+                  ✨ Basanti Pradhan (Spouse) is eligible for additional ₹5,00,000 top-up (Total ₹10 Lakh female benefit).
+                </p>
+              </div>
+
+              {/* OPD Cashless Pre-Auth Status for Token #24 */}
+              <div className="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-between text-xs">
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 size={15} className="text-emerald-400 shrink-0" />
+                  <div>
+                    <p className="font-bold text-emerald-200 text-[11px]">
+                      OPD Visit #{tokenNumber} Pre-Authorized
+                    </p>
+                    <p className="text-[10px] text-emerald-300/80">
+                      Doctor: {doctorName} • Co-pay: ₹0
+                    </p>
+                  </div>
+                </div>
+                <span className="px-2 py-0.5 rounded-md bg-emerald-400 text-slate-950 text-[10px] font-black">
+                  CASHLESS
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Action Launcher Buttons */}
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => setIsInsuranceModalOpen(true)}
+              className="p-3 rounded-2xl bg-white border border-[#E4EAF2] hover:border-[#2878C7] hover:shadow-xs active:scale-95 transition-all flex flex-col items-center justify-center gap-1.5 text-center cursor-pointer"
+            >
+              <div className="w-8 h-8 rounded-xl bg-blue-100 text-[#2878C7] flex items-center justify-center">
+                <QrCode size={18} />
+              </div>
+              <span className="text-[11px] font-bold text-[#172B45] leading-tight">
+                View QR & Pass
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsInsuranceModalOpen(true)}
+              className="p-3 rounded-2xl bg-white border border-[#E4EAF2] hover:border-emerald-500 hover:shadow-xs active:scale-95 transition-all flex flex-col items-center justify-center gap-1.5 text-center cursor-pointer"
+            >
+              <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                <Sparkles size={18} />
+              </div>
+              <span className="text-[11px] font-bold text-[#172B45] leading-tight">
+                Scan Card / Pre-Auth
+              </span>
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Bottom Action: Return to Dashboard */}
       <div className="pt-2">
         <button
@@ -575,6 +726,15 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
           <span>{t.backToHome}</span>
         </button>
       </div>
+
+      {/* Full Insurance & Pre-Auth Wizard Modal */}
+      <InsuranceModal
+        isOpen={isInsuranceModalOpen}
+        onClose={() => setIsInsuranceModalOpen(false)}
+        language={language}
+        patient={patient}
+        tokenNumber={tokenNumber}
+      />
     </div>
   );
 };

@@ -1,12 +1,13 @@
 import React, { useEffect } from 'react';
-import { X, User, Phone, ShieldCheck, Stethoscope, HeartHandshake, LogOut } from 'lucide-react';
-import { PatientProfile } from '../../../../types';
+import { X, User, Phone, Stethoscope, LogOut } from 'lucide-react';
+import { Language, PatientProfile } from '../../../../types';
 
 interface PatientProfileModalProps {
   isOpen: boolean;
   onClose: () => void;
   patient?: Partial<PatientProfile>;
   onSignOut?: () => void;
+  language?: Language;
 }
 
 export const PatientProfileModal: React.FC<PatientProfileModalProps> = ({
@@ -14,6 +15,7 @@ export const PatientProfileModal: React.FC<PatientProfileModalProps> = ({
   onClose,
   patient,
   onSignOut,
+  language = 'en',
 }) => {
   // Prevent background body scroll when modal is active (mobile & desktop)
   useEffect(() => {
@@ -27,6 +29,68 @@ export const PatientProfileModal: React.FC<PatientProfileModalProps> = ({
 
   if (!isOpen) return null;
 
+  const t = {
+    en: {
+      ageGender: 'Age & Gender',
+      years: 'Yrs',
+      gender: patient?.sex === 'FEMALE' ? 'Female' : 'Male',
+      regToken: 'Hospital Reg Token',
+      tokenDisplay: `Token #${patient?.tokenNumber || 24}`,
+      primaryPhone: 'Primary Phone',
+      careFacility: 'Care Facility',
+      facilityName: 'Kendrapara District Hospital',
+      attendingPhysician: 'Attending Physician',
+      physicianName: 'Dr. Debi Prasad Jena, MD',
+      deptCounter: 'General Medicine • Counter 3',
+      closeBtn: 'Close Profile',
+      signOutBtn: 'Sign Out / Switch Patient',
+    },
+    or: {
+      ageGender: 'ବୟସ ଓ ଲିଙ୍ଗ',
+      years: 'ବର୍ଷ',
+      gender: patient?.sex === 'FEMALE' ? 'ମହିଳା' : 'ପୁରୁଷ',
+      regToken: 'ପଞ୍ଜୀକରଣ ଟୋକନ୍',
+      tokenDisplay: `ଟୋକନ୍ #${patient?.tokenNumber || 24}`,
+      primaryPhone: 'ଫୋନ୍ ନମ୍ବର',
+      careFacility: 'ଚିକିତ୍ସାଳୟ',
+      facilityName: 'ଜିଲ୍ଲା ମୁଖ୍ୟ ଚିକିତ୍ସାଳୟ, କେନ୍ଦ୍ରାପଡ଼ା',
+      attendingPhysician: 'ଦାୟିତ୍ୱରେ ଥିବା ଡାକ୍ତର',
+      physicianName: 'ଡାକ୍ତର ଦେବୀ ପ୍ରସାଦ ଜେନା, ଏମଡି',
+      deptCounter: 'ଜେନେରାଲ୍ ମେଡିସିନ୍ • କାଉଣ୍ଟର ୩',
+      closeBtn: 'ପ୍ରୋଫାଇଲ୍ ବନ୍ଦ କରନ୍ତୁ',
+      signOutBtn: 'ଲଗ୍ ଆଉଟ୍ / ରୋଗୀ ପରିବର୍ତ୍ତନ',
+    },
+    hi: {
+      ageGender: 'आयु व लिंग',
+      years: 'वर्ष',
+      gender: patient?.sex === 'FEMALE' ? 'महिला' : 'पुरुष',
+      regToken: 'अस्पताल पंजीकरण टोकन',
+      tokenDisplay: `टोकन #${patient?.tokenNumber || 24}`,
+      primaryPhone: 'प्राथमिक फोन',
+      careFacility: 'स्वास्थ्य केंद्र',
+      facilityName: 'जिला अस्पताल, केंद्रपाड़ा',
+      attendingPhysician: 'प्रभारी चिकित्सक',
+      physicianName: 'डॉ. देबी प्रसाद जेना, एमडी',
+      deptCounter: 'जनरल मेडिसिन • काउंटर 3',
+      closeBtn: 'प्रोफाइल बंद करें',
+      signOutBtn: 'लॉग आउट / रोगी बदलें',
+    },
+  }[language] || {
+    ageGender: 'Age & Gender',
+    years: 'Yrs',
+    gender: patient?.sex === 'FEMALE' ? 'Female' : 'Male',
+    regToken: 'Hospital Reg Token',
+    tokenDisplay: `Token #${patient?.tokenNumber || 24}`,
+    primaryPhone: 'Primary Phone',
+    careFacility: 'Care Facility',
+    facilityName: 'Kendrapara District Hospital',
+    attendingPhysician: 'Attending Physician',
+    physicianName: 'Dr. Debi Prasad Jena, MD',
+    deptCounter: 'General Medicine • Counter 3',
+    closeBtn: 'Close Profile',
+    signOutBtn: 'Sign Out / Switch Patient',
+  };
+
   return (
     <div 
       onClick={onClose}
@@ -36,24 +100,23 @@ export const PatientProfileModal: React.FC<PatientProfileModalProps> = ({
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-lg bg-white rounded-t-[28px] sm:rounded-3xl p-5 sm:p-6 shadow-2xl border border-[#E4EAF2] space-y-4 max-h-[85vh] sm:max-h-[88vh] overflow-y-auto overscroll-contain touch-pan-y cursor-default select-none"
       >
-        
         {/* Header */}
         <div className="flex items-center justify-between pb-2 border-b border-slate-100">
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-full bg-[#E9F4FF] text-[#1688E8] flex items-center justify-center">
+            <div className="w-10 h-10 rounded-full bg-[#E9F4FF] text-[#1688E8] flex items-center justify-center shadow-2xs">
               <User size={20} />
             </div>
             <div>
               <h3 className="text-base font-bold text-[#101D3A]">
                 {patient?.fullName || 'Anil Pradhan'}
               </h3>
-              <p className="text-xs text-[#526582]">ABHA: 91-4820-1928-3012</p>
+              <p className="text-xs text-slate-600 font-medium">ABHA: 91-4820-1928-3012</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:text-slate-800 flex items-center justify-center transition-colors"
+            className="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:text-slate-800 flex items-center justify-center transition-colors cursor-pointer"
           >
             <X size={16} />
           </button>
@@ -62,26 +125,26 @@ export const PatientProfileModal: React.FC<PatientProfileModalProps> = ({
         {/* Profile Details Grid */}
         <div className="grid grid-cols-2 gap-2.5">
           <div className="p-3 rounded-2xl bg-[#F5F7FB] border border-[#E5EBF3]">
-            <span className="text-[10px] text-[#526582] uppercase font-bold block">Age & Gender</span>
-            <span className="text-xs font-bold text-[#101D3A]">{patient?.age || 58} Yrs • {patient?.sex || 'Male'}</span>
+            <span className="text-[10px] text-slate-600 uppercase font-bold block">{t.ageGender}</span>
+            <span className="text-xs font-bold text-[#101D3A]">{patient?.age || 58} {t.years} • {t.gender}</span>
           </div>
 
           <div className="p-3 rounded-2xl bg-[#F5F7FB] border border-[#E5EBF3]">
-            <span className="text-[10px] text-[#526582] uppercase font-bold block">Hospital Reg Token</span>
-            <span className="text-xs font-bold text-[#1688E8]">Token #{patient?.tokenNumber || 24}</span>
+            <span className="text-[10px] text-slate-600 uppercase font-bold block">{t.regToken}</span>
+            <span className="text-xs font-bold text-[#1688E8]">{t.tokenDisplay}</span>
           </div>
 
           <div className="p-3 rounded-2xl bg-[#F5F7FB] border border-[#E5EBF3]">
-            <span className="text-[10px] text-[#526582] uppercase font-bold block">Primary Phone</span>
+            <span className="text-[10px] text-slate-600 uppercase font-bold block">{t.primaryPhone}</span>
             <span className="text-xs font-bold text-[#101D3A] flex items-center gap-1 mt-0.5">
-              <Phone size={12} className="text-[#526582]" />
+              <Phone size={12} className="text-slate-500" />
               {patient?.phone || '+91 98765 43210'}
             </span>
           </div>
 
           <div className="p-3 rounded-2xl bg-[#F5F7FB] border border-[#E5EBF3]">
-            <span className="text-[10px] text-[#526582] uppercase font-bold block">Care Facility</span>
-            <span className="text-xs font-bold text-[#101D3A]">Kendrapara District Hospital</span>
+            <span className="text-[10px] text-slate-600 uppercase font-bold block">{t.careFacility}</span>
+            <span className="text-xs font-bold text-[#101D3A]">{t.facilityName}</span>
           </div>
         </div>
 
@@ -91,9 +154,9 @@ export const PatientProfileModal: React.FC<PatientProfileModalProps> = ({
             <Stethoscope size={18} />
           </div>
           <div>
-            <span className="text-[10px] text-[#526582] uppercase font-bold block">Attending Physician</span>
-            <span className="text-xs font-bold text-[#101D3A]">Dr. Debi Prasad Jena, MD</span>
-            <span className="text-[11px] text-[#526582] block">General Medicine • Counter 3</span>
+            <span className="text-[10px] text-slate-600 uppercase font-bold block">{t.attendingPhysician}</span>
+            <span className="text-xs font-bold text-[#101D3A]">{t.physicianName}</span>
+            <span className="text-[11px] text-slate-600 font-medium block">{t.deptCounter}</span>
           </div>
         </div>
 
@@ -102,9 +165,9 @@ export const PatientProfileModal: React.FC<PatientProfileModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="w-full py-2.5 rounded-xl bg-[#1688E8] text-white font-bold text-xs hover:bg-blue-600 active:scale-98 transition-all"
+            className="w-full py-2.5 rounded-xl bg-[#1688E8] hover:bg-blue-600 text-white font-bold text-xs active:scale-[0.98] transition-all cursor-pointer"
           >
-            Close Profile
+            {t.closeBtn}
           </button>
 
           {onSignOut && (
@@ -114,10 +177,10 @@ export const PatientProfileModal: React.FC<PatientProfileModalProps> = ({
                 onClose();
                 onSignOut();
               }}
-              className="w-full py-2.5 rounded-xl bg-red-50 text-red-600 font-bold text-xs hover:bg-red-100 border border-red-200/80 active:scale-98 transition-all flex items-center justify-center gap-2"
+              className="w-full py-2.5 rounded-xl bg-red-50 text-red-600 font-bold text-xs hover:bg-red-100 border border-red-200/80 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
               <LogOut size={14} />
-              <span>Sign Out / Switch Patient</span>
+              <span>{t.signOutBtn}</span>
             </button>
           )}
         </div>
@@ -126,4 +189,3 @@ export const PatientProfileModal: React.FC<PatientProfileModalProps> = ({
     </div>
   );
 };
-

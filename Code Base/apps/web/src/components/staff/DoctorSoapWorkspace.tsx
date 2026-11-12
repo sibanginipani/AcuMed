@@ -446,7 +446,7 @@ export const DoctorSoapWorkspace: React.FC<DoctorSoapWorkspaceProps> = ({
             </div>
             <div>
               <p className="text-sm font-bold text-[#80500C]">{contradictions[0].title}</p>
-              <div className="flex flex-wrap items-center gap-2 mt-1 text-xs text-[#80500C]/80 font-medium">
+              <div className="flex flex-wrap items-center gap-2 mt-1 text-xs text-[#80500C] font-semibold">
                 <button
                   type="button"
                   onClick={() => setSelectedFactTag(contradictions[0].source_a.tag)}
@@ -798,7 +798,7 @@ export const DoctorSoapWorkspace: React.FC<DoctorSoapWorkspaceProps> = ({
                         {item.severity}
                       </span>
                     </div>
-                    <p className="text-[11px] text-[#80500C]/90 leading-relaxed">{item.description}</p>
+                    <p className="text-[11px] text-[#80500C] font-medium leading-relaxed">{item.description}</p>
                     <p className="text-[10px] text-[#657671] font-mono pt-1 border-t border-orange-100">
                       Source: {item.source}
                     </p>

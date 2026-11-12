@@ -143,7 +143,11 @@ export const ReadBackReview: React.FC<ReadBackReviewProps> = ({
                   {displayComplaint}
                 </p>
                 <p className="text-xs text-[#64748B]">
-                  {language === 'or' ? 'ମୁଖ୍ୟ ଶାରୀରିକ ସମସ୍ୟା' : 'Primary consultation reason'}
+                  {language === 'or'
+                    ? 'ମୁଖ୍ୟ ଶାରୀରିକ ସମସ୍ୟା'
+                    : language === 'hi'
+                    ? 'परामर्श का मुख्य कारण'
+                    : 'Primary consultation reason'}
                 </p>
               </div>
             </div>
@@ -168,7 +172,13 @@ export const ReadBackReview: React.FC<ReadBackReviewProps> = ({
                   {durationLabel}
                 </p>
                 <p className="text-xs text-[#64748B] line-clamp-1">
-                  {voiceTranscript || 'Patient described recent onset symptoms'}
+                  {voiceTranscript || (
+                    language === 'or'
+                      ? 'ରୋଗୀ ସାମ୍ପ୍ରତିକ ଲକ୍ଷଣ ବର୍ଣ୍ଣନା କରିଛନ୍ତି'
+                      : language === 'hi'
+                      ? 'रोगी ने हाल के लक्षणों का विवरण दिया'
+                      : 'Patient described recent onset symptoms'
+                  )}
                 </p>
               </div>
             </div>
@@ -190,7 +200,11 @@ export const ReadBackReview: React.FC<ReadBackReviewProps> = ({
               </div>
               <div>
                 <p className="text-sm font-black text-[#172B45] leading-tight">
-                  Pain Score: {painScore} / 10
+                  {language === 'or'
+                    ? `ଯନ୍ତ୍ରଣା ମାତ୍ରା: ${painScore} / ୧୦`
+                    : language === 'hi'
+                    ? `दर्द का स्तर: ${painScore} / 10`
+                    : `Pain Score: ${painScore} / 10`}
                 </p>
                 <p className="text-xs text-[#64748B]">
                   {painLabel}

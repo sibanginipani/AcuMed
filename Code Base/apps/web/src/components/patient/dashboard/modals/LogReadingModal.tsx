@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { X, Activity, Droplet, Heart, Check, Wind } from 'lucide-react';
+import { Language } from '../../../../types';
 
 interface LogReadingModalProps {
   isOpen: boolean;
@@ -10,6 +11,7 @@ interface LogReadingModalProps {
   currentSugar: number;
   currentSpo2?: number;
   onSave: (readings: { sys: number; dia: number; pulse: number; sugar: number; spo2?: number }) => void;
+  language?: Language;
 }
 
 export const LogReadingModal: React.FC<LogReadingModalProps> = ({
@@ -21,6 +23,7 @@ export const LogReadingModal: React.FC<LogReadingModalProps> = ({
   currentSugar,
   currentSpo2 = 98,
   onSave,
+  language = 'en',
 }) => {
   const [sys, setSys] = useState(currentBpSys.toString());
   const [dia, setDia] = useState(currentBpDia.toString());
@@ -39,6 +42,56 @@ export const LogReadingModal: React.FC<LogReadingModalProps> = ({
   }, [isOpen]);
 
   if (!isOpen) return null;
+
+  const t = {
+    en: {
+      title: 'Record Today’s Health Readings',
+      subtitle: 'Syncs with Kendrapara Hospital care record',
+      bpLabel: 'Blood Pressure (mmHg)',
+      systolic: 'Systolic (Top)',
+      diastolic: 'Diastolic (Bottom)',
+      pulseLabel: 'Pulse (BPM)',
+      sugarLabel: 'Sugar (mg/dL)',
+      spo2Label: 'SpO₂ (%)',
+      cancelBtn: 'Cancel',
+      saveBtn: 'Save Readings',
+    },
+    or: {
+      title: 'ଆଜିର ସ୍ୱାସ୍ଥ୍ୟ ମାପ ରେକର୍ଡ କରନ୍ତୁ',
+      subtitle: 'କେନ୍ଦ୍ରାପଡ଼ା ଡାକ୍ତରଖାନା ରେକର୍ଡ ସହିତ ସିଙ୍କ୍ ହେବ',
+      bpLabel: 'ରକ୍ତଚାପ (BP mmHg)',
+      systolic: 'ସିଷ୍ଟୋଲିକ୍ (ଉପର)',
+      diastolic: 'ଡାୟାଷ୍ଟୋଲିକ୍ (ତଳ)',
+      pulseLabel: 'ନାଡ଼ି ସ୍ପନ୍ଦନ (BPM)',
+      sugarLabel: 'ସୁଗାର (mg/dL)',
+      spo2Label: 'ଅମ୍ଳଜାନ SpO₂ (%)',
+      cancelBtn: 'ବାତିଲ୍ କରନ୍ତୁ',
+      saveBtn: 'ମାପ ସେଭ୍ କରନ୍ତୁ',
+    },
+    hi: {
+      title: 'आज के स्वास्थ्य माप दर्ज करें',
+      subtitle: 'केंद्रपाड़ा अस्पताल रिकॉर्ड से सिंक होगा',
+      bpLabel: 'रक्तचाप (BP mmHg)',
+      systolic: 'सिस्टोलिक (ऊपरी)',
+      diastolic: 'डायस्टोलिक (निचला)',
+      pulseLabel: 'नाड़ी गति (BPM)',
+      sugarLabel: 'शुगर (mg/dL)',
+      spo2Label: 'ऑक्सीजन SpO₂ (%)',
+      cancelBtn: 'रद्द करें',
+      saveBtn: 'माप सहेजें',
+    },
+  }[language] || {
+    title: 'Record Today’s Health Readings',
+    subtitle: 'Syncs with Kendrapara Hospital care record',
+    bpLabel: 'Blood Pressure (mmHg)',
+    systolic: 'Systolic (Top)',
+    diastolic: 'Diastolic (Bottom)',
+    pulseLabel: 'Pulse (BPM)',
+    sugarLabel: 'Sugar (mg/dL)',
+    spo2Label: 'SpO₂ (%)',
+    cancelBtn: 'Cancel',
+    saveBtn: 'Save Readings',
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -64,18 +117,18 @@ export const LogReadingModal: React.FC<LogReadingModalProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between pb-2 border-b border-slate-100">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#EAF3FF] text-[#2878C7] flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-[#EAF3FF] text-[#2878C7] flex items-center justify-center shadow-2xs">
               <Activity size={18} />
             </div>
             <div>
-              <h3 className="text-base font-bold text-[#172B45]">Record Today’s Health Readings</h3>
-              <p className="text-xs text-[#64748B]">Syncs with Kendrapara Hospital care record</p>
+              <h3 className="text-base font-bold text-[#172B45]">{t.title}</h3>
+              <p className="text-xs text-slate-600 font-medium">{t.subtitle}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-slate-100 text-[#64748B] hover:text-[#172B45] flex items-center justify-center transition-colors"
+            className="w-8 h-8 rounded-full bg-slate-100 text-slate-600 hover:text-[#172B45] flex items-center justify-center transition-colors cursor-pointer"
           >
             <X size={16} />
           </button>
@@ -86,11 +139,11 @@ export const LogReadingModal: React.FC<LogReadingModalProps> = ({
           <div className="p-3.5 rounded-2xl bg-[#F5F7FB] border border-[#E4EAF2] space-y-2">
             <label className="text-xs font-bold text-[#172B45] flex items-center gap-1.5">
               <Droplet size={13} className="text-[#2878C7] fill-[#2878C7]" />
-              Blood Pressure (mmHg)
+              {t.bpLabel}
             </label>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <span className="text-[10px] text-[#64748B] block mb-1">Systolic (Top)</span>
+                <span className="text-[10px] text-slate-600 font-medium block mb-1">{t.systolic}</span>
                 <input
                   type="number"
                   value={sys}
@@ -102,7 +155,7 @@ export const LogReadingModal: React.FC<LogReadingModalProps> = ({
                 />
               </div>
               <div>
-                <span className="text-[10px] text-[#64748B] block mb-1">Diastolic (Bottom)</span>
+                <span className="text-[10px] text-slate-600 font-medium block mb-1">{t.diastolic}</span>
                 <input
                   type="number"
                   value={dia}
@@ -122,7 +175,7 @@ export const LogReadingModal: React.FC<LogReadingModalProps> = ({
             <div className="p-3 rounded-2xl bg-[#F5F7FB] border border-[#E4EAF2] space-y-1">
               <label className="text-[11px] font-bold text-[#172B45] flex items-center gap-1 truncate">
                 <Heart size={11} className="text-[#E11D48] fill-[#E11D48]" />
-                Pulse (BPM)
+                {t.pulseLabel}
               </label>
               <input
                 type="number"
@@ -139,7 +192,7 @@ export const LogReadingModal: React.FC<LogReadingModalProps> = ({
             <div className="p-3 rounded-2xl bg-[#F5F7FB] border border-[#E4EAF2] space-y-1">
               <label className="text-[11px] font-bold text-[#172B45] flex items-center gap-1 truncate">
                 <Droplet size={11} className="text-[#F59E0B] fill-[#F59E0B]" />
-                Sugar (mg/dL)
+                {t.sugarLabel}
               </label>
               <input
                 type="number"
@@ -156,7 +209,7 @@ export const LogReadingModal: React.FC<LogReadingModalProps> = ({
             <div className="p-3 rounded-2xl bg-[#F5F7FB] border border-[#E4EAF2] space-y-1">
               <label className="text-[11px] font-bold text-[#172B45] flex items-center gap-1 truncate">
                 <Wind size={11} className="text-[#06B6D4]" />
-                SpO₂ (%)
+                {t.spo2Label}
               </label>
               <input
                 type="number"
@@ -175,16 +228,16 @@ export const LogReadingModal: React.FC<LogReadingModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 py-2.5 rounded-xl bg-slate-100 text-[#64748B] font-bold text-xs hover:bg-slate-200 transition-colors"
+              className="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs hover:bg-slate-200 transition-colors cursor-pointer"
             >
-              Cancel
+              {t.cancelBtn}
             </button>
             <button
               type="submit"
-              className="flex-1 py-2.5 rounded-xl bg-[#2878C7] hover:bg-[#1F67B5] text-white font-bold text-xs active:scale-98 transition-all flex items-center justify-center gap-1.5 shadow-xs"
+              className="flex-1 py-2.5 rounded-xl bg-[#2878C7] hover:bg-[#1F67B5] text-white font-bold text-xs active:scale-[0.98] transition-all flex items-center justify-center gap-1.5 shadow-xs cursor-pointer"
             >
               <Check size={14} />
-              Save Readings
+              {t.saveBtn}
             </button>
           </div>
         </form>

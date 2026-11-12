@@ -107,25 +107,43 @@ export const PrivacyConsent: React.FC<PrivacyConsentProps> = ({
           <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs space-y-2 animate-in fade-in">
             <div className="flex items-center gap-2 font-bold">
               <UserCheck size={16} />
-              <span>Assisted Kiosk Mode Available</span>
+              <span>
+                {language === 'or'
+                  ? 'ସହାୟତା କିଓସ୍କ ମୋଡ୍ ଉପଲବ୍ଧ'
+                  : language === 'hi'
+                  ? 'सहायता प्राप्त कियोस्क मोड उपलब्ध'
+                  : 'Assisted Kiosk Mode Available'}
+              </span>
             </div>
             <p>
-              If you prefer not to use the digital touchscreen, our front desk volunteer will assist you in person. You may also proceed with anonymous token generation.
+              {language === 'or'
+                ? 'ଯଦି ଆପଣ ଡିଜିଟାଲ୍ ସ୍କ୍ରିନ୍ ବ୍ୟବହାର କରିବାକୁ ଅସୁବିଧା ଅନୁଭବ କରୁଛନ୍ତି, ଆମ କାଉଣ୍ଟର ସହାୟକ ବ୍ୟକ୍ତିଗତ ଭାବେ ଆପଣଙ୍କୁ ସାହାଯ୍ୟ କରିବେ।'
+                : language === 'hi'
+                ? 'यदि आप डिजिटल टचस्क्रीन का उपयोग नहीं करना चाहते हैं, तो हमारे फ्रंट डेस्क सहायक व्यक्तिगत रूप से आपकी सहायता करेंगे।'
+                : 'If you prefer not to use the digital touchscreen, our front desk volunteer will assist you in person. You may also proceed with anonymous token generation.'}
             </p>
             <div className="flex gap-2 pt-1">
               <button
                 type="button"
                 onClick={() => setShowDeclineNotice(false)}
-                className="px-3 py-1 rounded-lg bg-white border border-amber-300 font-bold"
+                className="px-3 py-1 rounded-lg bg-white border border-amber-300 font-bold cursor-pointer"
               >
-                Continue Digital Intake
+                {language === 'or'
+                  ? 'ଡିଜିଟାଲ୍ ଫର୍ମ ଜାରି ରଖନ୍ତୁ'
+                  : language === 'hi'
+                  ? 'डिजिटल इनटेक जारी रखें'
+                  : 'Continue Digital Intake'}
               </button>
               <button
                 type="button"
                 onClick={onDecline}
-                className="px-3 py-1 rounded-lg bg-amber-600 text-white font-bold"
+                className="px-3 py-1 rounded-lg bg-amber-600 text-white font-bold cursor-pointer"
               >
-                Call Volunteer
+                {language === 'or'
+                  ? 'ସହାୟକଙ୍କୁ ଡାକନ୍ତୁ'
+                  : language === 'hi'
+                  ? 'सहायक को बुलाएं'
+                  : 'Call Volunteer'}
               </button>
             </div>
           </div>
@@ -135,7 +153,11 @@ export const PrivacyConsent: React.FC<PrivacyConsentProps> = ({
         <div className="p-3 rounded-2xl bg-[#EAF3FF]/60 border border-[#BFDBFE] flex items-center gap-2.5">
           <ShieldCheck size={18} className="text-[#2878C7] shrink-0" />
           <span className="text-[11px] font-semibold text-[#172B45] leading-tight">
-            {language === 'or' ? 'ଭାରତୀୟ DPDP ଆଇନ ଅନୁଯାୟୀ ଆପଣଙ୍କ ସମସ୍ତ ତଥ୍ୟ ସମ୍ପୂର୍ଣ୍ଣ ଏନକ୍ରିପ୍ଟେଡ୍ ଓ ସୁରକ୍ଷିତ।' : 'Compliant with India DPDP Act 2023. Kendrapara Health Security Certified.'}
+            {language === 'or'
+              ? 'ଭାରତୀୟ DPDP ଆଇନ ଅନୁଯାୟୀ ଆପଣଙ୍କ ସମସ୍ତ ତଥ୍ୟ ସମ୍ପୂର୍ଣ୍ଣ ଏନକ୍ରିପ୍ଟେଡ୍ ଓ ସୁରକ୍ଷିତ।'
+              : language === 'hi'
+              ? 'भारतीय DPDP अधिनियम 2023 के तहत आपका स्वास्थ्य डेटा पूरी तरह से एन्क्रिप्टेड और सुरक्षित है।'
+              : 'Compliant with India DPDP Act 2023. Kendrapara Health Security Certified.'}
           </span>
         </div>
       </div>

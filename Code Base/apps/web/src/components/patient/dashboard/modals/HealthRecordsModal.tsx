@@ -70,6 +70,19 @@ Investigations Ordered:
       emergencyContact: 'Emergency Contact',
       dpdpStatus: 'DPDP Act 2023 Cryptographically Anchored',
       abhaLinked: 'ABHA ID Verified & Linked',
+      ageSex: 'Age / Sex',
+      ageSexVal: '58 Yrs / Male',
+      bloodGroup: 'Blood Group',
+      bloodGroupVal: 'B Positive (B+)',
+      hospitalId: 'Hospital ID',
+      type2Diabetes: 'Type 2 Diabetes Mellitus',
+      primaryHTN: 'Primary Hypertension',
+      penicillinAllergy: 'Penicillin (Rash)',
+      noOtherAllergies: 'No other known allergies',
+      spouse: 'Spouse',
+      copyText: 'Copy Text',
+      copied: 'Copied!',
+      tokenPrefix: 'Token: #24 • Kendrapara',
     },
     or: {
       title: 'ସ୍ୱାସ୍ଥ୍ୟ ରେକର୍ଡ ଓ ଆଭା (ABHA) ପ୍ରୋଫାଇଲ୍',
@@ -81,6 +94,19 @@ Investigations Ordered:
       emergencyContact: 'ଜରୁରୀକାଳୀନ ଯୋଗାଯୋଗ',
       dpdpStatus: 'ଡିପିଡିପି (DPDP) ଆକ୍ଟ ଅନୁମୋଦିତ ଓ ସୁରକ୍ଷିତ',
       abhaLinked: 'ଆଭା (ABHA) ଆଇଡି ସଂଯୁକ୍ତ',
+      ageSex: 'ବୟସ / ଲିଙ୍ଗ',
+      ageSexVal: '୫୮ ବର୍ଷ / ପୁରୁଷ',
+      bloodGroup: 'ରକ୍ତ ଗ୍ରୁପ୍',
+      bloodGroupVal: 'ବି ପଜିଟିଭ୍ (B+)',
+      hospitalId: 'ଡାକ୍ତରଖାନା ଆଇଡି',
+      type2Diabetes: 'ଟାଇପ୍-୨ ମଧୁମେହ (ଡାଇବେଟିସ୍)',
+      primaryHTN: 'ଉଚ୍ଚ ରକ୍ତଚାପ (ହାଇପରଟେନସନ୍)',
+      penicillinAllergy: 'ପେନିସିଲିନ୍ (ଚର୍ମ କୁଣ୍ଡାଇ ହେବା)',
+      noOtherAllergies: 'ଅନ୍ୟ କୌଣସି ଜଣାଶୁଣା ଏଲର୍ଜି ନାହିଁ',
+      spouse: 'ସ୍ତ୍ରୀ',
+      copyText: 'ତଥ୍ୟ କପି କରନ୍ତୁ',
+      copied: 'କପି ହୋଇଛି!',
+      tokenPrefix: 'ଟୋକନ୍: #୨୪ • କେନ୍ଦ୍ରାପଡ଼ା',
     },
     hi: {
       title: 'स्वास्थ्य रिकॉर्ड व आभा (ABHA) प्रोफाइल',
@@ -92,6 +118,19 @@ Investigations Ordered:
       emergencyContact: 'आपातकालीन संपर्क',
       dpdpStatus: 'डीपीडीपी (DPDP) अधिनियम अनुसार एन्क्रिप्टेड',
       abhaLinked: 'आभा (ABHA) आईडी सत्यापित',
+      ageSex: 'आयु / लिंग',
+      ageSexVal: '58 वर्ष / पुरुष',
+      bloodGroup: 'रक्त समूह',
+      bloodGroupVal: 'बी पॉजिटिव (B+)',
+      hospitalId: 'अस्पताल आईडी',
+      type2Diabetes: 'टाइप 2 डायबिटीज मेलिटस',
+      primaryHTN: 'प्राइमरी हाइपरटेंशन (उच्च रक्तचाप)',
+      penicillinAllergy: 'पेनिसिलिन (चकत्ते/रैश)',
+      noOtherAllergies: 'अन्य कोई ज्ञात एलर्जी नहीं',
+      spouse: 'पत्नी',
+      copyText: 'पाठ कॉपी करें',
+      copied: 'कॉपी हो गया!',
+      tokenPrefix: 'टोकन: #24 • केंद्रपाड़ा',
     },
   }[language] || {
     title: 'Health Records & ABHA Profile',
@@ -103,6 +142,19 @@ Investigations Ordered:
     emergencyContact: 'Emergency Contact',
     dpdpStatus: 'DPDP Act 2023 Cryptographically Anchored',
     abhaLinked: 'ABHA ID Verified & Linked',
+    ageSex: 'Age / Sex',
+    ageSexVal: '58 Yrs / Male',
+    bloodGroup: 'Blood Group',
+    bloodGroupVal: 'B Positive (B+)',
+    hospitalId: 'Hospital ID',
+    type2Diabetes: 'Type 2 Diabetes Mellitus',
+    primaryHTN: 'Primary Hypertension',
+    penicillinAllergy: 'Penicillin (Rash)',
+    noOtherAllergies: 'No other known allergies',
+    spouse: 'Spouse',
+    copyText: 'Copy Text',
+    copied: 'Copied!',
+    tokenPrefix: 'Token: #24 • Kendrapara',
   };
 
   return (
@@ -156,7 +208,7 @@ Investigations Ordered:
             </div>
 
             <div className="flex items-center justify-between text-xs pt-2 border-t border-purple-500/40 text-purple-200">
-              <span>Token: #24 • Kendrapara</span>
+              <span>{t.tokenPrefix}</span>
               <span className="flex items-center gap-1 text-emerald-300 font-semibold">
                 <ShieldCheck size={14} />
                 {t.abhaLinked}
@@ -171,15 +223,15 @@ Investigations Ordered:
             </h5>
             <div className="grid grid-cols-3 gap-2 text-xs">
               <div className="p-2 rounded-xl bg-white border border-[#E4EAF2]">
-                <span className="text-[#64748B] text-[10px] block">Age / Sex</span>
-                <span className="font-bold text-[#172B45]">58 Yrs / Male</span>
+                <span className="text-[#64748B] text-[10px] block">{t.ageSex}</span>
+                <span className="font-bold text-[#172B45]">{t.ageSexVal}</span>
               </div>
               <div className="p-2 rounded-xl bg-white border border-[#E4EAF2]">
-                <span className="text-[#64748B] text-[10px] block">Blood Group</span>
-                <span className="font-bold text-[#172B45]">B Positive (B+)</span>
+                <span className="text-[#64748B] text-[10px] block">{t.bloodGroup}</span>
+                <span className="font-bold text-[#172B45]">{t.bloodGroupVal}</span>
               </div>
               <div className="p-2 rounded-xl bg-white border border-[#E4EAF2]">
-                <span className="text-[#64748B] text-[10px] block">Hospital ID</span>
+                <span className="text-[#64748B] text-[10px] block">{t.hospitalId}</span>
                 <span className="font-bold text-[#172B45]">MED-GM-024</span>
               </div>
             </div>
@@ -194,8 +246,8 @@ Investigations Ordered:
                 <span>{t.chronicConditions}</span>
               </h5>
               <ul className="text-xs text-[#172B45] space-y-1 pl-1">
-                <li className="font-medium">• Type 2 Diabetes Mellitus</li>
-                <li className="font-medium">• Primary Hypertension</li>
+                <li className="font-medium">• {t.type2Diabetes}</li>
+                <li className="font-medium">• {t.primaryHTN}</li>
               </ul>
             </div>
 
@@ -206,8 +258,8 @@ Investigations Ordered:
                 <span>{t.allergies}</span>
               </h5>
               <ul className="text-xs text-[#172B45] space-y-1 pl-1">
-                <li className="font-medium text-rose-800">• Penicillin (Rash)</li>
-                <li className="text-[#64748B]">• No other known allergies</li>
+                <li className="font-medium text-rose-800">• {t.penicillinAllergy}</li>
+                <li className="text-[#64748B]">• {t.noOtherAllergies}</li>
               </ul>
             </div>
           </div>
@@ -223,7 +275,7 @@ Investigations Ordered:
                   {t.emergencyContact}
                 </span>
                 <span className="text-xs font-bold text-[#172B45]">
-                  Sunita Pradhan (Spouse) — +91 98765 43211
+                  Sunita Pradhan ({t.spouse}) — +91 98765 43211
                 </span>
               </div>
             </div>
@@ -253,12 +305,12 @@ Investigations Ordered:
                 {copiedText ? (
                   <>
                     <CheckCircle2 size={12} className="text-emerald-600" />
-                    <span className="text-emerald-600">Copied!</span>
+                    <span className="text-emerald-600">{t.copied}</span>
                   </>
                 ) : (
                   <>
                     <Copy size={12} />
-                    <span>Copy Text</span>
+                    <span>{t.copyText}</span>
                   </>
                 )}
               </button>

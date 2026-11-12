@@ -126,7 +126,7 @@ export const DoctorCockpit: React.FC<DoctorCockpitProps> = ({
             <p className="text-sm font-bold text-[#80500C]">
               Needs review • “No diabetes reported” conflicts with stored Metformin prescription
             </p>
-            <div className="flex flex-wrap items-center gap-2 mt-1 text-xs text-[#80500C]/80 font-medium">
+            <div className="flex flex-wrap items-center gap-2 mt-1 text-xs text-[#80500C] font-semibold">
               <span className="underline cursor-pointer hover:text-[#80500C]">F06 • patient touch answer ↗</span>
               <span>•</span>
               <span className="underline cursor-pointer hover:text-[#80500C]">F07 • prescription, 12 Apr 2026 ↗</span>

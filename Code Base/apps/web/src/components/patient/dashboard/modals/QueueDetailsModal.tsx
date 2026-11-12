@@ -49,6 +49,9 @@ export const QueueDetailsModal: React.FC<QueueDetailsModalProps> = ({
       step3: 'Doctor Consultation (Waiting outside Room 104)',
       step4Title: 'Pharmacy & Care Wallet',
       step4: 'Prescription & Pharmacy Dispense',
+      assignedOfficer: 'Assigned Medical Officer',
+      doctorSpecialty: 'General Medicine OPD Specialist',
+      journeyTitle: 'Visit Journey Progress',
       closeBtn: 'Close',
     },
     or: {
@@ -70,6 +73,9 @@ export const QueueDetailsModal: React.FC<QueueDetailsModalProps> = ({
       step3: 'ଡାକ୍ତରୀ ପରାମର୍ଶ (ରୁମ୍ ୧୦୪ ବାହାରେ ଅପେକ୍ଷା)',
       step4Title: 'ଔଷଧ ଓ କେୟାର୍ ୱାଲେଟ୍',
       step4: 'ଔଷଧ ପ୍ରଦାନ ଓ ୱାଲେଟ୍ ସମାପ୍ତି',
+      assignedOfficer: 'ଦାୟିତ୍ୱରେ ଥିବା ଡାକ୍ତର',
+      doctorSpecialty: 'ଜେନେରାଲ୍ ମେଡିସିନ୍ ଓପିଡି ବିଶେଷଜ୍ଞ',
+      journeyTitle: 'ଚିକିତ୍ସା ଅଗ୍ରଗତି ବିବରଣୀ',
       closeBtn: 'ବନ୍ଦ କରନ୍ତୁ',
     },
     hi: {
@@ -91,6 +97,9 @@ export const QueueDetailsModal: React.FC<QueueDetailsModalProps> = ({
       step3: 'डॉक्टर परामर्श (कक्ष 104 के बाहर प्रतीक्षा)',
       step4Title: 'दवा वितरण व केयर वॉलेट',
       step4: 'दवा वितरण व वॉलेट समाप्ति',
+      assignedOfficer: 'प्रभारी चिकित्सा अधिकारी',
+      doctorSpecialty: 'जनरल मेडिसिन ओपीडी विशेषज्ञ',
+      journeyTitle: 'उपचार प्रगति विवरण',
       closeBtn: 'बंद करें',
     },
   }[language] || {
@@ -112,6 +121,9 @@ export const QueueDetailsModal: React.FC<QueueDetailsModalProps> = ({
     step3: 'Doctor Consultation (Waiting outside Room 104)',
     step4Title: 'Pharmacy & Care Wallet',
     step4: 'Prescription & Pharmacy Dispense',
+    assignedOfficer: 'Assigned Medical Officer',
+    doctorSpecialty: 'General Medicine OPD Specialist',
+    journeyTitle: 'Visit Journey Progress',
     closeBtn: 'Close',
   };
 
@@ -180,17 +192,17 @@ export const QueueDetailsModal: React.FC<QueueDetailsModalProps> = ({
             </div>
             <div className="min-w-0">
               <span className="text-[10px] text-[#64748B] uppercase font-bold tracking-wider block">
-                Assigned Medical Officer
+                {t.assignedOfficer}
               </span>
               <h4 className="text-sm font-bold text-[#172B45] truncate">{t.doctor}</h4>
-              <p className="text-xs text-[#64748B] truncate">General Medicine OPD Specialist</p>
+              <p className="text-xs text-[#64748B] truncate">{t.doctorSpecialty}</p>
             </div>
           </div>
 
           {/* Journey Steps Timeline (Perfect Center Alignment & Crisp Icons) */}
           <div className="space-y-3 pt-1">
             <h5 className="text-xs font-bold text-[#172B45] uppercase tracking-wider">
-              Visit Journey Progress
+              {t.journeyTitle}
             </h5>
 
             <div className="space-y-0 relative pl-0.5">
@@ -263,10 +275,10 @@ export const QueueDetailsModal: React.FC<QueueDetailsModalProps> = ({
                   </div>
                 </div>
                 <div className="flex-1 pt-0.5 min-w-0">
-                  <h6 className="text-xs font-semibold text-slate-500 leading-tight">
+                  <h6 className="text-xs font-bold text-slate-700 leading-tight">
                     4. {t.step4Title}
                   </h6>
-                  <p className="text-[11px] text-slate-400 leading-tight mt-0.5">
+                  <p className="text-[11px] text-slate-600 font-medium leading-tight mt-0.5">
                     {t.step4}
                   </p>
                 </div>

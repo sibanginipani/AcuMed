@@ -183,7 +183,13 @@ export const PatientQueueStatus: React.FC<PatientQueueStatusProps> = ({
         <SpokenPromptBanner
           text={t.spokenPrompt}
           language={language}
-          label="Listen to token announcement"
+          label={
+            language === 'or'
+              ? 'ଟୋକନ୍ ଘୋଷଣା ଶୁଣନ୍ତୁ'
+              : language === 'hi'
+              ? 'टोकन घोषणा सुनें'
+              : 'Listen to token announcement'
+          }
         />
 
         {/* Clinical Notice Cards */}

@@ -49,6 +49,7 @@ export const PrescriptionsModal: React.FC<PrescriptionsModalProps> = ({
       clinicalSummary: 'Clinical Summary & Doctor Notes',
       copyOcr: 'Copy OCR Text',
       copied: 'Copied!',
+      duration: 'Duration:',
     },
     or: {
       title: 'ଡିଜିଟାଲ୍ ପ୍ରେସକ୍ରିପସନ୍ ଓ OCR ତଥ୍ୟ',
@@ -62,6 +63,7 @@ export const PrescriptionsModal: React.FC<PrescriptionsModalProps> = ({
       clinicalSummary: 'ଡାକ୍ତରୀ ନିର୍ଦ୍ଦେଶ ଓ ସାରାଂଶ',
       copyOcr: 'ତଥ୍ୟ କପି କରନ୍ତୁ',
       copied: 'କପି ହୋଇଛି!',
+      duration: 'ସମୟସୀମା:',
     },
     hi: {
       title: 'डिजिटल पर्चे व OCR पाठ',
@@ -75,6 +77,7 @@ export const PrescriptionsModal: React.FC<PrescriptionsModalProps> = ({
       clinicalSummary: 'चिकित्सकीय सारांश व डॉक्टर नोट्स',
       copyOcr: 'OCR पाठ कॉपी करें',
       copied: 'कॉपी हो गया!',
+      duration: 'अवधि:',
     },
   }[language] || {
     title: 'Digital Prescriptions & OCR',
@@ -88,6 +91,7 @@ export const PrescriptionsModal: React.FC<PrescriptionsModalProps> = ({
     clinicalSummary: 'Clinical Summary & Doctor Notes',
     copyOcr: 'Copy OCR Text',
     copied: 'Copied!',
+    duration: 'Duration:',
   };
 
   const fallbackOcrText = `District Hospital Kendrapara - Outpatient Department (OPD)
@@ -321,40 +325,46 @@ Investigations Ordered:
 
           {/* Prescribed Medicines List */}
           <div className="space-y-3">
-            {displayMedicines.map((med: any) => (
-              <div
-                key={med.id}
-                className="p-3.5 rounded-2xl border border-[#E4EAF2] bg-[#F8FAFC] space-y-2 hover:border-blue-300 transition-colors"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-start gap-2.5">
-                    <div className="w-8 h-8 rounded-xl bg-blue-100/70 text-[#2878C7] flex items-center justify-center shrink-0 mt-0.5">
-                      <Pill size={16} />
+            {displayMedicines.map((med: any) => {
+              const instructionText = typeof med.instruction === 'string'
+                ? med.instruction
+                : (med.instruction?.[language] || med.instruction?.en || '');
+
+              return (
+                <div
+                  key={med.id}
+                  className="p-3.5 rounded-2xl border border-[#E4EAF2] bg-[#F8FAFC] space-y-2 hover:border-blue-300 transition-colors"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-start gap-2.5">
+                      <div className="w-8 h-8 rounded-xl bg-blue-100/70 text-[#2878C7] flex items-center justify-center shrink-0 mt-0.5">
+                        <Pill size={16} />
+                      </div>
+                      <div>
+                        <h4 className="text-sm font-bold text-[#172B45]">{med.name}</h4>
+                        <p className="text-xs font-medium text-[#2878C7]">{med.dosage}</p>
+                      </div>
                     </div>
-                    <div>
-                      <h4 className="text-sm font-bold text-[#172B45]">{med.name}</h4>
-                      <p className="text-xs font-medium text-[#2878C7]">{med.dosage}</p>
-                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleSpeak(med.id, instructionText)}
+                      className={`p-2 rounded-xl border border-slate-200 hover:bg-white text-slate-600 transition-colors cursor-pointer ${
+                        playingId === med.id ? 'bg-blue-600 text-white border-blue-600 animate-pulse' : ''
+                      }`}
+                      title="Audio playback"
+                    >
+                      <Volume2 size={16} />
+                    </button>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => handleSpeak(med.id, med.instruction[language] || med.instruction.en)}
-                    className={`p-2 rounded-xl border border-slate-200 hover:bg-white text-slate-600 transition-colors ${
-                      playingId === med.id ? 'bg-blue-600 text-white border-blue-600 animate-pulse' : ''
-                    }`}
-                    title="Audio playback"
-                  >
-                    <Volume2 size={16} />
-                  </button>
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11px] text-[#64748B] pt-1.5 border-t border-slate-200/60">
+                    <span>{t.duration} <strong className="text-[#172B45] font-semibold">{med.duration}</strong></span>
+                    <span className="italic text-slate-600 font-medium">{instructionText}</span>
+                  </div>
                 </div>
-
-                <div className="flex items-center justify-between text-[11px] text-[#64748B] pt-1 border-t border-slate-200/60">
-                  <span>Duration: <strong className="text-[#172B45]">{med.duration}</strong></span>
-                  <span className="italic">{med.instruction[language] || med.instruction.en}</span>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 

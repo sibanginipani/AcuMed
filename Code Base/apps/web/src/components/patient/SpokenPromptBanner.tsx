@@ -20,7 +20,12 @@ export const SpokenPromptBanner: React.FC<SpokenPromptBannerProps> = ({
 }) => {
   const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const displayText = promptText || label || 'Listen to question';
+  const fallbackLabel = language === 'or' 
+    ? 'ଏହା ଶୁଣନ୍ତୁ' 
+    : language === 'hi' 
+    ? 'निर्देश सुनें' 
+    : 'Listen to instructions';
+  const displayText = promptText || label || fallbackLabel;
   const spokenText = speechText || text || displayText;
 
   const handlePlayAudio = async () => {

@@ -1,14 +1,17 @@
 import React, { useEffect } from 'react';
 import { X, Bell, CheckCircle2, AlertTriangle, Clock } from 'lucide-react';
+import { Language } from '../../../../types';
 
 interface NotificationModalProps {
   isOpen: boolean;
   onClose: () => void;
+  language?: Language;
 }
 
 export const NotificationModal: React.FC<NotificationModalProps> = ({
   isOpen,
   onClose,
+  language = 'en',
 }) => {
   // Prevent background body scroll when modal is active (mobile & desktop)
   useEffect(() => {
@@ -22,29 +25,119 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
 
   if (!isOpen) return null;
 
-  const notifications = [
-    {
-      id: 1,
-      title: 'Token #24 General Medicine Active',
-      message: 'Dr. Debi Prasad Jena is currently calling token #22 at OPD Counter 3.',
-      time: '10 mins ago',
-      type: 'info',
+  const t = {
+    en: {
+      title: 'Hospital Notifications',
+      hospital: 'District Hospital Kendrapara Care Updates',
+      closeBtn: 'Close Notifications',
+      notifications: [
+        {
+          id: 1,
+          title: 'Token #24 General Medicine Active',
+          message: 'Dr. Debi Prasad Jena is currently calling token #22 at OPD Counter 3.',
+          time: '10 mins ago',
+          type: 'info' as const,
+        },
+        {
+          id: 2,
+          title: 'Morning Medicine Taken',
+          message: 'Metformin 500mg logged for 08:30 AM. 6-day adherence streak active!',
+          time: '2 hours ago',
+          type: 'success' as const,
+        },
+        {
+          id: 3,
+          title: 'Monthly BP & Sugar Review Due',
+          message: 'Routine check scheduled with Kendrapara District Hospital OPD team.',
+          time: 'Yesterday',
+          type: 'reminder' as const,
+        },
+      ],
     },
-    {
-      id: 2,
-      title: 'Morning Medicine Taken',
-      message: 'Metformin 500mg logged for 08:30 AM. 6-day adherence streak active!',
-      time: '2 hours ago',
-      type: 'success',
+    or: {
+      title: 'ଡାକ୍ତରଖାନା ସୂଚନା',
+      hospital: 'ଜିଲ୍ଲା ମୁଖ୍ୟ ଚିକିତ୍ସାଳୟ କେନ୍ଦ୍ରାପଡ଼ା ଅପଡେଟ୍',
+      closeBtn: 'ସୂଚନା ବନ୍ଦ କରନ୍ତୁ',
+      notifications: [
+        {
+          id: 1,
+          title: 'ଟୋକନ୍ #୨୪ ଜେନେରାଲ୍ ମେଡିସିନ୍ ସକ୍ରିୟ',
+          message: 'ଡାକ୍ତର ଦେବୀ ପ୍ରସାଦ ଜେନା ବର୍ତ୍ତମାନ ଓପିଡି କାଉଣ୍ଟର ୩ ରେ ଟୋକନ୍ #୨୨ ଡାକୁଛନ୍ତି।',
+          time: '୧୦ ମିନିଟ୍ ପୂର୍ବେ',
+          type: 'info' as const,
+        },
+        {
+          id: 2,
+          title: 'ସକାଳ ଔଷଧ ସେବନ ହୋଇଛି',
+          message: 'ମେଟଫର୍ମିନ୍ ୫୦୦mg ସକାଳ ୦୮:୩୦ ରେ ଲିପିବଦ୍ଧ। ୬-ଦିନର ନିୟମିତତା ଜାରି ରହିଛି!',
+          time: '୨ ଘଣ୍ଟା ପୂର୍ବେ',
+          type: 'success' as const,
+        },
+        {
+          id: 3,
+          title: 'ମାସିକ ରକ୍ତଚାପ ଓ ସୁଗାର ଯାଞ୍ଚ ସମୟ',
+          message: 'ଜିଲ୍ଲା ମୁଖ୍ୟ ଚିକିତ୍ସାଳୟ କେନ୍ଦ୍ରାପଡ଼ା ଓପିଡି ଟିମ୍ ସହିତ ନିୟମିତ ଯାଞ୍ଚ ନିର୍ଦ୍ଧାରିତ।',
+          time: 'ଗତକାଲି',
+          type: 'reminder' as const,
+        },
+      ],
     },
-    {
-      id: 3,
-      title: 'Monthly BP & Sugar Review Due',
-      message: 'Routine check scheduled with Kendrapara District Hospital OPD team.',
-      time: 'Yesterday',
-      type: 'reminder',
+    hi: {
+      title: 'अस्पताल सूचनाएं',
+      hospital: 'जिला अस्पताल केंद्रपाड़ा स्वास्थ्य अपडेट',
+      closeBtn: 'सूचनाएं बंद करें',
+      notifications: [
+        {
+          id: 1,
+          title: 'टोकन #24 जनरल मेडिसिन सक्रिय',
+          message: 'डॉ. देबी प्रसाद जेना वर्तमान में ओपीडी काउंटर 3 पर टोकन #22 को बुला रहे हैं।',
+          time: '10 मिनट पहले',
+          type: 'info' as const,
+        },
+        {
+          id: 2,
+          title: 'सुबह की दवा ली जा चुकी',
+          message: 'मेटफॉर्मिन 500mg सुबह 08:30 बजे दर्ज। 6 दिनों का नियमित क्रम जारी!',
+          time: '2 घंटे पहले',
+          type: 'success' as const,
+        },
+        {
+          id: 3,
+          title: 'मासिक बीपी व शुगर जांच देय',
+          message: 'जिला अस्पताल केंद्रपाड़ा ओपीडी टीम के साथ नियमित जांच निर्धारित।',
+          time: 'कल',
+          type: 'reminder' as const,
+        },
+      ],
     },
-  ];
+  }[language] || {
+    title: 'Hospital Notifications',
+    hospital: 'District Hospital Kendrapara Care Updates',
+    closeBtn: 'Close Notifications',
+    notifications: [
+      {
+        id: 1,
+        title: 'Token #24 General Medicine Active',
+        message: 'Dr. Debi Prasad Jena is currently calling token #22 at OPD Counter 3.',
+        time: '10 mins ago',
+        type: 'info' as const,
+      },
+      {
+        id: 2,
+        title: 'Morning Medicine Taken',
+        message: 'Metformin 500mg logged for 08:30 AM. 6-day adherence streak active!',
+        time: '2 hours ago',
+        type: 'success' as const,
+      },
+      {
+        id: 3,
+        title: 'Monthly BP & Sugar Review Due',
+        message: 'Routine check scheduled with Kendrapara District Hospital OPD team.',
+        time: 'Yesterday',
+        type: 'reminder' as const,
+      },
+    ],
+  };
 
   return (
     <div 
@@ -55,22 +148,21 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-lg bg-white rounded-t-[28px] sm:rounded-3xl p-5 sm:p-6 shadow-2xl border border-[#E4EAF2] space-y-4 max-h-[85vh] sm:max-h-[88vh] overflow-y-auto overscroll-contain touch-pan-y cursor-default select-none"
       >
-        
         {/* Header */}
         <div className="flex items-center justify-between pb-2 border-b border-slate-100">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#E9F4FF] text-[#1688E8] flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-[#E9F4FF] text-[#1688E8] flex items-center justify-center shadow-2xs">
               <Bell size={18} />
             </div>
             <div>
-              <h3 className="text-base font-bold text-[#101D3A]">Hospital Notifications</h3>
-              <p className="text-xs text-[#526582]">District Hospital Kendrapara Care Updates</p>
+              <h3 className="text-base font-bold text-[#101D3A]">{t.title}</h3>
+              <p className="text-xs text-slate-600 font-medium">{t.hospital}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:text-slate-800 flex items-center justify-center transition-colors"
+            className="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:text-slate-800 flex items-center justify-center transition-colors cursor-pointer"
           >
             <X size={16} />
           </button>
@@ -78,7 +170,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
 
         {/* Notifications List */}
         <div className="space-y-2.5 max-h-[60vh] overflow-y-auto">
-          {notifications.map((n) => (
+          {t.notifications.map((n) => (
             <div
               key={n.id}
               className="p-3.5 rounded-2xl bg-[#F5F7FB] border border-[#E5EBF3] space-y-1 hover:border-blue-200 transition-colors"
@@ -90,9 +182,9 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                   {n.type === 'reminder' && <AlertTriangle size={13} className="text-[#E4A13B]" />}
                   {n.title}
                 </span>
-                <span className="text-[10px] text-[#526582]">{n.time}</span>
+                <span className="text-[10px] text-slate-500 font-medium">{n.time}</span>
               </div>
-              <p className="text-xs text-[#526582] leading-relaxed">
+              <p className="text-xs text-slate-600 font-medium leading-relaxed">
                 {n.message}
               </p>
             </div>
@@ -103,13 +195,11 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
         <button
           type="button"
           onClick={onClose}
-          className="w-full py-2.5 rounded-xl bg-[#1688E8] text-white font-bold text-xs hover:bg-blue-600 active:scale-98 transition-all"
+          className="w-full py-2.5 rounded-xl bg-[#1688E8] hover:bg-blue-600 text-white font-bold text-xs active:scale-[0.98] transition-all cursor-pointer"
         >
-          Close Notifications
+          {t.closeBtn}
         </button>
-
       </div>
     </div>
   );
 };
-

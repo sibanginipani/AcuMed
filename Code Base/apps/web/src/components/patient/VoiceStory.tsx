@@ -394,7 +394,11 @@ export const VoiceStory: React.FC<VoiceStoryProps> = ({
                 title="Listen to Transcript Aloud"
               >
                 <Volume2 size={13} />
-                <span>{isPlayingAudio ? 'Speaking...' : 'Listen'}</span>
+                <span>
+                  {isPlayingAudio
+                    ? (language === 'or' ? 'ଶୁଣାଉଛି...' : language === 'hi' ? 'सुना रहे हैं...' : 'Speaking...')
+                    : (language === 'or' ? 'ଶୁଣନ୍ତୁ' : language === 'hi' ? 'सुनें' : 'Listen')}
+                </span>
               </button>
 
               {/* Record / Stop Button */}
@@ -409,7 +413,11 @@ export const VoiceStory: React.FC<VoiceStoryProps> = ({
                 }`}
               >
                 {isRecording ? <Square size={13} fill="white" /> : <Mic size={14} />}
-                <span>{isRecording ? `Stop (00:${seconds < 10 ? '0' + seconds : seconds})` : 'Speak Now'}</span>
+                <span>
+                  {isRecording
+                    ? `${language === 'or' ? 'ବନ୍ଦ କରନ୍ତୁ' : language === 'hi' ? 'रोकें' : 'Stop'} (00:${seconds < 10 ? '0' + seconds : seconds})`
+                    : (language === 'or' ? 'ଏବେ କୁହନ୍ତୁ' : language === 'hi' ? 'अब बोलें' : 'Speak Now')}
+                </span>
               </button>
             </div>
           </div>
@@ -437,7 +445,13 @@ export const VoiceStory: React.FC<VoiceStoryProps> = ({
           {isTranscribing && (
             <div className="p-3 rounded-xl bg-blue-50 border border-blue-200 flex items-center gap-2.5 text-xs text-blue-900 font-medium">
               <Sparkles size={16} className="text-blue-600 animate-spin" />
-              <span>Analyzing spoken Odia/Hindi phonemes with Sarvam AI Saaras...</span>
+              <span>
+                {language === 'or'
+                  ? 'Sarvam AI ସାହାର୍ଯ୍ୟରେ ଓଡ଼ିଆ ଧ୍ୱନି ବିଶ୍ଳେଷଣ ଚାଲିଛି...'
+                  : language === 'hi'
+                  ? 'Sarvam AI द्वारा हिंदी ध्वनि विश्लेषण जारी है...'
+                  : 'Analyzing spoken Indic speech with Sarvam AI...'}
+              </span>
             </div>
           )}
 
@@ -448,7 +462,13 @@ export const VoiceStory: React.FC<VoiceStoryProps> = ({
               onChange={(e) => setTranscript(e.target.value)}
               rows={3}
               className="w-full p-3 rounded-xl bg-[#F5F7FB] border border-[#E4EAF2] text-xs font-medium text-[#172B45] focus:outline-none focus:border-[#2878C7] leading-relaxed resize-none"
-              placeholder="Describe your symptoms in your own words..."
+              placeholder={
+                language === 'or'
+                  ? 'ଆପଣଙ୍କ ସମସ୍ୟା ବିଷୟରେ ନିଜ ଭାଷାରେ ବର୍ଣ୍ଣନା କରନ୍ତୁ...'
+                  : language === 'hi'
+                  ? 'अपनी समस्याओं का अपने शब्दों में वर्णन करें...'
+                  : 'Describe your symptoms in your own words...'
+              }
             />
           </div>
 

@@ -323,7 +323,13 @@ Investigations Ordered:
       {/* 1. COMPACT MODERN HEADER                                             */}
       {/* ==================================================================== */}
       <Header
-        hospitalName="District Hospital, Kendrapara"
+        hospitalName={
+          language === 'or'
+            ? 'ଜିଲ୍ଲା ମୁଖ୍ୟ ଚିକିତ୍ସାଳୟ, କେନ୍ଦ୍ରାପଡ଼ା'
+            : language === 'hi'
+            ? 'जिला अस्पताल, केंद्रपाड़ा'
+            : 'District Hospital, Kendrapara'
+        }
         unreadNotificationsCount={1}
         onNotificationClick={() => setIsNotificationOpen(true)}
         onProfileClick={() => setIsProfileOpen(true)}
@@ -500,12 +506,14 @@ Investigations Ordered:
         currentSugar={bloodSugar}
         currentSpo2={spo2}
         onSave={handleSaveReadings}
+        language={language}
       />
 
       {/* Hospital Notifications Modal */}
       <NotificationModal
         isOpen={isNotificationOpen}
         onClose={() => setIsNotificationOpen(false)}
+        language={language}
       />
 
       {/* Patient Profile Modal */}
@@ -514,6 +522,7 @@ Investigations Ordered:
         onClose={() => setIsProfileOpen(false)}
         patient={patient}
         onSignOut={onSignOut}
+        language={language}
       />
     </div>
   );

@@ -94,6 +94,14 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
       takenStatus: 'Taken',
       markTaken: 'Mark as Taken',
       listenAudio: 'Listen to Doctor Instructions',
+      ocrHeader: 'Raw Extracted Document OCR Text',
+      copyText: 'Copy Text',
+      copied: 'Copied!',
+      syncBtn: 'Sync',
+      verified: 'Verified',
+      linkedVerified: 'Linked & Verified',
+      knownAllergies: 'Known Allergies & Chronic Profile',
+      highSeverity: 'HIGH SEVERITY',
     },
     hi: {
       eyebrow: 'डिजिटल हेल्थ वॉलेट • जिला अस्पताल केंद्रपाड़ा',
@@ -110,6 +118,14 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
       takenStatus: 'ली जा चुकी',
       markTaken: 'दवा लें',
       listenAudio: 'डॉक्टर के निर्देश सुनें',
+      ocrHeader: 'पर्चे से मूल पाठ (OCR)',
+      copyText: 'पाठ कॉपी करें',
+      copied: 'कॉपी हो गया!',
+      syncBtn: 'सिंक',
+      verified: 'सत्यापित',
+      linkedVerified: 'सत्यापित व लिंक्ड',
+      knownAllergies: 'ज्ञात एलर्जी व पुराना स्वास्थ्य रिकॉर्ड',
+      highSeverity: 'अति गंभीर',
     },
     or: {
       eyebrow: 'ଡିଜିଟାଲ୍ ହେଲ୍ଥ ୱାଲେଟ୍ • ଜିଲ୍ଲା ମୁଖ୍ୟ ଚିକିତ୍ସାଳୟ କେନ୍ଦ୍ରାପଡ଼ା',
@@ -126,6 +142,14 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
       takenStatus: 'ଖିଆସରିଛି',
       markTaken: 'ଖାଇଲି ବୋଲି ଚିହ୍ନଟ କରନ୍ତୁ',
       listenAudio: 'ଡାକ୍ତରଙ୍କ ଔଷଧ ନିର୍ଦ୍ଦେଶ ଶୁଣନ୍ତୁ',
+      ocrHeader: 'ପ୍ରେସକ୍ରିପସନ୍ ରୁ ପଢ଼ାଯାଇଥିବା ତଥ୍ୟ (OCR)',
+      copyText: 'ତଥ୍ୟ କପି କରନ୍ତୁ',
+      copied: 'କପି ହୋଇଛି!',
+      syncBtn: 'ସିଙ୍କ୍',
+      verified: 'ପ୍ରମାଣିତ',
+      linkedVerified: 'ସଂଯୁକ୍ତ ଓ ପ୍ରମାଣିତ',
+      knownAllergies: 'ପୂର୍ବ ରୋଗ ଓ ଏଲର୍ଜି ବିବରଣୀ',
+      highSeverity: 'ଗୁରୁତର',
     },
   }[language];
 
@@ -245,7 +269,7 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
             className="text-[11px] font-bold text-white/95 hover:text-white flex items-center gap-1 cursor-pointer bg-white/10 px-2 py-0.5 rounded-lg transition-colors"
           >
             <RefreshCw size={12} className={loading ? 'animate-spin' : ''} />
-            <span>Sync</span>
+            <span>{t.syncBtn}</span>
           </button>
         </div>
       </div>
@@ -338,7 +362,7 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
                 <div className="flex items-center gap-2">
                   <FileText size={14} className="text-cyan-400" />
                   <span className="text-xs font-bold text-white">
-                    Raw Extracted Document OCR Text
+                    {t.ocrHeader}
                   </span>
                 </div>
                 <button
@@ -355,12 +379,12 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
                   {copiedOcrText ? (
                     <>
                       <CheckCircle2 size={12} className="text-emerald-400" />
-                      <span className="text-emerald-400">Copied!</span>
+                      <span className="text-emerald-400">{t.copied}</span>
                     </>
                   ) : (
                     <>
                       <Copy size={12} />
-                      <span>Copy Text</span>
+                      <span>{t.copyText}</span>
                     </>
                   )}
                 </button>
@@ -437,7 +461,7 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
                   </div>
                 </div>
                 <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 text-[10px] font-bold">
-                  Verified
+                  {t.verified}
                 </span>
               </div>
 
@@ -505,7 +529,7 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
               <span className="text-xs font-black text-[#172B45]">Ayushman Bharat ABHA Health ID</span>
               <span className="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-bold flex items-center gap-1">
                 <ShieldCheck size={12} />
-                <span>Linked & Verified</span>
+                <span>{t.linkedVerified}</span>
               </span>
             </div>
             <p className="text-xs text-[#64748B]">
@@ -521,11 +545,11 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
 
           {/* Allergies & Chronic Conditions */}
           <div className="p-4 bg-white rounded-2xl border border-[#E4EAF2] shadow-2xs space-y-2">
-            <h4 className="text-xs font-black text-[#172B45]">Known Allergies & Chronic Profile</h4>
+            <h4 className="text-xs font-black text-[#172B45]">{t.knownAllergies}</h4>
             <div className="space-y-1.5">
               <div className="p-2 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-between text-xs">
                 <span className="font-bold text-rose-900">Penicillin Allergy</span>
-                <span className="text-[10px] font-extrabold text-rose-700">HIGH SEVERITY</span>
+                <span className="text-[10px] font-extrabold text-rose-700">{t.highSeverity}</span>
               </div>
               <div className="p-2 rounded-xl bg-slate-50 flex items-center justify-between text-xs">
                 <span className="font-semibold text-slate-800">Type 2 Diabetes Mellitus</span>

@@ -169,10 +169,12 @@ export const LabReportsModal: React.FC<LabReportsModalProps> = ({
                         className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                           param.status === 'NORMAL'
                             ? 'bg-[#ECFDF5] text-[#15803D] border border-[#A7F3D0]'
+                            : param.status === 'LOW'
+                            ? 'bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE]'
                             : 'bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]'
                         }`}
                       >
-                        {param.status === 'NORMAL' ? t.normal : t.high}
+                        {param.status === 'NORMAL' ? t.normal : param.status === 'LOW' ? t.low : t.high}
                       </span>
                     </div>
                   </div>
@@ -187,7 +189,7 @@ export const LabReportsModal: React.FC<LabReportsModalProps> = ({
           <button
             type="button"
             onClick={() => window.print()}
-            className="w-full py-2.5 rounded-xl bg-[#10B981] hover:bg-[#059669] text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-xs transition-all active:scale-95"
+            className="w-full py-2.5 rounded-xl bg-[#10B981] hover:bg-[#059669] text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-xs transition-all active:scale-95 cursor-pointer"
           >
             <Download size={16} />
             <span>{t.downloadBtn}</span>

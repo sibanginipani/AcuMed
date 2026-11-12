@@ -209,11 +209,17 @@ Investigations Ordered:
 
             <div className="flex items-center justify-between text-xs pt-2 border-t border-purple-500/40 text-purple-200">
               <span>
-                {language === 'or'
-                  ? `ଟୋକନ୍: #${patient?.tokenNumber || 24} • କେନ୍ଦ୍ରାପଡ଼ା`
-                  : language === 'hi'
-                  ? `टोकन: #${patient?.tokenNumber || 24} • केंद्रपाड़ा`
-                  : `Token: #${patient?.tokenNumber || 24} • Kendrapara`}
+                {patient?.tokenNumber
+                  ? (language === 'or'
+                      ? `ଟୋକନ୍: #${patient.tokenNumber} • କେନ୍ଦ୍ରାପଡ଼ା`
+                      : language === 'hi'
+                      ? `टोकन: #${patient.tokenNumber} • केंद्रपाड़ा`
+                      : `Token: #${patient.tokenNumber} • Kendrapara`)
+                  : (language === 'or'
+                      ? 'ଜିଲ୍ଲା ମୁଖ୍ୟ ଚିକିତ୍ସାଳୟ, କେନ୍ଦ୍ରାପଡ଼ା'
+                      : language === 'hi'
+                      ? 'जिला अस्पताल, केंद्रपाड़ा'
+                      : 'District Hospital, Kendrapara')}
               </span>
               <span className="flex items-center gap-1 text-emerald-300 font-semibold">
                 <ShieldCheck size={14} />

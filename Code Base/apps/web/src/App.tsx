@@ -568,7 +568,7 @@ function MainApp() {
             {patientStep === 'EMERGENCY' && (
               <EmergencyHandoff
                 language={currentLanguage}
-                tokenNumber={activePatient.tokenNumber || 24}
+                tokenNumber={activePatient.tokenNumber || activeTokenNumber}
                 ruleDescription={emergencyRule}
                 onStaffArrived={handleOpenStaffPortal}
               />
@@ -603,7 +603,7 @@ function MainApp() {
             {patientStep === 'QUEUE' && (
               <PatientQueueStatus
                 language={currentLanguage}
-                tokenNumber={activePatient.tokenNumber || 24}
+                tokenNumber={activePatient.tokenNumber || activeTokenNumber}
                 patientName={activePatient.fullName || 'Anil Pradhan'}
                 tier={isEmergencyVisit || painScore >= 8 ? 'RED' : painScore >= 5 ? 'YELLOW' : 'GREEN'}
                 estimatedWaitMinutes={isEmergencyVisit ? 2 : painScore >= 8 ? 5 : painScore >= 5 ? 12 : 25}
@@ -611,7 +611,7 @@ function MainApp() {
                 onConditionDeteriorated={() => {
                   clinicalStore.publishAlert({
                     tier: 'RED',
-                    tokenNumber: activePatient.tokenNumber || 24,
+                    tokenNumber: activePatient.tokenNumber || activeTokenNumber,
                     message: `Patient deteriorated at Kiosk: ${complaintTitle || chiefComplaint}`,
                     timestamp: new Date().toLocaleTimeString(),
                   });

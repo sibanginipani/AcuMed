@@ -128,12 +128,16 @@ export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
   const tokenNumber = patient.tokenNumber;
   const department = patient.department || 'General Medicine';
   const [visitStatus, setVisitStatus] = useState<'Waiting' | 'Nurse Station' | 'In Consultation' | 'Completed'>('Waiting');
-  const [queuePosition, setQueuePosition] = useState('3rd');
-  const [estimatedWait, setEstimatedWait] = useState('~10 min');
+  const [queuePosition, setQueuePosition] = useState(tokenNumber ? '3rd' : '');
+  const [estimatedWait, setEstimatedWait] = useState(tokenNumber ? '~10 min' : '');
 
   // Synchronize with clinicalStore on mount and listen to live events
   useEffect(() => {
-    if (!tokenNumber) return;
+    if (!tokenNumber) {
+      setQueuePosition('');
+      setEstimatedWait('');
+      return;
+    }
 
     const syncFromStore = () => {
       try {
@@ -142,6 +146,12 @@ export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
         const callingToken = clinicalStore.getCurrentCallingToken();
 
         if (activeQueueItem) {
+          const pos = queue.filter((q) => (q as any).status !== 'COMPLETED').findIndex((q) => q.tokenNumber === tokenNumber);
+          if (pos >= 0) {
+            const ord = pos === 0 ? '1st' : pos === 1 ? '2nd' : pos === 2 ? '3rd' : `${pos + 1}th`;
+            setQueuePosition(ord);
+          }
+
           if (activeQueueItem.vitals) {
             if (activeQueueItem.vitals.systolicBp) setBpSystolic(activeQueueItem.vitals.systolicBp);
             if (activeQueueItem.vitals.diastolicBp) setBpDiastolic(activeQueueItem.vitals.diastolicBp);

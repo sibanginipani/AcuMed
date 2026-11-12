@@ -5,7 +5,7 @@ import { Language } from '../../../../types';
 interface QueueDetailsModalProps {
   isOpen: boolean;
   onClose: () => void;
-  tokenNumber?: number;
+  tokenNumber?: number | null;
   department?: string;
   language?: Language;
 }
@@ -13,7 +13,7 @@ interface QueueDetailsModalProps {
 export const QueueDetailsModal: React.FC<QueueDetailsModalProps> = ({
   isOpen,
   onClose,
-  tokenNumber = 24,
+  tokenNumber,
   department = 'General Medicine',
   language = 'en',
 }) => {
@@ -27,7 +27,7 @@ export const QueueDetailsModal: React.FC<QueueDetailsModalProps> = ({
     };
   }, [isOpen]);
 
-  if (!isOpen) return null;
+  if (!isOpen || !tokenNumber) return null;
 
   const t = {
     en: {

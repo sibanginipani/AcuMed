@@ -19,7 +19,7 @@ interface HospitalVisitModalProps {
   onSelectOption: (isEmergency: boolean) => void;
   onScanDocument?: () => void;
   onViewActiveQueue?: () => void;
-  activeToken?: number;
+  activeToken?: number | null;
   department?: string;
   queuePosition?: string;
   estimatedWait?: string;
@@ -33,10 +33,10 @@ export const HospitalVisitModal: React.FC<HospitalVisitModalProps> = ({
   onSelectOption,
   onScanDocument,
   onViewActiveQueue,
-  activeToken = 24,
+  activeToken,
   department = 'General Medicine',
-  queuePosition = '3rd',
-  estimatedWait = '~10 min',
+  queuePosition = '',
+  estimatedWait = '',
   statusLabel = 'Waiting',
   language = 'en',
 }) => {
@@ -52,13 +52,17 @@ export const HospitalVisitModal: React.FC<HospitalVisitModalProps> = ({
 
   if (!isOpen) return null;
 
+  const hasActiveToken = Boolean(activeToken);
+
   const t = {
     en: {
       title: 'Hospital Visit & OPD Gateway',
       hospital: 'District Hospital, Kendrapara',
-      subtitle: 'Select visit action or view active queue status.',
+      subtitle: hasActiveToken
+        ? 'Select visit action or view active queue status.'
+        : 'Select an option to begin your hospital visit:',
       activeVisitHeader: 'Current Active Hospital Visit',
-      tokenLabel: `Token #${activeToken}`,
+      tokenLabel: hasActiveToken ? `Token #${activeToken}` : '',
       queueInfo: `Position: ${queuePosition} • Est. Wait: ${estimatedWait}`,
       viewQueueBtn: 'View Live Queue & Room',
       newVisitTitle: 'New OPD Consultation / Check-In',
@@ -74,9 +78,11 @@ export const HospitalVisitModal: React.FC<HospitalVisitModalProps> = ({
     or: {
       title: 'ଡାକ୍ତରଖାନା ଭିଜିଟ୍ ଓ ଓପିଡି ଗେଟୱେ',
       hospital: 'ଜିଲ୍ଲା ମୁଖ୍ୟ ଚିକିତ୍ସାଳୟ, କେନ୍ଦ୍ରାପଡ଼ା',
-      subtitle: 'ଭିଜିଟ୍ ଚୟନ କରନ୍ତୁ କିମ୍ବା ସକ୍ରିୟ ଧାଡ଼ି ସ୍ଥିତି ଦେଖନ୍ତୁ।',
+      subtitle: hasActiveToken
+        ? 'ଭିଜିଟ୍ ଚୟନ କରନ୍ତୁ କିମ୍ବା ସକ୍ରିୟ ଧାଡ଼ି ସ୍ଥିତି ଦେଖନ୍ତୁ।'
+        : 'ଆଜିର ଭିଜିଟ୍ ଆରମ୍ଭ କରିବା ପାଇଁ ବିକଳ୍ପ ଚୟନ କରନ୍ତୁ:',
       activeVisitHeader: 'ଆପଣଙ୍କ ଚାଲୁଥିବା ଭିଜିଟ୍ ସ୍ଥିତି',
-      tokenLabel: `ଟୋକନ୍ #${activeToken}`,
+      tokenLabel: hasActiveToken ? `ଟୋକନ୍ #${activeToken}` : '',
       queueInfo: `ଧାଡ଼ି କ୍ରମ: ${queuePosition} • ସମୟ: ${estimatedWait}`,
       viewQueueBtn: 'ଲାଇଭ୍ ଧାଡ଼ି ଦେଖନ୍ତୁ',
       newVisitTitle: 'ନୂଆ ଓପିଡି ପରାମର୍ଶ ପଞ୍ଜୀକରଣ',
@@ -92,9 +98,11 @@ export const HospitalVisitModal: React.FC<HospitalVisitModalProps> = ({
     hi: {
       title: 'अस्पताल विज़िट व ओपीडी गेटवे',
       hospital: 'जिला अस्पताल, केंद्रपाड़ा',
-      subtitle: 'विज़िट विकल्प चुनें अथवा वर्तमान कतार स्थिति देखें।',
+      subtitle: hasActiveToken
+        ? 'विज़िट विकल्प चुनें अथवा वर्तमान कतार स्थिति देखें।'
+        : 'आज की विज़िट शुरू करने हेतु विकल्प चुनें:',
       activeVisitHeader: 'सक्रिय अस्पताल विज़िट',
-      tokenLabel: `टोकन #${activeToken}`,
+      tokenLabel: hasActiveToken ? `टोकन #${activeToken}` : '',
       queueInfo: `कतार क्रम: ${queuePosition} • समय: ${estimatedWait}`,
       viewQueueBtn: 'लाइव कतार देखें',
       newVisitTitle: 'नया ओपीडी परामर्श / चेक-इन',
@@ -110,9 +118,11 @@ export const HospitalVisitModal: React.FC<HospitalVisitModalProps> = ({
   }[language] || {
     title: 'Hospital Visit & OPD Gateway',
     hospital: 'District Hospital, Kendrapara',
-    subtitle: 'Select visit action or view active queue status.',
+    subtitle: hasActiveToken
+      ? 'Select visit action or view active queue status.'
+      : 'Select an option to begin your hospital visit:',
     activeVisitHeader: 'Current Active Hospital Visit',
-    tokenLabel: `Token #${activeToken}`,
+    tokenLabel: hasActiveToken ? `Token #${activeToken}` : '',
     queueInfo: `Position: ${queuePosition} • Est. Wait: ${estimatedWait}`,
     viewQueueBtn: 'View Live Queue & Room',
     newVisitTitle: 'New OPD Consultation / Check-In',
@@ -162,9 +172,9 @@ export const HospitalVisitModal: React.FC<HospitalVisitModalProps> = ({
         </div>
 
         {/* ================================================================== */}
-        {/* 2. ACTIVE VISIT SPOTLIGHT CARD (IF ACTIVE TOKEN EXISTS)            */}
+        {/* 2. ACTIVE VISIT SPOTLIGHT CARD (ONLY IF ACTIVE TOKEN EXISTS)       */}
         {/* ================================================================== */}
-        {activeToken && onViewActiveQueue && (
+        {hasActiveToken && onViewActiveQueue && (
           <div 
             onClick={onViewActiveQueue}
             className="p-3.5 rounded-2xl bg-gradient-to-r from-[#175296] to-[#2878C7] text-white space-y-2 cursor-pointer shadow-md hover:shadow-lg transition-all group"

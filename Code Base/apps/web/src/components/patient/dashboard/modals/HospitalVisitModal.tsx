@@ -254,48 +254,6 @@ export const HospitalVisitModal: React.FC<HospitalVisitModalProps> = ({
             </div>
             <ArrowRight size={16} className="text-[#E11D48] group-hover:translate-x-1 transition-all shrink-0 ml-2" />
           </button>
-
-          {/* Option C: Scan Prescription / Past Medical Slip */}
-          {onScanDocument && (
-            <button
-              type="button"
-              onClick={onScanDocument}
-              className="w-full p-3.5 rounded-2xl border border-indigo-200 bg-indigo-50/40 hover:bg-indigo-50/80 text-left transition-all active:scale-[0.99] flex items-center justify-between group shadow-2xs cursor-pointer"
-            >
-              <div className="flex items-start gap-3 min-w-0">
-                <div className="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
-                  <Camera size={18} />
-                </div>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <h4 className="text-sm font-bold text-[#172B45] group-hover:text-indigo-700 transition-colors leading-tight">
-                      {t.scanDocTitle}
-                    </h4>
-                    <span className="px-1.5 py-0.2 rounded-full bg-indigo-600 text-white text-[9px] font-bold uppercase leading-none">
-                      {t.scanDocBadge}
-                    </span>
-                  </div>
-                  <p className="text-xs text-[#64748B] mt-0.5 leading-snug">
-                    {t.scanDocDesc}
-                  </p>
-                </div>
-              </div>
-              <ArrowRight size={16} className="text-[#64748B] group-hover:text-indigo-700 group-hover:translate-x-1 transition-all shrink-0 ml-2" />
-            </button>
-          )}
-        </div>
-
-        {/* ================================================================== */}
-        {/* 4. CANCEL / CLOSE BUTTON                                           */}
-        {/* ================================================================== */}
-        <div className="pt-1">
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-full py-2.5 rounded-xl bg-[#F1F5F9] hover:bg-slate-200 text-[#475569] font-bold text-xs transition-colors cursor-pointer"
-          >
-            {t.cancel}
-          </button>
         </div>
       </div>
     </div>

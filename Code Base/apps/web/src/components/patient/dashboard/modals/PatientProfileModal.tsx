@@ -36,7 +36,10 @@ export const PatientProfileModal: React.FC<PatientProfileModalProps> = ({
       ? (patient.sex.toUpperCase() === 'FEMALE' ? 'Female' : patient.sex.toUpperCase() === 'MALE' ? 'Male' : patient.sex)
       : 'Male';
   const ageDisplay = patient?.age || 58;
-  const tokenDisplay = patient?.tokenNumber || 24;
+  const hasActiveToken = Boolean(patient?.tokenNumber);
+  const tokenDisplayEn = hasActiveToken ? `Token #${patient?.tokenNumber}` : 'Not Registered Today';
+  const tokenDisplayOr = hasActiveToken ? `ଟୋକନ୍ #${patient?.tokenNumber}` : 'ଆଜି ପଞ୍ଜୀକୃତ ନାହିଁ';
+  const tokenDisplayHi = hasActiveToken ? `टोकन #${patient?.tokenNumber}` : 'आज पंजीकृत नहीं';
   const phoneDisplay = patient?.phone || '+91 98765 43210';
   const abhaDisplay = patient?.abhaNumber || '91-4820-1928-3012';
 
@@ -46,14 +49,13 @@ export const PatientProfileModal: React.FC<PatientProfileModalProps> = ({
       years: 'Yrs',
       gender: normalizedSex,
       regToken: 'Hospital Reg Token',
-      tokenDisplay: `Token #${tokenDisplay}`,
+      tokenDisplay: tokenDisplayEn,
       primaryPhone: 'Primary Phone',
       careFacility: 'Care Facility',
       facilityName: 'Kendrapara District Hospital',
       attendingPhysician: 'Attending Physician',
       physicianName: 'Dr. Debi Prasad Jena, MD',
       deptCounter: 'General Medicine • Counter 3',
-      closeBtn: 'Close Profile',
       signOutBtn: 'Sign Out / Switch Patient',
     },
     or: {
@@ -61,14 +63,13 @@ export const PatientProfileModal: React.FC<PatientProfileModalProps> = ({
       years: 'ବର୍ଷ',
       gender: normalizedSex === 'Female' ? 'ମହିଳା' : 'ପୁରୁଷ',
       regToken: 'ପଞ୍ଜୀକରଣ ଟୋକନ୍',
-      tokenDisplay: `ଟୋକନ୍ #${tokenDisplay}`,
+      tokenDisplay: tokenDisplayOr,
       primaryPhone: 'ଫୋନ୍ ନମ୍ବର',
       careFacility: 'ଚିକିତ୍ସାଳୟ',
       facilityName: 'ଜିଲ୍ଲା ମୁଖ୍ୟ ଚିକିତ୍ସାଳୟ, କେନ୍ଦ୍ରାପଡ଼ା',
       attendingPhysician: 'ଦାୟିତ୍ୱରେ ଥିବା ଡାକ୍ତର',
       physicianName: 'ଡାକ୍ତର ଦେବୀ ପ୍ରସାଦ ଜେନା, ଏମଡି',
       deptCounter: 'ଜେନେରାଲ୍ ମେଡିସିନ୍ • କାଉଣ୍ଟର ୩',
-      closeBtn: 'ପ୍ରୋଫାଇଲ୍ ବନ୍ଦ କରନ୍ତୁ',
       signOutBtn: 'ଲଗ୍ ଆଉଟ୍ / ରୋଗୀ ପରିବର୍ତ୍ତନ',
     },
     hi: {
@@ -76,14 +77,13 @@ export const PatientProfileModal: React.FC<PatientProfileModalProps> = ({
       years: 'वर्ष',
       gender: normalizedSex === 'Female' ? 'महिला' : 'पुरुष',
       regToken: 'अस्पताल पंजीकरण टोकन',
-      tokenDisplay: `टोकन #${tokenDisplay}`,
+      tokenDisplay: tokenDisplayHi,
       primaryPhone: 'प्राथमिक फोन',
       careFacility: 'स्वास्थ्य केंद्र',
       facilityName: 'जिला अस्पताल, केंद्रपाड़ा',
       attendingPhysician: 'प्रभारी चिकित्सक',
       physicianName: 'डॉ. देबी प्रसाद जेना, एमडी',
       deptCounter: 'जनरल मेडिसिन • काउंटर 3',
-      closeBtn: 'प्रोफाइल बंद करें',
       signOutBtn: 'लॉग आउट / रोगी बदलें',
     },
   }[language] || {
@@ -91,14 +91,13 @@ export const PatientProfileModal: React.FC<PatientProfileModalProps> = ({
     years: 'Yrs',
     gender: normalizedSex,
     regToken: 'Hospital Reg Token',
-    tokenDisplay: `Token #${tokenDisplay}`,
+    tokenDisplay: tokenDisplayEn,
     primaryPhone: 'Primary Phone',
     careFacility: 'Care Facility',
     facilityName: 'Kendrapara District Hospital',
     attendingPhysician: 'Attending Physician',
     physicianName: 'Dr. Debi Prasad Jena, MD',
     deptCounter: 'General Medicine • Counter 3',
-    closeBtn: 'Close Profile',
     signOutBtn: 'Sign Out / Switch Patient',
   };
 
@@ -172,15 +171,7 @@ export const PatientProfileModal: React.FC<PatientProfileModalProps> = ({
         </div>
 
         {/* Actions */}
-        <div className="space-y-2 pt-1">
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-full py-2.5 rounded-xl bg-[#1688E8] hover:bg-blue-600 text-white font-bold text-xs active:scale-[0.98] transition-all cursor-pointer"
-          >
-            {t.closeBtn}
-          </button>
-
+        <div className="pt-2">
           {onSignOut && (
             <button
               type="button"

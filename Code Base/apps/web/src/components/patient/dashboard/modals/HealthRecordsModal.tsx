@@ -241,7 +241,7 @@ Investigations Ordered:
               <div className="p-2 rounded-xl bg-white border border-[#E4EAF2]">
                 <span className="text-[#64748B] text-[10px] block">{t.hospitalId}</span>
                 <span className="font-bold text-[#172B45]">
-                  MED-GM-{String(patient?.tokenNumber || 24).padStart(3, '0')}
+                  {patient?.id || 'MED-GM-024'}
                 </span>
               </div>
             </div>

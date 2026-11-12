@@ -28,12 +28,10 @@ export const Header: React.FC<HeaderProps> = ({
     <header className="w-full bg-[#F5F7FB] px-4 pt-3 pb-2 flex items-center justify-between sticky top-0 z-20">
       {/* Left: App Logo + AcuMed Title + Hospital Location */}
       <div className="flex items-center gap-3">
-        {/* Interactive Blue Squircle Logo with Medical Cross & ECG — Clickable to Scan Document */}
+        {/* Canonical Brand Logo with Medical Cross & ECG Heartbeat Line */}
         <AcuMedLogo 
           size="lg" 
-          onClick={onScanClick} 
           idPrefix="dashboardHeaderLogo" 
-          title="Scan Prescription / Report (Gemini AI OCR)" 
         />
 
         <div className="flex flex-col">

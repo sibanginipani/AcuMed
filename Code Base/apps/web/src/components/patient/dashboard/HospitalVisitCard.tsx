@@ -3,7 +3,7 @@ import { Building2, Clock, ChevronRight } from 'lucide-react';
 import { Language } from '../../../types';
 
 interface HospitalVisitCardProps {
-  tokenNumber?: number;
+  tokenNumber?: number | null;
   department?: string;
   queuePosition?: string;
   estimatedWait?: string;
@@ -13,7 +13,7 @@ interface HospitalVisitCardProps {
 }
 
 export const HospitalVisitCard: React.FC<HospitalVisitCardProps> = ({
-  tokenNumber = 24,
+  tokenNumber,
   department = 'General Medicine',
   queuePosition = '3rd',
   estimatedWait = '~10 min',
@@ -21,42 +21,60 @@ export const HospitalVisitCard: React.FC<HospitalVisitCardProps> = ({
   language = 'en',
   onViewDetails,
 }) => {
+  const hasActiveVisit = Boolean(tokenNumber);
+
   const t = {
     en: {
-      sectionTitle: 'Your Hospital Visit',
+      sectionTitle: hasActiveVisit ? 'Your Hospital Visit' : 'Hospital Visit & OPD',
       token: `Token #${tokenNumber}`,
       dept: department,
       status: statusLabel,
       queuePos: `Queue Position: ${queuePosition}`,
       estWait: `Est. Wait: ${estimatedWait}`,
       viewDetails: 'View Details',
+      noVisitBadge: 'No Active Visit',
+      noVisitTitle: 'Visiting Hospital Today?',
+      noVisitDesc: 'Book an OPD consultation token or check in for priority care.',
+      bookTokenBtn: 'Check In / Book Token',
     },
     or: {
-      sectionTitle: 'ଆପଣଙ୍କ ଡାକ୍ତରଖାନା ଭିଜିଟ୍',
+      sectionTitle: hasActiveVisit ? 'ଆପଣଙ୍କ ଡାକ୍ତରଖାନା ଭିଜିଟ୍' : 'ଡାକ୍ତରଖାନା ଭିଜିଟ୍ ଓ ଓପିଡି',
       token: `ଟୋକନ୍ #${tokenNumber}`,
       dept: department === 'General Medicine' ? 'ଜେନେରାଲ୍ ମେଡିସିନ୍' : department,
       status: statusLabel === 'Waiting' ? 'ଅପେକ୍ଷା' : statusLabel,
       queuePos: `ଧାଡ଼ି କ୍ରମ: ${queuePosition}`,
       estWait: `ଆନୁମାନିକ ସମୟ: ${estimatedWait}`,
       viewDetails: 'ବିସ୍ତୃତ ଦେଖନ୍ତୁ',
+      noVisitBadge: 'କୌଣସି ଭିଜିଟ୍ ନାହିଁ',
+      noVisitTitle: 'ଆଜି ଡାକ୍ତରଖାନା ଯିବେ କି?',
+      noVisitDesc: 'ଓପିଡି ଟୋକନ୍ ପଞ୍ଜୀକରଣ କରନ୍ତୁ ବା ଜରୁରୀକାଳୀନ ଯାଞ୍ଚ ପାଇଁ ଚେକ୍-ଇନ୍ କରନ୍ତୁ।',
+      bookTokenBtn: 'ଚେକ୍-ଇନ୍ / ଟୋକନ୍ ନିଅନ୍ତୁ',
     },
     hi: {
-      sectionTitle: 'आपकी अस्पताल विज़िट',
+      sectionTitle: hasActiveVisit ? 'आपकी अस्पताल विज़िट' : 'अस्पताल विज़िट व ओपीडी',
       token: `टोकन #${tokenNumber}`,
       dept: department === 'General Medicine' ? 'जनरल मेडिसिन' : department,
       status: statusLabel === 'Waiting' ? 'प्रतीक्षारत' : statusLabel,
       queuePos: `पंक्ति क्रम: ${queuePosition}`,
       estWait: `अनुमानित प्रतीक्षा: ${estimatedWait}`,
       viewDetails: 'विवरण देखें',
+      noVisitBadge: 'सक्रिय विज़िट नहीं',
+      noVisitTitle: 'क्या आज अस्पताल जाना है?',
+      noVisitDesc: 'ओपीडी परामर्श हेतु टोकन प्राप्त करें या तुरंत चेक-इन करें।',
+      bookTokenBtn: 'चेक-इन / टोकन लें',
     },
   }[language] || {
-    sectionTitle: 'Your Hospital Visit',
+    sectionTitle: hasActiveVisit ? 'Your Hospital Visit' : 'Hospital Visit & OPD',
     token: `Token #${tokenNumber}`,
     dept: department,
     status: statusLabel,
     queuePos: `Queue Position: ${queuePosition}`,
     estWait: `Est. Wait: ${estimatedWait}`,
     viewDetails: 'View Details',
+    noVisitBadge: 'No Active Visit',
+    noVisitTitle: 'Visiting Hospital Today?',
+    noVisitDesc: 'Book an OPD consultation token or check in for priority care.',
+    bookTokenBtn: 'Check In / Book Token',
   };
 
   return (
@@ -135,59 +153,96 @@ export const HospitalVisitCard: React.FC<HospitalVisitCardProps> = ({
 
       {/* Foreground Interactive Content */}
       <div className="relative z-10 flex flex-col justify-between h-full gap-3">
-        {/* Top Header Row */}
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-white/20 backdrop-blur-xs flex items-center justify-center">
-              <Building2 size={16} className="text-white" />
+        {hasActiveVisit ? (
+          <>
+            {/* Top Header Row */}
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="w-7 h-7 rounded-lg bg-white/20 backdrop-blur-xs flex items-center justify-center">
+                  <Building2 size={16} className="text-white" />
+                </div>
+                <span className="text-sm font-medium text-white/90 tracking-wide">
+                  {t.sectionTitle}
+                </span>
+              </div>
+
+              {/* Status Badge Pill (Green Waiting) */}
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#15803D]/85 backdrop-blur-xs border border-emerald-400/30 text-white text-[11px] font-semibold shadow-2xs">
+                <Clock size={12} className="text-emerald-200" />
+                <span>{t.status}</span>
+              </div>
             </div>
-            <span className="text-sm font-medium text-white/90 tracking-wide">
-              {t.sectionTitle}
-            </span>
-          </div>
 
-          {/* Status Badge Pill (Green Waiting) */}
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#15803D]/85 backdrop-blur-xs border border-emerald-400/30 text-white text-[11px] font-semibold shadow-2xs">
-            <Clock size={12} className="text-emerald-200" />
-            <span>{t.status}</span>
-          </div>
-        </div>
+            {/* Middle: Prominent Token & Department */}
+            <div className="pt-1">
+              <h3 className="text-3xl font-extrabold tracking-tight leading-none text-white drop-shadow-2xs">
+                {t.token}
+              </h3>
+              <p className="text-sm font-medium text-white/90 mt-1">
+                {t.dept}
+              </p>
+            </div>
 
-        {/* Middle: Prominent Token & Department */}
-        <div className="pt-1">
-          <h3 className="text-3xl font-extrabold tracking-tight leading-none text-white drop-shadow-2xs">
-            {t.token}
-          </h3>
-          <p className="text-sm font-medium text-white/90 mt-1">
-            {t.dept}
-          </p>
-        </div>
+            {/* Progress Bar (Visual representation of queue progress) */}
+            <div className="w-full bg-white/25 rounded-full h-1.5 overflow-hidden my-1">
+              <div
+                className="bg-[#299764] h-full rounded-full transition-all duration-500 shadow-sm"
+                style={{ width: '45%' }}
+              />
+            </div>
 
-        {/* Progress Bar (Visual representation of queue progress) */}
-        <div className="w-full bg-white/25 rounded-full h-1.5 overflow-hidden my-1">
-          <div
-            className="bg-[#299764] h-full rounded-full transition-all duration-500 shadow-sm"
-            style={{ width: '45%' }}
-          />
-        </div>
+            {/* Bottom Details Row */}
+            <div className="flex items-center justify-between text-xs pt-0.5">
+              <div className="flex items-center gap-1.5 text-white/90 font-medium">
+                <span>{t.queuePos}</span>
+                <span className="text-white/40">|</span>
+                <span className="text-white/80">{t.estWait}</span>
+              </div>
 
-        {/* Bottom Details Row */}
-        <div className="flex items-center justify-between text-xs pt-0.5">
-          <div className="flex items-center gap-1.5 text-white/90 font-medium">
-            <span>{t.queuePos}</span>
-            <span className="text-white/40">|</span>
-            <span className="text-white/80">{t.estWait}</span>
-          </div>
+              <div className="inline-flex items-center gap-1 font-semibold text-white group">
+                <span>{t.viewDetails}</span>
+                <ChevronRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
+              </div>
+            </div>
+          </>
+        ) : (
+          <>
+            {/* Top Header Row for No Active Visit */}
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="w-7 h-7 rounded-lg bg-white/20 backdrop-blur-xs flex items-center justify-center">
+                  <Building2 size={16} className="text-white" />
+                </div>
+                <span className="text-sm font-medium text-white/90 tracking-wide">
+                  {t.sectionTitle}
+                </span>
+              </div>
 
-          <button
-            type="button"
-            onClick={onViewDetails}
-            className="inline-flex items-center gap-1 font-semibold text-white hover:text-blue-100 transition-colors group cursor-pointer"
-          >
-            <span>{t.viewDetails}</span>
-            <ChevronRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
-          </button>
-        </div>
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 backdrop-blur-xs text-white/90 text-[11px] font-medium border border-white/20">
+                <span>{t.noVisitBadge}</span>
+              </div>
+            </div>
+
+            {/* Middle: Friendly Check-In Call to Action */}
+            <div className="pt-1 space-y-1">
+              <h3 className="text-2xl font-black tracking-tight leading-tight text-white drop-shadow-2xs">
+                {t.noVisitTitle}
+              </h3>
+              <p className="text-xs sm:text-sm font-medium text-white/85 leading-snug">
+                {t.noVisitDesc}
+              </p>
+            </div>
+
+            {/* Bottom Details Row */}
+            <div className="flex items-center justify-between text-xs pt-1">
+              <span className="text-white/70 text-[11px] font-medium">District Hospital, Kendrapara</span>
+              <div className="inline-flex items-center gap-1 font-bold text-white bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-xl transition-all group">
+                <span>{t.bookTokenBtn}</span>
+                <ChevronRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
+              </div>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

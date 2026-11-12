@@ -78,3 +78,4 @@ export const AcuMedLogo: React.FC<AcuMedLogoProps> = ({
 };
 
 export default AcuMedLogo;
+

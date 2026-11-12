@@ -97,7 +97,7 @@ export const PrescriptionsModal: React.FC<PrescriptionsModalProps> = ({
   const fallbackOcrText = `District Hospital Kendrapara - Outpatient Department (OPD)
 Department: General Medicine | Counter 3
 Consultant: Dr. Debi Prasad Jena, MD (OMC-48192-A)
-Patient: Anil Pradhan | Age: 58 Yrs | Sex: Male | Token #24
+Patient: Anil Pradhan | Age: 58 Yrs | Sex: Male
 Date: 12 Apr 2026
 
 Clinical Diagnosis: Type 2 Diabetes Mellitus, Essential HTN, Hyperlipidemia

@@ -22,7 +22,6 @@ interface PatientSignInProps {
 interface DemoProfile {
   name: string;
   phone: string;
-  tokenNumber: number;
   age: number;
   sex: 'MALE' | 'FEMALE';
   department: string;
@@ -34,31 +33,28 @@ const DEMO_PATIENTS: DemoProfile[] = [
   {
     name: 'Anil Pradhan',
     phone: '9876543210',
-    tokenNumber: 24,
     age: 58,
     sex: 'MALE',
     department: 'General Medicine',
-    condition: 'T2D, HTN • OPD Visit',
+    condition: 'T2D, HTN',
     language: 'en',
   },
   {
     name: 'Sunita Rout',
     phone: '9876543211',
-    tokenNumber: 12,
     age: 46,
     sex: 'FEMALE',
     department: 'Cardiology',
-    condition: 'Chest discomfort • Follow-up',
+    condition: 'Follow-up',
     language: 'or',
   },
   {
     name: 'Ramesh Chandra Das',
     phone: '9861054321',
-    tokenNumber: 32,
     age: 62,
     sex: 'MALE',
     department: 'General Medicine',
-    condition: 'Glycemic control • Lab review',
+    condition: 'Glycemic control',
     language: 'hi',
   },
 ];
@@ -72,7 +68,7 @@ export const PatientSignIn: React.FC<PatientSignInProps> = ({
   const [phoneNumber, setPhoneNumber] = useState('9876543210');
   const [patientPin, setPatientPin] = useState('4242');
   const [fullName, setFullName] = useState('Anil Pradhan');
-  const [selectedToken, setSelectedToken] = useState<number>(24);
+  const [selectedToken, setSelectedToken] = useState<number | undefined>(undefined);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -81,75 +77,75 @@ export const PatientSignIn: React.FC<PatientSignInProps> = ({
       subtitle: 'District Hospital, Kendrapara',
       title: 'Patient Digital Health Gateway',
       instruction: 'Enter your registered mobile number or ABHA ID to access your digital OPD slip, prescriptions, and health wallet.',
-      demoLabel: 'Instant Demo Patient Profiles (Viva / Defense Mode)',
+      demoLabel: 'Demo Patient Profiles',
       phoneLabel: 'Registered Mobile Number / ABHA ID',
       phonePlaceholder: '10-digit mobile number or ABHA',
       nameLabel: 'Patient Full Name',
       pinLabel: 'Security PIN / OTP',
-      pinHint: 'Default demo PIN: 4242',
+      pinHint: 'PIN: 4242',
       submitBtn: 'Sign In to Health Portal',
-      authenticating: 'Authenticating with Clinical Database...',
-      staffSwitch: 'Doctor, Nurse, or Hospital Staff?',
-      staffLink: 'Access Clinical Staff Portal',
-      dbConnected: 'Connected to Clinical Database (SQLite / PostgreSQL)',
-      securityNote: 'Protected under Digital Personal Data Protection (DPDP) Act 2023 & ABDM M1/M2/M3 standards.',
+      authenticating: 'Signing In...',
+      staffSwitch: 'Doctor or Hospital Staff?',
+      staffLink: 'Staff Portal',
+      dbConnected: 'Connected to Clinical Database',
+      securityNote: 'Encrypted & protected under ABDM & DPDP standards.',
     },
     or: {
       subtitle: 'ଜିଲ୍ଲା ମୁଖ୍ୟ ଚିକିତ୍ସାଳୟ, କେନ୍ଦ୍ରାପଡ଼ା',
       title: 'ରୋଗୀ ଡିଜିଟାଲ୍ ସ୍ୱାସ୍ଥ୍ୟ ପୋର୍ଟାଲ୍',
       instruction: 'ଆପଣଙ୍କ ପଞ୍ଜୀକୃତ ମୋବାଇଲ୍ ନମ୍ବର କିମ୍ବା ଆଭା (ABHA) ଆଇଡି ଦେଇ ନିଜର OPD ସ୍ଲିପ୍ ଏବଂ ଡାକ୍ତରୀ ପ୍ରେସକ୍ରିପସନ୍ ଦେଖନ୍ତୁ।',
-      demoLabel: 'ଡେମୋ ରୋଗୀ ପ୍ରୋଫାଇଲ୍ (ଦ୍ରୁତ ଚୟନ)',
+      demoLabel: 'ଡେମୋ ରୋଗୀ ପ୍ରୋଫାଇଲ୍',
       phoneLabel: 'ମୋବାଇଲ୍ ନମ୍ବର / ABHA ଆଇଡି',
       phonePlaceholder: '୧୦ ଅଙ୍କ ବିଶିଷ୍ଟ ମୋବାଇଲ୍ ନମ୍ବର',
       nameLabel: 'ରୋଗୀଙ୍କ ନାମ',
       pinLabel: 'ସୁରକ୍ଷା ପିନ୍ (PIN) / OTP',
-      pinHint: 'ଡେମୋ ପିନ୍: 4242',
-      submitBtn: 'ସ୍ୱାସ୍ଥ୍ୟ ପୋର୍ଟାଲ୍ ରେ ପ୍ରବେଶ କରନ୍ତୁ',
-      authenticating: 'ଡାଟାବେସ୍ ଯାଞ୍ଚ ଚାଲିଛି...',
+      pinHint: 'ପିନ୍: 4242',
+      submitBtn: 'ପ୍ରବେଶ କରନ୍ତୁ',
+      authenticating: 'ପ୍ରବେଶ ଚାଲିଛି...',
       staffSwitch: 'ଡାକ୍ତର ବା ହସ୍ପିଟାଲ୍ କର୍ମଚାରୀ କି?',
-      staffLink: 'ଷ୍ଟାଫ୍ ପୋର୍ଟାଲ୍ କୁ ଯାଆନ୍ତୁ',
-      dbConnected: 'ସ୍ୱାସ୍ଥ୍ୟ ଡାଟାବେସ୍ ସହ ସଂଯୁକ୍ତ (PostgreSQL / SQLite)',
-      securityNote: 'DPDP ଆଇନ ୨୦୨୩ ଓ ଆୟୁଷ୍ମାନ ଭାରତ ଡିଜିଟାଲ୍ ମିଶନ ନିୟମାନୁଯାୟୀ ସୁରକ୍ଷିତ।',
+      staffLink: 'ଷ୍ଟାଫ୍ ପୋର୍ଟାଲ୍',
+      dbConnected: 'ସ୍ୱାସ୍ଥ୍ୟ ଡାଟାବେସ୍ ସଂଯୁକ୍ତ',
+      securityNote: 'ABDM ଓ DPDP ମାନଦଣ୍ଡ ଅନୁସାରେ ସୁରକ୍ଷିତ।',
     },
     hi: {
       subtitle: 'जिला अस्पताल, केंद्रपाड़ा',
       title: 'रोगी डिजिटल स्वास्थ्य पोर्टल',
       instruction: 'अपने पंजीकृत मोबाइल नंबर या आभा (ABHA) आईडी से लॉगिन करें और अपनी ओपीडी पर्ची व दवाइयां देखें।',
-      demoLabel: 'डेमो रोगी प्रोफाइल (त्वरित चयन)',
+      demoLabel: 'डेमो रोगी प्रोफाइल',
       phoneLabel: 'पंजीकृत मोबाइल नंबर / ABHA ID',
       phonePlaceholder: '10 अंकों का मोबाइल नंबर',
       nameLabel: 'रोगी का नाम',
       pinLabel: 'सुरक्षा पिन / OTP',
-      pinHint: 'डेमो पिन: 4242',
-      submitBtn: 'स्वास्थ्य पोर्टल में प्रवेश करें',
-      authenticating: 'डेटाबेस प्रमाणीकरण जारी है...',
-      staffSwitch: 'क्या आप डॉक्टर या स्वास्थ्य कर्मी हैं?',
-      staffLink: 'स्टाफ पोर्टल पर जाएं',
-      dbConnected: 'क्लिनिकल डेटाबेस से जुड़ा है (PostgreSQL / SQLite)',
-      securityNote: 'DPDP अधिनियम 2023 एवं ABDM मानकों के अनुसार सुरक्षित।',
+      pinHint: 'पिन: 4242',
+      submitBtn: 'प्रवेश करें',
+      authenticating: 'प्रवेश जारी है...',
+      staffSwitch: 'डॉक्टर या अस्पताल स्टाफ हैं?',
+      staffLink: 'स्टाफ पोर्टल',
+      dbConnected: 'क्लिनिकल डेटाबेस कनेक्टेड',
+      securityNote: 'ABDM एवं DPDP मानकों के अनुसार सुरक्षित।',
     },
   }[currentLanguage] || {
     subtitle: 'District Hospital, Kendrapara',
     title: 'Patient Digital Health Gateway',
     instruction: 'Enter your registered mobile number or ABHA ID to access your digital OPD slip, prescriptions, and health wallet.',
-    demoLabel: 'Instant Demo Patient Profiles (Viva / Defense Mode)',
+    demoLabel: 'Demo Patient Profiles',
     phoneLabel: 'Registered Mobile Number / ABHA ID',
     phonePlaceholder: '10-digit mobile number or ABHA',
     nameLabel: 'Patient Full Name',
     pinLabel: 'Security PIN / OTP',
-    pinHint: 'Default demo PIN: 4242',
+    pinHint: 'PIN: 4242',
     submitBtn: 'Sign In to Health Portal',
-    authenticating: 'Authenticating with Clinical Database...',
-    staffSwitch: 'Doctor, Nurse, or Hospital Staff?',
-    staffLink: 'Access Clinical Staff Portal',
-    dbConnected: 'Connected to Clinical Database (SQLite / PostgreSQL)',
-    securityNote: 'Protected under Digital Personal Data Protection (DPDP) Act 2023 & ABDM M1/M2/M3 standards.',
+    authenticating: 'Signing In...',
+    staffSwitch: 'Doctor or Hospital Staff?',
+    staffLink: 'Staff Portal',
+    dbConnected: 'Connected to Clinical Database',
+    securityNote: 'Encrypted & protected under ABDM & DPDP standards.',
   };
 
   const handleSelectDemoProfile = (p: DemoProfile) => {
     setPhoneNumber(p.phone);
     setFullName(p.name);
-    setSelectedToken(p.tokenNumber);
+    setSelectedToken(undefined);
     setPatientPin('4242');
     onLanguageChange(p.language);
     setErrorMessage(null);
@@ -171,7 +167,7 @@ export const PatientSignIn: React.FC<PatientSignInProps> = ({
       const res = await apiPatientLogin({
         phone: cleanPhone || phoneNumber.trim(),
         full_name: fullName.trim() || 'Anil Pradhan',
-        token_number: selectedToken || 24,
+        token_number: selectedToken,
         preferred_language: currentLanguage,
       });
 
@@ -180,7 +176,7 @@ export const PatientSignIn: React.FC<PatientSignInProps> = ({
         const patientData: Partial<PatientProfile> = {
           id: d.patient_id,
           encounterId: d.encounter_id,
-          tokenNumber: d.token_number,
+          tokenNumber: selectedToken || undefined,
           mrn: d.mrn,
           fullName: d.full_name,
           phone: d.phone,
@@ -204,7 +200,7 @@ export const PatientSignIn: React.FC<PatientSignInProps> = ({
         const fallbackPatient: Partial<PatientProfile> = {
           id: 'MED-GM-024',
           encounterId: 'enc-default-24',
-          tokenNumber: selectedToken || 24,
+          tokenNumber: selectedToken || undefined,
           fullName: fullName.trim() || 'Anil Pradhan',
           phone: cleanPhone || '9876543210',
           age: 58,
@@ -219,7 +215,7 @@ export const PatientSignIn: React.FC<PatientSignInProps> = ({
       const fallbackPatient: Partial<PatientProfile> = {
         id: 'MED-GM-024',
         encounterId: 'enc-default-24',
-        tokenNumber: selectedToken || 24,
+        tokenNumber: selectedToken || undefined,
         fullName: fullName.trim() || 'Anil Pradhan',
         phone: cleanPhone || '9876543210',
         age: 58,
@@ -278,7 +274,7 @@ export const PatientSignIn: React.FC<PatientSignInProps> = ({
           <div>
             <div className="grid grid-cols-3 gap-2">
               {DEMO_PATIENTS.map((p) => {
-                const isSelected = selectedToken === p.tokenNumber && phoneNumber === p.phone;
+                const isSelected = phoneNumber === p.phone;
                 return (
                   <button
                     key={p.phone}
@@ -292,8 +288,8 @@ export const PatientSignIn: React.FC<PatientSignInProps> = ({
                   >
                     <div>
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-[#1688E8]/10 text-[#1688E8]">
-                          #{p.tokenNumber}
+                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-[#1688E8]/10 text-[#1688E8]">
+                          {p.sex === 'MALE' ? 'M' : 'F'}, {p.age}y
                         </span>
                         {isSelected && <CheckCircle2 size={12} className="text-[#1688E8]" />}
                       </div>
@@ -302,7 +298,7 @@ export const PatientSignIn: React.FC<PatientSignInProps> = ({
                       </p>
                     </div>
                     <span className="text-[10px] text-[#526582] mt-1 truncate">
-                      {p.sex === 'MALE' ? 'M' : 'F'}, {p.age}y
+                      {p.department}
                     </span>
                   </button>
                 );

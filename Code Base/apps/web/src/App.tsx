@@ -73,10 +73,9 @@ function MainApp() {
   const [isVitalsModalOpen, setIsVitalsModalOpen] = useState(false);
   const [activeTokenNumber, setActiveTokenNumber] = useState(24);
 
-  // Active Patient State (Token GM-024 Anil Pradhan)
+  // Active Patient State (Anil Pradhan - starts without active OPD visit until patient checks in)
   const [activePatient, setActivePatient] = useState<Partial<PatientProfile>>({
     id: 'MED-GM-024',
-    tokenNumber: 24,
     fullName: 'Anil Pradhan',
     age: 58,
     sex: 'MALE',

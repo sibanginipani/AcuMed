@@ -1,91 +1,43 @@
 import React from 'react';
-import { Calendar, Stethoscope, CheckCircle2 } from 'lucide-react';
 import { Language } from '../../../types';
 
 interface PatientWelcomeCardProps {
   patientName?: string;
-  tokenNumber?: number;
-  department?: string;
   language?: Language;
-  onBadgeClick?: () => void;
 }
 
 export const PatientWelcomeCard: React.FC<PatientWelcomeCardProps> = ({
   patientName = 'Anil Pradhan',
-  tokenNumber = 24,
-  department = 'General Medicine',
   language = 'en',
-  onBadgeClick,
 }) => {
   const t = {
     en: {
       greeting: `Hello, ${patientName}`,
       subtitle: 'Take care of your health today.',
-      token: `Token #${tokenNumber}`,
-      dept: department,
-      status: 'OPD Today',
     },
     or: {
       greeting: `ନମସ୍କାର, ${patientName}`,
       subtitle: 'ଆଜି ଆପଣଙ୍କ ସ୍ୱାସ୍ଥ୍ୟର ଯତ୍ନ ନିଅନ୍ତୁ।',
-      token: `ଟୋକନ୍ #${tokenNumber}`,
-      dept: department === 'General Medicine' ? 'ଜେନେରାଲ୍ ମେଡିସିନ୍' : department,
-      status: 'ଆଜିର ଓପିଡି',
     },
     hi: {
       greeting: `नमस्ते, ${patientName}`,
       subtitle: 'आज अपने स्वास्थ्य का ध्यान रखें।',
-      token: `टोकन #${tokenNumber}`,
-      dept: department === 'General Medicine' ? 'जनरल मेडिसिन' : department,
-      status: 'आज की ओपीडी',
     },
   }[language] || {
     greeting: `Hello, ${patientName}`,
     subtitle: 'Take care of your health today.',
-    token: `Token #${tokenNumber}`,
-    dept: department,
-    status: 'OPD Today',
   };
 
   return (
     <div className="w-full bg-white rounded-3xl p-5 border border-[#E4EAF2] shadow-xs flex items-center justify-between gap-3 relative overflow-hidden">
-      {/* Left Column: Greeting, Subtitle, Info Badges */}
-      <div className="space-y-2.5 z-10 flex-1 min-w-0">
-        <div>
-          <h2 className="text-xl font-bold text-[#172B45] tracking-tight flex items-center gap-1.5 leading-snug">
-            {t.greeting} <span className="inline-block">👋</span>
-          </h2>
-          <p className="text-[13px] text-[#64748B] font-normal mt-0.5">
-            {t.subtitle}
-          </p>
-        </div>
-
-        {/* Info Badges Row */}
-        <div className="flex items-center gap-2 flex-wrap pt-1 text-[11px] font-medium">
-          {/* Token Pill */}
-          <button
-            type="button"
-            onClick={onBadgeClick}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F5F7FB] text-[#172B45] border border-[#E4EAF2] hover:bg-slate-100 transition-colors"
-          >
-            <Calendar size={12} className="text-[#2878C7]" />
-            <span>{t.token}</span>
-          </button>
-
-          <span className="text-[#CBD5E1]">|</span>
-
-          {/* Department Pill */}
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F5F7FB] text-[#172B45] border border-[#E4EAF2]">
-            <Stethoscope size={12} className="text-[#2878C7]" />
-            <span>{t.dept}</span>
-          </div>
-
-          {/* OPD Today Pill */}
-          <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#ECFDF5] text-[#15803D] border border-[#A7F3D0] font-semibold">
-            <CheckCircle2 size={12} className="text-[#10B981]" />
-            <span>{t.status}</span>
-          </div>
-        </div>
+      {/* Left Column: Greeting, Subtitle */}
+      <div className="space-y-1 z-10 flex-1 min-w-0">
+        <h2 className="text-xl font-bold text-[#172B45] tracking-tight flex items-center gap-1.5 leading-snug">
+          {t.greeting} <span className="inline-block">👋</span>
+        </h2>
+        <p className="text-[13px] text-[#64748B] font-normal">
+          {t.subtitle}
+        </p>
       </div>
 
       {/* Right Column: Circular Outlined Heart with ECG Waveform Illustration */}

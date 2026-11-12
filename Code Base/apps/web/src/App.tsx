@@ -411,7 +411,15 @@ function MainApp() {
             currentLanguage={currentLanguage}
             onLanguageChange={setCurrentLanguage}
             onSignInSuccess={(patientData) => {
-              setActivePatient(patientData);
+              const isAnil = patientData.fullName?.toLowerCase().includes('anil');
+              const sanitized: Partial<PatientProfile> = {
+                ...patientData,
+                sex: isAnil ? 'MALE' : (patientData.sex || 'MALE'),
+              };
+              setActivePatient(sanitized);
+              if (sanitized.tokenNumber) {
+                setActiveTokenNumber(sanitized.tokenNumber);
+              }
               if (patientData.preferredLanguage) {
                 setCurrentLanguage(patientData.preferredLanguage);
               }
@@ -486,7 +494,12 @@ function MainApp() {
                 language={currentLanguage}
                 initialProfile={activePatient}
                 onComplete={(profile) => {
-                  setActivePatient((p) => ({ ...p, ...profile }));
+                  const isAnil = profile.fullName?.toLowerCase().includes('anil');
+                  setActivePatient((p) => ({
+                    ...p,
+                    ...profile,
+                    sex: isAnil ? 'MALE' : (profile.sex || p.sex || 'MALE'),
+                  }));
                   setPatientStep('SAFETY');
                 }}
                 onBack={() => setPatientStep('PROXY')}

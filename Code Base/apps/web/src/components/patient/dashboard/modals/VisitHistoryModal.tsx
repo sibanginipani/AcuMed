@@ -7,6 +7,7 @@ interface VisitHistoryModalProps {
   onClose: () => void;
   language?: Language;
   onOpenPrescriptions?: () => void;
+  activeToken?: number;
 }
 
 export const VisitHistoryModal: React.FC<VisitHistoryModalProps> = ({
@@ -14,6 +15,7 @@ export const VisitHistoryModal: React.FC<VisitHistoryModalProps> = ({
   onClose,
   language = 'en',
   onOpenPrescriptions,
+  activeToken = 24,
 }) => {
   // Prevent background body scroll when modal is active (mobile & desktop)
   useEffect(() => {
@@ -61,7 +63,7 @@ export const VisitHistoryModal: React.FC<VisitHistoryModalProps> = ({
     {
       id: 'vis-1',
       date: '02 Nov 2026',
-      token: 'Token #24',
+      token: `Token #${activeToken || 24}`,
       dept: 'General Medicine OPD',
       doctor: 'Dr. Debi Prasad Jena, MD',
       diagnosis: 'Type 2 Diabetes routine follow-up & Blood Pressure evaluation',

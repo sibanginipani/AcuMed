@@ -37,6 +37,7 @@ export interface PatientProfile {
   age: number;
   sex: 'MALE' | 'FEMALE' | 'OTHER';
   phone: string;
+  abhaNumber?: string;
   preferredLanguage: Language;
   department?: string;
   triageTier?: string;

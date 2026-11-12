@@ -522,6 +522,7 @@ Investigations Ordered:
         onClose={() => setIsVisitHistoryOpen(false)}
         language={language}
         onOpenPrescriptions={() => setIsPrescriptionsOpen(true)}
+        activeToken={tokenNumber}
       />
 
       {/* Health Records Modal (Section 5.4) */}

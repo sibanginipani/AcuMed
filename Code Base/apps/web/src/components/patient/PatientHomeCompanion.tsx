@@ -47,6 +47,7 @@ import { NotificationModal } from './dashboard/modals/NotificationModal';
 import { PatientProfileModal } from './dashboard/modals/PatientProfileModal';
 import { LogReadingModal } from './dashboard/modals/LogReadingModal';
 import { ScanDocumentModal } from './dashboard/modals/ScanDocumentModal';
+import { InsuranceModal } from './dashboard/modals/InsuranceModal';
 
 interface PatientHomeCompanionProps {
   language: Language;
@@ -77,6 +78,7 @@ export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
   const [isHealthRecordsOpen, setIsHealthRecordsOpen] = useState(false);
   const [isLogReadingOpen, setIsLogReadingOpen] = useState(false);
   const [isScanModalOpen, setIsScanModalOpen] = useState(false);
+  const [isInsuranceModalOpen, setIsInsuranceModalOpen] = useState(false);
 
   // Live Patient Health Vitals (Defaulting to reference values)
   const [bpSystolic, setBpSystolic] = useState(128);
@@ -163,6 +165,9 @@ export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
         break;
       case 'HEALTH_RECORDS':
         setIsHealthRecordsOpen(true);
+        break;
+      case 'INSURANCE':
+        setIsInsuranceModalOpen(true);
         break;
     }
   };
@@ -368,11 +373,12 @@ Investigations Ordered:
           scannedDoc={scannedDoc}
         />
 
-        {/* Section 4.5: My Medical Wallet 4-Card Grid */}
+        {/* Section 4.5: My Medical Wallet 4-Card Grid & BSKY Pass */}
         <MedicalWalletGrid
           language={language}
           onSelectTab={handleWalletSelect}
           onViewAll={onOpenWallet}
+          onOpenInsurance={() => setIsInsuranceModalOpen(true)}
         />
 
         {/* Section 4.6: My Health Overview Card */}
@@ -516,6 +522,15 @@ Investigations Ordered:
         onClose={() => setIsProfileOpen(false)}
         patient={patient}
         onSignOut={onSignOut}
+      />
+
+      {/* BSKY & Ayushman Bharat Insurance & Pre-Auth Modal */}
+      <InsuranceModal
+        isOpen={isInsuranceModalOpen}
+        onClose={() => setIsInsuranceModalOpen(false)}
+        language={language}
+        patient={patient}
+        tokenNumber={tokenNumber}
       />
     </div>
   );

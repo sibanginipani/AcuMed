@@ -12,6 +12,7 @@ from app.models.triage import TriageEvaluation
 from app.models.alert import Alert
 from app.models.soap import SoapNote, SoapVersion
 from app.models.audit import AuditLog, AuditAnchor
+from app.models.insurance import PatientInsurancePolicy, InsuranceClaim
 
 __all__ = [
     "Base",
@@ -28,5 +29,7 @@ __all__ = [
     "SoapVersion",
     "AuditLog",
     "AuditAnchor",
+    "PatientInsurancePolicy",
+    "InsuranceClaim",
 ]
 

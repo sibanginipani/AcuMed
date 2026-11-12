@@ -65,8 +65,21 @@ export const KioskFrame: React.FC<KioskFrameProps> = ({
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-[#2D82D6] to-[#1C64B0] text-white flex items-center justify-center shadow-xs shadow-blue-500/20 shrink-0">
               <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none">
-                <path d="M12 4v16M4 12h16" stroke="#FFFFFF" strokeWidth="2.6" strokeLinecap="round" />
-                <path d="M6 12h2.5l1.2-3 2.6 6 1.5-3h2.2" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                <defs>
+                  <linearGradient id="kioskLogoEcgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#257ED4" />
+                    <stop offset="100%" stopColor="#1861B1" />
+                  </linearGradient>
+                </defs>
+                <rect x="8.5" y="3.5" width="7" height="17" rx="2.2" fill="#FFFFFF" />
+                <rect x="3.5" y="8.5" width="17" height="7" rx="2.2" fill="#FFFFFF" />
+                <path
+                  d="M5.2 13.5H9.2L10.8 8.8L12.8 17.5L14.6 11.2L15.6 13.5H18.8"
+                  stroke="url(#kioskLogoEcgGrad)"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
             </div>
             <div className="min-w-0">

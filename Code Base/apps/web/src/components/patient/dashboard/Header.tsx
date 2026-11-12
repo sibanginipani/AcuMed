@@ -36,18 +36,20 @@ export const Header: React.FC<HeaderProps> = ({
           aria-label="Scan Prescription / Report"
         >
           <svg className="w-7 h-7" viewBox="0 0 24 24" fill="none">
-            {/* Medical Cross */}
+            <defs>
+              <linearGradient id="headerLogoEcgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#257ED4" />
+                <stop offset="100%" stopColor="#1861B1" />
+              </linearGradient>
+            </defs>
+            {/* Solid Bold White Medical Cross with Rounded Arm Caps */}
+            <rect x="8.5" y="3.5" width="7" height="17" rx="2.2" fill="#FFFFFF" />
+            <rect x="3.5" y="8.5" width="17" height="7" rx="2.2" fill="#FFFFFF" />
+            {/* Inset Royal Blue Heartbeat / ECG Waveform Line */}
             <path
-              d="M12 4v16M4 12h16"
-              stroke="#FFFFFF"
-              strokeWidth="2.6"
-              strokeLinecap="round"
-            />
-            {/* Superimposed ECG Pulse */}
-            <path
-              d="M6 12h2.5l1.2-3 2.6 6 1.5-3h2.2"
-              stroke="#FFFFFF"
-              strokeWidth="2.2"
+              d="M5.2 13.5H9.2L10.8 8.8L12.8 17.5L14.6 11.2L15.6 13.5H18.8"
+              stroke="url(#headerLogoEcgGrad)"
+              strokeWidth="1.8"
               strokeLinecap="round"
               strokeLinejoin="round"
             />

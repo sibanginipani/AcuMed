@@ -63,8 +63,8 @@ export const HospitalVisitModal: React.FC<HospitalVisitModalProps> = ({
       viewQueueBtn: 'View Live Queue & Room',
       newVisitTitle: 'New OPD Consultation / Check-In',
       newVisitDesc: 'Book consultation token for General Medicine, Ortho, ENT, or routine check-up.',
-      emergencyTitle: 'Emergency Priority Triage Check-In',
-      emergencyBadge: 'Priority MTS',
+      emergencyTitle: 'Emergency Priority Check-In',
+      emergencyBadge: 'Immediate Care',
       emergencyDesc: 'Severe chest pain, breathlessness, heavy bleeding, sudden trauma, or acute distress.',
       scanDocTitle: 'Scan Prescription / Past Medical Slip',
       scanDocBadge: 'AI OCR',
@@ -81,8 +81,8 @@ export const HospitalVisitModal: React.FC<HospitalVisitModalProps> = ({
       viewQueueBtn: 'ଲାଇଭ୍ ଧାଡ଼ି ଦେଖନ୍ତୁ',
       newVisitTitle: 'ନୂଆ ଓପିଡି ପରାମର୍ଶ ପଞ୍ଜୀକରଣ',
       newVisitDesc: 'ଜେନେରାଲ୍ ମେଡିସିନ୍, ଅସ୍ଥିଶଲ୍ୟ, ନାକ-କାନ-ଗଳା ବିଭାଗ ପାଇଁ ନୂଆ ଟୋକନ୍ ନିଅନ୍ତୁ।',
-      emergencyTitle: 'ଜରୁରୀକାଳୀନ ପ୍ରାଥମିକତା ଟ୍ରାଏଜ୍',
-      emergencyBadge: 'ଜରୁରୀ MTS',
+      emergencyTitle: 'ଜରୁରୀକାଳୀନ ପ୍ରାଥମିକତା ଯାଞ୍ଚ',
+      emergencyBadge: 'ଜରୁରୀ',
       emergencyDesc: 'ତୀବ୍ର ଛାତି କଷ୍ଟ, ନିଶ୍ୱାସ ପ୍ରଶ୍ୱାସରେ କଷ୍ଟ, ଅତ୍ୟଧିକ ରକ୍ତସ୍ରାବ, ଦୁର୍ଘଟଣା।',
       scanDocTitle: 'ପ୍ରେସକ୍ରିପସନ୍ ବା ସ୍ଲିପ୍ ସ୍କାନ୍ କରନ୍ତୁ',
       scanDocBadge: 'AI OCR',
@@ -99,8 +99,8 @@ export const HospitalVisitModal: React.FC<HospitalVisitModalProps> = ({
       viewQueueBtn: 'लाइव कतार देखें',
       newVisitTitle: 'नया ओपीडी परामर्श / चेक-इन',
       newVisitDesc: 'जनरल मेडिसिन, हड्डी, ईएनटी या सामान्य जांच हेतु परामर्श टोकन प्राप्त करें।',
-      emergencyTitle: 'आपातकालीन प्राथमिकता ट्राइएज',
-      emergencyBadge: 'प्राथमिकता MTS',
+      emergencyTitle: 'आपातकालीन प्राथमिकता चेक-इन',
+      emergencyBadge: 'आपातकालीन',
       emergencyDesc: 'तीव्र सीने में दर्द, सांस लेने में तकलीफ, अत्यधिक रक्तस्राव, आघात।',
       scanDocTitle: 'पर्चा या लैब रिपोर्ट स्कैन करें',
       scanDocBadge: 'AI OCR',
@@ -117,8 +117,8 @@ export const HospitalVisitModal: React.FC<HospitalVisitModalProps> = ({
     viewQueueBtn: 'View Live Queue & Room',
     newVisitTitle: 'New OPD Consultation / Check-In',
     newVisitDesc: 'Book consultation token for General Medicine, Ortho, ENT, or routine check-up.',
-    emergencyTitle: 'Emergency Priority Triage Check-In',
-    emergencyBadge: 'Priority MTS',
+    emergencyTitle: 'Emergency Priority Check-In',
+    emergencyBadge: 'Immediate Care',
     emergencyDesc: 'Severe chest pain, breathlessness, heavy bleeding, sudden trauma, or acute distress.',
     scanDocTitle: 'Scan Prescription / Past Medical Slip',
     scanDocBadge: 'AI OCR',
@@ -228,7 +228,7 @@ export const HospitalVisitModal: React.FC<HospitalVisitModalProps> = ({
             <ArrowRight size={16} className="text-[#64748B] group-hover:text-[#2878C7] group-hover:translate-x-1 transition-all shrink-0 ml-2" />
           </button>
 
-          {/* Option B: Emergency Priority Triage Check-In */}
+          {/* Option B: Emergency Priority Check-In */}
           <button
             type="button"
             onClick={() => onSelectOption(true)}

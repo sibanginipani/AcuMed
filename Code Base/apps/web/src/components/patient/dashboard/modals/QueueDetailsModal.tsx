@@ -40,7 +40,7 @@ export const QueueDetailsModal: React.FC<QueueDetailsModalProps> = ({
       queuePos: '3rd in Line',
       estWait: '~10 minutes',
       status: 'Waiting for Doctor',
-      step1Title: 'Registration & Triage',
+      step1Title: 'Registration & Check-In',
       step1: 'Token Issued & Intake Completed (09:15 AM)',
       step2Title: 'Nursing Station Check',
       step2: 'Nurse Station & Vitals Recorded (09:30 AM)',
@@ -49,7 +49,6 @@ export const QueueDetailsModal: React.FC<QueueDetailsModalProps> = ({
       step3: 'Doctor Consultation (Waiting outside Room 104)',
       step4Title: 'Pharmacy & Care Wallet',
       step4: 'Prescription & Pharmacy Dispense',
-      closeBtn: 'Close',
     },
     or: {
       title: 'ଡାକ୍ତରଖାନା ଭିଜିଟ୍ ଓ ଲାଇଭ୍ ଧାଡ଼ି ବିବରଣୀ',
@@ -61,7 +60,7 @@ export const QueueDetailsModal: React.FC<QueueDetailsModalProps> = ({
       queuePos: 'ଧାଡ଼ିରେ ୩ୟ ସ୍ଥାନ',
       estWait: '~୧୦ ମିନିଟ୍',
       status: 'ଡାକ୍ତରଙ୍କ ପାଇଁ ଅପେକ୍ଷା',
-      step1Title: 'ପଞ୍ଜୀକରଣ ଓ ଟ୍ରାଏଜ୍',
+      step1Title: 'ପଞ୍ଜୀକରଣ ଓ ପ୍ରବେଶ',
       step1: 'ଟୋକନ୍ ପଞ୍ଜୀକରଣ ସମାପ୍ତ (୦୯:୧୫ AM)',
       step2Title: 'ନର୍ସିଂ ଷ୍ଟେସନ୍ ଯାଞ୍ଚ',
       step2: 'ନର୍ସଙ୍କ ଦ୍ୱାରା ରକ୍ତଚାପ ଓ ଭାଇଟାଲ୍ ଯାଞ୍ଚ ସମାପ୍ତ (୦୯:୩୦ AM)',
@@ -70,7 +69,6 @@ export const QueueDetailsModal: React.FC<QueueDetailsModalProps> = ({
       step3: 'ଡାକ୍ତରୀ ପରାମର୍ଶ (ରୁମ୍ ୧୦୪ ବାହାରେ ଅପେକ୍ଷା)',
       step4Title: 'ଔଷଧ ଓ କେୟାର୍ ୱାଲେଟ୍',
       step4: 'ଔଷଧ ପ୍ରଦାନ ଓ ୱାଲେଟ୍ ସମାପ୍ତି',
-      closeBtn: 'ବନ୍ଦ କରନ୍ତୁ',
     },
     hi: {
       title: 'अस्पताल विज़िट व लाइव कतार विवरण',
@@ -82,7 +80,7 @@ export const QueueDetailsModal: React.FC<QueueDetailsModalProps> = ({
       queuePos: 'कतार में तीसरा स्थान',
       estWait: '~10 मिनट',
       status: 'डॉक्टर परामर्श प्रतीक्षारत',
-      step1Title: 'पंजीकरण व ट्राइएज',
+      step1Title: 'पंजीकरण व चेक-इन',
       step1: 'टोकन पंजीकरण पूर्ण (09:15 AM)',
       step2Title: 'नर्सिंग स्टेशन जांच',
       step2: 'नर्स द्वारा वाइटल्स रिकॉर्ड पूर्ण (09:30 AM)',
@@ -91,7 +89,6 @@ export const QueueDetailsModal: React.FC<QueueDetailsModalProps> = ({
       step3: 'डॉक्टर परामर्श (कक्ष 104 के बाहर प्रतीक्षा)',
       step4Title: 'दवा वितरण व केयर वॉलेट',
       step4: 'दवा वितरण व वॉलेट समाप्ति',
-      closeBtn: 'बंद करें',
     },
   }[language] || {
     title: 'Hospital Visit & Live Queue',
@@ -103,7 +100,7 @@ export const QueueDetailsModal: React.FC<QueueDetailsModalProps> = ({
     queuePos: '3rd in Line',
     estWait: '~10 minutes',
     status: 'Waiting for Doctor',
-    step1Title: 'Registration & Triage',
+    step1Title: 'Registration & Check-In',
     step1: 'Token Issued & Intake Completed (09:15 AM)',
     step2Title: 'Nursing Station Check',
     step2: 'Nurse Station & Vitals Recorded (09:30 AM)',
@@ -112,7 +109,6 @@ export const QueueDetailsModal: React.FC<QueueDetailsModalProps> = ({
     step3: 'Doctor Consultation (Waiting outside Room 104)',
     step4Title: 'Pharmacy & Care Wallet',
     step4: 'Prescription & Pharmacy Dispense',
-    closeBtn: 'Close',
   };
 
   return (
@@ -194,7 +190,7 @@ export const QueueDetailsModal: React.FC<QueueDetailsModalProps> = ({
             </h5>
 
             <div className="space-y-0 relative pl-0.5">
-              {/* Step 1: Registration & Triage (Completed) */}
+              {/* Step 1: Registration & Check-In (Completed) */}
               <div className="flex items-start gap-3 relative">
                 {/* Vertical Icon Node + Continuous Centered Connector */}
                 <div className="flex flex-col items-center shrink-0 w-7">
@@ -273,19 +269,6 @@ export const QueueDetailsModal: React.FC<QueueDetailsModalProps> = ({
               </div>
             </div>
           </div>
-        </div>
-
-        {/* ================================================================== */}
-        {/* 3. FIXED FOOTER ACTIONS                                            */}
-        {/* ================================================================== */}
-        <div className="pt-3 border-t border-[#E4EAF2] shrink-0">
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-full py-2.5 rounded-xl bg-[#2878C7] hover:bg-[#1F67B5] text-white text-sm font-bold shadow-2xs transition-all active:scale-[0.98] cursor-pointer"
-          >
-            {t.closeBtn}
-          </button>
         </div>
       </div>
     </div>

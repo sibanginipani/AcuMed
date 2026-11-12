@@ -287,63 +287,40 @@ Investigations Ordered:
   return (
     <div className="w-full bg-white rounded-3xl p-3.5 sm:p-5 border border-[#E4EAF2] shadow-xs space-y-3.5 transition-all overflow-hidden">
       {/* ==================================================================== */}
-      {/* 1. SECTION HEADER & QUICK ACTION TOOLBAR (ZERO COLLISION / OVERFLOW)  */}
+      {/* 1. SECTION HEADER & ACTION TOOLBAR (CLEAN, NO DUPLICATION)           */}
       {/* ==================================================================== */}
-      <div className="space-y-2.5">
-        {/* Row 1: Title & View Prescription Link */}
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[#EAF3FF] text-[#2878C7] flex items-center justify-center shrink-0 shadow-2xs">
-              <Pill size={16} />
-            </div>
-            <h3 className="text-[16px] sm:text-[17px] font-bold text-[#172B45] tracking-tight truncate">
-              {t.title}
-            </h3>
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[#EAF3FF] text-[#2878C7] flex items-center justify-center shrink-0 shadow-2xs">
+            <Pill size={16} />
           </div>
-
-          <button
-            type="button"
-            onClick={onViewPrescription}
-            className="inline-flex items-center gap-1 text-[12px] sm:text-[13px] font-semibold text-[#2878C7] hover:text-[#1F67B5] transition-colors shrink-0 group cursor-pointer"
-          >
-            <span className="whitespace-nowrap">{t.viewPrescription}</span>
-            <ChevronRight size={14} className="group-hover:translate-x-0.5 transition-transform shrink-0" />
-          </button>
+          <h3 className="text-[16px] sm:text-[17px] font-bold text-[#172B45] tracking-tight truncate">
+            {t.title}
+          </h3>
         </div>
 
-        {/* Row 2: Clean Action Toolbar for OCR & Camera Scan */}
-        <div className="flex items-center gap-1.5 sm:gap-2 pt-0.5">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {onScanPrescription && (
             <button
               type="button"
               onClick={onScanPrescription}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#EAF3FF] hover:bg-[#D4E8FC] text-[#2878C7] hover:text-[#1A62A8] text-[11px] font-bold border border-[#BFDBFE]/80 shadow-2xs transition-all active:scale-95 cursor-pointer shrink-0"
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-[#EAF3FF] hover:bg-[#D4E8FC] text-[#2878C7] hover:text-[#1A62A8] text-[11px] font-bold border border-[#BFDBFE]/80 shadow-2xs transition-all active:scale-95 cursor-pointer"
               title="Scan Prescription with Camera (AI OCR)"
             >
               <Camera size={12} className="shrink-0" />
               <span className="whitespace-nowrap">
-                {language === 'or' ? 'ପ୍ରେସକ୍ରିପସନ୍ ସ୍କାନ୍' : language === 'hi' ? 'पर्चा स्कैन' : 'Scan Rx'}
+                {language === 'or' ? 'ସ୍କାନ୍ Rx' : language === 'hi' ? 'स्कैन Rx' : 'Scan Rx'}
               </span>
             </button>
           )}
 
           <button
             type="button"
-            onClick={() => setShowOcrTranscript(!showOcrTranscript)}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold border transition-all active:scale-95 cursor-pointer shrink-0 ${
-              showOcrTranscript
-                ? 'bg-[#172B45] text-white border-[#172B45] shadow-xs'
-                : 'bg-white hover:bg-slate-50 text-[#172B45] border-[#CBD5E1] shadow-2xs'
-            }`}
-            title="Toggle Extracted Prescription OCR Text Transcript"
+            onClick={onViewPrescription}
+            className="inline-flex items-center gap-0.5 text-[12px] sm:text-[13px] font-semibold text-[#2878C7] hover:text-[#1F67B5] transition-colors shrink-0 group cursor-pointer"
           >
-            <FileText size={12} className={`shrink-0 ${showOcrTranscript ? 'text-cyan-300' : 'text-[#2878C7]'}`} />
-            <span className="whitespace-nowrap">
-              {showOcrTranscript
-                ? (language === 'or' ? 'OCR ଲୁଚାନ୍ତୁ' : language === 'hi' ? 'OCR छुपाएं' : 'Hide OCR')
-                : (language === 'or' ? 'OCR ତଥ୍ୟ' : language === 'hi' ? 'OCR पाठ' : 'OCR Text')}
-            </span>
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+            <span className="whitespace-nowrap">{t.viewPrescription}</span>
+            <ChevronRight size={14} className="group-hover:translate-x-0.5 transition-transform shrink-0" />
           </button>
         </div>
       </div>

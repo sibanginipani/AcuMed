@@ -131,3 +131,4 @@ class TreatmentPackage(BaseModel):
     standard_rate: float
     hospital_tier: str = "District Hospital (Secondary Care)"
     description: str
+

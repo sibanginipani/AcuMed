@@ -1072,3 +1072,4 @@ export const InsuranceModal: React.FC<InsuranceModalProps> = ({
     </div>
   );
 };
+

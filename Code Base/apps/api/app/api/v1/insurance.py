@@ -434,3 +434,4 @@ async def search_packages(q: Optional[str] = None):
         matches = [TreatmentPackage(**KENDRAPARA_PACKAGES[0])]
 
     return matches
+

@@ -95,3 +95,4 @@ class InsuranceClaim(Base):
 
     # Relationships
     policy = relationship("PatientInsurancePolicy", back_populates="claims")
+

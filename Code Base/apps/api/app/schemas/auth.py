@@ -59,5 +59,50 @@ class PatientLoginResponse(BaseModel):
     status: str
     triage_tier: str
     access_token: str
+    village_or_block: Optional[str] = None
+    bsky_card_no: Optional[str] = None
+    abha_id: Optional[str] = None
+
+
+class PatientRegisterRequest(BaseModel):
+    """Explicit patient registration payload for OPD and mobile portal."""
+    full_name: str = Field(..., min_length=2, max_length=150, description="Patient full name")
+    phone: str = Field(..., description="10-digit Indian mobile number")
+    year_of_birth: int = Field(..., ge=1900, le=2026, description="Year of birth")
+    biological_sex: str = Field("MALE", description="Biological sex (MALE, FEMALE, OTHER)")
+    preferred_language: Optional[str] = Field("or", description="Preferred language (or, en, hi)")
+    village_or_block: Optional[str] = Field("Kendrapara", description="Village or block name (e.g. Kendrapara, Pattamundai, Rajkanika)")
+    bsky_card_no: Optional[str] = Field(None, description="BSKY card or ration card number")
+    abha_id: Optional[str] = Field(None, description="Ayushman Bharat Health Account ID/Number")
+
+
+class SendOtpRequest(BaseModel):
+    """Request payload to trigger SMS OTP to patient's mobile."""
+    phone: str = Field(..., description="10-digit Indian mobile number")
+
+
+class SendOtpResponse(BaseModel):
+    """OTP dispatch response."""
+    status: str = Field("SUCCESS", description="Dispatch status")
+    message: str = Field("OTP sent successfully", description="Status message")
+    phone: str = Field(..., description="Target phone number")
+    otp: Optional[str] = Field("4242", description="Simulated OTP code for sandbox")
+    simulated_otp: Optional[str] = Field("4242", description="Simulated OTP code for sandbox")
+
+
+class VerifyOtpRequest(BaseModel):
+    """Request payload to verify received mobile OTP."""
+    phone: str = Field(..., description="10-digit Indian mobile number")
+    otp: str = Field(..., description="OTP code (e.g. '4242')")
+
+
+class VerifyOtpResponse(BaseModel):
+    """OTP verification response."""
+    status: str = Field("SUCCESS", description="Verification status")
+    message: str = Field("OTP verified successfully", description="Status message")
+    phone: str = Field(..., description="Verified phone number")
+    verified: bool = Field(True, description="Whether OTP was valid")
+    is_registered: bool = Field(False, description="Whether this patient is registered in the hospital registry")
+
 
 

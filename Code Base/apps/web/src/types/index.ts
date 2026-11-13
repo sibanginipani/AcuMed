@@ -45,7 +45,23 @@ export interface PatientProfile {
   proxyRelation?: string;
   isChild: boolean;
   isElderly: boolean;
+  block?: string;
+  bskyCardNo?: string;
 }
+
+export const KENDRAPARA_BLOCKS = [
+  { id: 'Kendrapara Sadar', nameEn: 'Kendrapara Sadar', nameOr: 'କେନ୍ଦ୍ରାପଡ଼ା ସଦର', nameHi: 'केंद्रपाड़ा सदर' },
+  { id: 'Pattamundai', nameEn: 'Pattamundai', nameOr: 'ପଟ୍ଟାମୁଣ୍ଡାଇ', nameHi: 'पट्टामुंडाई' },
+  { id: 'Rajkanika', nameEn: 'Rajkanika', nameOr: 'ରାଜକନିକା', nameHi: 'राजकनिका' },
+  { id: 'Aul', nameEn: 'Aul', nameOr: 'ଆଳି (Aul)', nameHi: 'आल (Aul)' },
+  { id: 'Marsaghai', nameEn: 'Marsaghai', nameOr: 'ମାର୍ଶାଘାଇ', nameHi: 'मारशाघाई' },
+  { id: 'Derabish', nameEn: 'Derabish', nameOr: 'ଡେରାବିଶ', nameHi: 'डेराबीश' },
+  { id: 'Garadpur', nameEn: 'Garadpur', nameOr: 'ଗରଦପୁର', nameHi: 'गरदपुर' },
+  { id: 'Mahakalapada', nameEn: 'Mahakalapada', nameOr: 'ମହାକାଳପଡ଼ା', nameHi: 'महाकालपड़ा' },
+  { id: 'Rajnagar', nameEn: 'Rajnagar', nameOr: 'ରାଜନଗର', nameHi: 'राजनगर' },
+] as const;
+
+export type KendraparaBlock = typeof KENDRAPARA_BLOCKS[number]['id'];
 
 export interface VitalsData {
   spo2: number;

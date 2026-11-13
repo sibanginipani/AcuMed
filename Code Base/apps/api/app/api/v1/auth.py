@@ -3,8 +3,11 @@ AcuMed Clinical Backend Service - Authentication Endpoints
 File: app/api/v1/auth.py
 """
 
+import uuid
+from datetime import datetime, timezone
+from typing import Dict
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import get_db
 from app.core.security import create_access_token, get_password_hash, verify_password
@@ -13,9 +16,24 @@ from app.models.base import generate_uuid_str
 from app.models.user import User
 from app.models.patient import Patient
 from app.models.encounter import Encounter
-from app.schemas.auth import LoginRequest, TokenResponse, UserProfileResponse, PatientLoginRequest, PatientLoginResponse
+from app.models.insurance import PatientInsurancePolicy
+from app.schemas.auth import (
+    LoginRequest,
+    PatientLoginRequest,
+    PatientLoginResponse,
+    PatientRegisterRequest,
+    SendOtpRequest,
+    SendOtpResponse,
+    TokenResponse,
+    UserProfileResponse,
+    VerifyOtpRequest,
+    VerifyOtpResponse,
+)
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
+
+# In-memory simulated OTP store for Kendrapara Pilot
+_OTP_CACHE: Dict[str, str] = {}
 
 # In-memory seed accounts for District Hospital, Kendrapara clinical staff
 SEED_STAFF_ACCOUNTS = {
@@ -245,5 +263,200 @@ async def patient_login(
         triage_tier=encounter.current_triage_tier or "ORANGE",
         access_token=token,
     )
+
+
+@router.post("/send-otp", response_model=SendOtpResponse)
+async def send_otp(payload: SendOtpRequest):
+    """
+    Simulated OTP Generation & Dispatch Service.
+    Sends a 4-digit verification code to the patient's mobile number.
+    In the Kendrapara sandbox environment, OTP '4242' is automatically simulated.
+    """
+    phone_clean = payload.phone.strip()
+    simulated_code = "4242"
+    _OTP_CACHE[phone_clean] = simulated_code
+
+    return SendOtpResponse(
+        status="SUCCESS",
+        message="OTP sent successfully",
+        phone=phone_clean,
+        otp=simulated_code,
+        simulated_otp=simulated_code,
+    )
+
+
+@router.post("/verify-otp", response_model=VerifyOtpResponse)
+async def verify_otp(
+    payload: VerifyOtpRequest,
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Mobile OTP Verification Gateway.
+    Verifies that the entered code matches either the active session OTP or the standard
+    Kendrapara pilot bypass code '4242'. Also checks if the patient is already registered.
+    """
+    phone_clean = payload.phone.strip()
+    otp_clean = payload.otp.strip()
+
+    stored_otp = _OTP_CACHE.get(phone_clean)
+    is_valid = (otp_clean == "4242") or (stored_otp is not None and stored_otp == otp_clean)
+
+    if not is_valid:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid or expired OTP. Please enter code 4242 for sandbox verification.",
+        )
+
+    # Check whether patient is already registered in Kendrapara registry
+    p_res = await db.execute(select(Patient).where(Patient.phone == phone_clean))
+    existing_patient = p_res.scalars().first()
+
+    return VerifyOtpResponse(
+        status="SUCCESS",
+        message="OTP verified successfully",
+        phone=phone_clean,
+        verified=True,
+        is_registered=(existing_patient is not None),
+    )
+
+
+@router.post("/patient-register", response_model=PatientLoginResponse)
+async def patient_register(
+    payload: PatientRegisterRequest,
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Explicit Patient OPD & Mobile Portal Registration Endpoint.
+    Registers a patient with demographic, location (block/village), BSKY, and ABHA info.
+    Establishes an initial OPD clinical encounter and returns a signed patient session access token.
+    """
+    now = datetime.now(timezone.utc)
+    phone_clean = payload.phone.strip()
+    name_clean = payload.full_name.strip()
+    lang = payload.preferred_language or "or"
+    sex = (payload.biological_sex or "MALE").strip().upper()
+    block = (payload.village_or_block or "").strip() or "Kendrapara"
+    yob = payload.year_of_birth
+    bsky_no = payload.bsky_card_no.strip() if payload.bsky_card_no else None
+    abha = payload.abha_id.strip() if payload.abha_id else None
+
+    # 1. Lookup or create patient
+    res = await db.execute(select(Patient).where(Patient.phone == phone_clean))
+    patient = res.scalars().first()
+
+    if not patient:
+        mrn_suffix = f"{int(now.timestamp()) % 10000:04d}-{uuid.uuid4().hex[:4].upper()}"
+        mrn = f"MED-KND-{mrn_suffix}"
+        patient = Patient(
+            id=generate_uuid_str(),
+            mrn=mrn,
+            full_name=name_clean,
+            phone=phone_clean,
+            year_of_birth=yob,
+            biological_sex=sex,
+            preferred_language=lang,
+            village_or_block=block,
+            bsky_card_no=bsky_no,
+            abha_number=abha,
+        )
+        db.add(patient)
+        await db.flush()
+    else:
+        # Update demographics
+        patient.full_name = name_clean
+        patient.year_of_birth = yob
+        patient.biological_sex = sex
+        patient.preferred_language = lang
+        patient.village_or_block = block
+        if bsky_no:
+            patient.bsky_card_no = bsky_no
+        if abha:
+            patient.abha_number = abha
+
+    # 2. Link BSKY insurance policy if card number provided
+    if bsky_no:
+        pol_res = await db.execute(
+            select(PatientInsurancePolicy)
+            .where(PatientInsurancePolicy.patient_id == patient.id)
+            .where(PatientInsurancePolicy.scheme_type == "BSKY")
+        )
+        policy = pol_res.scalars().first()
+        if not policy:
+            policy = PatientInsurancePolicy(
+                id=generate_uuid_str(),
+                patient_id=patient.id,
+                scheme_type="BSKY",
+                scheme_name="Biju Swasthya Kalyan Yojana (BSKY)",
+                policy_number=f"BSKY-{bsky_no}",
+                card_number=bsky_no,
+                beneficiary_name=patient.full_name,
+                total_annual_cover=500000.0,
+                remaining_balance=500000.0,
+                status="ACTIVE",
+            )
+            db.add(policy)
+            await db.flush()
+        else:
+            policy.card_number = bsky_no
+            policy.policy_number = f"BSKY-{bsky_no}"
+
+    # 3. Create or attach initial Encounter
+    enc_res = await db.execute(
+        select(Encounter)
+        .where(Encounter.patient_id == patient.id)
+        .order_by(Encounter.arrived_at.desc())
+    )
+    encounter = enc_res.scalars().first()
+
+    if not encounter or encounter.status in ["COMPLETED", "ABANDONED"]:
+        token_query = await db.execute(select(func.max(Encounter.token_number)))
+        max_token = token_query.scalar_one_or_none()
+        new_token = (max_token + 1) if max_token else 25
+
+        encounter = Encounter(
+            id=generate_uuid_str(),
+            patient_id=patient.id,
+            token_number=new_token,
+            department="General Medicine",
+            status="WAITING_NURSE",
+            current_triage_tier="GREEN",
+            chief_complaint_summary=f"OPD Registration ({block})",
+            arrived_at=now,
+        )
+        db.add(encounter)
+        await db.flush()
+
+    await db.commit()
+
+    # 4. Generate JWT access token
+    token = create_access_token(
+        subject=patient.id,
+        role="PATIENT",
+        full_name=patient.full_name,
+        department=encounter.department,
+    )
+
+    current_year = now.year
+    computed_age = max(0, current_year - patient.year_of_birth)
+
+    return PatientLoginResponse(
+        patient_id=patient.id,
+        encounter_id=encounter.id,
+        token_number=encounter.token_number,
+        mrn=patient.mrn,
+        full_name=patient.full_name,
+        phone=patient.phone or phone_clean,
+        age=computed_age,
+        sex=patient.biological_sex or "MALE",
+        preferred_language=patient.preferred_language or "or",
+        department=encounter.department,
+        status=encounter.status,
+        triage_tier=encounter.current_triage_tier or "GREEN",
+        access_token=token,
+        village_or_block=patient.village_or_block,
+        bsky_card_no=patient.bsky_card_no,
+        abha_id=patient.abha_number,
+    )
+
 
 

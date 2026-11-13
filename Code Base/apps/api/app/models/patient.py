@@ -26,6 +26,8 @@ class Patient(Base):
     biological_sex = Column(String(16), nullable=False)  # 'MALE', 'FEMALE', 'OTHER'
     preferred_language = Column(String(10), nullable=False, default="en")  # 'en', 'or', 'hi'
     pin_code = Column(String(10), nullable=True)
+    village_or_block = Column(String(100), nullable=True)
+    bsky_card_no = Column(String(64), nullable=True)
     created_at = Column(DateTime(timezone=True), default=utc_now, nullable=False)
 
     @property

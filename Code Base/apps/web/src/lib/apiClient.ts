@@ -192,6 +192,55 @@ export interface PatientLoginApiResponse {
   access_token: string;
 }
 
+export interface PatientRegisterPayload {
+  full_name: string;
+  phone: string;
+  year_of_birth: number;
+  biological_sex: string;
+  preferred_language?: string;
+  village_or_block?: string;
+  bsky_card_no?: string;
+  abha_id?: string;
+}
+
+export interface SendOtpResponse {
+  status: string;
+  message: string;
+  phone?: string;
+  simulated_otp?: string;
+}
+
+export interface VerifyOtpResponse {
+  status: string;
+  verified: boolean;
+  message?: string;
+}
+
+export async function apiSendOtp(phone: string) {
+  return request<SendOtpResponse>('/auth/send-otp', {
+    method: 'POST',
+    body: JSON.stringify({ phone }),
+  });
+}
+
+export async function apiVerifyOtp(phone: string, otp: string) {
+  return request<VerifyOtpResponse>('/auth/verify-otp', {
+    method: 'POST',
+    body: JSON.stringify({ phone, otp }),
+  });
+}
+
+export async function apiPatientRegister(payload: PatientRegisterPayload) {
+  const result = await request<PatientLoginApiResponse>('/auth/patient-register', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+  if (result.data?.access_token) {
+    setApiStaffToken(result.data.access_token);
+  }
+  return result;
+}
+
 export async function apiPatientLogin(payload: PatientLoginPayload) {
   const result = await request<PatientLoginApiResponse>('/auth/patient-login', {
     method: 'POST',

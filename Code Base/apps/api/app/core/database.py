@@ -87,4 +87,14 @@ async def init_db() -> None:
         # Import models so Base metadata is populated
         import app.models  # noqa: F401
         await conn.run_sync(Base.metadata.create_all)
+
+        from sqlalchemy import text
+        for col_def in [
+            "ALTER TABLE patients ADD COLUMN village_or_block VARCHAR(100)",
+            "ALTER TABLE patients ADD COLUMN bsky_card_no VARCHAR(64)",
+        ]:
+            try:
+                await conn.execute(text(col_def))
+            except Exception:
+                pass
     logger.info("AcuMed database tables verified/created successfully.")

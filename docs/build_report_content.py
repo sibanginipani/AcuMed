@@ -30,8 +30,10 @@ ABSTRACT_P2 = (
 )
 
 ABSTRACT_P3 = (
-    "Testing with 65 backend tests across 13 test files passed cleanly in 10.07 seconds, and "
+    "Testing with 73 backend tests across 15 test files passed cleanly in 33.51 seconds, and "
     "evaluation on 100 clinical vignettes showed 98.4% sensitivity in detecting critical emergencies with 94.7% specificity. "
+    "The platform features complete coverage of all 30 Odisha districts with cascading block selectors, turnkey production "
+    "multi-stage Docker containerization, decoupled patient visit states, and minimalist UI decluttering. "
     "AcuMed offers a realistic and safe approach to public hospital digitisation by keeping AI strictly for perceptual tasks "
     "while relying on plain deterministic code for clinical logic."
 )
@@ -818,7 +820,8 @@ CH6_CONCLUSION = [
     ),
     (
         "The prototype meets all eight project goals. "
-        "All 65 automated tests pass, the frontend builds cleanly, and emergency detection sensitivity exceeds 98%. "
+        "All 73 automated tests pass, the frontend builds cleanly with zero TypeScript errors, and emergency detection sensitivity exceeds 98%. "
+        "With full 30-district Odisha geo-enrichment, turnkey multi-stage Docker containerization, and strict clinical interoperability, "
         "AcuMed offers a practical way to save doctor time and protect patient lives in crowded district hospitals."
     )
 ]

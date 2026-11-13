@@ -125,14 +125,20 @@ export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
   const [pulse, setPulse] = useState(74);
 
   // Active Visit Queue Information
-  const tokenNumber = patient.tokenNumber || 24;
-  const department = 'General Medicine';
+  const tokenNumber = patient.tokenNumber;
+  const department = patient.department || 'General Medicine';
   const [visitStatus, setVisitStatus] = useState<'Waiting' | 'Nurse Station' | 'In Consultation' | 'Completed'>('Waiting');
-  const [queuePosition, setQueuePosition] = useState('3rd');
-  const [estimatedWait, setEstimatedWait] = useState('~10 min');
+  const [queuePosition, setQueuePosition] = useState(tokenNumber ? '3rd' : '');
+  const [estimatedWait, setEstimatedWait] = useState(tokenNumber ? '~10 min' : '');
 
   // Synchronize with clinicalStore on mount and listen to live events
   useEffect(() => {
+    if (!tokenNumber) {
+      setQueuePosition('');
+      setEstimatedWait('');
+      return;
+    }
+
     const syncFromStore = () => {
       try {
         const queue = clinicalStore.getQueue();
@@ -140,6 +146,12 @@ export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
         const callingToken = clinicalStore.getCurrentCallingToken();
 
         if (activeQueueItem) {
+          const pos = queue.filter((q) => (q as any).status !== 'COMPLETED').findIndex((q) => q.tokenNumber === tokenNumber);
+          if (pos >= 0) {
+            const ord = pos === 0 ? '1st' : pos === 1 ? '2nd' : pos === 2 ? '3rd' : `${pos + 1}th`;
+            setQueuePosition(ord);
+          }
+
           if (activeQueueItem.vitals) {
             if (activeQueueItem.vitals.systolicBp) setBpSystolic(activeQueueItem.vitals.systolicBp);
             if (activeQueueItem.vitals.diastolicBp) setBpDiastolic(activeQueueItem.vitals.diastolicBp);
@@ -152,7 +164,9 @@ export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
             setQueuePosition('Now');
             setEstimatedWait('In OPD');
           } else if (activeQueueItem.waitMinutes) {
-            setEstimatedWait(`~${activeQueueItem.waitMinutes} min`);
+            // Realistic OPD wait time capping (avoid stale multi-hour timestamps)
+            const clampedWait = activeQueueItem.waitMinutes > 60 ? 15 : Math.max(5, activeQueueItem.waitMinutes);
+            setEstimatedWait(`~${clampedWait} min`);
           }
         }
       } catch {
@@ -249,7 +263,7 @@ export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
     extracted_text: `District Hospital Kendrapara - Outpatient Department (OPD)
 Department: General Medicine | Counter 3
 Consultant: Dr. Debi Prasad Jena, MD (OMC-48192-A)
-Patient: Anil Pradhan | Age: 58 Yrs | Sex: Male | Token #24
+Patient: Anil Pradhan | Age: 58 Yrs | Sex: Male
 Date: 12 Apr 2026
 
 Clinical Diagnosis: Type 2 Diabetes Mellitus, Essential HTN, Hyperlipidemia
@@ -350,12 +364,14 @@ Investigations Ordered:
         timing: (m.timing.toLowerCase() === 'night' ? 'night' : m.timing.toLowerCase() === 'afternoon' ? 'afternoon' : 'morning') as any,
         instruction: m.instructions[language] || m.instructions.en,
       }));
-      clinicalStore.signDoctorPrescription(
-        tokenNumber,
-        'District Hospital Kendrapara (Prescription OCR)',
-        rxItems,
-        'Imported from physical prescription slip via Gemini Document AI'
-      );
+      if (tokenNumber) {
+        clinicalStore.signDoctorPrescription(
+          tokenNumber,
+          'District Hospital Kendrapara (Prescription OCR)',
+          rxItems,
+          'Imported from physical prescription slip via Gemini Document AI'
+        );
+      }
     } catch (err) {
       console.error('Failed to sync scanned prescription with clinicalStore:', err);
     }
@@ -378,7 +394,6 @@ Investigations Ordered:
         hasProfileNotification={hasProfileNotification}
         onNotificationClick={handleNotificationClick}
         onProfileClick={handleProfileClick}
-        onScanClick={() => setIsScanModalOpen(true)}
         currentLanguage={language}
         onLanguageChange={onLanguageChange}
       />
@@ -390,10 +405,7 @@ Investigations Ordered:
         {/* Section 4.2: Patient Welcome Card */}
         <PatientWelcomeCard
           patientName={patient.fullName || 'Anil Pradhan'}
-          tokenNumber={tokenNumber}
-          department={department}
           language={language}
-          onBadgeClick={() => setIsQueueDetailsOpen(true)}
         />
 
         {/* Section 4.3: Hospital Visit Card */}
@@ -404,7 +416,13 @@ Investigations Ordered:
           estimatedWait={estimatedWait}
           statusLabel={visitStatus}
           language={language}
-          onViewDetails={() => setIsQueueDetailsOpen(true)}
+          onViewDetails={() => {
+            if (tokenNumber) {
+              setIsQueueDetailsOpen(true);
+            } else {
+              setIsVisitGatewayOpen(true);
+            }
+          }}
         />
 
         {/* Section 4.4: Today's Medicines Card */}
@@ -413,7 +431,6 @@ Investigations Ordered:
           medicinesList={medicinesList}
           onMedicinesChange={setMedicinesList}
           onViewPrescription={() => setIsPrescriptionsOpen(true)}
-          onScanPrescription={() => setIsScanModalOpen(true)}
           scannedDoc={scannedDoc}
         />
 
@@ -561,6 +578,7 @@ Investigations Ordered:
         isOpen={isNotificationOpen}
         onClose={() => setIsNotificationOpen(false)}
         language={language}
+        tokenNumber={tokenNumber}
       />
 
       {/* Patient Profile Modal */}

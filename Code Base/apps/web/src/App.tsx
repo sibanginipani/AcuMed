@@ -73,10 +73,9 @@ function MainApp() {
   const [isVitalsModalOpen, setIsVitalsModalOpen] = useState(false);
   const [activeTokenNumber, setActiveTokenNumber] = useState(24);
 
-  // Active Patient State (Token GM-024 Anil Pradhan)
+  // Active Patient State (Anil Pradhan - starts without active OPD visit until patient checks in)
   const [activePatient, setActivePatient] = useState<Partial<PatientProfile>>({
     id: 'MED-GM-024',
-    tokenNumber: 24,
     fullName: 'Anil Pradhan',
     age: 58,
     sex: 'MALE',
@@ -576,7 +575,7 @@ function MainApp() {
             {patientStep === 'EMERGENCY' && (
               <EmergencyHandoff
                 language={currentLanguage}
-                tokenNumber={activePatient.tokenNumber || 24}
+                tokenNumber={activePatient.tokenNumber || activeTokenNumber}
                 ruleDescription={emergencyRule}
                 onStaffArrived={handleOpenStaffPortal}
               />
@@ -609,11 +608,12 @@ function MainApp() {
             )}
 
             {patientStep === 'QUEUE' && (() => {
-              const currentQItem = clinicalStore.getQueue().find(q => q.tokenNumber === (activePatient.tokenNumber || 24));
+              const patientToken = activePatient.tokenNumber || activeTokenNumber || 24;
+              const currentQItem = clinicalStore.getQueue().find(q => q.tokenNumber === patientToken);
               return (
                 <PatientQueueStatus
                   language={currentLanguage}
-                  tokenNumber={activePatient.tokenNumber || 24}
+                  tokenNumber={patientToken}
                   patientName={activePatient.fullName || 'Anil Pradhan'}
                   tier={currentQItem?.tier || (isEmergencyVisit || painScore >= 8 ? 'RED' : painScore >= 5 ? 'YELLOW' : 'GREEN')}
                   estimatedWaitMinutes={currentQItem?.tier === 'RED' ? 2 : currentQItem?.tier === 'ORANGE' ? 5 : currentQItem?.tier === 'YELLOW' ? 12 : 25}
@@ -623,7 +623,7 @@ function MainApp() {
                   onConditionDeteriorated={() => {
                     clinicalStore.publishAlert({
                       tier: 'RED',
-                      tokenNumber: activePatient.tokenNumber || 24,
+                      tokenNumber: patientToken,
                       message: `Patient deteriorated at Kiosk: ${complaintTitle || chiefComplaint}`,
                       timestamp: new Date().toLocaleTimeString(),
                     });

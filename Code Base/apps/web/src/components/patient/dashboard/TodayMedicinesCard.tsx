@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pill, Sun, Moon, Sunrise, ChevronRight, Check, Clock, Volume2, CheckCircle2, Camera, Sparkles, FileText, Copy, ChevronDown, ChevronUp } from 'lucide-react';
+import { Pill, Sun, Moon, Sunrise, ChevronRight, Check, Clock, Volume2, CheckCircle2 } from 'lucide-react';
 import { Language } from '../../../types';
 import { DocumentParseResponse } from '../../../lib/apiClient';
 import { resolveMedicineProfile } from '../../../services/clinicalMedicineResolver';
@@ -30,57 +30,23 @@ export interface MedicineItem {
 interface TodayMedicinesCardProps {
   language?: Language;
   onViewPrescription?: () => void;
-  onScanPrescription?: () => void;
   onSelectPeriod?: (period: 'MORNING' | 'AFTERNOON' | 'NIGHT') => void;
   medicinesList?: MedicineItem[];
   onMedicinesChange?: (meds: MedicineItem[]) => void;
   scannedDoc?: DocumentParseResponse | null;
-  onOpenOcrTranscript?: () => void;
 }
 
 export const TodayMedicinesCard: React.FC<TodayMedicinesCardProps> = ({
   language = 'en',
   onViewPrescription,
-  onScanPrescription,
   onSelectPeriod,
   medicinesList,
   onMedicinesChange,
   scannedDoc,
-  onOpenOcrTranscript,
 }) => {
   // Selected period focus on front screen (Morning, Afternoon, Night)
   const [selectedPeriod, setSelectedPeriod] = useState<'MORNING' | 'AFTERNOON' | 'NIGHT'>('MORNING');
   const [playingId, setPlayingId] = useState<string | null>(null);
-  const [showOcrTranscript, setShowOcrTranscript] = useState<boolean>(false);
-  const [copiedOcr, setCopiedOcr] = useState<boolean>(false);
-
-  const fallbackOcrText = `District Hospital Kendrapara - Outpatient Department (OPD)
-Department: General Medicine | Counter 3
-Consultant: Dr. Debi Prasad Jena, MD (OMC-48192-A)
-Patient: Anil Pradhan | Age: 58 Yrs | Sex: Male | Token #24
-Date: 12 Apr 2026
-
-Clinical Diagnosis: Type 2 Diabetes Mellitus, Essential HTN, Hyperlipidemia
-
-Rx (Prescription):
-1. Tab Glycomet 500mg (Metformin HCl) - 1 tab BD after meals x 30 days
-2. Tab Calcirol 60K (Vit D3 & B12 60,000 IU) - 1 cap weekly after lunch x 15 days
-3. Tab Telma 40mg (Telmisartan) - 1 tab OD at night x 30 days
-
-Investigations Ordered:
-• Serum Creatinine: 1.5 mg/dL (High - monitor renal profile)`;
-
-  const activeExtractedText = scannedDoc?.extracted_text || fallbackOcrText;
-  const activeSummary = scannedDoc?.summary || 'Handwritten OPD prescription slip detailing anti-diabetic (Metformin 500mg BD), vitamin supplementation (Vit D3 & B12 60k IU), and anti-hypertensive (Telmisartan 40mg OD) maintenance therapy.';
-
-  const handleCopyOcr = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(activeExtractedText);
-      setCopiedOcr(true);
-      setTimeout(() => setCopiedOcr(false), 2000);
-    }
-  };
 
   // Live interactive medicines schedule state
   const [internalMedicines, setInternalMedicines] = useState<MedicineItem[]>([
@@ -300,20 +266,6 @@ Investigations Ordered:
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {onScanPrescription && (
-            <button
-              type="button"
-              onClick={onScanPrescription}
-              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-[#EAF3FF] hover:bg-[#D4E8FC] text-[#2878C7] hover:text-[#1A62A8] text-[11px] font-bold border border-[#BFDBFE]/80 shadow-2xs transition-all active:scale-95 cursor-pointer"
-              title="Scan Prescription with Camera (AI OCR)"
-            >
-              <Camera size={12} className="shrink-0" />
-              <span className="whitespace-nowrap">
-                {language === 'or' ? 'ସ୍କାନ୍ Rx' : language === 'hi' ? 'स्कैन Rx' : 'Scan Rx'}
-              </span>
-            </button>
-          )}
-
           <button
             type="button"
             onClick={onViewPrescription}
@@ -631,91 +583,6 @@ Investigations Ordered:
           });
         })()}
       </div>
-
-      {/* ==================================================================== */}
-      {/* 4. INLINE SCANNED PRESCRIPTION OCR TRANSCRIPT ACCORDION              */}
-      {/* ==================================================================== */}
-      {showOcrTranscript ? (
-        <div className="rounded-2xl border border-blue-200/90 bg-gradient-to-b from-[#F0F7FF] to-[#E8F2FD] p-3.5 space-y-2.5 animate-in fade-in slide-in-from-top-1">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-[#2878C7] text-white flex items-center justify-center shrink-0">
-                <FileText size={14} />
-              </div>
-              <div>
-                <span className="text-xs font-bold text-[#172B45] block">
-                  {language === 'or' ? 'ପ୍ରେସକ୍ରିପସନ୍ ମୂଳ OCR ତଥ୍ୟ' : language === 'hi' ? 'पर्चे का मूल पाठ (AI OCR)' : 'Scanned Prescription OCR Transcript'}
-                </span>
-                <span className="text-[10px] text-blue-700 font-semibold">
-                  Sarvam AI Document AI • Kendrapara OPD Slip
-                </span>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={handleCopyOcr}
-                className="text-[11px] font-bold text-[#2878C7] hover:text-blue-800 flex items-center gap-1 transition-colors cursor-pointer px-2 py-1 rounded-lg hover:bg-blue-100/70"
-              >
-                {copiedOcr ? (
-                  <>
-                    <CheckCircle2 size={12} className="text-emerald-600" />
-                    <span className="text-emerald-600">Copied!</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy size={12} />
-                    <span>Copy Text</span>
-                  </>
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowOcrTranscript(false)}
-                className="p-1 text-slate-500 hover:text-slate-800 rounded-lg hover:bg-blue-100/60 cursor-pointer"
-                title="Collapse OCR Text"
-              >
-                <ChevronUp size={16} />
-              </button>
-            </div>
-          </div>
-
-          {/* Clinical Summary & Doctor Notes */}
-          <div className="p-2.5 rounded-xl bg-white/90 border border-blue-100 text-xs text-slate-700 font-medium">
-            <span className="text-[10px] uppercase font-bold text-blue-800 block mb-0.5">
-              Clinical Summary & Doctor Notes
-            </span>
-            <p className="leading-relaxed text-[11px] text-[#172B45]">
-              {activeSummary}
-            </p>
-          </div>
-
-          {/* Dark Terminal Box with Extracted Lines */}
-          <div className="p-3 rounded-xl bg-slate-900 border border-slate-700 text-slate-100 font-mono text-[11px] leading-relaxed max-h-52 overflow-y-auto overflow-x-hidden whitespace-pre-wrap break-words select-text shadow-inner">
-            {activeExtractedText}
-          </div>
-        </div>
-      ) : (
-        <button
-          type="button"
-          onClick={() => setShowOcrTranscript(true)}
-          className="w-full py-2 px-3 rounded-xl bg-[#F8FAFC] hover:bg-[#EAF3FF] border border-slate-200 hover:border-blue-300 text-[#2878C7] text-xs font-bold flex items-center justify-between gap-2 transition-colors cursor-pointer group shadow-2xs overflow-hidden"
-        >
-          <div className="flex items-center gap-2 min-w-0">
-            <div className="w-5 h-5 rounded-md bg-blue-100 text-[#2878C7] flex items-center justify-center shrink-0">
-              <FileText size={12} />
-            </div>
-            <span className="truncate text-left">
-              {language === 'or' ? 'ପ୍ରେସକ୍ରିପସନ୍ OCR ତଥ୍ୟ' : language === 'hi' ? 'पर्चे का मूल OCR पाठ' : 'Prescription OCR Transcript'}
-            </span>
-          </div>
-          <span className="text-[10px] text-slate-500 group-hover:text-[#2878C7] flex items-center gap-1 font-semibold shrink-0">
-            <span>Show</span>
-            <ChevronDown size={13} className="shrink-0" />
-          </span>
-        </button>
-      )}
     </div>
   );
 };

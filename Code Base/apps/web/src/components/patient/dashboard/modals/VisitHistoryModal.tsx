@@ -15,7 +15,7 @@ export const VisitHistoryModal: React.FC<VisitHistoryModalProps> = ({
   onClose,
   language = 'en',
   onOpenPrescriptions,
-  activeToken = 24,
+  activeToken,
 }) => {
   // Prevent background body scroll when modal is active (mobile & desktop)
   useEffect(() => {
@@ -60,32 +60,45 @@ export const VisitHistoryModal: React.FC<VisitHistoryModalProps> = ({
   };
 
   const visits = [
+    ...(activeToken
+      ? [
+          {
+            id: 'vis-today',
+            date: language === 'or' ? 'ଆଜି' : language === 'hi' ? 'आज' : 'Today',
+            token: `Token #${activeToken}`,
+            dept: 'General Medicine OPD',
+            doctor: 'Dr. Debi Prasad Jena, MD',
+            diagnosis: 'OPD Consultation in Progress',
+            status: 'ACTIVE' as const,
+          },
+        ]
+      : []),
     {
       id: 'vis-1',
-      date: '02 Nov 2026',
-      token: `Token #${activeToken || 24}`,
+      date: '12 Apr 2026',
+      token: 'Token #24',
       dept: 'General Medicine OPD',
       doctor: 'Dr. Debi Prasad Jena, MD',
       diagnosis: 'Type 2 Diabetes routine follow-up & Blood Pressure evaluation',
-      status: 'ACTIVE',
+      status: 'COMPLETED' as const,
     },
     {
       id: 'vis-2',
-      date: '14 Oct 2026',
+      date: '14 Jan 2026',
       token: 'Token #18',
       dept: 'Cardiology OPD',
       doctor: 'Dr. Debi Prasad Jena, MD',
       diagnosis: 'Chest discomfort evaluation. Normal Sinus Rhythm confirmed on 12-lead ECG.',
-      status: 'COMPLETED',
+      status: 'COMPLETED' as const,
     },
     {
       id: 'vis-3',
-      date: '28 Aug 2026',
+      date: '28 Aug 2025',
       token: 'Token #45',
       dept: 'General Medicine OPD',
       doctor: 'Dr. R. K. Mohapatra, MBBS',
       diagnosis: 'Seasonal viral pharyngitis with fever. Antibiotic course completed.',
-      status: 'COMPLETED',
+      status: 'COMPLETED' as const,
     },
   ];
 

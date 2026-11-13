@@ -6,12 +6,14 @@ interface NotificationModalProps {
   isOpen: boolean;
   onClose: () => void;
   language?: Language;
+  tokenNumber?: number;
 }
 
 export const NotificationModal: React.FC<NotificationModalProps> = ({
   isOpen,
   onClose,
   language = 'en',
+  tokenNumber,
 }) => {
   // Prevent background body scroll when modal is active (mobile & desktop)
   useEffect(() => {
@@ -29,13 +31,18 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
     en: {
       title: 'Hospital Notifications',
       hospital: 'District Hospital Kendrapara Care Updates',
-      closeBtn: 'Close Notifications',
       notifications: [
-        {
+        tokenNumber ? {
           id: 1,
-          title: 'Token #24 General Medicine Active',
-          message: 'Dr. Debi Prasad Jena is currently calling token #22 at OPD Counter 3.',
-          time: '10 mins ago',
+          title: `Token #${tokenNumber} OPD Queue Active`,
+          message: 'Dr. Debi Prasad Jena is consulting patients at General Medicine Counter 3.',
+          time: 'Just now',
+          type: 'info' as const,
+        } : {
+          id: 1,
+          title: 'Digital Health Records Synced',
+          message: 'Your outpatient records and prescriptions are securely synced.',
+          time: 'Today',
           type: 'info' as const,
         },
         {
@@ -57,13 +64,18 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
     or: {
       title: 'ଡାକ୍ତରଖାନା ସୂଚନା',
       hospital: 'ଜିଲ୍ଲା ମୁଖ୍ୟ ଚିକିତ୍ସାଳୟ କେନ୍ଦ୍ରାପଡ଼ା ଅପଡେଟ୍',
-      closeBtn: 'ସୂଚନା ବନ୍ଦ କରନ୍ତୁ',
       notifications: [
-        {
+        tokenNumber ? {
           id: 1,
-          title: 'ଟୋକନ୍ #୨୪ ଜେନେରାଲ୍ ମେଡିସିନ୍ ସକ୍ରିୟ',
-          message: 'ଡାକ୍ତର ଦେବୀ ପ୍ରସାଦ ଜେନା ବର୍ତ୍ତମାନ ଓପିଡି କାଉଣ୍ଟର ୩ ରେ ଟୋକନ୍ #୨୨ ଡାକୁଛନ୍ତି।',
-          time: '୧୦ ମିନିଟ୍ ପୂର୍ବେ',
+          title: `ଟୋକନ୍ #${tokenNumber} ଓପିଡି ଧାଡ଼ି ସକ୍ରିୟ`,
+          message: 'ଡାକ୍ତର ଦେବୀ ପ୍ରସାଦ ଜେନା ଜେନେରାଲ୍ ମେଡିସିନ୍ କାଉଣ୍ଟର ୩ ରେ ପରାମର୍ଶ ଦେଉଛନ୍ତି।',
+          time: 'ଏବେ',
+          type: 'info' as const,
+        } : {
+          id: 1,
+          title: 'ଡିଜିଟାଲ୍ ସ୍ୱାସ୍ଥ୍ୟ ରେକର୍ଡ ସଂଯୁକ୍ତ',
+          message: 'ଆପଣଙ୍କ ଓପିଡି ତଥ୍ୟ ଓ ପ୍ରେସକ୍ରିପସନ୍ ସୁରକ୍ଷିତ ଭାବେ ଅପଡେଟ୍ ହୋଇଛି।',
+          time: 'ଆଜି',
           type: 'info' as const,
         },
         {
@@ -85,13 +97,18 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
     hi: {
       title: 'अस्पताल सूचनाएं',
       hospital: 'जिला अस्पताल केंद्रपाड़ा स्वास्थ्य अपडेट',
-      closeBtn: 'सूचनाएं बंद करें',
       notifications: [
-        {
+        tokenNumber ? {
           id: 1,
-          title: 'टोकन #24 जनरल मेडिसिन सक्रिय',
-          message: 'डॉ. देबी प्रसाद जेना वर्तमान में ओपीडी काउंटर 3 पर टोकन #22 को बुला रहे हैं।',
-          time: '10 मिनट पहले',
+          title: `टोकन #${tokenNumber} ओपीडी कतार सक्रिय`,
+          message: 'डॉ. देबी प्रसाद जेना जनरल मेडिसिन काउंटर 3 पर परामर्श दे रहे हैं।',
+          time: 'अभी',
+          type: 'info' as const,
+        } : {
+          id: 1,
+          title: 'डिजिटल स्वास्थ्य रिकॉर्ड सिंक',
+          message: 'आपकी ओपीडी पर्चियां और दवाइयां सुरक्षित रूप से अपडेट हैं।',
+          time: 'आज',
           type: 'info' as const,
         },
         {
@@ -113,13 +130,18 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
   }[language] || {
     title: 'Hospital Notifications',
     hospital: 'District Hospital Kendrapara Care Updates',
-    closeBtn: 'Close Notifications',
     notifications: [
-      {
+      tokenNumber ? {
         id: 1,
-        title: 'Token #24 General Medicine Active',
-        message: 'Dr. Debi Prasad Jena is currently calling token #22 at OPD Counter 3.',
-        time: '10 mins ago',
+        title: `Token #${tokenNumber} OPD Queue Active`,
+        message: 'Dr. Debi Prasad Jena is consulting patients at General Medicine Counter 3.',
+        time: 'Just now',
+        type: 'info' as const,
+      } : {
+        id: 1,
+        title: 'Digital Health Records Synced',
+        message: 'Your outpatient records and prescriptions are securely synced.',
+        time: 'Today',
         type: 'info' as const,
       },
       {
@@ -190,15 +212,6 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
             </div>
           ))}
         </div>
-
-        {/* Close Button */}
-        <button
-          type="button"
-          onClick={onClose}
-          className="w-full py-2.5 rounded-xl bg-[#1688E8] hover:bg-blue-600 text-white font-bold text-xs active:scale-[0.98] transition-all cursor-pointer"
-        >
-          {t.closeBtn}
-        </button>
       </div>
     </div>
   );

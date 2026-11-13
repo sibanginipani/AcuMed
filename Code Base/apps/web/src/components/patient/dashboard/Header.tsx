@@ -1,6 +1,7 @@
 import React from 'react';
 import { MapPin, Bell, User } from 'lucide-react';
 import { Language } from '../../../types';
+import { AcuMedLogo } from '../../common/AcuMedLogo';
 
 interface HeaderProps {
   hospitalName?: string;
@@ -27,35 +28,11 @@ export const Header: React.FC<HeaderProps> = ({
     <header className="w-full bg-[#F5F7FB] px-4 pt-3 pb-2 flex items-center justify-between sticky top-0 z-20">
       {/* Left: App Logo + AcuMed Title + Hospital Location */}
       <div className="flex items-center gap-3">
-        {/* Interactive Blue Squircle Logo with Medical Cross & ECG — Clickable to Scan Document */}
-        <button
-          type="button"
-          onClick={onScanClick}
-          className="w-11 h-11 rounded-2xl bg-[#2878C7] bg-gradient-to-br from-[#2D82D6] to-[#1C64B0] text-white flex items-center justify-center shadow-sm shadow-blue-500/20 shrink-0 hover:scale-105 active:scale-95 transition-all cursor-pointer relative group"
-          title="Scan Prescription / Report (Gemini AI OCR)"
-          aria-label="Scan Prescription / Report"
-        >
-          <svg className="w-7 h-7" viewBox="0 0 24 24" fill="none">
-            <defs>
-              <linearGradient id="headerLogoEcgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#257ED4" />
-                <stop offset="100%" stopColor="#1861B1" />
-              </linearGradient>
-            </defs>
-            {/* Solid Bold White Medical Cross with Rounded Arm Caps */}
-            <rect x="8.5" y="3.5" width="7" height="17" rx="2.2" fill="#FFFFFF" />
-            <rect x="3.5" y="8.5" width="17" height="7" rx="2.2" fill="#FFFFFF" />
-            {/* Inset Royal Blue Heartbeat / ECG Waveform Line */}
-            <path
-              d="M5.2 13.5H9.2L10.8 8.8L12.8 17.5L14.6 11.2L15.6 13.5H18.8"
-              stroke="url(#headerLogoEcgGrad)"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-          <span className="sr-only">Scan Document</span>
-        </button>
+        {/* Canonical Brand Logo with Medical Cross & ECG Heartbeat Line */}
+        <AcuMedLogo 
+          size="lg" 
+          idPrefix="dashboardHeaderLogo" 
+        />
 
         <div className="flex flex-col">
           <h1 className="text-[19px] font-bold text-[#172B45] tracking-tight leading-tight">

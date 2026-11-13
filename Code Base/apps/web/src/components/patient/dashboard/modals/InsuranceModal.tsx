@@ -48,7 +48,7 @@ export const InsuranceModal: React.FC<InsuranceModalProps> = ({
   onClose,
   language = 'en',
   patient,
-  tokenNumber = 24,
+  tokenNumber,
 }) => {
   const [activeTab, setActiveTab] = useState<TabType>('PASS');
   const [insuranceData, setInsuranceData] = useState<InsuranceStatusResponse | null>(null);
@@ -142,7 +142,7 @@ export const InsuranceModal: React.FC<InsuranceModalProps> = ({
       familyMembers: 'Family Members Covered',
       qrPrompt: 'Show QR Code to Swasthya Mitra Counter',
       closeQr: 'Close QR Code',
-      applyPreauthBtn: 'Apply 100% Cashless Pre-Auth (Token #24)',
+      applyPreauthBtn: tokenNumber ? `Apply 100% Cashless Pre-Auth (Token #${tokenNumber})` : 'Apply 100% Cashless Pre-Auth',
       step1Title: 'Step 1: Choose Your Health Scheme',
       step2Title: 'Step 2: Verify Your Card or ABHA',
       step3Title: 'Step 3: 1-Click Visit Pre-Authorization',
@@ -153,7 +153,9 @@ export const InsuranceModal: React.FC<InsuranceModalProps> = ({
       verifyBtn: 'Verify & Continue',
       submitClaimBtn: 'Confirm & Generate Cashless Token',
       preAuthSuccessTitle: 'Pre-Authorization Approved!',
-      preAuthSuccessSub: '100% cashless waiver has been applied to Token #24. No out-of-pocket payment required at billing.',
+      preAuthSuccessSub: tokenNumber
+        ? `100% cashless waiver has been applied to Token #${tokenNumber}. No out-of-pocket payment required at billing.`
+        : '100% cashless waiver has been applied to your health profile. No out-of-pocket payment required at billing.',
       viewPass: 'View Updated Pass',
       searchPrompt: 'Search treatment, surgery, lab test, or medicine...',
       cashless100: '100% Cashless via BSKY',
@@ -180,7 +182,7 @@ export const InsuranceModal: React.FC<InsuranceModalProps> = ({
       familyMembers: 'ଅନ୍ତର୍ଭୁକ୍ତ ପରିବାର ସଦସ୍ୟ',
       qrPrompt: 'ସ୍ୱାସ୍ଥ୍ୟ ମିତ୍ର କାଉଣ୍ଟରରେ ଏହି QR କୋଡ୍ ଦେଖାନ୍ତୁ',
       closeQr: 'ବନ୍ଦ କରନ୍ତୁ',
-      applyPreauthBtn: 'ଟୋକନ୍ #୨୪ ପାଇଁ ୧୦୦% ମାଗଣା ଚିକିତ୍ସା ନିଅନ୍ତୁ',
+      applyPreauthBtn: tokenNumber ? `ଟୋକନ୍ #${tokenNumber} ପାଇଁ ୧୦୦% ମାଗଣା ଚିକିତ୍ସା ନିଅନ୍ତୁ` : '୧୦୦% ମାଗଣା ଚିକିତ୍ସା ଅନୁମୋଦନ ନିଅନ୍ତୁ',
       step1Title: 'ପଦକ୍ଷେପ ୧: ସ୍ୱାସ୍ଥ୍ୟ ଯୋଜନା ଚୟନ କରନ୍ତୁ',
       step2Title: 'ପଦକ୍ଷେପ ୨: କାର୍ଡ ବା ଆଭା (ABHA) ଯାଞ୍ଚ',
       step3Title: 'ପଦକ୍ଷେପ ୩: ମାଗଣା ଚିକିତ୍ସା ଅନୁମୋଦନ',
@@ -191,7 +193,9 @@ export const InsuranceModal: React.FC<InsuranceModalProps> = ({
       verifyBtn: 'ଯାଞ୍ଚ କରି ଆଗକୁ ବଢ଼ନ୍ତୁ',
       submitClaimBtn: 'ମାଗଣା ଟୋକନ୍ ଜାରି କରନ୍ତୁ',
       preAuthSuccessTitle: 'ମାଗଣା ଚିକିତ୍ସା ଅନୁମୋଦିତ ହେଲା!',
-      preAuthSuccessSub: 'ଟୋକନ୍ #୨୪ ପାଇଁ ସମସ୍ତ ଔଷଧ ଓ ପରୀକ୍ଷା ୧୦୦% ମାଗଣା। କାଉଣ୍ଟରରେ କୌଣସି ଟଙ୍କା ଦେବାକୁ ପଡ଼ିବ ନାହିଁ।',
+      preAuthSuccessSub: tokenNumber
+        ? `ଟୋକନ୍ #${tokenNumber} ପାଇଁ ସମସ୍ତ ଔଷଧ ଓ ପରୀକ୍ଷା ୧୦୦% ମାଗଣା। କାଉଣ୍ଟରରେ କୌଣସି ଟଙ୍କା ଦେବାକୁ ପଡ଼ିବ ନାହିଁ।`
+        : 'ଆପଣଙ୍କ ସ୍ୱାସ୍ଥ୍ୟ ପ୍ରୋଫାଇଲ୍ ପାଇଁ ୧୦୦% ମାଗଣା ଚିକିତ୍ସା ଅନୁମୋଦିତ ହୋଇଛି।',
       viewPass: 'ଡିଜିଟାଲ୍ କାର୍ଡ ଦେଖନ୍ତୁ',
       searchPrompt: 'ଚିକିତ୍ସା, ଅପରେସନ ବା ଔଷଧର ନାମ ଖୋଜନ୍ତୁ...',
       cashless100: 'BSKY ଅଧୀନରେ ୧୦୦% ମାଗଣା',
@@ -218,7 +222,7 @@ export const InsuranceModal: React.FC<InsuranceModalProps> = ({
       familyMembers: 'परिवार के सदस्य',
       qrPrompt: 'स्वास्थ्य मित्र काउंटर पर क्यूआर कोड दिखाएं',
       closeQr: 'बंद करें',
-      applyPreauthBtn: 'टोकन #24 के लिए 100% कैशलेस इलाज लें',
+      applyPreauthBtn: tokenNumber ? `टोकन #${tokenNumber} के लिए 100% कैशलेस इलाज लें` : '100% कैशलेस इलाज लें',
       step1Title: 'चरण 1: अपनी योजना चुनें',
       step2Title: 'चरण 2: कार्ड या आभा (ABHA) सत्यापन',
       step3Title: 'चरण 3: कैशलेस इलाज अनुमोदन',
@@ -229,7 +233,9 @@ export const InsuranceModal: React.FC<InsuranceModalProps> = ({
       verifyBtn: 'सत्यापित कर आगे बढ़ें',
       submitClaimBtn: 'कैशलेस टोकन जनरेट करें',
       preAuthSuccessTitle: 'कैशलेस इलाज स्वीकृत!',
-      preAuthSuccessSub: 'टोकन #24 के लिए ओपीडी दवाइयां व जांच 100% मुफ़्त हैं। कोई अतिरिक्त भुगतान नहीं करना होगा।',
+      preAuthSuccessSub: tokenNumber
+        ? `टोकन #${tokenNumber} के लिए ओपीडी दवाइयां व जांच 100% मुफ़्त हैं। कोई अतिरिक्त भुगतान नहीं करना होगा।`
+        : 'आपकी स्वास्थ्य प्रोफाइल के लिए कैशलेस सुविधा स्वीकृत है। कोई अतिरिक्त भुगतान नहीं करना होगा।',
       viewPass: 'डिजिटल कार्ड देखें',
       searchPrompt: 'इलाज, ऑपरेशन या दवा खोजें...',
       cashless100: 'BSKY अंतर्गत 100% मुफ़्त',
@@ -256,7 +262,7 @@ export const InsuranceModal: React.FC<InsuranceModalProps> = ({
     familyMembers: 'Family Members Covered',
     qrPrompt: 'Show QR Code to Swasthya Mitra Counter',
     closeQr: 'Close QR Code',
-    applyPreauthBtn: 'Apply 100% Cashless Pre-Auth (Token #24)',
+    applyPreauthBtn: tokenNumber ? `Apply 100% Cashless Pre-Auth (Token #${tokenNumber})` : 'Apply 100% Cashless Pre-Auth',
     step1Title: 'Step 1: Choose Your Health Scheme',
     step2Title: 'Step 2: Verify Your Card or ABHA',
     step3Title: 'Step 3: 1-Click Visit Pre-Authorization',
@@ -267,7 +273,9 @@ export const InsuranceModal: React.FC<InsuranceModalProps> = ({
     verifyBtn: 'Verify & Continue',
     submitClaimBtn: 'Confirm & Generate Cashless Token',
     preAuthSuccessTitle: 'Pre-Authorization Approved!',
-    preAuthSuccessSub: '100% cashless waiver has been applied to Token #24. No out-of-pocket payment required at billing.',
+    preAuthSuccessSub: tokenNumber
+      ? `100% cashless waiver has been applied to Token #${tokenNumber}. No out-of-pocket payment required at billing.`
+      : '100% cashless waiver has been applied to your health profile. No out-of-pocket payment required at billing.',
     viewPass: 'View Updated Pass',
     searchPrompt: 'Search treatment, surgery, lab test, or medicine...',
     cashless100: '100% Cashless via BSKY',
@@ -1056,17 +1064,6 @@ export const InsuranceModal: React.FC<InsuranceModalProps> = ({
               </div>
             </div>
           )}
-        </div>
-
-        {/* Modal Footer Controls */}
-        <div className="pt-3 border-t border-[#E4EAF2] shrink-0 w-full min-w-0">
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#172B45] text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
-          >
-            Close
-          </button>
         </div>
       </div>
     </div>

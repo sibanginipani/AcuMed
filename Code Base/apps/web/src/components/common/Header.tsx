@@ -1,8 +1,8 @@
 import React from 'react';
 import { Language, UserRole } from '../../types';
 import { TRANSLATIONS } from '../../data/translations';
+import { AcuMedLogo } from './AcuMedLogo';
 import { 
-  Activity, 
   Languages, 
   PhoneCall, 
   Lock, 
@@ -63,9 +63,7 @@ export const Header: React.FC<HeaderProps> = ({
         
         {/* Left: Hospital Brand & Civic Crest */}
         <div className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-2xl bg-gradient-to-tr from-teal-600 to-emerald-500 flex items-center justify-center shadow-md shadow-teal-600/20 text-white shrink-0">
-            <Activity className="h-5 w-5" strokeWidth={2.5} />
-          </div>
+          <AcuMedLogo size="md" idPrefix="commonHeaderLogo" />
           <div>
             <div className="flex items-center gap-2">
               <span className="font-heading font-black text-lg text-slate-900 tracking-tight">

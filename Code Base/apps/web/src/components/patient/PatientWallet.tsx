@@ -53,12 +53,13 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
   const [copiedOcrText, setCopiedOcrText] = useState(false);
   const [isInsuranceModalOpen, setIsInsuranceModalOpen] = useState(false);
 
-  const tokenNumber = patient?.tokenNumber || 24;
+  const tokenNumber = patient?.tokenNumber;
+  const hasActiveToken = Boolean(tokenNumber);
 
   const loadWallet = async () => {
     setLoading(true);
     try {
-      const res = await apiGetPatientWallet(String(tokenNumber));
+      const res = await apiGetPatientWallet(tokenNumber ? String(tokenNumber) : '1');
       if (res.data) {
         setWalletData(res.data);
       }
@@ -74,7 +75,9 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
   }, [tokenNumber]);
 
   const patientName = walletData?.patient.name || patient?.fullName || 'Anil Pradhan';
-  const tokenFormatted = walletData?.active_visit.token_display || `GM-${tokenNumber.toString().padStart(3, '0')}`;
+  const tokenFormatted = hasActiveToken
+    ? (walletData?.active_visit.token_display || `GM-${tokenNumber!.toString().padStart(3, '0')}`)
+    : 'GM-OPD';
   const queuePos = walletData?.active_visit.queue_position || 3;
   const estWait = walletData?.active_visit.estimated_wait_minutes || 12;
   const consultationRoom = walletData?.active_visit.consultation_room || 'OPD Room 3';
@@ -84,8 +87,10 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
     en: {
       eyebrow: 'MY MEDICAL WALLET • DISTRICT HOSPITAL KENDRAPARA',
       title: 'Digital Health Wallet',
-      subtitle: `${patientName} • Token #${tokenNumber} • General Medicine OPD`,
-      activeVisitBadge: `Active Token: ${tokenFormatted}`,
+      subtitle: hasActiveToken
+        ? `${patientName} • Token #${tokenNumber} • General Medicine OPD`
+        : `${patientName} • Digital Health Wallet • Kendrapara District Hospital`,
+      activeVisitBadge: hasActiveToken ? `Active Token: ${tokenFormatted}` : 'Digital Health Records',
       tabPrescriptions: 'Prescriptions',
       tabLabs: 'Lab Reports',
       tabVisits: 'Visit History',
@@ -109,8 +114,10 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
     hi: {
       eyebrow: 'डिजिटल हेल्थ वॉलेट • जिला अस्पताल केंद्रपाड़ा',
       title: 'डिजिटल हेल्थ वॉलेट',
-      subtitle: `${patientName} • टोकन #${tokenNumber} • सामान्य चिकित्सा ओपीडी`,
-      activeVisitBadge: `सक्रिय टोकन: ${tokenFormatted}`,
+      subtitle: hasActiveToken
+        ? `${patientName} • टोकन #${tokenNumber} • सामान्य चिकित्सा ओपीडी`
+        : `${patientName} • डिजिटल हेल्थ रिकॉर्ड्स • जिला अस्पताल केंद्रपाड़ा`,
+      activeVisitBadge: hasActiveToken ? `सक्रिय टोकन: ${tokenFormatted}` : 'डिजिटल स्वास्थ्य रिकॉर्ड',
       tabPrescriptions: 'दवाइयां',
       tabLabs: 'लैब रिपोर्ट',
       tabVisits: 'विज़िट इतिहास',
@@ -134,8 +141,10 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
     or: {
       eyebrow: 'ଡିଜିଟାଲ୍ ହେଲ୍ଥ ୱାଲେଟ୍ • ଜିଲ୍ଲା ମୁଖ୍ୟ ଚିକିତ୍ସାଳୟ କେନ୍ଦ୍ରାପଡ଼ା',
       title: 'ମୋର ମେଡିକାଲ୍ ୱାଲେଟ୍',
-      subtitle: `${patientName} • ଟୋକନ୍ #${tokenNumber} • ଜେନେରାଲ୍ ମେଡିସିନ୍`,
-      activeVisitBadge: `ସକ୍ରିୟ ଟୋକନ୍: ${tokenFormatted}`,
+      subtitle: hasActiveToken
+        ? `${patientName} • ଟୋକନ୍ #${tokenNumber} • ଜେନେରାଲ୍ ମେଡିସିନ୍`
+        : `${patientName} • ଡିଜିଟାଲ୍ ସ୍ୱାସ୍ଥ୍ୟ ୱାଲେଟ୍ • ଜିଲ୍ଲା ମୁଖ୍ୟ ଚିକିତ୍ସାଳୟ କେନ୍ଦ୍ରାପଡ଼ା`,
+      activeVisitBadge: hasActiveToken ? `ସକ୍ରିୟ ଟୋକନ୍: ${tokenFormatted}` : 'ଡିଜିଟାଲ୍ ସ୍ୱାସ୍ଥ୍ୟ ରେକର୍ଡ',
       tabPrescriptions: 'ପ୍ରେସକ୍ରିପସନ୍',
       tabLabs: 'ଲାବ୍ ରିପୋର୍ଟ',
       tabVisits: 'ପରାମର୍ଶ ଇତିହାସ',
@@ -670,7 +679,7 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
                   <CheckCircle2 size={15} className="text-emerald-400 shrink-0" />
                   <div>
                     <p className="font-bold text-emerald-200 text-[11px]">
-                      OPD Visit #{tokenNumber} Pre-Authorized
+                      {hasActiveToken ? `OPD Visit #${tokenNumber} Pre-Authorized` : 'Digital Health Wallet Pre-Authorized'}
                     </p>
                     <p className="text-[10px] text-emerald-300/80">
                       Doctor: {doctorName} • Co-pay: ₹0

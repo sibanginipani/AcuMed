@@ -22,7 +22,7 @@ interface PatientQueueStatusProps {
  */
 export const PatientQueueStatus: React.FC<PatientQueueStatusProps> = ({
   language,
-  tokenNumber = 24,
+  tokenNumber,
   patientName = 'Anil Pradhan',
   tier = 'GREEN',
   estimatedWaitMinutes = 10,
@@ -33,14 +33,15 @@ export const PatientQueueStatus: React.FC<PatientQueueStatusProps> = ({
   onGoHome,
   onOpenWallet,
 }) => {
-  const tokenFormatted = `GM-${tokenNumber.toString().padStart(3, '0')}`;
-  const isBeingCalled = currentCallingToken === tokenNumber;
+  const safeToken = tokenNumber || 1;
+  const tokenFormatted = `GM-${safeToken.toString().padStart(3, '0')}`;
+  const isBeingCalled = currentCallingToken === safeToken;
 
   const t = {
     en: {
       eyebrow: 'TOKEN ALLOCATED • DISTRICT HOSPITAL KENDRAPARA',
       title: 'You are registered & in queue!',
-      subtitle: `Token #${tokenNumber} assigned to ${patientName}. Please wait in the OPD lounge.`,
+      subtitle: `Token #${safeToken} assigned to ${patientName}. Please wait in the OPD lounge.`,
       offlineBadge: 'Offline-ready • token stored safely on phone',
       tokenLabel: 'YOUR OPD TOKEN NUMBER',
       dept: 'General Medicine OPD • Counter 3',
@@ -62,7 +63,7 @@ export const PatientQueueStatus: React.FC<PatientQueueStatusProps> = ({
     hi: {
       eyebrow: 'टोकन जारी • जिला अस्पताल केंद्रपाड़ा',
       title: 'पंजीकरण पूर्ण! आप कतार में हैं।',
-      subtitle: `${patientName} के लिए टोकन #${tokenNumber} जारी हुआ। कृपया ओपीडी लाउंज में प्रतीक्षा करें।`,
+      subtitle: `${patientName} के लिए टोकन #${safeToken} जारी हुआ। कृपया ओपीडी लाउंज में प्रतीक्षा करें।`,
       offlineBadge: 'ऑफ़लाइन सुरक्षित • टोकन फोन में सहेजा गया',
       tokenLabel: 'आपका ओपीडी टोकन नंबर',
       dept: 'सामान्य चिकित्सा ओपीडी • काउंटर 3',
@@ -84,7 +85,7 @@ export const PatientQueueStatus: React.FC<PatientQueueStatusProps> = ({
     or: {
       eyebrow: 'ଟୋକନ୍ ପ୍ରଦାନ • ଜିଲ୍ଲା ମୁଖ୍ୟ ଚିକିତ୍ସାଳୟ କେନ୍ଦ୍ରାପଡ଼ା',
       title: 'ପଞ୍ଜୀକରଣ ସଫଳ! ଆପଣ ଧାଡ଼ିରେ ଅଛନ୍ତି।',
-      subtitle: `${patientName}ଙ୍କ ପାଇଁ ଟୋକନ୍ #${tokenNumber} ପ୍ରଦାନ କରାଗଲା।`,
+      subtitle: `${patientName}ଙ୍କ ପାଇଁ ଟୋକନ୍ #${safeToken} ପ୍ରଦାନ କରାଗଲା।`,
       offlineBadge: 'ଅଫଲାଇନ୍ ସୁରକ୍ଷିତ • ଟୋକନ୍ ଫୋନରେ ରହିଛି',
       tokenLabel: 'ଆପଣଙ୍କ ଓପିଡି ଟୋକନ୍ ନମ୍ବର',
       dept: 'ଜେନେରାଲ୍ ମେଡିସିନ୍ ଓପିଡି • କାଉଣ୍ଟର ୩',

@@ -15,6 +15,7 @@ import React from 'react';
 import { Language } from '../../types';
 import { TRANSLATIONS } from '../../data/translations';
 import { ArrowLeft, HeartHandshake, X, PhoneCall, ShieldCheck } from 'lucide-react';
+import { AcuMedLogo } from '../common/AcuMedLogo';
 
 interface KioskFrameProps {
   children: React.ReactNode;
@@ -63,25 +64,7 @@ export const KioskFrame: React.FC<KioskFrameProps> = ({
         <header className="px-4 py-3 flex items-center justify-between border-b border-[#E4EAF2] bg-white/95 backdrop-blur-md shrink-0 z-20 sticky top-0">
           {/* Left: AcuMed Logo + Hospital Name */}
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-[#2D82D6] to-[#1C64B0] text-white flex items-center justify-center shadow-xs shadow-blue-500/20 shrink-0">
-              <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none">
-                <defs>
-                  <linearGradient id="kioskLogoEcgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#257ED4" />
-                    <stop offset="100%" stopColor="#1861B1" />
-                  </linearGradient>
-                </defs>
-                <rect x="8.5" y="3.5" width="7" height="17" rx="2.2" fill="#FFFFFF" />
-                <rect x="3.5" y="8.5" width="17" height="7" rx="2.2" fill="#FFFFFF" />
-                <path
-                  d="M5.2 13.5H9.2L10.8 8.8L12.8 17.5L14.6 11.2L15.6 13.5H18.8"
-                  stroke="url(#kioskLogoEcgGrad)"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </div>
+            <AcuMedLogo size="sm" idPrefix="kioskLogo" />
             <div className="min-w-0">
               <span className="font-bold text-[17px] text-[#172B45] tracking-tight block leading-tight truncate">
                 AcuMed

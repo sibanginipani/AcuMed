@@ -20,6 +20,13 @@ COPY index.html ./
 COPY public/ ./public
 COPY src/ ./src
 
+# Inject Supabase Environment Variables into Vite production bundle
+ARG VITE_SUPABASE_URL=https://xrxbpstlxvupkymfpksm.supabase.co
+ARG VITE_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhyeGJwc3RseHZ1cGt5bWZwa3NtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI5OTQzMjMsImV4cCI6MjEwODU3MDMyM30.ULbj8SweltiCWRcfUePbzUIYaShAym5foLX7NIqcinY
+
+ENV VITE_SUPABASE_URL=$VITE_SUPABASE_URL
+ENV VITE_SUPABASE_ANON_KEY=$VITE_SUPABASE_ANON_KEY
+
 # Compile production bundle
 RUN npm run build
 

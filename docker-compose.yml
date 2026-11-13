@@ -43,6 +43,9 @@ services:
     build:
       context: ./Code Base/apps/web
       dockerfile: Dockerfile
+      args:
+        - VITE_SUPABASE_URL=https://xrxbpstlxvupkymfpksm.supabase.co
+        - VITE_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhyeGJwc3RseHZ1cGt5bWZwa3NtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI5OTQzMjMsImV4cCI6MjEwODU3MDMyM30.ULbj8SweltiCWRcfUePbzUIYaShAym5foLX7NIqcinY
     container_name: acumed-web
     restart: unless-stopped
     ports:

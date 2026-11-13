@@ -721,3 +721,4 @@ def generate_dedicated_markdown():
 if __name__ == "__main__":
     render_and_download()
     generate_dedicated_markdown()
+

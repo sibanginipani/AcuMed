@@ -54,3 +54,4 @@ with open("docs/presentation_deck.html", "w", encoding="utf-8") as f:
     f.write(updated_html)
 
 print("Updated docs/presentation_deck.html successfully with direct download toolbars.")
+

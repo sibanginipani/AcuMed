@@ -720,3 +720,4 @@ def generate_dedicated_markdown():
 if __name__ == "__main__":
     download_missing()
     generate_dedicated_markdown()
+

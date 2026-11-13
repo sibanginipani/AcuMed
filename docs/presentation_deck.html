@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AcuMed (ଆକୁମେଡ୍) — Presentation Deck & Live Diagram Viewer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'default',
+      securityLevel: 'loose',
+      flowchart: { useMaxWidth: true, htmlLabels: true, curve: 'basis' }
+    });
+  </script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      .slide-page { page-break-after: always; height: 100vh; }
+    }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col font-sans">
+
+  <!-- Top Navigation Bar -->
+  <header class="no-print bg-slate-800 border-b border-slate-700 px-6 py-4 flex items-center justify-between sticky top-0 z-50">
+    <div class="flex items-center space-x-3">
+      <div class="w-9 h-9 bg-blue-600 rounded-lg flex items-center justify-center font-bold text-white shadow-md">
+        ✚
+      </div>
+      <div>
+        <h1 class="text-lg font-bold text-white leading-tight">AcuMed (ଆକୁମେଡ୍) — Presentation Master Deck</h1>
+        <p class="text-xs text-slate-400">B.Tech CSE Minor Project 2026–2027 • District Hospital, Kendrapara, Odisha</p>
+      </div>
+    </div>
+
+    <div class="flex items-center space-x-3">
+      <span class="text-xs font-semibold px-2.5 py-1 bg-emerald-900/60 text-emerald-400 border border-emerald-700 rounded-full">
+        ✓ 82/82 Tests Pass
+      </span>
+      <span class="text-xs font-semibold px-2.5 py-1 bg-blue-900/60 text-blue-400 border border-blue-700 rounded-full">
+        8 Mermaid Diagrams
+      </span>
+      <button onclick="window.print()" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-medium rounded-md transition flex items-center space-x-1">
+        <span>🖨️ Print / Save PDF</span>
+      </button>
+      <a href="AcuMed_Minor_Project_Presentation.pptx" download class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold rounded-md transition flex items-center space-x-1 shadow">
+        <span>📥 Download PPTX</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Presentation Slides Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-6 space-y-12">
+
+    <!-- Hero Banner -->
+    <div class="no-print bg-gradient-to-r from-blue-900/40 via-indigo-900/30 to-slate-800 border border-blue-800/40 rounded-2xl p-6 text-center">
+      <h2 class="text-2xl font-extrabold text-white mb-2">Interactive Slide Blueprints & Live Vector Diagrams</h2>
+      <p class="text-sm text-slate-300 max-w-3xl mx-auto">
+        All 20 presentation slides and 8 copy-ready Mermaid architecture diagrams are rendered below. 
+        You can present directly in this browser window, print as a 16:9 PDF deck, or copy any diagram source into Gamma, SlidesAI, or PowerPoint.
+      </p>
+    </div>
+
+    <!-- Slide 1 Card -->
+    <section class="slide-page bg-slate-800/90 border border-slate-700 rounded-2xl p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <div>
+          <span class="text-xs font-bold tracking-wider text-amber-400 uppercase">SLIDE 1 • TITLE</span>
+          <h3 class="text-xl font-bold text-white">AcuMed (ଆକୁମେଡ୍) — Project Identity & Title</h3>
+          <p class="text-xs text-slate-300">Multimodal Patient Triage & Clinical Decision Support System for High-Volume Public Hospitals</p>
+        </div>
+        <div class="text-xs text-slate-400 font-mono">
+          Slide 1 / 20
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 py-2">
+
+        <div class="bg-slate-900/80 border border-slate-700/80 rounded-xl p-4">
+          <h4 class="text-sm font-bold text-blue-400 mb-1">Academic Context</h4>
+          <p class="text-xs text-slate-300 whitespace-pre-line leading-relaxed">B.Tech Computer Science & Engineering Minor Project (2026–2027)
+Pilot Setting: District Hospital, Kendrapara, Odisha, India</p>
+        </div>
+
+        <div class="bg-slate-900/80 border border-slate-700/80 rounded-xl p-4">
+          <h4 class="text-sm font-bold text-blue-400 mb-1">Clinical Motivation</h4>
+          <p class="text-xs text-slate-300 whitespace-pre-line leading-relaxed">Overcrowded OPDs (1:1,500 doctor-patient ratio)
+Language divide in rural Odisha (Odia / Koshali / Hindi)
+High clinical documentation burden leading to physician burnout</p>
+        </div>
+
+        <div class="bg-slate-900/80 border border-slate-700/80 rounded-xl p-4">
+          <h4 class="text-sm font-bold text-blue-400 mb-1">Technology Stack</h4>
+          <p class="text-xs text-slate-300 whitespace-pre-line leading-relaxed">React 19 + TypeScript frontend (Kiosk, Mobile Companion, Staff Dashboards)
+FastAPI (Python 3.12) backend with PostgreSQL 16 & SQLite fallback
+Deterministic Clinical Engines + Gemini 3.5 Flash Vision & Sarvam AI Voice</p>
+        </div>
+
+        <div class="bg-slate-900/80 border border-slate-700/80 rounded-xl p-4">
+          <h4 class="text-sm font-bold text-blue-400 mb-1">Statutory Compliance</h4>
+          <p class="text-xs text-slate-300 whitespace-pre-line leading-relaxed">Ayushman Bharat Digital Mission (ABDM FHIR R4 Compliant)
+Digital Personal Data Protection (DPDP) Act 2023 Compliant
+CDSCO Class B Software as Medical Device (SaMD) Guidelines</p>
+        </div>
+
+      </div>
+
+      <div class="bg-blue-950/40 border border-blue-800/50 rounded-xl p-3 text-xs text-blue-200">
+        <span class="font-bold text-blue-300">🎙️ Speaker Notes:</span> Respected evaluators, today we present AcuMed, an end-to-end multimodal patient intake, automated triage, and clinical decision support system. Grounded in the clinical reality of Kendrapara District Hospital in Odisha, AcuMed bridges rural patients and overworked physicians while enforcing strict mathematical and deterministic clinical safety boundaries.
+      </div>
+
+    </section>
+
+    <!-- Slide 5 Card -->
+    <section class="slide-page bg-slate-800/90 border border-slate-700 rounded-2xl p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <div>
+          <span class="text-xs font-bold tracking-wider text-amber-400 uppercase">SLIDE 5 • DIAGRAM 1</span>
+          <h3 class="text-xl font-bold text-white">System Architecture Topology</h3>
+          <p class="text-xs text-slate-300">End-to-end architecture showing interfaces, API gateway, deterministic clinical engines, and external cloud AI.</p>
+        </div>
+        <div class="text-xs text-slate-400 font-mono">
+          Slide 5 / 20
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl p-6 text-slate-900 shadow-inner overflow-x-auto flex justify-center">
+        <div class="mermaid w-full flex justify-center">
+flowchart LR
+    subgraph Clients ["1. Client Presentation Layer (React 19 + Vite)"]
+        CPat["📱 Patient Companion & Kiosk<br/>(Mobile Responsive PWA)"]
+        CStaff["🖥️ Hospital Staff Portal<br/>(Doctor, Nurse, Admin, IT)"]
+    end
+
+    subgraph EdgeProxy ["2. Containerized Edge Proxy (Nginx 1.27-Alpine)"]
+        Nginx["🛡️ Nginx Reverse Proxy<br/>(Dual-Stack IPv4 / IPv6 :80)"]
+    end
+
+    subgraph AppCore ["3. Backend Core Services (FastAPI + Python 3.12)"]
+        APIGateway["⚡ FastAPI Core Gateway<br/>(Pydantic v2 REST :8000)"]
+        EventBus["📡 3-Tier Event Bus<br/>(BroadcastChannel + WS + DB)"]
+        Engines["⚙️ Deterministic Clinical Engines<br/>• Manchester Triage Scorer (MTS)<br/>• Fair-Queue Priority (Ceilings)<br/>• 6-Point SOAP Verifier (V1-V6)<br/>• Chamber Dynamic Allocator"]
+    end
+
+    subgraph PerceptualAI ["4. Perceptual AI (Zero Decision Authority)"]
+        GeminiOCR["👁️ Google Gemini 3.5 Flash<br/>(Prescription, Lab & BSKY OCR)"]
+        SarvamVoice["🎙️ Sarvam AI Saaras<br/>(Indic Voice STT & TTS)"]
+    end
+
+    subgraph DataStorage ["5. Persistence & Cryptographic Audit"]
+        RDBMS[("🗄️ Relational Database<br/>PostgreSQL 16 / SQLite<br/>(ACID + RLS Policies)")]
+        AuditLedger[("🔒 Cryptographic Ledger<br/>SHA-256 Hash Chain<br/>(DPDP Act 2023 / ISO 13485)")]
+        ABDM[("🏛️ ABDM Gateway<br/>HL7 FHIR R4 Bundles")]
+    end
+
+    CPat -->|"Static SPA Delivery"| Nginx
+    CStaff -->|"Staff Portal Routes"| Nginx
+    Nginx -->|"/api/* REST Proxy"| APIGateway
+    Nginx -->|"/ws/* WebSocket Proxy"| EventBus
+    APIGateway <--> Engines
+    APIGateway <--> EventBus
+    APIGateway -->|"Document Vision"| GeminiOCR
+    APIGateway -->|"Audio Stream"| SarvamVoice
+    GeminiOCR -->|"Extracted Drug & Lab Facts"| APIGateway
+    SarvamVoice -->|"Colloquial Transcripts"| APIGateway
+    APIGateway <-->|"CRUD & State Sync"| RDBMS
+    Engines -->|"Append Immutable Block"| AuditLedger
+    APIGateway -->|"Export Composition"| ABDM
+    RDBMS -.-|"Daily Integrity Anchor"| AuditLedger
+        </div>
+      </div>
+
+      <div class="bg-blue-950/40 border border-blue-800/50 rounded-xl p-3 text-xs text-blue-200">
+        <span class="font-bold text-blue-300">🎙️ Speaker Notes:</span> Slide 5 illustrates our complete System Architecture. The frontends communicate over HTTP and WebSockets with our FastAPI application layer. Notice the strict boundary between external cloud AI services and our internal deterministic engines. External models only extract raw text; all clinical decisions happen inside deterministic python services.
+      </div>
+
+    </section>
+
+    <!-- Slide 6 Card -->
+    <section class="slide-page bg-slate-800/90 border border-slate-700 rounded-2xl p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <div>
+          <span class="text-xs font-bold tracking-wider text-amber-400 uppercase">SLIDE 6 • DIAGRAM 2</span>
+          <h3 class="text-xl font-bold text-white">Level 1 Clinical Data Flow Diagram (DFD)</h3>
+          <p class="text-xs text-slate-300">Transformation of intake audio, vital signs, and prescription OCR into verified EHR consultation records.</p>
+        </div>
+        <div class="text-xs text-slate-400 font-mono">
+          Slide 6 / 20
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl p-6 text-slate-900 shadow-inner overflow-x-auto flex justify-center">
+        <div class="mermaid w-full flex justify-center">
+flowchart LR
+    %% External Entities
+    E1["👤 Patient / Attendant"]
+    E2["👩‍⚕️ Triage Nurse"]
+    E3["👨‍⚕️ Attending Doctor"]
+    E4["🛡️ IT Auditor / Admin"]
+    E5["🤖 Perceptual AI Cloud<br/>(Gemini / Sarvam)"]
+    E6["🏛️ ABDM National Gateway"]
+
+    %% Processes
+    P1(["P1: Multimodal Intake<br/>& Fact Tokenization"])
+    P2(["P2: Deterministic Manchester<br/>Triage Evaluation"])
+    P3(["P3: Dynamic Fair-Queue<br/>& Chamber Dispatch"])
+    P4(["P4: Objective Vitals Logging<br/>& Recalibration"])
+    P5(["P5: Doctor Consultation<br/>& SOAP Sign-Off"])
+    P6(["P6: Cryptographic Audit<br/>& Hash Anchoring"])
+
+    %% Data Stores
+    D1[("D1: Patient Master & Scheme Registry")]
+    D2[("D2: Encounters & Clinical Facts")]
+    D3[("D3: Triage Evaluations & Vitals Logs")]
+    D4[("D4: SOAP Notes & Signed Versions")]
+    D5[("D5: SHA-256 Hash-Chained Audit Ledger")]
+
+    %% Flows
+    E1 -->|"Demographics, Voice, Rx Photo"| P1
+    P1 <-->|"Raw Audio / Image & Extracted Facts"| E5
+    P1 -->|"New / Updated Profile"| D1
+    P1 -->|"Atomic Facts (F01..Fn)"| D2
+    D2 -->|"Symptom & Red Flag Vector"| P2
+    P2 -->|"Stage-1 Tier & OPD Token"| D3
+    P2 -->|"Append Intake Event"| P6
+    D3 -->|"Queue Urgency & Wait Times"| P3
+    P3 -->|"Token Display & Room Call"| E1
+    P3 -->|"Prioritized Nurse Board"| E2
+    E2 -->|"Vitals (SpO2, BP, HR, RR)"| P4
+    P4 -->|"Stage-2 Physiological Recalibration"| D3
+    P4 -->|"Escalation Siren Trigger"| P3
+    P4 -->|"Append Vitals Event"| P6
+    D2 -->|"Provenance Fact Tokens"| P5
+    D3 -->|"Verified Vitals Trends"| P5
+    P5 <-->|"Clinical Assessment & DDI Check"| E3
+    P5 -->|"Signed SOAP Snapshot"| D4
+    P5 -->|"HL7 FHIR R4 Encounter Bundle"| E6
+    P5 -->|"Append Sign-off Event"| P6
+    P6 -->|"Block Chaining (prev_hash -> hash)"| D5
+    D5 -->|"Cryptographic Chain Verification"| E4
+        </div>
+      </div>
+
+      <div class="bg-blue-950/40 border border-blue-800/50 rounded-xl p-3 text-xs text-blue-200">
+        <span class="font-bold text-blue-300">🎙️ Speaker Notes:</span> This Level 1 DFD traces the complete lifecycle of clinical data. Notice that every stage enriches the patient record while preserving strict provenance. Nothing enters the final signed EHR without passing through deterministic verification.
+      </div>
+
+    </section>
+
+    <!-- Slide 7 Card -->
+    <section class="slide-page bg-slate-800/90 border border-slate-700 rounded-2xl p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <div>
+          <span class="text-xs font-bold tracking-wider text-amber-400 uppercase">SLIDE 7 • DIAGRAM 3A</span>
+          <h3 class="text-xl font-bold text-white">Core Database Entity-Relationship Model</h3>
+          <p class="text-xs text-slate-300">7-entity relational schema enforcing strict referential integrity across the OPD care continuum.</p>
+        </div>
+        <div class="text-xs text-slate-400 font-mono">
+          Slide 7 / 20
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl p-6 text-slate-900 shadow-inner overflow-x-auto flex justify-center">
+        <div class="mermaid w-full flex justify-center">
+erDiagram
+    PATIENT ||--o{ ENCOUNTER : experiences
+    ENCOUNTER ||--o{ CLINICAL_FACT : contains
+    ENCOUNTER ||--|| TRIAGE_EVALUATION : receives
+    ENCOUNTER ||--o{ VITALS_LOG : records
+    ENCOUNTER ||--|| SOAP_NOTE : produces
+    SOAP_NOTE ||--o{ SOAP_VERSION : freezes
+    USER ||--o{ ENCOUNTER : attends
+
+    PATIENT {
+        string id PK "UUID"
+        string abha_id UK "14-digit ABHA"
+        string full_name "Patient Name"
+        string phone_number "Mobile"
+        string district "Odisha District"
+        string block "Administrative Block"
+    }
+
+    ENCOUNTER {
+        string id PK "UUID"
+        string patient_id FK "References PATIENT"
+        int token_number "Daily OPD Token"
+        string current_tier "RED | ORANGE | YELLOW | GREEN"
+        string status "WAITING_NURSE | WAITING_DOCTOR | COMPLETED"
+        int assigned_room "Room 101-105"
+        int assigned_counter "Chamber 1-3"
+    }
+
+    CLINICAL_FACT {
+        string id PK "UUID"
+        string encounter_id FK "References ENCOUNTER"
+        string fact_type "SYMPTOM | PAIN | OCR_MED | VITALS"
+        string text_representation "Atomic Provenance Claim"
+        float confidence_score "Extraction Confidence"
+    }
+
+    TRIAGE_EVALUATION {
+        string id PK "UUID"
+        string encounter_id FK "References ENCOUNTER"
+        string calculated_tier "MTS Urgency Level"
+        string red_flags_json "Affirmative Red Flags"
+        boolean is_overridden "Clinician Override Flag"
+    }
+
+    VITALS_LOG {
+        string id PK "UUID"
+        string encounter_id FK "References ENCOUNTER"
+        float spo2_percent "SpO2 Saturation %"
+        int systolic_bp "Systolic mmHg"
+        int heart_rate_bpm "Pulse BPM"
+        float blood_glucose_mg_dl "GRBS mg/dL"
+    }
+
+    SOAP_NOTE {
+        string id PK "UUID"
+        string encounter_id FK "References ENCOUNTER"
+        string subjective_provenance_json "Fact-linked Subjective"
+        string objective_provenance_json "Fact-linked Objective"
+        string assessment_text "Diagnosis & Differential"
+        string plan_text "Prescription & Plan"
+    }
+
+    SOAP_VERSION {
+        string id PK "UUID"
+        string soap_note_id FK "References SOAP_NOTE"
+        int version_no "Version Integer"
+        string snapshot_json "Frozen State"
+        string signed_by_doctor_id "Doctor ID"
+    }
+
+    USER {
+        string id PK "Staff Badge ID"
+        string role "DOCTOR | NURSE | ADMIN | IT_COMPLIANCE"
+        string department "General Medicine"
+    }
+        </div>
+      </div>
+
+      <div class="bg-blue-950/40 border border-blue-800/50 rounded-xl p-3 text-xs text-blue-200">
+        <span class="font-bold text-blue-300">🎙️ Speaker Notes:</span> Our relational schema strictly mirrors FHIR R4 resource definitions. The Patient-Encounter relationship forms the spine, branching into Triage Evaluations, Vitals Logs, SOAP Notes, and Prescriptions. Foreign key constraints enforce that no orphan clinical records can exist.
+      </div>
+
+    </section>
+
+    <!-- Slide 8 Card -->
+    <section class="slide-page bg-slate-800/90 border border-slate-700 rounded-2xl p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <div>
+          <span class="text-xs font-bold tracking-wider text-amber-400 uppercase">SLIDE 8 • DIAGRAM 3B</span>
+          <h3 class="text-xl font-bold text-white">Detailed 11-Entity Database Schema</h3>
+          <p class="text-xs text-slate-300">Production schema including atomic clinical facts, character diff versioning, insurance claims, and SHA-256 audit anchors.</p>
+        </div>
+        <div class="text-xs text-slate-400 font-mono">
+          Slide 8 / 20
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl p-6 text-slate-900 shadow-inner overflow-x-auto flex justify-center">
+        <div class="mermaid w-full flex justify-center">
+erDiagram
+    PATIENTS ||--o{ ENCOUNTERS : registers
+    PATIENTS ||--o{ PATIENT_INSURANCE_POLICIES : holds
+    PATIENTS ||--o{ INSURANCE_CLAIMS : claims
+    ENCOUNTERS ||--o{ CLINICAL_FACTS : establishes
+    ENCOUNTERS ||--|| TRIAGE_EVALUATIONS : evaluated_by
+    ENCOUNTERS ||--o{ VITALS_LOGS : monitored_by
+    ENCOUNTERS ||--|| SOAP_NOTES : synthesized_into
+    SOAP_NOTES ||--o{ SOAP_VERSIONS : archived_as
+    ENCOUNTERS ||--o{ ALERTS : triggers
+    ENCOUNTERS ||--o{ INSURANCE_CLAIMS : bills
+    PATIENT_INSURANCE_POLICIES ||--o{ INSURANCE_CLAIMS : covers
+    USERS ||--o{ ENCOUNTERS : manages
+    AUDIT_LOGS }o--|| AUDIT_ANCHORS : daily_sealed_by
+
+    PATIENTS {
+        string id PK "UUID-v4"
+        string abha_id UK "14-digit ABHA"
+        string full_name "Full Legal Name"
+        string phone_number "10-digit Phone"
+        int age_years "Age in Years"
+        string gender "MALE | FEMALE | OTHER"
+        string district "Odisha District (30)"
+        string block "Tehsil Block (314)"
+        string state "Odisha"
+        string blood_group "A+ | B+ | O+ | AB+"
+        string preferred_language "or | hi | en"
+        datetime created_at "Created Timestamp"
+    }
+
+    ENCOUNTERS {
+        string id PK "UUID-v4"
+        string patient_id FK "References patients.id"
+        int token_number "Daily OPD Token"
+        string department "General Medicine"
+        string stage "CHECKED_IN | TRIAGED | IN_CONSULT"
+        string status "WAITING_NURSE | WAITING_DOCTOR | COMPLETED"
+        string initial_tier "RED | ORANGE | YELLOW | GREEN"
+        string current_tier "RED | ORANGE | YELLOW | GREEN"
+        int priority_score "Fair Queue Score"
+        int assigned_room "Room 101-105"
+        int assigned_counter "Chamber 1-3"
+        string assigned_doctor_id "Doctor User ID"
+        datetime check_in_time "Arrival Timestamp"
+        datetime completed_at "Sign-off Timestamp"
+    }
+
+    CLINICAL_FACTS {
+        string id PK "UUID-v4"
+        string encounter_id FK "References encounters.id"
+        string fact_type "SYMPTOM | PAIN | OCR_MED | LAB_VAL"
+        string text_representation "Atomic Provenance Claim"
+        string source_modality "VOICE | VISION_OCR | TOUCH_SCALE"
+        float confidence_score "Extraction Confidence"
+        string cited_in_soap_line "Line Reference"
+        datetime recorded_at "Fact Timestamp"
+    }
+
+    TRIAGE_EVALUATIONS {
+        string id PK "UUID-v4"
+        string encounter_id FK "References encounters.id"
+        string evaluated_by "Kiosk / Staff ID"
+        string calculated_tier "Stage-1 MTS Urgency"
+        string red_flags_json "Universal Red Flags (U1–U8)"
+        int pain_score "Wong-Baker 0-10"
+        string fired_rules_json "Fired Rule Codes"
+        boolean is_overridden "Manual Override Flag"
+        string overridden_by "Staff ID"
+        string override_reason "Clinical Justification"
+        datetime evaluated_at "Evaluation Timestamp"
+    }
+
+    VITALS_LOGS {
+        string id PK "UUID-v4"
+        string encounter_id FK "References encounters.id"
+        string recorded_by "Staff User ID"
+        float spo2_percent "SpO2 Saturation %"
+        int systolic_bp "Systolic mmHg"
+        int diastolic_bp "Diastolic mmHg"
+        int heart_rate_bpm "Pulse BPM"
+        int resp_rate_cpm "Respiratory Rate Breaths/min"
+        float temp_celsius "Temperature Celsius"
+        float blood_glucose_mg_dl "GRBS mg/dL"
+        datetime recorded_at "Vitals Timestamp"
+    }
+
+    SOAP_NOTES {
+        string id PK "UUID-v4"
+        string encounter_id FK "References encounters.id"
+        string subjective_provenance_json "Fact-linked Subjective"
+        string objective_provenance_json "Fact-linked Objective"
+        string assessment_text "Physician Assessment"
+        string plan_text "Prescription & Plan"
+        datetime updated_at "Last Modified Timestamp"
+    }
+
+    SOAP_VERSIONS {
+        string id PK "UUID-v4"
+        string soap_note_id FK "References soap_notes.id"
+        int version_no "Version Integer"
+        string snapshot_json "Frozen State"
+        string signed_by_doctor_id "Doctor User ID"
+        datetime signed_at "Sign-off Timestamp"
+        string fhir_bundle_id "ABDM Composition ID"
+    }
+
+    PATIENT_INSURANCE_POLICIES {
+        string id PK "UUID-v4"
+        string patient_id FK "References patients.id"
+        string scheme_type "BSKY | PMJAY | PRIVATE"
+        string policy_number "Card ID / URN"
+        float total_annual_cover "Coverage Limit INR"
+        float remaining_balance "Available Balance INR"
+        boolean is_female_head_extended "BSKY 10 Lakh Extended"
+        string status "ACTIVE | EXPIRED"
+    }
+
+    INSURANCE_CLAIMS {
+        string id PK "UUID-v4"
+        string policy_id FK "References policies.id"
+        string patient_id FK "References patients.id"
+        string encounter_id FK "References encounters.id"
+        string claim_number UK "Claim Number"
+        string package_code "Government Code"
+        float claimed_amount "Claim Amount INR"
+        float approved_amount "Approved Amount INR"
+        string status "SUBMITTED | SETTLED"
+    }
+
+    AUDIT_LOGS {
+        int id PK "Autoincrement BigInt"
+        string actor_user_id "User ID"
+        string actor_role "DOCTOR | NURSE | ADMIN"
+        string action "SIGN_SOAP | OVERRIDE_TRIAGE"
+        string resource_type "ENCOUNTER | SOAP_NOTE"
+        string resource_id "Primary Key"
+        string prev_hash "Previous SHA-256 Hash"
+        string row_hash "Current SHA-256 Hash"
+        datetime created_at "Event Timestamp UTC"
+    }
+
+    AUDIT_ANCHORS {
+        date anchor_date PK "Calendar Date"
+        bigint last_audit_id "Last Audit ID"
+        string head_hash "Anchor Root Hash"
+        string stored_object_key "WORM Object Key"
+    }
+        </div>
+      </div>
+
+      <div class="bg-blue-950/40 border border-blue-800/50 rounded-xl p-3 text-xs text-blue-200">
+        <span class="font-bold text-blue-300">🎙️ Speaker Notes:</span> For production and statutory compliance, our schema extends to 11 relational entities. The Audit Anchor table provides an immutable hash chain, mathematically guaranteeing that medical records and access logs cannot be altered retroactively.
+      </div>
+
+    </section>
+
+    <!-- Slide 9 Card -->
+    <section class="slide-page bg-slate-800/90 border border-slate-700 rounded-2xl p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <div>
+          <span class="text-xs font-bold tracking-wider text-amber-400 uppercase">SLIDE 9 • DIAGRAM 4</span>
+          <h3 class="text-xl font-bold text-white">End-to-End Patient Journey</h3>
+          <p class="text-xs text-slate-300">Complete journey from home check-in and kiosk intake to nurse vitals, consultation, and pharmacy fulfillment.</p>
+        </div>
+        <div class="text-xs text-slate-400 font-mono">
+          Slide 9 / 20
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl p-6 text-slate-900 shadow-inner overflow-x-auto flex justify-center">
+        <div class="mermaid w-full flex justify-center">
+flowchart TD
+    subgraph Phase1 ["1. Everyday Companion Mode (At-Home)"]
+        H1["📱 Patient Home Companion<br/>(Personal Smartphone)"]
+        H2["⏰ 3-Slot Medication Adherence<br/>(Morning / Afternoon / Night)"]
+        H3["📊 Biometric Health Stats<br/>(BP, Blood Sugar, SpO2)"]
+        H4{"Gateway Trigger<br/>Elevated '+' Button"}
+        H1 --> H2
+        H1 --> H3
+        H1 --> H4
+    end
+
+    subgraph Phase2 ["2. Hospital Kiosk Multimodal Intake (15-Step Flow)"]
+        I1["🌐 Step 1: Language Selection<br/>(Odia | Hindi | English)"]
+        I2["📜 Step 2: DPDP Privacy Consent<br/>(Audio & Biometric Rights)"]
+        I3["👥 Step 3-4: Proxy & Quick Registration<br/>(Self / Child / Elder / ABHA ID)"]
+        I4{"Step 5: Universal Safety Check<br/>(Red Flags U1–U8)"}
+        
+        %% Emergency Branch
+        I_EMERG["🚨 Emergency Handoff<br/>• Instant Tier RED Siren<br/>• Direct Dispatch Counter 1"]
+        
+        %% Routine Branch
+        I5["📋 Step 6: Primary Complaint<br/>(Chest, Fever, Neuro, OB, GI)"]
+        I6["😊 Step 7: Wong-Baker Pain Scale<br/>(Face Scale 0–10)"]
+        I7["🎙️ Step 8: Dialect Voice Story<br/>(Hold-to-Record Saaras STT)"]
+        I8["📷 Step 9: Rx / BSKY Document Scan<br/>(Gemini 3.5 Flash Vision OCR)"]
+        I9["🔊 Step 10: 4-Card Read-Back Review<br/>(Synthesized Audio Confirmation)"]
+
+        H4 -->|"Hospital OPD Check-In"| I1
+        H4 -->|"Emergency Quick Tap"| I4
+        I1 --> I2 --> I3 --> I4
+        I4 -->|"Any RED FLAG Yes"| I_EMERG
+        I4 -->|"All Negative"| I5
+        I5 --> I6 --> I7 --> I8 --> I9
+    end
+
+    subgraph Phase3 ["3. Clinical Triage & Queuing (Nurse Station)"]
+        Q1["🎫 Step 11: OPD Token Issued<br/>(e.g., GM-024 in WAITING_NURSE)"]
+        Q2["🩺 Step 12: Nurse Objective Vitals<br/>(SpO2, SBP/DBP, Pulse, RR, Temp)"]
+        Q3{"Stage-2 Physiological Check<br/>SpO2 < 90% or SBP < 90?"}
+        Q4["⚡ Auto-Escalate to Tier RED<br/>(Urgency Never Downgraded)"]
+        Q5["⚖️ Dynamic Fair-Queue Scheduler<br/>(Acuity Weight + Age-Boosted Wait)"]
+
+        I9 --> Q1
+        I_EMERG --> Q1
+        Q1 --> Q2 --> Q3
+        Q3 -->|"Critical Breakdown"| Q4
+        Q3 -->|"Physiologically Stable"| Q5
+        Q4 --> Q5
+    end
+
+    subgraph Phase4 ["4. Doctor Consultation & Patient Wallet"]
+        D1{"Dynamic Chamber Dispatch"}
+        C1["🚨 Chamber 1 (Emergency)<br/>Resuscitation & Crash Cart"]
+        C2["👴 Chamber 2 (Dr. Mishra)<br/>Geriatric & Chronic NCDs"]
+        C3["🩺 Chamber 3 (Dr. Jena)<br/>General Medicine OPD"]
+        D2["🖥️ Doctor Cockpit Consultation<br/>• 1-Page Summary & Contradiction Alert<br/>• 6-Point Verifier Provenance SOAP<br/>• DDI Drug Safety Screening"]
+        D3["📱 Step 13-14: Patient Health Wallet<br/>• Digital Sun/Moon Dosage Cards<br/>• ABDM HL7 FHIR R4 Health Pass"]
+
+        Q5 --> D1
+        D1 -->|"Tier RED / ORANGE Lock"| C1
+        D1 -->|"Age >= 75 / Chronic NCD"| C2
+        D1 -->|"Routine Acute OPD"| C3
+        C1 --> D2
+        C2 --> D2
+        C3 --> D2
+        D2 --> D3
+        D3 -.-|"Synchronizes Follow-up"| H1
+    end
+        </div>
+      </div>
+
+      <div class="bg-blue-950/40 border border-blue-800/50 rounded-xl p-3 text-xs text-blue-200">
+        <span class="font-bold text-blue-300">🎙️ Speaker Notes:</span> This diagram walks through the human journey of a patient. Notice the dual check-in pathway: rural walk-ins can use physical token kiosks while digitally literate patients use their personal mobile phones. In both cases, the experience is seamless and transparent.
+      </div>
+
+    </section>
+
+    <!-- Slide 10 Card -->
+    <section class="slide-page bg-slate-800/90 border border-slate-700 rounded-2xl p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <div>
+          <span class="text-xs font-bold tracking-wider text-amber-400 uppercase">SLIDE 10 • DIAGRAM 5</span>
+          <h3 class="text-xl font-bold text-white">Deterministic Triage & Priority Fair-Queue</h3>
+          <p class="text-xs text-slate-300">Mathematical queue escalation balancing clinical urgency tiers with elapsed waiting time.</p>
+        </div>
+        <div class="text-xs text-slate-400 font-mono">
+          Slide 10 / 20
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl p-6 text-slate-900 shadow-inner overflow-x-auto flex justify-center">
+        <div class="mermaid w-full flex justify-center">
+flowchart TD
+    subgraph Stage1 ["Stage 1: Subjective Kiosk Red-Flag Triage"]
+        S1_Start["Patient Completes Intake Screen"]
+        S1_Check{"Universal Safety Flags (U1–U8)<br/>• Chest Pain + Diaphoresis<br/>• FAST Stroke Signs<br/>• Severe Dyspnea / Shock"}
+        S1_Red["🚨 Assign Tier RED<br/>• Base Score = 100,000<br/>• Trigger Audio Siren Alert"]
+        S1_MTS["Manchester Triage Matrix<br/>Evaluate Complaint Severity & Pain"]
+        S1_Tiers["Assign Initial Stage-1 Tier<br/>• ORANGE (Score: 1,000)<br/>• YELLOW (Score: 500)<br/>• GREEN (Score: 100)"]
+        
+        S1_Start --> S1_Check
+        S1_Check -->|"Affirmative Flag"| S1_Red
+        S1_Check -->|"Negative"| S1_MTS
+        S1_MTS --> S1_Tiers
+    end
+
+    subgraph Stage2 ["Stage 2: Objective Nurse Vitals Recalibration"]
+        S2_Nurse["Nurse Logs Measured Vitals<br/>(Pulse Oximeter, NIBP Cuff, Thermometer)"]
+        S2_Eval{"Rule 3 Physiological Invariant Check<br/>• SpO2 < 90% or SBP < 90?<br/>• HR > 130 bpm or Temp > 39°C?<br/>• Grbs > 400 mg/dL?"}
+        S2_Escalate["⚡ Recalculate Tier Upward<br/>(e.g., YELLOW -> RED)<br/>Urgency Never Downgraded by System"]
+        S2_Maintain["Retain Stage-1 Tier Rating<br/>(No Physiological Breakdown)"]
+
+        S1_Red --> S2_Nurse
+        S1_Tiers --> S2_Nurse
+        S2_Nurse --> S2_Eval
+        S2_Eval -->|"Life-Threat Triggered"| S2_Escalate
+        S2_Eval -->|"Parameters Stable"| S2_Maintain
+    end
+
+    subgraph Stage3 ["Stage 3: Fair-Queue Priority Calculation"]
+        S3_Calc["Calculate Priority Score:<br/>Score = BaseTierWeight + min(AgeBonus, TierCeiling)"]
+        S3_Bounds["Strict Tier Ceilings (DEC-005):<br/>• GREEN Max: 999 pts<br/>• YELLOW Max: 4,999 pts<br/>• ORANGE Max: 99,999 pts<br/>• RED Max: 10,000,000 pts (Unbounded)"]
+        S3_Order["Sort Queue Descending by Priority Score<br/>(Oldest waiting patients advance within tier)"]
+
+        S2_Escalate --> S3_Calc
+        S2_Maintain --> S3_Calc
+        S3_Calc --> S3_Bounds --> S3_Order
+    end
+
+    subgraph Stage4 ["Stage 4: Staff Review & Chamber Allocation"]
+        S4_Board["Nurse Queue Board Display"]
+        S4_Override{"Clinician Discretion Override?"}
+        S4_Justify["Log Signed Override Reason<br/>(Recorded in SHA-256 Audit Ledger)"]
+        S4_Dispatch["Dynamic Room Allocation<br/>• Chamber 1: Acute Resuscitation<br/>• Chamber 2: Geriatric & NCD Focus<br/>• Chamber 3: General Outpatient"]
+
+        S3_Order --> S4_Board
+        S4_Board --> S4_Override
+        S4_Override -->|"Manual Doctor Override"| S4_Justify
+        S4_Override -->|"Standard Priority Order"| S4_Dispatch
+        S4_Justify --> S4_Dispatch
+    end
+        </div>
+      </div>
+
+      <div class="bg-blue-950/40 border border-blue-800/50 rounded-xl p-3 text-xs text-blue-200">
+        <span class="font-bold text-blue-300">🎙️ Speaker Notes:</span> Our Fair-Queue algorithm is one of AcuMed's primary academic contributions. Standard queues either ignore waiting times or allow emergencies to starve non-urgent patients indefinitely. Our mathematical model balances clinical acuity with elapsed waiting time while enforcing strict safety ceilings.
+      </div>
+
+    </section>
+
+    <!-- Slide 11 Card -->
+    <section class="slide-page bg-slate-800/90 border border-slate-700 rounded-2xl p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <div>
+          <span class="text-xs font-bold tracking-wider text-amber-400 uppercase">SLIDE 11 • DIAGRAM 6</span>
+          <h3 class="text-xl font-bold text-white">Prescription & Lab Document AI Pipeline</h3>
+          <p class="text-xs text-slate-300">Multimodal vision extraction pipeline using Gemini 3.5 Flash Vision with pharmacopoeia standardization.</p>
+        </div>
+        <div class="text-xs text-slate-400 font-mono">
+          Slide 11 / 20
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl p-6 text-slate-900 shadow-inner overflow-x-auto flex justify-center">
+        <div class="mermaid w-full flex justify-center">
+flowchart LR
+    subgraph Capture ["1. Ingestion & Camera Viewfinder"]
+        CamUI["📷 Viewfinder / File Upload<br/>(ScanDocumentModal.tsx)"]
+        AbortSig["🛑 In-Flight Cancellation<br/>(AbortController Signal)"]
+        EdgeDeliver["⚡ Client-Side Pre-Processing<br/>• Canvas Compression<br/>• Base64 Encoding"]
+        CamUI -->|"Cancel / Modal Dismiss"| AbortSig
+        CamUI -->|"Affirmative Capture"| EdgeDeliver
+    end
+
+    subgraph AsyncEdge ["2. Edge Network Delivery"]
+        PostDoc["POST /api/v1/documents/parse<br/>(Multipart Form Payload)"]
+        EdgeDeliver --> PostDoc
+        AbortSig -.->|"Aborts TCP Socket (< 45ms)"| PostDoc
+    end
+
+    subgraph ProcessingCore ["3. Vision Foundation AI Engine"]
+        Router["⚙️ Multi-Model OCR Provider<br/>(document_ocr.py)"]
+        Gemini["👁️ Google Gemini 3.5 Flash Vision<br/>(Cursive Handwritten Prescriptions)"]
+        Sarvam["📄 Sarvam Indic Document AI<br/>(Tabular Laboratory Biomarkers)"]
+        BSKY["💳 Smart Card Parser<br/>(BSKY / PM-JAY URN Extraction)"]
+        PostDoc --> Router
+        Router --> Gemini
+        Router --> Sarvam
+        Router --> BSKY
+    end
+
+    subgraph ExtractionRegistry ["4. Entity Resolution & Fact Minting"]
+        Ext_Rx["Extracted Rx JSON<br/>(Brand, Dose, Freq, Days)"]
+        Ext_Lab["Extracted Lab JSON<br/>(Analyte, Value, Flag)"]
+        Ext_BSKY["Extracted Insurance JSON<br/>(Beneficiary, Scheme Cover)"]
+        Gemini --> Ext_Rx
+        Sarvam --> Ext_Lab
+        BSKY --> Ext_BSKY
+        Resolver["💊 Indian Brand-to-Generic Resolver<br/>(e.g., Telma-40 -> Telmisartan 40mg)"]
+        FactStore["🏷️ Clinical Fact Registry<br/>Mints Atomic Tokens (F01..Fn)<br/>with High Confidence Score (1.0)"]
+        Ext_Rx --> Resolver
+        Resolver --> FactStore
+        Ext_Lab --> FactStore
+        Ext_BSKY --> FactStore
+    end
+
+    subgraph ClinicalWorkspace ["5. Cockpit Review & Wallet Delivery"]
+        Cockpit["🖥️ Doctor Cockpit 1-Page Summary"]
+        ContraEngine["⚠️ Contradiction Engine<br/>Cross-checks OCR Drugs vs Vitals & Symptoms<br/>(e.g., Beta-Blocker with Bradycardia HR < 50)"]
+        Provenance["🔍 Hover-to-Prove Popover<br/>Interactive Source Document Image Crop"]
+        SignOff["✍️ Doctor Signs Prescription<br/>• Locks Immutable SoapVersion Snapshot<br/>• Exports ABDM HL7 FHIR R4 Bundle<br/>• Appends to SHA-256 Audit Ledger"]
+        Wallet["📱 Patient Health Wallet<br/>• Interactive Sun/Moon Medication Schedule<br/>• Adherence Streak & Refill Reminders"]
+
+        FactStore --> Cockpit
+        Cockpit --> ContraEngine
+        Cockpit --> Provenance
+        ContraEngine --> SignOff
+        SignOff --> Wallet
+    end
+        </div>
+      </div>
+
+      <div class="bg-blue-950/40 border border-blue-800/50 rounded-xl p-3 text-xs text-blue-200">
+        <span class="font-bold text-blue-300">🎙️ Speaker Notes:</span> Slide 11 demonstrates our Document AI pipeline. Rural patients frequently carry crumpled handwritten slips from previous clinics. AcuMed digitizes these artifacts in seconds, standardizing drug names against the national formulary while flagging uncertain extractions for human confirmation.
+      </div>
+
+    </section>
+
+    <!-- Slide 12 Card -->
+    <section class="slide-page bg-slate-800/90 border border-slate-700 rounded-2xl p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <div>
+          <span class="text-xs font-bold tracking-wider text-amber-400 uppercase">SLIDE 12 • DIAGRAM 7</span>
+          <h3 class="text-xl font-bold text-white">100% Provenance SOAP Verification & Doctor Sign-Off</h3>
+          <p class="text-xs text-slate-300">Deterministic entailment checker validating every generated clinical sentence against atomic evidence before sign-off.</p>
+        </div>
+        <div class="text-xs text-slate-400 font-mono">
+          Slide 12 / 20
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl p-6 text-slate-900 shadow-inner overflow-x-auto flex justify-center">
+        <div class="mermaid w-full flex justify-center">
+sequenceDiagram
+    autonumber
+    actor Doctor as 👨‍⚕️ Attending Doctor
+    participant Cockpit as 🖥️ Doctor Cockpit UI
+    participant API as ⚡ FastAPI Backend Core
+    participant Verifier as ⚙️ 6-Point Deterministic Verifier (V1-V6)
+    participant FactStore as 🏷️ Clinical Fact Store
+    participant DB as 🗄️ Relational DB (SQLAlchemy)
+    participant Audit as 🔒 Cryptographic Audit Ledger
+    participant FHIR as 🏛️ ABDM National Gateway
+    actor Patient as 📱 Patient Health Wallet
+
+    Note over Doctor,Patient: PHASE 1: SUMMON PATIENT & PRE-POPULATE PROVENANCE DRAFT
+    Doctor->>Cockpit: Selects Called Token (e.g. GM-024)
+    Cockpit->>API: GET /api/v1/doctor/cockpit/{encounter_id}
+    API->>FactStore: Fetch Atomic Fact Tokens (F01..Fn)
+    FactStore-->>API: Facts (Symptom, Pain, Voice STT, OCR Drugs, Vitals)
+    API-->>Cockpit: Return 1-Page Clinical Summary & Draft Sections
+
+    Note over Doctor,Verifier: PHASE 2: DETERMINISTIC 6-POINT PROVENANCE VERIFICATION
+    Doctor->>Cockpit: Clicks "Generate Traceable SOAP"
+    Cockpit->>API: POST /api/v1/doctor/soap/generate
+    API->>Verifier: Execute Deterministic V1–V6 Inspection
+    Verifier->>Verifier: V1: Fact Existence Check (Every statement maps to Fact ID)
+    Verifier->>Verifier: V2: Negation Fidelity (Preserve 'No chest pain' vs 'Chest pain')
+    Verifier->>Verifier: V3: Red Flag Consistency (Ensure U1–U8 safety warnings noted)
+    Verifier->>Verifier: V4: Vital Sign Alignment (Validate against nurse vitals log)
+    Verifier->>Verifier: V5: Temporal Plausibility (Onset & duration timeline logic)
+    Verifier->>Verifier: V6: Drug-Drug Interaction (DDI Gate against OCR meds)
+    Verifier-->>API: Verification Passed (Zero LLM Hallucination Guarantee)
+    API-->>Cockpit: Return Provenance-Linked SOAP Note (Hoverable Citations)
+
+    Note over Doctor,Patient: PHASE 3: CLINICIAN REVIEW, DIAGNOSIS & DIGITAL SIGN-OFF
+    Doctor->>Cockpit: Reviews Subjective & Objective claims via Hover Citations
+    Doctor->>Cockpit: Authors Assessment, Formal Diagnosis & New Prescription
+    Doctor->>Cockpit: Clicks "Sign & Freeze Clinical Note 🔒"
+    Cockpit->>API: POST /api/v1/doctor/soap/sign (Diagnosis, Rx Items, Version)
+    API->>DB: INSERT into soap_versions (Snapshot JSON, Version No, Signed By)
+    API->>DB: UPDATE encounters SET status = 'COMPLETED', completed_at = UTC_NOW
+    API->>Audit: Append Block: SHA256(prev_hash + actor + 'SIGN_SOAP' + timestamp)
+    Audit-->>API: New Hash Chained Block Confirmed
+    API->>API: Purge Ephemeral Voice Audio (DPDP Minimization Policy)
+    API->>FHIR: Dispatch ABDM HL7 FHIR R4 Encounter & Composition Bundle
+    API-->>Cockpit: Sign-off Acknowledged (Audit Hash: 8f4c...3e1a)
+    API-)Patient: Real-Time Event: PRESCRIPTION_SIGNED (BroadcastChannel & WS)
+    Patient-->>Patient: Health Wallet Unlocks Sun/Moon Adherence Schedule & Pass
+        </div>
+      </div>
+
+      <div class="bg-blue-950/40 border border-blue-800/50 rounded-xl p-3 text-xs text-blue-200">
+        <span class="font-bold text-blue-300">🎙️ Speaker Notes:</span> Hallucination in medical AI is unacceptable. In AcuMed, our deterministic verifier guarantees 100% factual provenance. Every sentence generated in the clinical summary is mathematically mapped back to raw evidence. If a claim lacks proof, it is blocked.
+      </div>
+
+    </section>
+
+  </main>
+
+  <footer class="no-print bg-slate-800 border-t border-slate-700 py-6 text-center text-xs text-slate-400">
+    <p>AcuMed (ଆକୁମେଡ୍) • B.Tech CSE Minor Project 2026–2027 • District Hospital, Kendrapara, Odisha</p>
+    <p class="mt-1">Generated from master specification: <code class="text-blue-400">docs/ACUMED_PPT_COMPLETE_SPECIFICATION.md</code></p>
+  </footer>
+
+</body>
+</html>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { 
   User, 
   Phone, 
@@ -14,9 +14,10 @@ import {
   RefreshCw,
   UserPlus,
   LogIn,
-  Edit2
+  Edit2,
+  ChevronDown
 } from 'lucide-react';
-import { Language, PatientProfile, KENDRAPARA_BLOCKS } from '../../types';
+import { Language, PatientProfile } from '../../types';
 import { 
   apiPatientLogin, 
   apiPatientRegister, 
@@ -25,6 +26,7 @@ import {
   PatientLoginApiResponse 
 } from '../../lib/apiClient';
 import { AcuMedLogo } from '../common/AcuMedLogo';
+import { getDistrictOptions, getBlocksForDistrict } from '../../data/odishaDistricts';
 
 interface PatientSignInProps {
   currentLanguage: Language;
@@ -95,9 +97,30 @@ export const PatientSignIn: React.FC<PatientSignInProps> = ({
   const [regPhone, setRegPhone] = useState('');
   const [regYearOfBirth, setRegYearOfBirth] = useState('1968');
   const [regSex, setRegSex] = useState<'MALE' | 'FEMALE' | 'OTHER'>('MALE');
+  const [regDistrict, setRegDistrict] = useState<string>('Kendrapara');
   const [regBlock, setRegBlock] = useState<string>('Kendrapara Sadar');
   const [regBsky, setRegBsky] = useState('');
   const [regAbha, setRegAbha] = useState('');
+
+  // 2-Tiered Cascading Geographic Selection for Registration
+  const regDistrictOptions = useMemo(() => getDistrictOptions(currentLanguage), [currentLanguage]);
+  const regAvailableBlocks = useMemo(() => getBlocksForDistrict(regDistrict, currentLanguage), [regDistrict, currentLanguage]);
+
+  const handleRegDistrictChange = (newDistrict: string) => {
+    setRegDistrict(newDistrict);
+    const blocks = getBlocksForDistrict(newDistrict, currentLanguage);
+    if (blocks.length > 0) {
+      setRegBlock(blocks[0].id);
+    } else {
+      setRegBlock('');
+    }
+  };
+
+  useEffect(() => {
+    if (regAvailableBlocks.length > 0 && !regAvailableBlocks.some((b) => b.id === regBlock)) {
+      setRegBlock(regAvailableBlocks[0].id);
+    }
+  }, [regAvailableBlocks, regBlock]);
 
   // Common status
   const [isLoading, setIsLoading] = useState(false);
@@ -143,7 +166,8 @@ export const PatientSignIn: React.FC<PatientSignInProps> = ({
       regPhoneLabel: 'Mobile Number (for SMS & Queue Alerts)',
       yobLabel: 'Year of Birth',
       genderLabel: 'Gender',
-      blockLabel: 'Kendrapara Block / Village',
+      districtLabel: 'District (Odisha)',
+      blockLabel: 'Administrative Block / Village',
       bskyLabel: 'BSKY Card / Ration Card No. (Optional)',
       bskyHint: 'Enables cashless OPD investigations & medicines under Biju Swasthya Kalyan Yojana.',
       bskyPlaceholder: 'e.g. BSKY-10293847',
@@ -184,7 +208,8 @@ export const PatientSignIn: React.FC<PatientSignInProps> = ({
       regPhoneLabel: 'ମୋବାଇଲ୍ ନମ୍ବର (SMS ସତର୍କତା ପାଇଁ)',
       yobLabel: 'ଜନ୍ମ ବର୍ଷ',
       genderLabel: 'ଲିଙ୍ଗ',
-      blockLabel: 'କେନ୍ଦ୍ରାପଡ଼ା ବ୍ଲକ / ଗ୍ରାମ',
+      districtLabel: 'ଜିଲ୍ଲା (ଓଡ଼ିଶା)',
+      blockLabel: 'ପ୍ରଶାସନିକ ବ୍ଲକ / ଗ୍ରାମ',
       bskyLabel: 'ବି.ଏସ.କେ.ୱାଇ (BSKY) / ରାସନ କାର୍ଡ (ଇଚ୍ଛାଧୀନ)',
       bskyHint: 'ବିଜୁ ସ୍ୱାସ୍ଥ୍ୟ କଲ୍ୟାଣ ଯୋଜନା ଅଧୀନରେ ନଗଦବିହୀନ ସ୍ୱାସ୍ଥ୍ୟସେବା।',
       bskyPlaceholder: 'ଉଦା: BSKY-10293847',
@@ -225,7 +250,8 @@ export const PatientSignIn: React.FC<PatientSignInProps> = ({
       regPhoneLabel: 'मोबाइल नंबर (एसएमएस व कतार अलर्ट)',
       yobLabel: 'जन्म वर्ष',
       genderLabel: 'लिंग',
-      blockLabel: 'केंद्रपाड़ा ब्लॉक / ग्राम',
+      districtLabel: 'जिला (ओडिशा)',
+      blockLabel: 'प्रशासनिक ब्लॉक / ग्राम',
       bskyLabel: 'बीएसकेवाई (BSKY) / राशन कार्ड सं. (वैकल्पिक)',
       bskyHint: 'बीजू स्वास्थ्य कल्याण योजना अंतर्गत मुफ्त ओपीडी जांच व दवाइयां।',
       bskyPlaceholder: 'उदा: BSKY-10293847',
@@ -424,13 +450,14 @@ export const PatientSignIn: React.FC<PatientSignInProps> = ({
 
     try {
       // Attempt backend register endpoint
+      const villageOrBlock = regBlock ? `${regBlock}, ${regDistrict}` : regDistrict;
       const res = await apiPatientRegister({
         full_name: cleanName,
         phone: cleanPhone,
         year_of_birth: birthYear,
         biological_sex: regSex,
         preferred_language: currentLanguage,
-        village_or_block: regBlock,
+        village_or_block: villageOrBlock,
         bsky_card_no: regBsky.trim() || undefined,
         abha_id: regAbha.trim() || undefined,
       });
@@ -450,6 +477,7 @@ export const PatientSignIn: React.FC<PatientSignInProps> = ({
           preferredLanguage: (d.preferred_language as Language) || currentLanguage,
           department: d.department || 'General Medicine',
           triageTier: d.triage_tier || 'GREEN',
+          district: regDistrict,
           block: regBlock,
           bskyCardNo: regBsky.trim() || undefined,
           abhaNumber: regAbha.trim() || undefined,
@@ -477,6 +505,7 @@ export const PatientSignIn: React.FC<PatientSignInProps> = ({
           preferredLanguage: currentLanguage,
           department: 'General Medicine',
           triageTier: 'GREEN',
+          district: regDistrict,
           block: regBlock,
           bskyCardNo: regBsky.trim() || undefined,
           abhaNumber: regAbha.trim() || undefined,
@@ -504,6 +533,7 @@ export const PatientSignIn: React.FC<PatientSignInProps> = ({
         preferredLanguage: currentLanguage,
         department: 'General Medicine',
         triageTier: 'GREEN',
+        district: regDistrict,
         block: regBlock,
         bskyCardNo: regBsky.trim() || undefined,
         abhaNumber: regAbha.trim() || undefined,
@@ -903,29 +933,53 @@ export const PatientSignIn: React.FC<PatientSignInProps> = ({
                   </div>
                 </div>
 
-                {/* Kendrapara Block Dropdown */}
-                <div>
-                  <label className="block text-xs font-bold text-[#101D3A] mb-1 flex items-center gap-1">
-                    <MapPin size={13} className="text-[#1688E8]" />
-                    {t.blockLabel} <span className="text-red-500">*</span>
-                  </label>
-                  <div className="relative">
-                    <select
-                      value={regBlock}
-                      onChange={(e) => setRegBlock(e.target.value)}
-                      className="w-full px-3.5 py-2.5 text-xs font-semibold bg-[#F8FAFC] border border-[#E5EBF3] rounded-xl focus:outline-none focus:border-[#1688E8] focus:bg-white text-[#101D3A] transition-all cursor-pointer appearance-none pr-8"
-                    >
-                      {KENDRAPARA_BLOCKS.map((b) => {
-                        const name = currentLanguage === 'or' ? b.nameOr : currentLanguage === 'hi' ? b.nameHi : b.nameEn;
-                        return (
-                          <option key={b.id} value={b.id}>
-                            {name} ({b.nameEn})
+                {/* 2-Tiered Cascading Geographic Selector: District & Block */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {/* District Dropdown (All 30 Districts) */}
+                  <div>
+                    <label className="block text-xs font-bold text-[#101D3A] mb-1 flex items-center gap-1">
+                      <MapPin size={13} className="text-[#1688E8]" />
+                      {t.districtLabel} <span className="text-red-500">*</span>
+                    </label>
+                    <div className="relative">
+                      <select
+                        value={regDistrict}
+                        onChange={(e) => handleRegDistrictChange(e.target.value)}
+                        className="w-full px-3.5 py-2.5 text-xs font-semibold bg-[#F8FAFC] border border-[#E5EBF3] rounded-xl focus:outline-none focus:border-[#1688E8] focus:bg-white text-[#101D3A] transition-all cursor-pointer appearance-none pr-8"
+                      >
+                        {regDistrictOptions.map((d) => (
+                          <option key={d.id} value={d.id}>
+                            {d.label}
                           </option>
-                        );
-                      })}
-                    </select>
-                    <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-[#64748B]">
-                      <MapPin size={14} />
+                        ))}
+                      </select>
+                      <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-[#64748B]">
+                        <ChevronDown size={14} />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Block Dropdown (Dynamically Loaded for District) */}
+                  <div>
+                    <label className="block text-xs font-bold text-[#101D3A] mb-1 flex items-center gap-1">
+                      <MapPin size={13} className="text-[#1688E8]" />
+                      {t.blockLabel} <span className="text-red-500">*</span>
+                    </label>
+                    <div className="relative">
+                      <select
+                        value={regBlock}
+                        onChange={(e) => setRegBlock(e.target.value)}
+                        className="w-full px-3.5 py-2.5 text-xs font-semibold bg-[#F8FAFC] border border-[#E5EBF3] rounded-xl focus:outline-none focus:border-[#1688E8] focus:bg-white text-[#101D3A] transition-all cursor-pointer appearance-none pr-8"
+                      >
+                        {regAvailableBlocks.map((b) => (
+                          <option key={b.id} value={b.id}>
+                            {b.label}
+                          </option>
+                        ))}
+                      </select>
+                      <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-[#64748B]">
+                        <ChevronDown size={14} />
+                      </div>
                     </div>
                   </div>
                 </div>

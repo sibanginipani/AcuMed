@@ -683,6 +683,9 @@ export interface AdminFootfallResponse {
     seen_by_care_team: number;
     currently_waiting: number;
     median_wait_minutes: number;
+    bsky_auto_preauth_count?: number;
+    bsky_auto_preauth_amount?: number;
+    red_tier_count?: number;
   };
   tiers: {
     red: { count: number; mean_wait_min: number };
@@ -692,6 +695,44 @@ export interface AdminFootfallResponse {
   };
   hourly_arrivals: Array<{ time: string; count: number; height: string; isPeak?: boolean }>;
   departments: Record<string, number>;
+  district_distribution?: Array<{
+    district: string;
+    cases: number;
+    percentage: number;
+    highlight?: boolean;
+  }>;
+  chamber_utilization?: {
+    chamber_1?: {
+      name: string;
+      doctor: string;
+      load_percentage: number;
+      avg_stabilization_min: number;
+      stat_ecg_count: number;
+      status: string;
+    };
+    chamber_2?: {
+      name: string;
+      doctor: string;
+      load_percentage: number;
+      ncd_followups: number;
+      bsky_replenishments: number;
+      status: string;
+    };
+    chamber_3?: {
+      name: string;
+      doctor: string;
+      load_percentage: number;
+      velocity_per_hour: number;
+      queue_depth: number;
+      status: string;
+    };
+  };
+  bsky_metrics?: {
+    total_claims: number;
+    auto_approved: number;
+    total_amount_inr: number;
+    pending_preauth: number;
+  };
 }
 
 export interface OutbreakAlert {
@@ -824,12 +865,14 @@ export interface PatientWalletData {
   };
 }
 
-export async function apiGetAdminFootfall(): Promise<{ data: AdminFootfallResponse | null; error: string | null }> {
-  return request<AdminFootfallResponse>('/admin/footfall');
+export async function apiGetAdminFootfall(district?: string): Promise<{ data: AdminFootfallResponse | null; error: string | null }> {
+  const query = district && district !== 'all' ? `?district=${encodeURIComponent(district)}` : '';
+  return request<AdminFootfallResponse>(`/admin/footfall${query}`);
 }
 
-export async function apiGetOutbreakAlerts(): Promise<{ data: OutbreakSurveillanceResponse | null; error: string | null }> {
-  return request<OutbreakSurveillanceResponse>('/admin/outbreak-alerts');
+export async function apiGetOutbreakAlerts(district?: string): Promise<{ data: OutbreakSurveillanceResponse | null; error: string | null }> {
+  const query = district && district !== 'all' ? `?district=${encodeURIComponent(district)}` : '';
+  return request<OutbreakSurveillanceResponse>(`/admin/outbreak-alerts${query}`);
 }
 
 export async function apiSimulateOutbreak(
@@ -853,9 +896,10 @@ export async function apiResetOutbreak(): Promise<{ data: any | null; error: str
   });
 }
 
-export async function apiDownloadAnonymizedCsv(): Promise<void> {
+export async function apiDownloadAnonymizedCsv(district?: string): Promise<void> {
   const token = getApiStaffToken();
-  const res = await fetch(`${API_BASE_URL}/admin/export/csv`, {
+  const query = district && district !== 'all' ? `?district=${encodeURIComponent(district)}` : '';
+  const res = await fetch(`${API_BASE_URL}/admin/export/csv${query}`, {
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   });
   if (!res.ok) throw new Error('Failed to export CSV');
@@ -863,7 +907,8 @@ export async function apiDownloadAnonymizedCsv(): Promise<void> {
   const url = window.URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'acumed_kendrapara_opd_anonymized.csv';
+  const fileNameSlug = district && district !== 'all' ? district.toLowerCase().replace(/[^a-z0-9]/g, '_') : 'kendrapara';
+  a.download = `acumed_${fileNameSlug}_opd_anonymized.csv`;
   document.body.appendChild(a);
   a.click();
   a.remove();

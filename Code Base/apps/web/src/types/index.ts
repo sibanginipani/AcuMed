@@ -45,6 +45,7 @@ export interface PatientProfile {
   proxyRelation?: string;
   isChild: boolean;
   isElderly: boolean;
+  district?: string;
   block?: string;
   bskyCardNo?: string;
 }

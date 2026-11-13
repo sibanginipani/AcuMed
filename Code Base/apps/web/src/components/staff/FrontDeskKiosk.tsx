@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
-import { User, Users, CheckCircle2, Circle, Clock, MicOff, ArrowRight, Printer, RotateCcw } from 'lucide-react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { User, Users, CheckCircle2, Circle, Clock, MicOff, ArrowRight, Printer, RotateCcw, MapPin, ChevronDown } from 'lucide-react';
 import { Language } from '../../types';
+import { getDistrictOptions, getBlocksForDistrict } from '../../data/odishaDistricts';
 
 interface FrontDeskKioskProps {
   onStartIntake?: (patient: any) => void;
@@ -14,6 +15,27 @@ export const FrontDeskKiosk: React.FC<FrontDeskKioskProps> = ({
   const [birthYear, setBirthYear] = useState<string>('1968');
   const [deskPin, setDeskPin] = useState<string>('4726');
   const [selectedLang, setSelectedLang] = useState<Language>('en');
+  const [selectedDistrict, setSelectedDistrict] = useState<string>('Kendrapara');
+  const [selectedBlock, setSelectedBlock] = useState<string>('Kendrapara Sadar');
+
+  const districtOptions = useMemo(() => getDistrictOptions(selectedLang), [selectedLang]);
+  const availableBlocks = useMemo(() => getBlocksForDistrict(selectedDistrict, selectedLang), [selectedDistrict, selectedLang]);
+
+  const handleDistrictChange = (newDistrict: string) => {
+    setSelectedDistrict(newDistrict);
+    const blocks = getBlocksForDistrict(newDistrict, selectedLang);
+    if (blocks.length > 0) {
+      setSelectedBlock(blocks[0].id);
+    } else {
+      setSelectedBlock('');
+    }
+  };
+
+  useEffect(() => {
+    if (availableBlocks.length > 0 && !availableBlocks.some((b) => b.id === selectedBlock)) {
+      setSelectedBlock(availableBlocks[0].id);
+    }
+  }, [availableBlocks, selectedBlock]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -24,6 +46,8 @@ export const FrontDeskKiosk: React.FC<FrontDeskKioskProps> = ({
         deskPin,
         preferredLanguage: selectedLang,
         isProxy,
+        district: selectedDistrict,
+        block: selectedBlock,
       });
     } else {
       alert(`Visit created! Token GM-025 printed for ${fullName}.`);
@@ -129,6 +153,55 @@ export const FrontDeskKiosk: React.FC<FrontDeskKioskProps> = ({
                   className="w-full h-12 px-4 rounded-xl bg-[#F6F7F3] border border-[#DCE5DE] font-mono font-bold text-sm text-[#203B38] focus:border-[#28665C] focus:bg-white focus:outline-none"
                   required
                 />
+              </div>
+            </div>
+
+            {/* Geographic District & Block (Odisha 30 Districts Cascading) */}
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-bold text-[#657671] uppercase tracking-wider mb-1.5 flex items-center gap-1">
+                  <MapPin size={12} className="text-[#28665C]" />
+                  <span>District (Odisha)</span>
+                </label>
+                <div className="relative">
+                  <select
+                    value={selectedDistrict}
+                    onChange={(e) => handleDistrictChange(e.target.value)}
+                    className="w-full h-12 px-3 rounded-xl bg-[#F6F7F3] border border-[#DCE5DE] font-semibold text-xs sm:text-sm text-[#203B38] focus:border-[#28665C] focus:bg-white focus:outline-none appearance-none pr-8 cursor-pointer"
+                  >
+                    {districtOptions.map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.label}
+                      </option>
+                    ))}
+                  </select>
+                  <div className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-[#657671]">
+                    <ChevronDown size={14} />
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#657671] uppercase tracking-wider mb-1.5 flex items-center gap-1">
+                  <MapPin size={12} className="text-[#28665C]" />
+                  <span>Block / Village</span>
+                </label>
+                <div className="relative">
+                  <select
+                    value={selectedBlock}
+                    onChange={(e) => setSelectedBlock(e.target.value)}
+                    className="w-full h-12 px-3 rounded-xl bg-[#F6F7F3] border border-[#DCE5DE] font-semibold text-xs sm:text-sm text-[#203B38] focus:border-[#28665C] focus:bg-white focus:outline-none appearance-none pr-8 cursor-pointer"
+                  >
+                    {availableBlocks.map((b) => (
+                      <option key={b.id} value={b.id}>
+                        {b.label}
+                      </option>
+                    ))}
+                  </select>
+                  <div className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-[#657671]">
+                    <ChevronDown size={14} />
+                  </div>
+                </div>
               </div>
             </div>
 

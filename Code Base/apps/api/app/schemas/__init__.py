@@ -21,6 +21,14 @@ from app.schemas.document import (
     DocumentFactItem,
     DocumentParseResponse,
 )
+from app.schemas.admin import (
+    DistrictDistributionItem,
+    ChamberMetricItem,
+    BskyMetrics,
+    AdminFootfallResponse,
+    OutbreakSimulateRequest,
+    OutbreakSurveillanceResponse,
+)
 
 __all__ = [
     "LoginRequest",
@@ -47,5 +55,11 @@ __all__ = [
     "ExtractedLabResult",
     "DocumentFactItem",
     "DocumentParseResponse",
+    "DistrictDistributionItem",
+    "ChamberMetricItem",
+    "BskyMetrics",
+    "AdminFootfallResponse",
+    "OutbreakSimulateRequest",
+    "OutbreakSurveillanceResponse",
 ]
 

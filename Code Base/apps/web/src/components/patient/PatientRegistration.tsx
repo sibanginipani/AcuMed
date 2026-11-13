@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Language, PatientProfile, KENDRAPARA_BLOCKS } from '../../types';
+import React, { useState, useMemo, useEffect } from 'react';
+import { Language, PatientProfile } from '../../types';
 import { 
   ArrowRight, 
   Phone, 
@@ -9,9 +9,10 @@ import {
   CreditCard, 
   ShieldCheck, 
   AlertCircle,
-  Hash
+  ChevronDown
 } from 'lucide-react';
 import { SpokenPromptBanner } from './SpokenPromptBanner';
+import { getDistrictOptions, getBlocksForDistrict } from '../../data/odishaDistricts';
 
 interface PatientRegistrationProps {
   language: Language;
@@ -35,10 +36,30 @@ export const PatientRegistration: React.FC<PatientRegistrationProps> = ({
   const [yearOfBirth, setYearOfBirth] = useState(initialProfile?.yearOfBirth?.toString() || '1968');
   const [sex, setSex] = useState<'MALE' | 'FEMALE' | 'OTHER'>(initialProfile?.sex || 'MALE');
   const [phoneNumber, setPhoneNumber] = useState(initialProfile?.phone || '9876543210');
+  const [selectedDistrict, setSelectedDistrict] = useState(initialProfile?.district || 'Kendrapara');
   const [selectedBlock, setSelectedBlock] = useState(initialProfile?.block || 'Kendrapara Sadar');
   const [bskyCardNo, setBskyCardNo] = useState(initialProfile?.bskyCardNo || '');
   const [abhaId, setAbhaId] = useState(initialProfile?.abhaNumber || '');
   const [validationError, setValidationError] = useState<string | null>(null);
+
+  const districtOptions = useMemo(() => getDistrictOptions(language), [language]);
+  const availableBlocks = useMemo(() => getBlocksForDistrict(selectedDistrict, language), [selectedDistrict, language]);
+
+  const handleDistrictChange = (newDistrict: string) => {
+    setSelectedDistrict(newDistrict);
+    const blocks = getBlocksForDistrict(newDistrict, language);
+    if (blocks.length > 0) {
+      setSelectedBlock(blocks[0].id);
+    } else {
+      setSelectedBlock('');
+    }
+  };
+
+  useEffect(() => {
+    if (availableBlocks.length > 0 && !availableBlocks.some((b) => b.id === selectedBlock)) {
+      setSelectedBlock(availableBlocks[0].id);
+    }
+  }, [availableBlocks, selectedBlock]);
 
   const t = {
     en: {
@@ -46,13 +67,14 @@ export const PatientRegistration: React.FC<PatientRegistrationProps> = ({
       title: 'Patient Demographic Details',
       subtitle: 'Entered details will appear on your Kendrapara OPD token & clinical doctor slip.',
       promptLabel: 'Listen to this',
-      spokenPrompt: 'Enter patient name, block, birth year, mobile number and optional BSKY card number.',
+      spokenPrompt: 'Enter patient name, district, block, birth year, mobile number and optional BSKY card number.',
       nameLabel: "Patient's Full Name",
       namePlaceholder: 'e.g. Anil Pradhan',
       yobLabel: 'Year of Birth',
       yobPlaceholder: '1968',
       genderLabel: 'Gender',
-      blockLabel: 'Kendrapara Block / Village',
+      districtLabel: 'District (Odisha)',
+      blockLabel: 'Administrative Block / Village',
       phoneLabel: 'Mobile Number (for SMS & Queue Alerts)',
       bskyLabel: 'BSKY Card / Ration Card No. (Optional)',
       bskyHint: 'Enables cashless OPD investigations, diagnostics & medicines under Biju Swasthya Kalyan Yojana.',
@@ -71,13 +93,14 @@ export const PatientRegistration: React.FC<PatientRegistrationProps> = ({
       title: 'ରୋଗୀଙ୍କ ବ୍ୟକ୍ତିଗତ ଓ ଠିକଣା ବିବରଣୀ',
       subtitle: 'କେନ୍ଦ୍ରାପଡ଼ା ଓପିଡି ପରାମର୍ଶ ଟୋକନ୍ ଓ ଡାକ୍ତରୀ ପ୍ରେସକ୍ରିପସନ୍ ପାଇଁ ନିମ୍ନ ତଥ୍ୟ ଦିଅନ୍ତୁ।',
       promptLabel: 'ଏହା ଶୁଣନ୍ତୁ',
-      spokenPrompt: 'ରୋଗୀଙ୍କ ନାମ, ବ୍ଲକ, ଜନ୍ମ ବର୍ଷ ଏବଂ ମୋବାଇଲ୍ ନମ୍ବର ଯାଞ୍ଚ କରନ୍ତୁ। ବି.ଏସ.କେ.ୱାଇ କାର୍ଡ ଥିଲେ ନମ୍ବର ଦିଅନ୍ତୁ।',
+      spokenPrompt: 'ରୋଗୀଙ୍କ ନାମ, ଜିଲ୍ଲା, ବ୍ଲକ, ଜନ୍ମ ବର୍ଷ ଏବଂ ମୋବାଇଲ୍ ନମ୍ବର ଯାଞ୍ଚ କରନ୍ତୁ। ବି.ଏସ.କେ.ୱାଇ କାର୍ଡ ଥିଲେ ନମ୍ବର ଦିଅନ୍ତୁ।',
       nameLabel: 'ରୋଗୀଙ୍କ ପୂରା ନାମ',
       namePlaceholder: 'ଉଦାହରଣ: ଅନିଲ ପ୍ରଧାନ',
       yobLabel: 'ଜନ୍ମ ବର୍ଷ',
       yobPlaceholder: '୧୯୬୮',
       genderLabel: 'ଲିଙ୍ଗ',
-      blockLabel: 'କେନ୍ଦ୍ରାପଡ଼ା ବ୍ଲକ / ଗ୍ରାମ',
+      districtLabel: 'ଜିଲ୍ଲା (ଓଡ଼ିଶା)',
+      blockLabel: 'ପ୍ରଶାସନିକ ବ୍ଲକ / ଗ୍ରାମ',
       phoneLabel: 'ମୋବାଇଲ୍ ନମ୍ବର (SMS ଓ ଧାଡ଼ି ସୂଚନା ପାଇଁ)',
       bskyLabel: 'ବି.ଏସ.କେ.ୱାଇ (BSKY) / ରାସନ କାର୍ଡ ନଂ (ଇଚ୍ଛାଧୀନ)',
       bskyHint: 'ବିଜୁ ସ୍ୱାସ୍ଥ୍ୟ କଲ୍ୟାଣ ଯୋଜନା ଅଧୀନରେ ମାଗଣା ଔଷଧ ଓ ରୋଗ ପରୀକ୍ଷା ସୁବିଧା ପାଇଁ।',
@@ -96,13 +119,14 @@ export const PatientRegistration: React.FC<PatientRegistrationProps> = ({
       title: 'रोगी जनसांख्यिकीय विवरण',
       subtitle: 'ओपीडी टोकन और डॉक्टर पर्ची पर आपके दर्ज किए गए विवरण मुद्रित होंगे।',
       promptLabel: 'इसे सुनें',
-      spokenPrompt: 'रोगी का नाम, ब्लॉक, जन्म वर्ष और मोबाइल नंबर दर्ज करें। BSKY कार्ड हो तो विवरण दें।',
+      spokenPrompt: 'रोगी का नाम, जिला, ब्लॉक, जन्म वर्ष और मोबाइल नंबर दर्ज करें। BSKY कार्ड हो तो विवरण दें।',
       nameLabel: 'मरीज का पूरा नाम',
       namePlaceholder: 'उदा: अनिल प्रधान',
       yobLabel: 'जन्म वर्ष',
       yobPlaceholder: '1968',
       genderLabel: 'लिंग',
-      blockLabel: 'केंद्रपाड़ा ब्लॉक / ग्राम',
+      districtLabel: 'जिला (ओडिशा)',
+      blockLabel: 'प्रशासनिक ब्लॉक / ग्राम',
       phoneLabel: 'मोबाइल नंबर (एसएमएस व कतार अलर्ट हेतु)',
       bskyLabel: 'बीएसकेवाई (BSKY) / राशन कार्ड सं. (वैकल्पिक)',
       bskyHint: 'बीजू स्वास्थ्य कल्याण योजना के तहत मुफ्त ओपीडी जांच व दवाइयों की सुविधा हेतु।',
@@ -150,6 +174,7 @@ export const PatientRegistration: React.FC<PatientRegistrationProps> = ({
       age: computedAge > 0 && computedAge < 120 ? computedAge : 58,
       sex,
       phone: cleanPhone,
+      district: selectedDistrict,
       block: selectedBlock,
       bskyCardNo: bskyCardNo.trim() || undefined,
       abhaNumber: abhaId.trim() || undefined,
@@ -257,29 +282,53 @@ export const PatientRegistration: React.FC<PatientRegistrationProps> = ({
             </div>
           </div>
 
-          {/* Kendrapara Block Dropdown */}
-          <div>
-            <label className="text-xs font-bold text-[#172B45] block mb-1 flex items-center gap-1.5">
-              <MapPin size={13} className="text-[#2878C7]" />
-              {t.blockLabel} <span className="text-red-500">*</span>
-            </label>
-            <div className="relative">
-              <select
-                value={selectedBlock}
-                onChange={(e) => setSelectedBlock(e.target.value)}
-                className="w-full px-4 py-3 rounded-2xl bg-white border border-[#E4EAF2] focus:border-[#2878C7] focus:ring-2 focus:ring-[#2878C7]/15 outline-none text-sm sm:text-base font-bold text-[#172B45] shadow-2xs transition-all cursor-pointer appearance-none pr-10"
-              >
-                {KENDRAPARA_BLOCKS.map((block) => {
-                  const displayName = language === 'or' ? block.nameOr : language === 'hi' ? block.nameHi : block.nameEn;
-                  return (
-                    <option key={block.id} value={block.id} className="text-[#172B45] font-semibold py-1">
-                      {displayName} ({block.nameEn})
+          {/* 2-Tiered Cascading Selector: District & Block */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {/* District Dropdown (All 30 Districts) */}
+            <div>
+              <label className="text-xs font-bold text-[#172B45] block mb-1 flex items-center gap-1.5">
+                <MapPin size={13} className="text-[#2878C7]" />
+                {t.districtLabel} <span className="text-red-500">*</span>
+              </label>
+              <div className="relative">
+                <select
+                  value={selectedDistrict}
+                  onChange={(e) => handleDistrictChange(e.target.value)}
+                  className="w-full px-4 py-3 rounded-2xl bg-white border border-[#E4EAF2] focus:border-[#2878C7] focus:ring-2 focus:ring-[#2878C7]/15 outline-none text-sm sm:text-base font-bold text-[#172B45] shadow-2xs transition-all cursor-pointer appearance-none pr-10"
+                >
+                  {districtOptions.map((district) => (
+                    <option key={district.id} value={district.id} className="text-[#172B45] font-semibold py-1">
+                      {district.label}
                     </option>
-                  );
-                })}
-              </select>
-              <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-[#64748B]">
-                <MapPin size={16} />
+                  ))}
+                </select>
+                <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-[#64748B]">
+                  <ChevronDown size={16} />
+                </div>
+              </div>
+            </div>
+
+            {/* Block Dropdown (Dynamically Loaded) */}
+            <div>
+              <label className="text-xs font-bold text-[#172B45] block mb-1 flex items-center gap-1.5">
+                <MapPin size={13} className="text-[#2878C7]" />
+                {t.blockLabel} <span className="text-red-500">*</span>
+              </label>
+              <div className="relative">
+                <select
+                  value={selectedBlock}
+                  onChange={(e) => setSelectedBlock(e.target.value)}
+                  className="w-full px-4 py-3 rounded-2xl bg-white border border-[#E4EAF2] focus:border-[#2878C7] focus:ring-2 focus:ring-[#2878C7]/15 outline-none text-sm sm:text-base font-bold text-[#172B45] shadow-2xs transition-all cursor-pointer appearance-none pr-10"
+                >
+                  {availableBlocks.map((block) => (
+                    <option key={block.id} value={block.id} className="text-[#172B45] font-semibold py-1">
+                      {block.label}
+                    </option>
+                  ))}
+                </select>
+                <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-[#64748B]">
+                  <ChevronDown size={16} />
+                </div>
               </div>
             </div>
           </div>

@@ -28,6 +28,7 @@ class Patient(Base):
     pin_code = Column(String(10), nullable=True)
     village_or_block = Column(String(100), nullable=True)
     bsky_card_no = Column(String(64), nullable=True)
+    password_hash = Column(String(255), nullable=True)
     created_at = Column(DateTime(timezone=True), default=utc_now, nullable=False)
 
     @property

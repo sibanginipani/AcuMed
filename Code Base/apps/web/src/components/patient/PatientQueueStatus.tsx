@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Language, TriageTier } from '../../types';
-import { WifiOff, Clock, ListOrdered, Wallet, AlertCircle, CheckCircle2, Home, ArrowRight, ShieldCheck, Stethoscope } from 'lucide-react';
+import { WifiOff, Clock, ListOrdered, Wallet, AlertCircle, Home, ArrowRight, ShieldCheck, Stethoscope } from 'lucide-react';
 import { SpokenPromptBanner } from './SpokenPromptBanner';
+import { clinicalStore } from '../../services/clinicalStore';
 
 interface PatientQueueStatusProps {
   language: Language;
@@ -16,6 +17,38 @@ interface PatientQueueStatusProps {
   onGoHome?: () => void;
   onOpenWallet?: () => void;
 }
+
+const formatChamberDisplay = (chamberStr: string): string => {
+  if (!chamberStr) return 'Chamber 3 Dr. Jena';
+  if (chamberStr.includes('Chamber 1') || chamberStr.toLowerCase().includes('emergency')) {
+    return 'Chamber 1 Emergency';
+  }
+  if (chamberStr.includes('Chamber 2') || chamberStr.toLowerCase().includes('mishra')) {
+    return 'Chamber 2 Dr. Mishra';
+  }
+  if (chamberStr.includes('Chamber 3') || chamberStr.toLowerCase().includes('jena')) {
+    return 'Chamber 3 Dr. Jena';
+  }
+  return chamberStr;
+};
+
+const formatDoctorDisplay = (docStr?: string, chamberStr?: string): string => {
+  if (docStr && docStr.trim().length > 0) {
+    if (docStr.includes('Emergency') || (chamberStr && chamberStr.includes('Chamber 1'))) {
+      return 'Emergency Duty Physician, MD';
+    }
+    if (docStr.includes('Mishra') || (chamberStr && chamberStr.includes('Chamber 2'))) {
+      return 'Dr. A. K. Mishra, MD';
+    }
+    if (docStr.includes('Jena') || (chamberStr && chamberStr.includes('Chamber 3'))) {
+      return 'Dr. Debi Prasad Jena, MD';
+    }
+    return docStr;
+  }
+  if (chamberStr?.includes('Chamber 1')) return 'Emergency Duty Physician, MD';
+  if (chamberStr?.includes('Chamber 2')) return 'Dr. A. K. Mishra, MD';
+  return 'Dr. Debi Prasad Jena, MD';
+};
 
 /**
  * Screen 12: Allocated Token & Live Queue Status (Kendrapara District Hospital Design)
@@ -35,7 +68,109 @@ export const PatientQueueStatus: React.FC<PatientQueueStatusProps> = ({
 }) => {
   const safeToken = tokenNumber || 1;
   const tokenFormatted = `GM-${safeToken.toString().padStart(3, '0')}`;
-  const isBeingCalled = currentCallingToken === safeToken;
+
+  // Read initial from clinicalStore or fallback to props
+  const initialItem = clinicalStore.getQueue().find(q => q.tokenNumber === safeToken);
+  const initialCalling = clinicalStore.getCurrentCallingToken() === safeToken || currentCallingToken === safeToken || initialItem?.status === 'IN_CONSULTATION';
+
+  const [liveChamber, setLiveChamber] = useState<string>(
+    () => initialItem?.assignedChamber || assignedChamber || 'Chamber 3 (Dr. Jena)'
+  );
+  const [liveDoctor, setLiveDoctor] = useState<string>(
+    () => formatDoctorDisplay(initialItem?.assignedDoctorName || assignedDoctorName, initialItem?.assignedChamber || assignedChamber)
+  );
+  const [liveCalling, setLiveCalling] = useState<boolean>(
+    () => Boolean(initialCalling)
+  );
+  const [liveTier, setLiveTier] = useState<TriageTier>(
+    () => initialItem?.tier || tier || 'GREEN'
+  );
+
+  // Sync state if props change directly
+  useEffect(() => {
+    if (assignedChamber) {
+      setLiveChamber(assignedChamber);
+      setLiveDoctor((prevDoc) => formatDoctorDisplay(assignedDoctorName || prevDoc, assignedChamber));
+    }
+  }, [assignedChamber, assignedDoctorName]);
+
+  useEffect(() => {
+    if (tier) setLiveTier(tier);
+  }, [tier]);
+
+  useEffect(() => {
+    if (currentCallingToken !== undefined) {
+      setLiveCalling(currentCallingToken === safeToken);
+    }
+  }, [currentCallingToken, safeToken]);
+
+  // Subscribe to clinicalStore and window storage events for real-time reactivity
+  useEffect(() => {
+    const updateFromStore = () => {
+      const item = clinicalStore.getQueue().find(q => q.tokenNumber === safeToken);
+      const calling = clinicalStore.getCurrentCallingToken();
+      if (item) {
+        if (item.assignedChamber) {
+          setLiveChamber(item.assignedChamber);
+          setLiveDoctor(formatDoctorDisplay(item.assignedDoctorName, item.assignedChamber));
+        }
+        if (item.tier) {
+          setLiveTier(item.tier);
+        }
+        const isInConsultation = item.status === 'IN_CONSULTATION';
+        if (isInConsultation || calling === safeToken) {
+          setLiveCalling(true);
+        } else if (calling !== null && calling !== safeToken) {
+          setLiveCalling(false);
+        }
+      } else if (calling === safeToken) {
+        setLiveCalling(true);
+      }
+    };
+
+    updateFromStore();
+
+    // 1. Subscribe to clinical store events across tabs & cloud
+    const unsubscribe = clinicalStore.subscribe((event) => {
+      if (event.type === 'PATIENT_CALLED') {
+        if (event.payload?.tokenNumber === safeToken) {
+          setLiveCalling(true);
+          const ch = event.payload.chamber || event.payload.roomNumber;
+          if (ch) {
+            setLiveChamber(ch);
+            setLiveDoctor(formatDoctorDisplay(event.payload.doctorName, ch));
+          }
+        } else if (event.payload?.tokenNumber && event.payload.tokenNumber !== safeToken) {
+          setLiveCalling(false);
+        }
+      } else if (event.type === 'VITALS_LOGGED') {
+        if (event.payload?.tokenNumber === safeToken) {
+          if (event.payload.assignedChamber) {
+            setLiveChamber(event.payload.assignedChamber);
+            setLiveDoctor(formatDoctorDisplay(event.payload.assignedDoctorName, event.payload.assignedChamber));
+          }
+          if (event.payload.tier) {
+            setLiveTier(event.payload.tier);
+          }
+        }
+      } else if (event.type === 'QUEUE_UPDATED') {
+        updateFromStore();
+      }
+    });
+
+    // 2. Storage event listener fallback for cross-window reactivity
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === 'acumed_live_queue_v1' || e.key === 'acumed_current_calling_token_v1') {
+        updateFromStore();
+      }
+    };
+    window.addEventListener('storage', handleStorage);
+
+    return () => {
+      unsubscribe();
+      window.removeEventListener('storage', handleStorage);
+    };
+  }, [safeToken]);
 
   const t = {
     en: {
@@ -54,7 +189,7 @@ export const PatientQueueStatus: React.FC<PatientQueueStatusProps> = ({
       waitEstimateTime: `About ${estimatedWaitMinutes} minutes`,
       queuePosition: 'Queue Position: 3rd in line',
       spokenPrompt: `Token ${tokenFormatted} generated. Estimated wait time is about ${estimatedWaitMinutes} minutes.`,
-      notice1: 'Please be seated in the General Medicine waiting area near Room 3. Your number will be announced.',
+      notice1: 'Please be seated in the waiting area near your assigned chamber. Your number will be announced.',
       notice2: 'Show this digital token at the nurse counter or doctor desk when called.',
       goHomeBtn: 'Go to Patient Dashboard',
       openWalletBtn: 'View Medical Wallet',
@@ -76,7 +211,7 @@ export const PatientQueueStatus: React.FC<PatientQueueStatusProps> = ({
       waitEstimateTime: `लगभग ${estimatedWaitMinutes} मिनट`,
       queuePosition: 'कतार में स्थान: 3rd',
       spokenPrompt: `टोकन ${tokenFormatted} जारी हुआ। अनुमानित प्रतीक्षा समय लगभग ${estimatedWaitMinutes} मिनट है।`,
-      notice1: 'कृपया कमरा 3 के पास सामान्य चिकित्सा प्रतीक्षा क्षेत्र में बैठें। आपका नंबर पुकारा जाएगा।',
+      notice1: 'कृपया आवंटित कक्ष के पास प्रतीक्षा क्षेत्र में बैठें। आपका नंबर पुकारा जाएगा।',
       notice2: 'पुकारे जाने पर यह डिजिटल टोकन नर्स या डॉक्टर को दिखाएं।',
       goHomeBtn: 'मुख्य डैशबोर्ड पर जाएं',
       openWalletBtn: 'स्वास्थ्य वॉलेट देखें',
@@ -98,7 +233,7 @@ export const PatientQueueStatus: React.FC<PatientQueueStatusProps> = ({
       waitEstimateTime: `ପ୍ରାୟ ${estimatedWaitMinutes} ମିନିଟ୍`,
       queuePosition: 'ଧାଡ଼ିରେ ସ୍ଥାନ: ୩ୟ',
       spokenPrompt: `ଟୋକନ୍ ${tokenFormatted} ପ୍ରଦାନ କରାଗଲା। ଅପେକ୍ଷା ସମୟ ପ୍ରାୟ ${estimatedWaitMinutes} ମିନିଟ୍।`,
-      notice1: 'ରୁମ୍ ନଂ ୩ ସାମ୍ନାରେ ବସନ୍ତୁ। ଆପଣଙ୍କ ଟୋକନ୍ ଡକାଗଲେ ଡାକ୍ତରଙ୍କ ପାଖକୁ ଯାଆନ୍ତୁ।',
+      notice1: 'ଆପଣଙ୍କୁ ଦିଆଯାଇଥିବା ଚାମ୍ବର ସାମ୍ନାରେ ବସନ୍ତୁ। ଆପଣଙ୍କ ଟୋକନ୍ ଡକାଗଲେ ଡାକ୍ତରଙ୍କ ପାଖକୁ ଯାଆନ୍ତୁ।',
       notice2: 'ଡାକିବା ସମୟରେ ଏହି ଡିଜିଟାଲ୍ ଟୋକନ୍ କାର୍ଡ ନର୍ସଙ୍କୁ ଦେଖାନ୍ତୁ।',
       goHomeBtn: 'ମୁଖ୍ୟ ଡ୍ୟାସବୋର୍ଡକୁ ଯାଆନ୍ତୁ',
       openWalletBtn: 'ମେଡିକାଲ୍ ୱାଲେଟ୍ ଦେଖନ୍ତୁ',
@@ -107,20 +242,20 @@ export const PatientQueueStatus: React.FC<PatientQueueStatusProps> = ({
   }[language];
 
   const tierBadgeStyle =
-    tier === 'RED'
+    liveTier === 'RED'
       ? 'bg-red-500 text-white'
-      : tier === 'ORANGE'
+      : liveTier === 'ORANGE'
       ? 'bg-amber-500 text-white'
-      : tier === 'YELLOW'
+      : liveTier === 'YELLOW'
       ? 'bg-yellow-400 text-slate-900'
       : 'bg-emerald-600 text-white';
 
   const tierText =
-    tier === 'RED'
+    liveTier === 'RED'
       ? t.tierRed
-      : tier === 'ORANGE'
+      : liveTier === 'ORANGE'
       ? t.tierOrange
-      : tier === 'YELLOW'
+      : liveTier === 'YELLOW'
       ? t.tierYellow
       : t.tierGreen;
 
@@ -140,20 +275,26 @@ export const PatientQueueStatus: React.FC<PatientQueueStatusProps> = ({
           </p>
         </div>
 
-        {/* Offline Ready Badge */}
+        {/* Offline Ready Badge & Live Chamber Badge */}
         <div className="flex items-center justify-between gap-2">
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[11px] font-bold text-[#15803D]">
             <WifiOff size={13} />
             <span>{t.offlineBadge}</span>
           </div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-[11px] font-bold text-blue-800">
+          <div className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-[11px] font-bold ${
+            liveChamber.includes('Chamber 1')
+              ? 'bg-red-50 border-red-200 text-red-800'
+              : liveChamber.includes('Chamber 2')
+              ? 'bg-amber-50 border-amber-200 text-amber-800'
+              : 'bg-blue-50 border-blue-200 text-blue-800'
+          }`}>
             <Stethoscope size={13} />
-            <span>{assignedChamber}</span>
+            <span>{formatChamberDisplay(liveChamber)}</span>
           </div>
         </div>
 
         {/* Live Calling Alert (When Doctor presses "Call Patient" button) */}
-        {isBeingCalled && (
+        {liveCalling && (
           <div className="p-4 rounded-2xl bg-amber-500 text-white animate-bounce shadow-xl flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center shrink-0 text-xl font-bold">
               🔔
@@ -163,7 +304,7 @@ export const PatientQueueStatus: React.FC<PatientQueueStatusProps> = ({
                 Doctor Calling Now!
               </p>
               <p className="text-base font-black">
-                Please proceed inside {assignedChamber} ({assignedDoctorName})
+                Please proceed inside {formatChamberDisplay(liveChamber)} ({liveDoctor})
               </p>
             </div>
           </div>
@@ -181,13 +322,13 @@ export const PatientQueueStatus: React.FC<PatientQueueStatusProps> = ({
               {t.tokenLabel}
             </p>
             <div className="text-[44px] sm:text-[48px] font-black tracking-tight my-1 font-mono text-white leading-none">
-              Token #{tokenNumber}
+              Token #{safeToken}
             </div>
             <p className="text-xs text-blue-100 font-semibold mt-1">
-              {tokenFormatted} • {assignedChamber}
+              {tokenFormatted} • {formatChamberDisplay(liveChamber)}
             </p>
             <p className="text-[11px] text-blue-200 font-medium">
-              Attending: {assignedDoctorName}
+              Attending: {liveDoctor}
             </p>
           </div>
 
@@ -285,3 +426,4 @@ export const PatientQueueStatus: React.FC<PatientQueueStatusProps> = ({
 };
 
 export default PatientQueueStatus;
+

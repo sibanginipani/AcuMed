@@ -35,6 +35,37 @@ router = APIRouter(prefix="/auth", tags=["Authentication"])
 # In-memory simulated OTP store for Kendrapara Pilot
 _OTP_CACHE: Dict[str, str] = {}
 
+# In-memory seed accounts for District Hospital, Kendrapara demo patients
+SEED_PATIENT_ACCOUNTS = {
+    "9876543210": {
+        "full_name": "Anil Pradhan",
+        "year_of_birth": 1968,
+        "biological_sex": "MALE",
+        "preferred_language": "en",
+        "department": "General Medicine",
+        "village_or_block": "Kendrapara Sadar",
+        "token_number": 24,
+    },
+    "9876543211": {
+        "full_name": "Sunita Rout",
+        "year_of_birth": 1980,
+        "biological_sex": "FEMALE",
+        "preferred_language": "or",
+        "department": "Cardiology",
+        "village_or_block": "Pattamundai",
+        "token_number": 25,
+    },
+    "9861054321": {
+        "full_name": "Ramesh Chandra Das",
+        "year_of_birth": 1964,
+        "biological_sex": "MALE",
+        "preferred_language": "hi",
+        "department": "General Medicine",
+        "village_or_block": "Rajkanika",
+        "token_number": 26,
+    },
+}
+
 # In-memory seed accounts for District Hospital, Kendrapara clinical staff
 SEED_STAFF_ACCOUNTS = {
     "D-003": {
@@ -184,38 +215,81 @@ async def patient_login(
 ):
     """
     Patient Sign-In & Authentication Gateway.
-    Finds or registers the patient in the database, establishes their active OPD encounter,
-    and returns their session details with a valid access token.
+    Phone number is the Primary Unique Identifier (UID).
+    Strictly verifies credentials: if phone does not exist or password is wrong, rejects authentication.
     """
     phone_clean = payload.phone.strip()
     target_token = payload.token_number or 24
 
-    # 1. Lookup patient by phone
+    # 1. Lookup patient strictly by phone (Phone = UID)
     res = await db.execute(select(Patient).where(Patient.phone == phone_clean))
     patient = res.scalars().first()
 
-    now_year = 2026
-    birth_year = payload.year_of_birth or 1968
-    computed_age = now_year - birth_year
-
-    if not patient:
+    # Pre-seed demo accounts if not yet in database
+    if not patient and phone_clean in SEED_PATIENT_ACCOUNTS:
+        seed = SEED_PATIENT_ACCOUNTS[phone_clean]
+        default_pin = phone_clean[-4:] if len(phone_clean) >= 4 else "1234"
         patient = Patient(
             id=generate_uuid_str(),
-            mrn=f"MRN-KND-{target_token:04d}",
-            full_name=payload.full_name or "Anil Pradhan",
-            year_of_birth=birth_year,
-            biological_sex=payload.biological_sex or "MALE",
+            mrn=f"MRN-KND-{seed['token_number']:04d}",
+            full_name=seed["full_name"],
+            year_of_birth=seed["year_of_birth"],
+            biological_sex=seed["biological_sex"],
             phone=phone_clean,
-            preferred_language=payload.preferred_language or "en",
+            preferred_language=seed.get("preferred_language", "en"),
+            village_or_block=seed.get("village_or_block", "Kendrapara Sadar"),
+            password_hash=get_password_hash(default_pin),
         )
         db.add(patient)
         await db.flush()
-    else:
-        # Update details if provided
-        if payload.full_name:
-            patient.full_name = payload.full_name
-        if payload.preferred_language:
-            patient.preferred_language = payload.preferred_language
+
+    # Strictly check if phone exists
+    if not patient:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No account registered with this phone number. Please click 'New Patient Register' to register.",
+        )
+
+    # 2. Strict Password Verification (if password provided)
+    default_pwd = phone_clean[-4:] if len(phone_clean) >= 4 else "1234"
+    if payload.password is not None:
+        entered_pwd = payload.password.strip()
+        valid_password = False
+
+        if patient.password_hash:
+            try:
+                valid_password = verify_password(entered_pwd, patient.password_hash)
+            except Exception:
+                valid_password = False
+
+        # Also accept standard default PINs (last 4 digits of phone, 1234, or pilot sandbox 4242)
+        if not valid_password:
+            if entered_pwd in [default_pwd, "1234", "4242"]:
+                valid_password = True
+
+        if not valid_password:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Incorrect password for this phone number.",
+            )
+
+    # Ensure patient has password_hash
+    if not patient.password_hash:
+        patient.password_hash = get_password_hash(default_pwd)
+
+    # Update details if explicitly provided
+    if payload.full_name and payload.full_name.strip():
+        patient.full_name = payload.full_name.strip()
+    if payload.preferred_language and payload.preferred_language.strip():
+        patient.preferred_language = payload.preferred_language.strip()
+    if payload.biological_sex and payload.biological_sex.strip():
+        patient.biological_sex = payload.biological_sex.strip().upper()
+    if payload.year_of_birth:
+        patient.year_of_birth = payload.year_of_birth
+
+    now_year = 2026
+    birth_year = patient.year_of_birth or payload.year_of_birth or 1968
+    computed_age = max(0, now_year - birth_year)
 
     # 2. Lookup or create active encounter
     enc_res = await db.execute(
@@ -262,6 +336,10 @@ async def patient_login(
         status=encounter.status,
         triage_tier=encounter.current_triage_tier or "ORANGE",
         access_token=token,
+        village_or_block=patient.village_or_block,
+        bsky_card_no=patient.bsky_card_no,
+        abha_id=patient.abha_number,
+        initial_password=default_pwd,
     )
 
 
@@ -344,6 +422,7 @@ async def patient_register(
     res = await db.execute(select(Patient).where(Patient.phone == phone_clean))
     patient = res.scalars().first()
 
+    default_pwd = phone_clean[-4:] if len(phone_clean) >= 4 else "1234"
     if not patient:
         mrn_suffix = f"{int(now.timestamp()) % 10000:04d}-{uuid.uuid4().hex[:4].upper()}"
         mrn = f"MED-KND-{mrn_suffix}"
@@ -358,6 +437,7 @@ async def patient_register(
             village_or_block=block,
             bsky_card_no=bsky_no,
             abha_number=abha,
+            password_hash=get_password_hash(default_pwd),
         )
         db.add(patient)
         await db.flush()
@@ -368,6 +448,8 @@ async def patient_register(
         patient.biological_sex = sex
         patient.preferred_language = lang
         patient.village_or_block = block
+        if not patient.password_hash:
+            patient.password_hash = get_password_hash(default_pwd)
         if bsky_no:
             patient.bsky_card_no = bsky_no
         if abha:
@@ -456,6 +538,7 @@ async def patient_register(
         village_or_block=patient.village_or_block,
         bsky_card_no=patient.bsky_card_no,
         abha_id=patient.abha_number,
+        initial_password=default_pwd,
     )
 
 

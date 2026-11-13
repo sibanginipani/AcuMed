@@ -112,8 +112,15 @@ export const DoctorCockpit: React.FC<DoctorCockpitProps> = ({
   };
 
   // Actions
+  const getDoctorNameForChamber = (chamber: string): string => {
+    if (chamber.includes('Chamber 1')) return 'Duty Emergency Physician, MD';
+    if (chamber.includes('Chamber 2')) return 'Dr. A. K. Mishra, MD';
+    return 'Dr. Debi Prasad Jena, MD';
+  };
+
   const handleCallCurrentPatient = () => {
-    clinicalStore.callPatient(activeToken, selectedChamber, 'Dr. Debi Prasad Jena, MD');
+    const doc = getDoctorNameForChamber(selectedChamber);
+    clinicalStore.callPatient(activeToken, selectedChamber, doc);
     setConsultationSuccessToast(`Summoned Token #${activeToken} to ${selectedChamber}!`);
     setTimeout(() => setConsultationSuccessToast(null), 4000);
   };
@@ -123,7 +130,8 @@ export const DoctorCockpit: React.FC<DoctorCockpitProps> = ({
       const nextToken = nextWaitingPatient.tokenNumber;
       setActiveToken(nextToken);
       if (onSelectToken) onSelectToken(nextToken);
-      clinicalStore.callPatient(nextToken, selectedChamber, 'Dr. Debi Prasad Jena, MD');
+      const doc = getDoctorNameForChamber(selectedChamber);
+      clinicalStore.callPatient(nextToken, selectedChamber, doc);
       setConsultationSuccessToast(`Called next patient: Token #${nextToken} (${nextWaitingPatient.name}) into ${selectedChamber}`);
       setTimeout(() => setConsultationSuccessToast(null), 4000);
     } else {

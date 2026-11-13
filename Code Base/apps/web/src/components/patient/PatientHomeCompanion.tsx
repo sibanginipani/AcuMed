@@ -130,6 +130,8 @@ export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
   const [visitStatus, setVisitStatus] = useState<'Waiting' | 'Nurse Station' | 'In Consultation' | 'Completed'>('Waiting');
   const [queuePosition, setQueuePosition] = useState(tokenNumber ? '3rd' : '');
   const [estimatedWait, setEstimatedWait] = useState(tokenNumber ? '~10 min' : '');
+  const [assignedChamber, setAssignedChamber] = useState<string>('Chamber 3 (Dr. Jena)');
+  const [assignedDoctorName, setAssignedDoctorName] = useState<string>('Dr. Debi Prasad Jena, MD');
 
   // Synchronize with clinicalStore on mount and listen to live events
   useEffect(() => {
@@ -146,6 +148,12 @@ export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
         const callingToken = clinicalStore.getCurrentCallingToken();
 
         if (activeQueueItem) {
+          if (activeQueueItem.assignedChamber) {
+            setAssignedChamber(activeQueueItem.assignedChamber);
+          }
+          if (activeQueueItem.assignedDoctorName) {
+            setAssignedDoctorName(activeQueueItem.assignedDoctorName);
+          }
           const pos = queue.filter((q) => (q as any).status !== 'COMPLETED').findIndex((q) => q.tokenNumber === tokenNumber);
           if (pos >= 0) {
             const ord = pos === 0 ? '1st' : pos === 1 ? '2nd' : pos === 2 ? '3rd' : `${pos + 1}th`;
@@ -186,7 +194,17 @@ export const PatientHomeCompanion: React.FC<PatientHomeCompanionProps> = ({
       }
     });
 
-    return () => unsubscribe();
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === 'acumed_live_queue_v1' || e.key === 'acumed_current_calling_token_v1') {
+        syncFromStore();
+      }
+    };
+    window.addEventListener('storage', handleStorage);
+
+    return () => {
+      unsubscribe();
+      window.removeEventListener('storage', handleStorage);
+    };
   }, [tokenNumber]);
 
   // Handle bottom navigation tabs
@@ -415,6 +433,8 @@ Investigations Ordered:
           queuePosition={queuePosition}
           estimatedWait={estimatedWait}
           statusLabel={visitStatus}
+          assignedChamber={assignedChamber}
+          assignedDoctorName={assignedDoctorName}
           language={language}
           onViewDetails={() => {
             if (tokenNumber) {
@@ -506,6 +526,8 @@ Investigations Ordered:
         onClose={() => setIsQueueDetailsOpen(false)}
         tokenNumber={tokenNumber}
         department={department}
+        assignedChamber={assignedChamber}
+        assignedDoctorName={assignedDoctorName}
         language={language}
       />
 

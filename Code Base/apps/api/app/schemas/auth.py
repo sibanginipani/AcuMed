@@ -37,11 +37,12 @@ class UserProfileResponse(BaseModel):
 class PatientLoginRequest(BaseModel):
     """Patient mobile sign-in or quick authentication payload."""
     phone: str = Field(..., description="10-digit Indian mobile number")
-    full_name: Optional[str] = Field("Anil Pradhan", description="Patient full name")
-    year_of_birth: Optional[int] = Field(1968, description="Year of birth")
-    biological_sex: Optional[str] = Field("MALE", description="Biological sex")
-    preferred_language: Optional[str] = Field("en", description="Preferred language (en, or, hi)")
-    token_number: Optional[int] = Field(24, description="Target hospital token number")
+    password: Optional[str] = Field(None, description="Patient password or PIN")
+    full_name: Optional[str] = Field(None, description="Patient full name")
+    year_of_birth: Optional[int] = Field(None, description="Year of birth")
+    biological_sex: Optional[str] = Field(None, description="Biological sex")
+    preferred_language: Optional[str] = Field(None, description="Preferred language (en, or, hi)")
+    token_number: Optional[int] = Field(None, description="Target hospital token number")
 
 
 class PatientLoginResponse(BaseModel):
@@ -62,6 +63,7 @@ class PatientLoginResponse(BaseModel):
     village_or_block: Optional[str] = None
     bsky_card_no: Optional[str] = None
     abha_id: Optional[str] = None
+    initial_password: Optional[str] = None
 
 
 class PatientRegisterRequest(BaseModel):

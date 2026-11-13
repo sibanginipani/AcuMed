@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Building2, Clock, ChevronRight } from 'lucide-react';
 import { Language } from '../../../types';
+import { clinicalStore } from '../../../services/clinicalStore';
 
 interface HospitalVisitCardProps {
   tokenNumber?: number | null;
@@ -9,6 +10,8 @@ interface HospitalVisitCardProps {
   estimatedWait?: string;
   statusLabel?: 'Waiting' | 'Nurse Station' | 'In Consultation' | 'Completed';
   language?: Language;
+  assignedChamber?: string;
+  assignedDoctorName?: string;
   onViewDetails?: () => void;
 }
 
@@ -19,9 +22,78 @@ export const HospitalVisitCard: React.FC<HospitalVisitCardProps> = ({
   estimatedWait = '~10 min',
   statusLabel = 'Waiting',
   language = 'en',
+  assignedChamber,
+  assignedDoctorName,
   onViewDetails,
 }) => {
   const hasActiveVisit = Boolean(tokenNumber);
+
+  // Dynamically resolve chamber and doctor from clinicalStore or props
+  const [liveChamber, setLiveChamber] = useState<string>(() => {
+    if (!tokenNumber) return assignedChamber || 'Chamber 3 (Dr. Jena)';
+    const item = clinicalStore.getQueue().find((q) => q.tokenNumber === tokenNumber);
+    return item?.assignedChamber || assignedChamber || 'Chamber 3 (Dr. Jena)';
+  });
+
+  const [liveDoctor, setLiveDoctor] = useState<string>(() => {
+    if (!tokenNumber) return assignedDoctorName || 'Dr. Debi Prasad Jena, MD';
+    const item = clinicalStore.getQueue().find((q) => q.tokenNumber === tokenNumber);
+    if (item?.assignedDoctorName) return item.assignedDoctorName;
+    const ch = item?.assignedChamber || assignedChamber || 'Chamber 3 (Dr. Jena)';
+    if (ch.includes('Chamber 1')) return 'Duty Emergency Physician, MD';
+    if (ch.includes('Chamber 2')) return 'Dr. A. K. Mishra, MD';
+    return 'Dr. Debi Prasad Jena, MD';
+  });
+
+  useEffect(() => {
+    if (!tokenNumber) return;
+    const syncItem = () => {
+      const item = clinicalStore.getQueue().find((q) => q.tokenNumber === tokenNumber);
+      if (item) {
+        if (item.assignedChamber) {
+          setLiveChamber(item.assignedChamber);
+          let doc = item.assignedDoctorName;
+          if (!doc) {
+            if (item.assignedChamber.includes('Chamber 1')) doc = 'Duty Emergency Physician, MD';
+            else if (item.assignedChamber.includes('Chamber 2')) doc = 'Dr. A. K. Mishra, MD';
+            else doc = 'Dr. Debi Prasad Jena, MD';
+          }
+          setLiveDoctor(doc);
+        }
+      }
+    };
+    syncItem();
+
+    const unsubscribe = clinicalStore.subscribe((event) => {
+      if (
+        event.type === 'QUEUE_UPDATED' ||
+        event.type === 'VITALS_LOGGED' ||
+        event.type === 'PATIENT_CALLED'
+      ) {
+        syncItem();
+      }
+    });
+
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === 'acumed_live_queue_v1') {
+        syncItem();
+      }
+    };
+    window.addEventListener('storage', handleStorage);
+
+    return () => {
+      unsubscribe();
+      window.removeEventListener('storage', handleStorage);
+    };
+  }, [tokenNumber]);
+
+  useEffect(() => {
+    if (assignedChamber) setLiveChamber(assignedChamber);
+  }, [assignedChamber]);
+
+  useEffect(() => {
+    if (assignedDoctorName) setLiveDoctor(assignedDoctorName);
+  }, [assignedDoctorName]);
 
   const t = {
     en: {
@@ -178,8 +250,11 @@ export const HospitalVisitCard: React.FC<HospitalVisitCardProps> = ({
               <h3 className="text-3xl font-extrabold tracking-tight leading-none text-white drop-shadow-2xs">
                 {t.token}
               </h3>
-              <p className="text-sm font-medium text-white/90 mt-1">
-                {t.dept}
+              <p className="text-sm font-medium text-white/95 mt-1">
+                {t.dept} • {liveChamber}
+              </p>
+              <p className="text-xs text-blue-100 font-medium mt-0.5">
+                Attending: {liveDoctor}
               </p>
             </div>
 

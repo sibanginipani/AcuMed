@@ -10,20 +10,16 @@ import {
   Calendar,
   MapPin,
   CreditCard,
-  Send,
-  RefreshCw,
   UserPlus,
   LogIn,
-  Edit2,
-  ChevronDown
+  ChevronDown,
+  Eye,
+  EyeOff
 } from 'lucide-react';
 import { Language, PatientProfile } from '../../types';
 import { 
   apiPatientLogin, 
-  apiPatientRegister, 
-  apiSendOtp, 
-  apiVerifyOtp,
-  PatientLoginApiResponse 
+  apiPatientRegister 
 } from '../../lib/apiClient';
 import { AcuMedLogo } from '../common/AcuMedLogo';
 import { getDistrictOptions, getBlocksForDistrict } from '../../data/odishaDistricts';
@@ -84,15 +80,12 @@ export const PatientSignIn: React.FC<PatientSignInProps> = ({
   // Mode tabs: 'SIGN_IN' or 'REGISTER'
   const [activeTab, setActiveTab] = useState<'SIGN_IN' | 'REGISTER'>('SIGN_IN');
 
-  // Sign In state
+  // Quick Sign In state (Phone as UID + Password/PIN)
   const [phoneNumber, setPhoneNumber] = useState('9876543210');
-  const [patientPin, setPatientPin] = useState('4242');
-  const [fullName, setFullName] = useState('Anil Pradhan');
-  const [selectedToken] = useState<number | undefined>(undefined);
-  const [otpSent, setOtpSent] = useState(false);
-  const [resendCooldown, setResendCooldown] = useState(0);
+  const [patientPin, setPatientPin] = useState('3210');
+  const [showPassword, setShowPassword] = useState(false);
 
-  // Registration state
+  // Registration state (Demographics only, NO password input)
   const [regName, setRegName] = useState('');
   const [regPhone, setRegPhone] = useState('');
   const [regYearOfBirth, setRegYearOfBirth] = useState('1968');
@@ -101,6 +94,13 @@ export const PatientSignIn: React.FC<PatientSignInProps> = ({
   const [regBlock, setRegBlock] = useState<string>('Kendrapara Sadar');
   const [regBsky, setRegBsky] = useState('');
   const [regAbha, setRegAbha] = useState('');
+
+  // Post-registration display details
+  const [registrationSuccessData, setRegistrationSuccessData] = useState<{
+    phone: string;
+    initialPassword: string;
+    patientData: Partial<PatientProfile>;
+  } | null>(null);
 
   // 2-Tiered Cascading Geographic Selection for Registration
   const regDistrictOptions = useMemo(() => getDistrictOptions(currentLanguage), [currentLanguage]);
@@ -127,35 +127,21 @@ export const PatientSignIn: React.FC<PatientSignInProps> = ({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successNotice, setSuccessNotice] = useState<string | null>(null);
 
-  // 30s countdown timer for OTP resend
-  useEffect(() => {
-    if (resendCooldown <= 0) return;
-    const interval = setInterval(() => {
-      setResendCooldown((prev) => (prev <= 1 ? 0 : prev - 1));
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [resendCooldown]);
-
   const t = {
     en: {
       subtitle: 'District Hospital, Kendrapara',
       tabSignIn: 'Quick Sign In',
       tabRegister: 'New Patient Register',
-      instructionSignIn: 'Enter your registered mobile number or ABHA ID to access your digital OPD slip and health wallet.',
-      instructionRegister: 'Register as a new outpatient for consultation at District Hospital Kendrapara.',
+      instructionSignIn: 'Enter your registered mobile number (Patient UID) and password/PIN to access your OPD slip and health wallet.',
+      instructionRegister: 'Register as a new outpatient for consultation at District Hospital Kendrapara. Your mobile number serves as your unique Patient ID.',
       demoLabel: 'Demo Patient Profiles (1-Click Test)',
-      phoneLabel: 'Registered Mobile Number / ABHA ID',
-      phonePlaceholder: '10-digit mobile number or ABHA',
-      phoneHint: 'Valid 10-digit Indian number (starts with 6-9) or ABHA ID',
-      nameLabel: 'Patient Full Name',
-      pinLabel: '4-Digit Verification OTP / PIN',
-      pinHint: 'PIN / Mock OTP: 4242',
-      sendOtpBtn: 'Send OTP',
-      resendOtpIn: 'Resend in',
-      resendOtpBtn: 'Resend OTP',
-      editPhone: 'Change',
-      otpSentNotice: 'OTP sent to',
-      verifyAndSignIn: 'Verify OTP & Sign In',
+      phoneLabel: 'Mobile Number (Patient UID)',
+      phonePlaceholder: '10-digit mobile number (e.g. 9876543210)',
+      phoneHint: 'Your registered mobile number is your unique Patient ID (UID).',
+      pinLabel: 'Password / Security PIN',
+      pinPlaceholder: 'Enter 4-digit PIN / password',
+      pinHint: 'Default password is the last 4 digits of your phone (or 4242 for demo accounts).',
+      passwordRequired: 'Please enter your password or PIN.',
       submitBtn: 'Sign In to Health Portal',
       registerBtn: 'Complete Registration & Get Token',
       authenticating: 'Processing...',
@@ -163,7 +149,8 @@ export const PatientSignIn: React.FC<PatientSignInProps> = ({
       staffLink: 'Staff Portal',
       securityNote: 'Encrypted & protected under ABDM & DPDP Act 2023 standards.',
       regTitle: 'New Patient OPD Registration',
-      regPhoneLabel: 'Mobile Number (for SMS & Queue Alerts)',
+      regPhoneLabel: 'Mobile Number (Patient UID)',
+      regPhoneHint: '10-digit mobile number. This will be your permanent Patient ID.',
       yobLabel: 'Year of Birth',
       genderLabel: 'Gender',
       districtLabel: 'District (Odisha)',
@@ -174,30 +161,27 @@ export const PatientSignIn: React.FC<PatientSignInProps> = ({
       abhaLabel: 'ABHA ID / Address (Optional)',
       abhaHint: '14-digit Ayushman Bharat ID or username@abdm',
       abhaPlaceholder: 'e.g. 91-1234-5678-9012 or anil@abdm',
-      invalidPhone: 'Please enter a valid 10-digit Indian mobile number (starting with 6-9) or ABHA ID.',
-      invalidOtp: 'Invalid OTP code. For demo testing, please use default mock code 4242.',
+      invalidPhone: 'Please enter a valid 10-digit Indian mobile number (starting with 6-9).',
       nameRequired: 'Please enter patient full name (at least 2 characters).',
       yobInvalid: 'Please enter a valid birth year between 1910 and 2026.',
+      nameLabel: 'Patient Full Name',
+      proceedToPortal: 'Proceed to Patient Portal',
+      switchSignIn: 'Go to Sign In',
     },
     or: {
       subtitle: 'ଜିଲ୍ଲା ମୁଖ୍ୟ ଚିକିତ୍ସାଳୟ, କେନ୍ଦ୍ରାପଡ଼ା',
       tabSignIn: 'ତ୍ୱରିତ ଲଗ୍-ଇନ୍',
       tabRegister: 'ନୂତନ ପଞ୍ଜୀକରଣ',
-      instructionSignIn: 'ପଞ୍ଜୀକୃତ ମୋବାଇଲ୍ ନମ୍ବର କିମ୍ବା ଆଭା (ABHA) ଆଇଡି ଦେଇ ନିଜର OPD ସ୍ଲିପ୍ ଓ ପ୍ରେସକ୍ରିପସନ୍ ଦେଖନ୍ତୁ।',
-      instructionRegister: 'କେନ୍ଦ୍ରାପଡ଼ା ଡାକ୍ତରଖାନାରେ ନୂତନ ରୋଗୀ ଭାବେ ପଞ୍ଜୀକରଣ କରି ଟୋକନ୍ ନିଅନ୍ତୁ।',
+      instructionSignIn: 'ନିଜର ପଞ୍ଜୀକୃତ ମୋବାଇଲ୍ ନମ୍ବର (ରୋଗୀ UID) ଓ ପାସୱାର୍ଡ ଦେଇ OPD ସ୍ଲିପ୍ ଓ ପ୍ରେସକ୍ରିପସନ୍ ଦେଖନ୍ତୁ।',
+      instructionRegister: 'କେନ୍ଦ୍ରାପଡ଼ା ଡାକ୍ତରଖାନାରେ ନୂତନ ରୋଗୀ ଭାବେ ପଞ୍ଜୀକରଣ କରନ୍ତୁ। ମୋବାଇଲ୍ ନମ୍ବର ଆପଣଙ୍କ ରୋଗୀ ଆଇଡି ଅଟେ।',
       demoLabel: 'ଡେମୋ ରୋଗୀ ପ୍ରୋଫାଇଲ୍ (୧-କ୍ଲିକ୍ ଟେଷ୍ଟ)',
-      phoneLabel: 'ମୋବାଇଲ୍ ନମ୍ବର / ABHA ଆଇଡି',
+      phoneLabel: 'ମୋବାଇଲ୍ ନମ୍ବର (ରୋଗୀ UID)',
       phonePlaceholder: '୧୦ ଅଙ୍କ ବିଶିଷ୍ଟ ମୋବାଇଲ୍ ନମ୍ବର',
-      phoneHint: '୬-୯ ରୁ ଆରମ୍ଭ ହେଉଥିବା ୧୦ ଅଙ୍କ ମୋବାଇଲ୍ ବା ABHA',
-      nameLabel: 'ରୋଗୀଙ୍କ ନାମ',
-      pinLabel: '୪-ଅଙ୍କ ବିଶିଷ୍ଟ ସୁରକ୍ଷା OTP / ପିନ୍',
-      pinHint: 'ପିନ୍ / ଡେମୋ OTP: 4242',
-      sendOtpBtn: 'OTP ପଠାନ୍ତୁ',
-      resendOtpIn: 'ପୁଣି ପଠାନ୍ତୁ (',
-      resendOtpBtn: 'ପୁଣି OTP ପଠାନ୍ତୁ',
-      editPhone: 'ପରିବର୍ତ୍ତନ',
-      otpSentNotice: 'OTP ପଠାଗଲା:',
-      verifyAndSignIn: 'ଯାଞ୍ଚ କରି ପ୍ରବେଶ କରନ୍ତୁ',
+      phoneHint: 'ଆପଣଙ୍କ ପଞ୍ଜୀକୃତ ମୋବାଇଲ୍ ନମ୍ବର ହିଁ ଆପଣଙ୍କ ରୋଗୀ ଆଇଡି (UID)।',
+      pinLabel: 'ପାସୱାର୍ଡ / ସୁରକ୍ଷା ପିନ୍',
+      pinPlaceholder: 'ପାସୱାର୍ଡ ବା ପିନ୍ ପ୍ରବେଶ କରନ୍ତୁ',
+      pinHint: 'ପ୍ରାରମ୍ଭିକ ପାସୱାର୍ଡ ଆପଣଙ୍କ ଫୋନ୍ ନମ୍ବରର ଶେଷ ୪ ଅଙ୍କ (ବା ଡେମୋ ପାଇଁ 4242)।',
+      passwordRequired: 'ଦୟାକରି ଆପଣଙ୍କ ପାସୱାର୍ଡ କିମ୍ବା ପିନ୍ ପ୍ରବେଶ କରନ୍ତୁ।',
       submitBtn: 'ପ୍ରବେଶ କରନ୍ତୁ',
       registerBtn: 'ପଞ୍ଜୀକରଣ ସମ୍ପୂର୍ଣ୍ଣ କରନ୍ତୁ',
       authenticating: 'ପ୍ରକ୍ରିୟା ଚାଲିଛି...',
@@ -205,7 +189,8 @@ export const PatientSignIn: React.FC<PatientSignInProps> = ({
       staffLink: 'ଷ୍ଟାଫ୍ ପୋର୍ଟାଲ୍',
       securityNote: 'ABDM ଓ DPDP ଆଇନ ଅନୁସାରେ ସମ୍ପୂର୍ଣ୍ଣ ସୁରକ୍ଷିତ।',
       regTitle: 'ନୂତନ ରୋଗୀ ଓପିଡି ପଞ୍ଜୀକରଣ',
-      regPhoneLabel: 'ମୋବାଇଲ୍ ନମ୍ବର (SMS ସତର୍କତା ପାଇଁ)',
+      regPhoneLabel: 'ମୋବାଇଲ୍ ନମ୍ବର (ରୋଗୀ UID)',
+      regPhoneHint: '୧୦-ଅଙ୍କ ମୋବାଇଲ୍ ନମ୍ବର। ଏହା ଆପଣଙ୍କ ସ୍ଥାୟୀ ରୋଗୀ ଆଇଡି ହେବ।',
       yobLabel: 'ଜନ୍ମ ବର୍ଷ',
       genderLabel: 'ଲିଙ୍ଗ',
       districtLabel: 'ଜିଲ୍ଲା (ଓଡ଼ିଶା)',
@@ -216,30 +201,27 @@ export const PatientSignIn: React.FC<PatientSignInProps> = ({
       abhaLabel: 'ଆଭା (ABHA) ଆଇଡି (ଇଚ୍ଛାଧୀନ)',
       abhaHint: '୧୪ ଅଙ୍କ ବିଶିଷ୍ଟ ଆୟୁଷ୍ମାନ ଭାରତ ସ୍ୱାସ୍ଥ୍ୟ ଆଇଡି',
       abhaPlaceholder: 'ଉଦା: 91-1234-5678-9012',
-      invalidPhone: 'ଦୟାକରି ୬-୯ ରୁ ଆରମ୍ଭ ହେଉଥିବା ୧୦ ଅଙ୍କର ବୈଧ ମୋବାଇଲ୍ ନମ୍ବର କିମ୍ବା ABHA ଦିଅନ୍ତୁ।',
-      invalidOtp: 'ଭୁଲ୍ OTP କୋଡ୍। ପରୀକ୍ଷା ପାଇଁ ଡେମୋ କୋଡ୍ 4242 ବ୍ୟବହାର କରନ୍ତୁ।',
+      invalidPhone: 'ଦୟାକରି ୬-୯ ରୁ ଆରମ୍ଭ ହେଉଥିବା ୧୦ ଅଙ୍କର ବୈଧ ମୋବାଇଲ୍ ନମ୍ବର ଦିଅନ୍ତୁ।',
       nameRequired: 'ଦୟାକରି ରୋଗୀଙ୍କ ସଠିକ୍ ପୂରା ନାମ ଲେଖନ୍ତୁ।',
       yobInvalid: 'ଦୟାକରି ୧୯୧୦ ରୁ ୨୦୨୬ ମଧ୍ୟରେ ସଠିକ୍ ଜନ୍ମ ବର୍ଷ ଦିଅନ୍ତୁ।',
+      nameLabel: 'ରୋଗୀଙ୍କ ନାମ',
+      proceedToPortal: 'ପୋର୍ଟାଲ୍ କୁ ଯାଆନ୍ତୁ',
+      switchSignIn: 'ଲଗ୍-ଇନ୍ କୁ ଯାଆନ୍ତୁ',
     },
     hi: {
       subtitle: 'जिला अस्पताल, केंद्रपाड़ा',
       tabSignIn: 'त्वरित लॉगिन',
       tabRegister: 'नया पंजीकरण',
-      instructionSignIn: 'पंजीकृत मोबाइल नंबर या आभा (ABHA) आईडी से लॉगिन करें और अपनी ओपीडी पर्ची देखें।',
-      instructionRegister: 'जिला अस्पताल केंद्रपाड़ा में नए मरीज के रूप में पंजीकरण कर ओपीडी टोकन पाएं।',
+      instructionSignIn: 'अपने पंजीकृत मोबाइल नंबर (मरीज UID) और पासवर्ड/पिन से लॉगिन करें और अपनी ओपीडी पर्ची देखें।',
+      instructionRegister: 'जिला अस्पताल केंद्रपाड़ा में नए मरीज के रूप में पंजीकरण करें। मोबाइल नंबर आपकी मरीज आईडी है।',
       demoLabel: 'डेमो रोगी प्रोफाइल (1-क्लिक टेस्ट)',
-      phoneLabel: 'पंजीकृत मोबाइल नंबर / ABHA ID',
+      phoneLabel: 'मोबाइल नंबर (मरीज UID)',
       phonePlaceholder: '10 अंकों का मोबाइल नंबर',
-      phoneHint: '6-9 से शुरू होने वाला 10-अंकीय मोबाइल या ABHA ID',
-      nameLabel: 'रोगी का नाम',
-      pinLabel: '4-अंकों का सुरक्षा OTP / पिन',
-      pinHint: 'पिन / डेमो OTP: 4242',
-      sendOtpBtn: 'ओटीपी भेजें',
-      resendOtpIn: 'पुनः भेजें (',
-      resendOtpBtn: 'पुनः ओटीपी भेजें',
-      editPhone: 'बदलें',
-      otpSentNotice: 'ओटीपी भेजा गया:',
-      verifyAndSignIn: 'सत्यापित कर प्रवेश करें',
+      phoneHint: 'आपका पंजीकृत मोबाइल नंबर आपकी मरीज विशिष्ट आईडी (UID) है।',
+      pinLabel: 'पासवर्ड / सुरक्षा पिन',
+      pinPlaceholder: 'पासवर्ड या पिन दर्ज करें',
+      pinHint: 'प्रारंभिक पासवर्ड आपके फोन के अंतिम 4 अंक हैं (या डेमो के लिए 4242)।',
+      passwordRequired: 'कृपया अपना पासवर्ड या पिन दर्ज करें।',
       submitBtn: 'प्रवेश करें',
       registerBtn: 'पंजीकरण पूर्ण करें व टोकन लें',
       authenticating: 'प्रक्रिया जारी है...',
@@ -247,7 +229,8 @@ export const PatientSignIn: React.FC<PatientSignInProps> = ({
       staffLink: 'स्टाफ पोर्टल',
       securityNote: 'ABDM एवं DPDP अधिनियम 2023 मानकों के अनुसार सुरक्षित।',
       regTitle: 'नया मरीज ओपीडी पंजीकरण',
-      regPhoneLabel: 'मोबाइल नंबर (एसएमएस व कतार अलर्ट)',
+      regPhoneLabel: 'मोबाइल नंबर (मरीज UID)',
+      regPhoneHint: '10 अंकों का मोबाइल नंबर। यह आपकी स्थायी मरीज आईडी होगी।',
       yobLabel: 'जन्म वर्ष',
       genderLabel: 'लिंग',
       districtLabel: 'जिला (ओडिशा)',
@@ -258,101 +241,58 @@ export const PatientSignIn: React.FC<PatientSignInProps> = ({
       abhaLabel: 'आभा (ABHA) आईडी (वैकल्पिक)',
       abhaHint: '14 अंकों का आयुष्मान भारत स्वास्थ्य खाता',
       abhaPlaceholder: 'उदा: 91-1234-5678-9012',
-      invalidPhone: 'कृपया 6-9 से शुरू होने वाला 10 अंकों का वैध मोबाइल नंबर या ABHA दर्ज करें।',
-      invalidOtp: 'अमान्य ओटीपी कोड। परीक्षण हेतु कृपया डेमो पिन 4242 का उपयोग करें।',
+      invalidPhone: 'कृपया 6-9 से शुरू होने वाला 10 अंकों का वैध मोबाइल नंबर दर्ज करें।',
       nameRequired: 'कृपया मरीज का पूरा नाम दर्ज करें।',
       yobInvalid: 'कृपया 1910 से 2026 के बीच का वैध जन्म वर्ष दर्ज करें।',
+      nameLabel: 'रोगी का नाम',
+      proceedToPortal: 'पोर्टल में आगे बढ़ें',
+      switchSignIn: 'लॉगिन पर जाएं',
     },
   }[currentLanguage];
 
-  // Helper: validate phone or ABHA
-  const validatePhoneOrAbha = (input: string) => {
+  // Helper: validate 10-digit mobile number
+  const validatePhone = (input: string) => {
     const trimmed = input.trim();
     const cleanDigits = trimmed.replace(/\D/g, '');
-    const isAbha = trimmed.includes('@') || (trimmed.includes('-') && cleanDigits.length === 14) || cleanDigits.length === 14;
     const isIndianMobile = /^[6-9]\d{9}$/.test(cleanDigits);
     return {
-      isValid: isIndianMobile || isAbha,
+      isValid: isIndianMobile,
       cleanDigits: cleanDigits || trimmed,
-      isAbha,
     };
   };
 
   const handleSelectDemoProfile = (p: DemoProfile) => {
     setPhoneNumber(p.phone);
-    setFullName(p.name);
-    setPatientPin('4242');
-    setOtpSent(true);
-    setResendCooldown(30);
+    setPatientPin(p.phone.slice(-4));
     setErrorMessage(null);
-    setSuccessNotice(`Demo profile selected: ${p.name}. PIN 4242 auto-filled.`);
+    setSuccessNotice(`Demo profile selected: ${p.name}. Phone & default PIN auto-filled.`);
     onLanguageChange(p.language);
   };
 
-  // Step 1: Send OTP handler
-  const handleSendOtp = async () => {
-    setErrorMessage(null);
-    setSuccessNotice(null);
-
-    const validation = validatePhoneOrAbha(phoneNumber);
-    if (!validation.isValid) {
-      setErrorMessage(t.invalidPhone);
-      return;
-    }
-
-    setIsLoading(true);
-    try {
-      await apiSendOtp(validation.cleanDigits).catch(() => {});
-      setOtpSent(true);
-      setResendCooldown(30);
-      setPatientPin('4242'); // prefill mock code for frictionless testing
-      setSuccessNotice(`${t.otpSentNotice} +91 ${validation.cleanDigits.slice(-10)}. (Mock code: 4242)`);
-    } catch {
-      setOtpSent(true);
-      setResendCooldown(30);
-      setPatientPin('4242');
-      setSuccessNotice(`${t.otpSentNotice} +91 ${validation.cleanDigits.slice(-10)}. (Mock code: 4242)`);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  // Step 2: Verify OTP & Sign In handler
+  // Quick Sign In handler (Direct Sign In with Phone UID & Password)
   const handleSignIn = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     setErrorMessage(null);
     setSuccessNotice(null);
 
-    const validation = validatePhoneOrAbha(phoneNumber);
+    const validation = validatePhone(phoneNumber);
     if (!validation.isValid) {
       setErrorMessage(t.invalidPhone);
       return;
     }
 
     const pinClean = patientPin.trim();
-    if (pinClean.length < 4) {
-      setErrorMessage('Please enter the 4-digit OTP / Security PIN.');
+    if (!pinClean) {
+      setErrorMessage(t.passwordRequired);
       return;
     }
 
     setIsLoading(true);
 
     try {
-      // If mock PIN is 4242 or passes verify API
-      if (pinClean !== '4242') {
-        const verifyRes = await apiVerifyOtp(validation.cleanDigits, pinClean).catch(() => null);
-        if (verifyRes?.data && !verifyRes.data.verified) {
-          setErrorMessage(t.invalidOtp);
-          setIsLoading(false);
-          return;
-        }
-      }
-
-      // Proceed with patient login
       const res = await apiPatientLogin({
         phone: validation.cleanDigits,
-        full_name: fullName.trim() || 'Anil Pradhan',
-        token_number: selectedToken,
+        password: pinClean,
         preferred_language: currentLanguage,
       });
 
@@ -361,7 +301,7 @@ export const PatientSignIn: React.FC<PatientSignInProps> = ({
         const patientData: Partial<PatientProfile> = {
           id: d.patient_id,
           encounterId: d.encounter_id,
-          tokenNumber: selectedToken || d.token_number || 24,
+          tokenNumber: d.token_number || 24,
           mrn: d.mrn,
           fullName: d.full_name,
           phone: d.phone,
@@ -380,51 +320,24 @@ export const PatientSignIn: React.FC<PatientSignInProps> = ({
 
         onSignInSuccess(patientData);
       } else {
-        // Fallback local session if backend returns null
-        const fallbackPatient: Partial<PatientProfile> = {
-          id: 'MED-GM-024',
-          encounterId: 'enc-default-24',
-          tokenNumber: selectedToken || 24,
-          fullName: fullName.trim() || 'Anil Pradhan',
-          phone: validation.cleanDigits || '9876543210',
-          age: 58,
-          sex: 'MALE',
-          preferredLanguage: currentLanguage,
-          department: 'General Medicine',
-          triageTier: 'ORANGE',
-        };
-        try {
-          localStorage.setItem('acumed_active_patient_session', JSON.stringify(fallbackPatient));
-        } catch {
-          // ignore
-        }
-        onSignInSuccess(fallbackPatient);
+        // Strictly show error message and DO NOT log in! Never fallback to fake profile!
+        setErrorMessage(
+          res.error || 'Authentication failed. Please verify your phone number and password.'
+        );
       }
-    } catch {
-      // Fallback gracefully so clinic is never blocked
-      const fallbackPatient: Partial<PatientProfile> = {
-        id: 'MED-GM-024',
-        encounterId: 'enc-default-24',
-        tokenNumber: selectedToken || 24,
-        fullName: fullName.trim() || 'Anil Pradhan',
-        phone: validation.cleanDigits || '9876543210',
-        age: 58,
-        sex: 'MALE',
-        preferredLanguage: currentLanguage,
-        department: 'General Medicine',
-        triageTier: 'ORANGE',
-      };
-      onSignInSuccess(fallbackPatient);
+    } catch (err: any) {
+      setErrorMessage(err?.message || 'Authentication failed. Please verify your credentials.');
     } finally {
       setIsLoading(false);
     }
   };
 
-  // Register New Patient Handler
+  // Register New Patient Handler (No password required; default PIN = last 4 digits)
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
     setSuccessNotice(null);
+    setRegistrationSuccessData(null);
 
     const cleanName = regName.trim();
     if (cleanName.length < 2) {
@@ -449,7 +362,6 @@ export const PatientSignIn: React.FC<PatientSignInProps> = ({
     setIsLoading(true);
 
     try {
-      // Attempt backend register endpoint
       const villageOrBlock = regBlock ? `${regBlock}, ${regDistrict}` : regDistrict;
       const res = await apiPatientRegister({
         full_name: cleanName,
@@ -464,6 +376,7 @@ export const PatientSignIn: React.FC<PatientSignInProps> = ({
 
       if (res.data) {
         const d = res.data;
+        const initialPass = d.initial_password || (cleanPhone.length >= 4 ? cleanPhone.slice(-4) : '1234');
         const patientData: Partial<PatientProfile> = {
           id: d.patient_id,
           encounterId: d.encounter_id,
@@ -489,63 +402,25 @@ export const PatientSignIn: React.FC<PatientSignInProps> = ({
           // ignore
         }
 
-        onSignInSuccess(patientData);
-      } else {
-        // Fallback registration with local persistence
-        const fallbackPatient: Partial<PatientProfile> = {
-          id: `PAT-KND-${Math.floor(1000 + Math.random() * 9000)}`,
-          encounterId: `enc-${Date.now()}`,
-          tokenNumber: 25,
-          mrn: `MRN-KND-${Math.floor(1000 + Math.random() * 9000)}`,
-          fullName: cleanName,
+        // Store registration result for prominent confirmation
+        setRegistrationSuccessData({
           phone: cleanPhone,
-          age: computedAge > 0 ? computedAge : 35,
-          yearOfBirth: birthYear,
-          sex: regSex,
-          preferredLanguage: currentLanguage,
-          department: 'General Medicine',
-          triageTier: 'GREEN',
-          district: regDistrict,
-          block: regBlock,
-          bskyCardNo: regBsky.trim() || undefined,
-          abhaNumber: regAbha.trim() || undefined,
-        };
+          initialPassword: initialPass,
+          patientData,
+        });
 
-        try {
-          localStorage.setItem('acumed_active_patient_session', JSON.stringify(fallbackPatient));
-        } catch {
-          // ignore
-        }
+        // Pre-fill Quick Sign In with new credentials
+        setPhoneNumber(cleanPhone);
+        setPatientPin(initialPass);
 
-        onSignInSuccess(fallbackPatient);
+        setSuccessNotice(
+          `Registration Successful! Your Phone (+91 ${cleanPhone}) is your Patient ID. Your initial login password is ${initialPass} (last 4 digits of your phone).`
+        );
+      } else {
+        setErrorMessage(res.error || 'Registration failed. Please check your details and try again.');
       }
-    } catch {
-      const fallbackPatient: Partial<PatientProfile> = {
-        id: `PAT-KND-${Math.floor(1000 + Math.random() * 9000)}`,
-        encounterId: `enc-${Date.now()}`,
-        tokenNumber: 25,
-        mrn: `MRN-KND-${Math.floor(1000 + Math.random() * 9000)}`,
-        fullName: cleanName,
-        phone: cleanPhone,
-        age: computedAge > 0 ? computedAge : 35,
-        yearOfBirth: birthYear,
-        sex: regSex,
-        preferredLanguage: currentLanguage,
-        department: 'General Medicine',
-        triageTier: 'GREEN',
-        district: regDistrict,
-        block: regBlock,
-        bskyCardNo: regBsky.trim() || undefined,
-        abhaNumber: regAbha.trim() || undefined,
-      };
-
-      try {
-        localStorage.setItem('acumed_active_patient_session', JSON.stringify(fallbackPatient));
-      } catch {
-        // ignore
-      }
-
-      onSignInSuccess(fallbackPatient);
+    } catch (err: any) {
+      setErrorMessage(err?.message || 'Registration failed. Please try again.');
     } finally {
       setIsLoading(false);
     }
@@ -634,19 +509,19 @@ export const PatientSignIn: React.FC<PatientSignInProps> = ({
           {errorMessage && (
             <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2">
               <AlertCircle size={15} className="shrink-0 text-red-500" />
-              <span>{errorMessage}</span>
+              <span className="leading-snug">{errorMessage}</span>
             </div>
           )}
 
           {successNotice && (
             <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2">
               <CheckCircle2 size={15} className="shrink-0 text-emerald-600" />
-              <span>{successNotice}</span>
+              <span className="leading-snug">{successNotice}</span>
             </div>
           )}
 
           {/* ============================================================== */}
-          {/* TAB 1: QUICK SIGN IN                                           */}
+          {/* TAB 1: QUICK SIGN IN (PHONE UID + PASSWORD / PIN)              */}
           {/* ============================================================== */}
           {activeTab === 'SIGN_IN' && (
             <div className="space-y-4">
@@ -694,60 +569,25 @@ export const PatientSignIn: React.FC<PatientSignInProps> = ({
                 </div>
               </div>
 
-              {/* Form: Mobile / ABHA + OTP Flow */}
-              <form onSubmit={otpSent ? handleSignIn : (e) => { e.preventDefault(); handleSendOtp(); }} className="space-y-3.5">
-                {/* Patient Name (if needed) */}
+              {/* Form: Phone Number (UID) & Password / PIN */}
+              <form onSubmit={handleSignIn} className="space-y-3.5">
+                {/* Mobile Number (UID) Input */}
                 <div>
                   <label className="block text-xs font-bold text-[#101D3A] mb-1 flex items-center gap-1">
-                    <User size={13} className="text-[#526582]" />
-                    {t.nameLabel}
+                    <Phone size={13} className="text-[#1688E8]" />
+                    <span>{t.phoneLabel}</span>
                   </label>
-                  <input
-                    type="text"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Full Name"
-                    className="w-full px-3.5 py-2.5 text-xs font-medium bg-[#F8FAFC] border border-[#E5EBF3] rounded-xl focus:outline-none focus:border-[#1688E8] focus:bg-white text-[#101D3A] transition-all"
-                    required
-                  />
-                </div>
-
-                {/* Mobile / ABHA Input */}
-                <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="text-xs font-bold text-[#101D3A] flex items-center gap-1">
-                      <Phone size={13} className="text-[#526582]" />
-                      {t.phoneLabel}
-                    </label>
-                    {otpSent && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setOtpSent(false);
-                          setSuccessNotice(null);
-                        }}
-                        className="text-[11px] font-bold text-[#1688E8] hover:underline flex items-center gap-1 cursor-pointer"
-                      >
-                        <Edit2 size={11} />
-                        <span>{t.editPhone}</span>
-                      </button>
-                    )}
-                  </div>
                   <div className="relative">
                     <input
-                      type="text"
-                      disabled={otpSent}
+                      type="tel"
                       value={phoneNumber}
                       onChange={(e) => {
                         setPhoneNumber(e.target.value);
                         if (errorMessage) setErrorMessage(null);
                       }}
                       placeholder={t.phonePlaceholder}
-                      className={`w-full px-3.5 py-2.5 text-xs font-medium rounded-xl border focus:outline-none transition-all tracking-wider ${
-                        otpSent 
-                          ? 'bg-slate-100 border-[#E2E8F0] text-slate-700 cursor-not-allowed'
-                          : 'bg-[#F8FAFC] border-[#E5EBF3] focus:border-[#1688E8] focus:bg-white text-[#101D3A]'
-                      }`}
+                      maxLength={10}
+                      className="w-full px-3.5 py-2.5 text-xs font-semibold bg-[#F8FAFC] border border-[#E5EBF3] rounded-xl focus:outline-none focus:border-[#1688E8] focus:bg-white text-[#101D3A] transition-all tracking-wider font-mono"
                       required
                     />
                   </div>
@@ -756,106 +596,110 @@ export const PatientSignIn: React.FC<PatientSignInProps> = ({
                   </span>
                 </div>
 
-                {/* OTP Flow */}
-                {!otpSent ? (
-                  <button
-                    type="button"
-                    onClick={handleSendOtp}
-                    disabled={isLoading}
-                    className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#1688E8] to-[#1070C5] text-white font-bold text-xs shadow-md shadow-blue-500/20 hover:from-blue-600 hover:to-blue-700 active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70 mt-1"
-                  >
-                    {isLoading ? (
-                      <>
-                        <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                        <span>{t.authenticating}</span>
-                      </>
-                    ) : (
-                      <>
-                        <Send size={14} />
-                        <span>{t.sendOtpBtn}</span>
-                      </>
-                    )}
-                  </button>
-                ) : (
-                  <div className="space-y-3 pt-1">
-                    {/* OTP Box */}
-                    <div className="p-3.5 rounded-2xl bg-blue-50/60 border border-blue-200/80 space-y-2">
-                      <div className="flex items-center justify-between">
-                        <label className="text-xs font-bold text-[#101D3A] flex items-center gap-1">
-                          <KeyRound size={13} className="text-[#1688E8]" />
-                          {t.pinLabel}
-                        </label>
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-blue-100 text-[#1070C5]">
-                          {t.pinHint}
-                        </span>
-                      </div>
-                      <input
-                        type="password"
-                        maxLength={6}
-                        value={patientPin}
-                        onChange={(e) => {
-                          setPatientPin(e.target.value);
-                          if (errorMessage) setErrorMessage(null);
-                        }}
-                        placeholder="••••"
-                        className="w-full px-4 py-2.5 text-center text-lg font-black bg-white border border-blue-200 rounded-xl focus:outline-none focus:border-[#1688E8] focus:ring-2 focus:ring-blue-500/15 text-[#101D3A] transition-all tracking-[0.6em]"
-                        autoFocus
-                        required
-                      />
-
-                      {/* Resend OTP Bar */}
-                      <div className="flex items-center justify-between text-xs pt-1">
-                        <span className="text-[11px] text-[#64748B]">
-                          {resendCooldown > 0 ? (
-                            <span>{t.resendOtpIn} <b>{resendCooldown}s</b></span>
-                          ) : (
-                            <span className="text-emerald-700 font-semibold">OTP ready to resend</span>
-                          )}
-                        </span>
-                        <button
-                          type="button"
-                          disabled={resendCooldown > 0 || isLoading}
-                          onClick={handleSendOtp}
-                          className="font-bold text-[11px] text-[#1688E8] disabled:text-[#94A3B8] disabled:cursor-not-allowed hover:underline flex items-center gap-1 cursor-pointer"
-                        >
-                          <RefreshCw size={11} className={resendCooldown > 0 ? '' : 'animate-spin-once'} />
-                          <span>{t.resendOtpBtn}</span>
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Submit Button */}
+                {/* Password / PIN Input with Visibility Toggle */}
+                <div>
+                  <label className="block text-xs font-bold text-[#101D3A] mb-1 flex items-center gap-1">
+                    <KeyRound size={13} className="text-[#1688E8]" />
+                    <span>{t.pinLabel}</span>
+                  </label>
+                  <div className="relative">
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      value={patientPin}
+                      onChange={(e) => {
+                        setPatientPin(e.target.value);
+                        if (errorMessage) setErrorMessage(null);
+                      }}
+                      placeholder={t.pinPlaceholder}
+                      className="w-full px-3.5 py-2.5 pr-10 text-xs font-semibold bg-[#F8FAFC] border border-[#E5EBF3] rounded-xl focus:outline-none focus:border-[#1688E8] focus:bg-white text-[#101D3A] transition-all tracking-wider font-mono"
+                      required
+                    />
                     <button
-                      type="submit"
-                      disabled={isLoading}
-                      className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#1688E8] to-[#1070C5] text-white font-bold text-xs shadow-md shadow-blue-500/20 hover:from-blue-600 hover:to-blue-700 active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70"
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors p-1 cursor-pointer"
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
                     >
-                      {isLoading ? (
-                        <>
-                          <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                          <span>{t.authenticating}</span>
-                        </>
-                      ) : (
-                        <>
-                          <span>{t.verifyAndSignIn}</span>
-                          <ArrowRight size={15} />
-                        </>
-                      )}
+                      {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                     </button>
                   </div>
-                )}
+                  <span className="text-[10px] text-[#64748B] mt-1 block">
+                    {t.pinHint}
+                  </span>
+                </div>
+
+                {/* Direct Sign In Button */}
+                <button
+                  type="submit"
+                  disabled={isLoading}
+                  className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#1688E8] to-[#1070C5] text-white font-bold text-xs shadow-md shadow-blue-500/20 hover:from-blue-600 hover:to-blue-700 active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70 mt-2"
+                >
+                  {isLoading ? (
+                    <>
+                      <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                      <span>{t.authenticating}</span>
+                    </>
+                  ) : (
+                    <>
+                      <LogIn size={15} />
+                      <span>{t.submitBtn}</span>
+                      <ArrowRight size={14} />
+                    </>
+                  )}
+                </button>
               </form>
             </div>
           )}
 
           {/* ============================================================== */}
-          {/* TAB 2: NEW PATIENT REGISTRATION                                */}
+          {/* TAB 2: NEW PATIENT REGISTRATION (DEMOGRAPHICS ONLY, NO PWD)     */}
           {/* ============================================================== */}
           {activeTab === 'REGISTER' && (
             <div className="space-y-4">
               <p className="text-xs text-[#526582] font-medium leading-relaxed">
                 {t.instructionRegister}
               </p>
+
+              {/* Registration Success Confirmation Card */}
+              {registrationSuccessData && (
+                <div className="p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-500/30 text-emerald-950 space-y-3">
+                  <div className="flex items-start gap-2.5">
+                    <CheckCircle2 size={20} className="text-emerald-600 shrink-0 mt-0.5" />
+                    <div>
+                      <p className="font-extrabold text-xs text-emerald-900 leading-snug">
+                        Registration Successful! Your Phone (+91 {registrationSuccessData.phone}) is your Patient ID. Your initial login password is{' '}
+                        <span className="font-mono bg-emerald-100 px-1.5 py-0.5 rounded border border-emerald-300 text-emerald-900 font-bold">
+                          {registrationSuccessData.initialPassword}
+                        </span>{' '}
+                        (last 4 digits of your phone).
+                      </p>
+                      <p className="text-[11px] text-emerald-700 mt-1">
+                        Token #{registrationSuccessData.patientData.tokenNumber} allocated for {registrationSuccessData.patientData.fullName}.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => onSignInSuccess(registrationSuccessData.patientData)}
+                      className="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs transition-all cursor-pointer"
+                    >
+                      <span>{t.proceedToPortal}</span>
+                      <ArrowRight size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveTab('SIGN_IN');
+                        setRegistrationSuccessData(null);
+                      }}
+                      className="py-2.5 px-3 rounded-xl bg-white border border-emerald-300 text-emerald-800 font-bold text-xs hover:bg-emerald-100 transition-all cursor-pointer"
+                    >
+                      {t.switchSignIn}
+                    </button>
+                  </div>
+                </div>
+              )}
 
               <form onSubmit={handleRegister} className="space-y-3">
                 {/* Full Name */}
@@ -868,13 +712,13 @@ export const PatientSignIn: React.FC<PatientSignInProps> = ({
                     type="text"
                     value={regName}
                     onChange={(e) => setRegName(e.target.value)}
-                    placeholder="e.g. Ramesh Chandra Das"
+                    placeholder="e.g. Sarat Chandra Nayak"
                     className="w-full px-3.5 py-2.5 text-xs font-medium bg-[#F8FAFC] border border-[#E5EBF3] rounded-xl focus:outline-none focus:border-[#1688E8] focus:bg-white text-[#101D3A] transition-all"
                     required
                   />
                 </div>
 
-                {/* Mobile Number */}
+                {/* Mobile Number (UID) */}
                 <div>
                   <label className="block text-xs font-bold text-[#101D3A] mb-1 flex items-center gap-1">
                     <Phone size={13} className="text-[#1688E8]" />
@@ -889,6 +733,9 @@ export const PatientSignIn: React.FC<PatientSignInProps> = ({
                     className="w-full px-3.5 py-2.5 text-xs font-medium bg-[#F8FAFC] border border-[#E5EBF3] rounded-xl focus:outline-none focus:border-[#1688E8] focus:bg-white text-[#101D3A] transition-all tracking-wider font-mono"
                     required
                   />
+                  <span className="text-[10px] text-[#64748B] mt-0.5 block">
+                    {t.regPhoneHint}
+                  </span>
                 </div>
 
                 {/* Year of Birth + Gender */}
@@ -1020,7 +867,7 @@ export const PatientSignIn: React.FC<PatientSignInProps> = ({
                   </span>
                 </div>
 
-                {/* Register Submit */}
+                {/* Register Submit Button */}
                 <button
                   type="submit"
                   disabled={isLoading}

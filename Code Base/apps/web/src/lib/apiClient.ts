@@ -68,8 +68,10 @@ async function request<T>(
   const url = `${API_BASE_URL}${endpoint}`;
   let token = getApiStaffToken();
 
-  // If no token exists and this isn't login itself, attempt seamless default login
-  if (!token && !endpoint.includes('/auth/login') && !isRetry) {
+  const isAuthRoute = endpoint.startsWith('/auth') || endpoint.startsWith('auth');
+
+  // If no token exists and this isn't an authentication call, attempt seamless default login
+  if (!token && !isAuthRoute && !isRetry) {
     await apiStaffLogin('D-003', '4242').catch(() => {});
     token = getApiStaffToken();
   }
@@ -79,7 +81,8 @@ async function request<T>(
     ...(options.headers as Record<string, string> || {}),
   };
 
-  if (token && !headers['Authorization']) {
+  // Never auto-inject staff authorization token on /auth/ routes
+  if (token && !isAuthRoute && !headers['Authorization']) {
     headers['Authorization'] = `Bearer ${token}`;
   }
 
@@ -89,7 +92,7 @@ async function request<T>(
       headers,
     });
 
-    if (response.status === 401 && !isRetry && !endpoint.includes('/auth/login')) {
+    if (response.status === 401 && !isRetry && !isAuthRoute) {
       // Re-authenticate and retry once
       setApiStaffToken(null);
       await apiStaffLogin('D-003', '4242').catch(() => {});
@@ -169,6 +172,7 @@ export async function apiGetMyProfile() {
 
 export interface PatientLoginPayload {
   phone: string;
+  password?: string;
   full_name?: string;
   year_of_birth?: number;
   biological_sex?: string;
@@ -190,6 +194,7 @@ export interface PatientLoginApiResponse {
   status: string;
   triage_tier: string;
   access_token: string;
+  initial_password?: string;
 }
 
 export interface PatientRegisterPayload {

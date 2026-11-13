@@ -92,6 +92,7 @@ async def init_db() -> None:
         for col_def in [
             "ALTER TABLE patients ADD COLUMN village_or_block VARCHAR(100)",
             "ALTER TABLE patients ADD COLUMN bsky_card_no VARCHAR(64)",
+            "ALTER TABLE patients ADD COLUMN password_hash VARCHAR(255)",
         ]:
             try:
                 await conn.execute(text(col_def))

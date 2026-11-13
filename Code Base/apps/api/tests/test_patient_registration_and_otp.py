@@ -185,3 +185,74 @@ async def test_backwards_compatibility_existing_endpoints():
         assert pat_data["full_name"] == "Anil Pradhan"
         assert pat_data["token_number"] >= 24
         assert "access_token" in pat_data
+
+
+@pytest.mark.asyncio
+async def test_phone_uid_registration_and_strict_login():
+    """
+    Verify Phone-as-UID Registration & Authentication Flow:
+    1. Register new patient without password -> auto-generates default initial_password = last 4 digits
+    2. Login with unknown phone -> HTTP 404 with clear register directive
+    3. Login with registered phone and wrong password -> HTTP 401 with incorrect password detail
+    4. Login with registered phone and correct PIN (last 4 digits / 4242) -> HTTP 200 OK
+    """
+    import uuid
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        unique_suffix = f"{uuid.uuid4().int % 100000000:08d}"
+        test_phone = f"98{unique_suffix}"
+        expected_pin = test_phone[-4:]
+
+        # 1. Unknown phone login -> must return 404
+        unreg_res = await client.post(
+            "/api/v1/auth/patient-login",
+            json={"phone": test_phone, "password": "wrongpassword"},
+        )
+        assert unreg_res.status_code == 404
+        assert "No account registered with this phone number" in unreg_res.json()["detail"]
+
+        # 2. Register new patient without providing password
+        reg_res = await client.post(
+            "/api/v1/auth/patient-register",
+            json={
+                "full_name": "Bibhuti Bhusan Das",
+                "phone": test_phone,
+                "year_of_birth": 1982,
+                "biological_sex": "MALE",
+                "preferred_language": "or",
+                "village_or_block": "Aul",
+            },
+        )
+        assert reg_res.status_code == 200
+        reg_data = reg_res.json()
+        assert reg_data["full_name"] == "Bibhuti Bhusan Das"
+        assert reg_data["initial_password"] == expected_pin
+        assert "access_token" in reg_data
+
+        # 3. Login with wrong password -> must return 401
+        wrong_res = await client.post(
+            "/api/v1/auth/patient-login",
+            json={"phone": test_phone, "password": "wrongpassword999"},
+        )
+        assert wrong_res.status_code == 401
+        assert "Incorrect password for this phone number." in wrong_res.json()["detail"]
+
+        # 4. Login with correct default PIN (last 4 digits of phone) -> 200 OK
+        ok_res = await client.post(
+            "/api/v1/auth/patient-login",
+            json={"phone": test_phone, "password": expected_pin},
+        )
+        assert ok_res.status_code == 200
+        ok_data = ok_res.json()
+        assert ok_data["full_name"] == "Bibhuti Bhusan Das"
+        assert ok_data["initial_password"] == expected_pin
+        assert "access_token" in ok_data
+
+        # 5. Login with standard sandbox bypass code 4242 -> 200 OK
+        bypass_res = await client.post(
+            "/api/v1/auth/patient-login",
+            json={"phone": test_phone, "password": "4242"},
+        )
+        assert bypass_res.status_code == 200
+        assert bypass_res.json()["full_name"] == "Bibhuti Bhusan Das"
+

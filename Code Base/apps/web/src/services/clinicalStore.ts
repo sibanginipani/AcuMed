@@ -167,6 +167,18 @@ class ClinicalStoreService {
           } catch {
             // Ignore parse errors
           }
+        } else if (e.key === STORAGE_CALLING_TOKEN_KEY && e.newValue) {
+          const calledToken = parseInt(e.newValue, 10);
+          const found = this.queue.find((q) => q.tokenNumber === calledToken);
+          this.notify({
+            type: 'PATIENT_CALLED',
+            payload: {
+              tokenNumber: calledToken,
+              chamber: found?.assignedChamber || 'Chamber 3 (Dr. Jena)',
+              doctorName: found?.assignedDoctorName || 'Dr. Debi Prasad Jena, MD',
+            },
+            timestamp: new Date().toISOString(),
+          });
         }
       });
     }
@@ -478,12 +490,19 @@ class ClinicalStoreService {
   public callPatient(
     tokenNumber: number,
     chamber: string = 'Chamber 3 (Dr. Jena)',
-    doctorName: string = 'Dr. Debi Prasad Jena, MD'
+    doctorName?: string
   ) {
     try {
       localStorage.setItem(STORAGE_CALLING_TOKEN_KEY, String(tokenNumber));
     } catch {
       // ignore
+    }
+
+    let doc = doctorName;
+    if (!doc || (doc === 'Dr. Debi Prasad Jena, MD' && !chamber.includes('Chamber 3'))) {
+      if (chamber.includes('Chamber 1')) doc = 'Duty Emergency Physician, MD';
+      else if (chamber.includes('Chamber 2')) doc = 'Dr. A. K. Mishra, MD';
+      else doc = 'Dr. Debi Prasad Jena, MD';
     }
 
     const existingIndex = this.queue.findIndex(q => q.tokenNumber === tokenNumber);
@@ -492,7 +511,7 @@ class ClinicalStoreService {
         ...this.queue[existingIndex],
         status: 'IN_CONSULTATION',
         assignedChamber: chamber,
-        assignedDoctorName: doctorName,
+        assignedDoctorName: doc,
         calledAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       };
       this.persistQueue();
@@ -503,7 +522,7 @@ class ClinicalStoreService {
       payload: {
         tokenNumber,
         chamber,
-        doctorName,
+        doctorName: doc,
         roomNumber: chamber,
         calledAt: new Date().toISOString(),
       },
@@ -512,7 +531,7 @@ class ClinicalStoreService {
 
     if (isSupabaseConfigured) {
       recordAuditLog(
-        doctorName,
+        doc,
         'DOCTOR',
         'PATIENT_SUMMONED',
         `Token #${tokenNumber} summoned to ${chamber}`

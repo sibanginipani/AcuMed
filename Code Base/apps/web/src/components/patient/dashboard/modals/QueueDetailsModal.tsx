@@ -1,6 +1,7 @@
-import React, { useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, Building2, Clock, Check, Stethoscope } from 'lucide-react';
 import { Language } from '../../../../types';
+import { clinicalStore } from '../../../../services/clinicalStore';
 
 interface QueueDetailsModalProps {
   isOpen: boolean;
@@ -8,6 +9,8 @@ interface QueueDetailsModalProps {
   tokenNumber?: number | null;
   department?: string;
   language?: Language;
+  assignedChamber?: string;
+  assignedDoctorName?: string;
 }
 
 export const QueueDetailsModal: React.FC<QueueDetailsModalProps> = ({
@@ -16,6 +19,8 @@ export const QueueDetailsModal: React.FC<QueueDetailsModalProps> = ({
   tokenNumber,
   department = 'General Medicine',
   language = 'en',
+  assignedChamber,
+  assignedDoctorName,
 }) => {
   // Prevent background body scroll when modal is active (mobile & desktop)
   useEffect(() => {
@@ -27,7 +32,89 @@ export const QueueDetailsModal: React.FC<QueueDetailsModalProps> = ({
     };
   }, [isOpen]);
 
+  // Dynamically read assigned chamber and doctor from clinicalStore for active token
+  const [queueItem, setQueueItem] = useState(() => {
+    if (!tokenNumber) return null;
+    return clinicalStore.getQueue().find(q => q.tokenNumber === tokenNumber) || null;
+  });
+
+  useEffect(() => {
+    if (!tokenNumber) return;
+    const syncItem = () => {
+      const found = clinicalStore.getQueue().find(q => q.tokenNumber === tokenNumber) || null;
+      setQueueItem(found);
+    };
+    syncItem();
+
+    const unsubscribe = clinicalStore.subscribe((event) => {
+      if (
+        event.type === 'QUEUE_UPDATED' ||
+        event.type === 'VITALS_LOGGED' ||
+        event.type === 'PATIENT_CALLED'
+      ) {
+        syncItem();
+      }
+    });
+
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === 'acumed_live_queue_v1' || e.key === 'acumed_current_calling_token_v1') {
+        syncItem();
+      }
+    };
+    window.addEventListener('storage', handleStorage);
+
+    return () => {
+      unsubscribe();
+      window.removeEventListener('storage', handleStorage);
+    };
+  }, [tokenNumber, isOpen]);
+
   if (!isOpen || !tokenNumber) return null;
+
+  const currentItem = queueItem || clinicalStore.getQueue().find(q => q.tokenNumber === tokenNumber);
+  const activeChamber = currentItem?.assignedChamber || assignedChamber || 'Chamber 3 (Dr. Jena)';
+  const activeDoctorName = currentItem?.assignedDoctorName || assignedDoctorName || (
+    activeChamber.includes('Chamber 1')
+      ? 'Duty Emergency Physician, MD'
+      : activeChamber.includes('Chamber 2')
+      ? 'Dr. A. K. Mishra, MD'
+      : 'Dr. Debi Prasad Jena, MD'
+  );
+
+  const getDoctorNameLocalized = (lang: Language) => {
+    if (activeChamber.includes('Chamber 1')) {
+      if (lang === 'or') return 'ଇମର୍ଜେନ୍ସି ଡ୍ୟୁଟି ଚିକିତ୍ସକ, ଏମଡି';
+      if (lang === 'hi') return 'इमरजेंसी ड्यूटी चिकित्सक, एमडी';
+      return 'Duty Emergency Physician, MD';
+    }
+    if (activeChamber.includes('Chamber 2')) {
+      if (lang === 'or') return 'ଡାକ୍ତର ଏ. କେ. ମିଶ୍ର, ଏମଡି';
+      if (lang === 'hi') return 'डॉ. ए. के. मिश्रा, एमडी';
+      return 'Dr. A. K. Mishra, MD';
+    }
+    if (lang === 'or') return 'ଡାକ୍ତର ଦେବୀ ପ୍ରସାଦ ଜେନା, ଏମଡି';
+    if (lang === 'hi') return 'डॉ. देबी प्रसाद जेना, एमडी';
+    return activeDoctorName;
+  };
+
+  const getSpecialtyLocalized = (lang: Language) => {
+    if (activeChamber.includes('Chamber 1')) {
+      if (lang === 'or') return 'ଜରୁରୀକାଳୀନ ଓ ଟ୍ରମା କେୟାର୍ ବିଶେଷଜ୍ଞ';
+      if (lang === 'hi') return 'आपातकालीन व ट्रॉमा केयर विशेषज्ञ';
+      return 'Emergency & Trauma Resuscitation Specialist';
+    }
+    if (activeChamber.includes('Chamber 2')) {
+      if (lang === 'or') return 'ବରିଷ୍ଠ ବିଶେଷଜ୍ଞ • କ୍ରନିକ୍ କେୟାର୍ ଓ ମେଡିସିନ୍';
+      if (lang === 'hi') return 'वरिष्ठ सलाहकार • क्रॉनिक केयर व इंटरनल मेडिसिन';
+      return 'Senior Consultant • Chronic Care & Internal Medicine';
+    }
+    if (lang === 'or') return 'ଜେନେରାଲ୍ ମେଡିସିନ୍ ଓପିଡି ବିଶେଷଜ୍ଞ';
+    if (lang === 'hi') return 'जनरल मेडिसिन ओपीडी विशेषज्ञ';
+    return 'General Medicine OPD Specialist';
+  };
+
+  const counterNumber = activeChamber.includes('Chamber 1') ? '1' : activeChamber.includes('Chamber 2') ? '2' : '3';
+  const counterNumberOr = activeChamber.includes('Chamber 1') ? '୧' : activeChamber.includes('Chamber 2') ? '୨' : '୩';
 
   const t = {
     en: {
@@ -35,8 +122,8 @@ export const QueueDetailsModal: React.FC<QueueDetailsModalProps> = ({
       hospital: 'District Hospital, Kendrapara',
       token: `Token #${tokenNumber}`,
       dept: department,
-      counter: 'OPD Counter 4 • Room 104',
-      doctor: 'Dr. Debi Prasad Jena, MD',
+      counter: `${activeChamber} • Counter ${counterNumber}`,
+      doctor: getDoctorNameLocalized('en'),
       queuePos: '3rd in Line',
       estWait: '~10 minutes',
       status: 'Waiting for Doctor',
@@ -46,11 +133,11 @@ export const QueueDetailsModal: React.FC<QueueDetailsModalProps> = ({
       step2: 'Nurse Station & Vitals Recorded (09:30 AM)',
       step3Title: 'Doctor Consultation',
       step3Badge: 'Active',
-      step3: 'Doctor Consultation (Waiting outside Room 104)',
+      step3: `Doctor Consultation (Waiting outside ${activeChamber})`,
       step4Title: 'Pharmacy & Care Wallet',
       step4: 'Prescription & Pharmacy Dispense',
       assignedOfficer: 'Assigned Medical Officer',
-      doctorSpecialty: 'General Medicine OPD Specialist',
+      doctorSpecialty: getSpecialtyLocalized('en'),
       journeyTitle: 'Visit Journey Progress',
       closeBtn: 'Close',
     },
@@ -59,8 +146,8 @@ export const QueueDetailsModal: React.FC<QueueDetailsModalProps> = ({
       hospital: 'ଜିଲ୍ଲା ମୁଖ୍ୟ ଚିକିତ୍ସାଳୟ, କେନ୍ଦ୍ରାପଡ଼ା',
       token: `ଟୋକନ୍ #${tokenNumber}`,
       dept: department === 'General Medicine' ? 'ଜେନେରାଲ୍ ମେଡିସିନ୍' : department,
-      counter: 'ଓପିଡି କାଉଣ୍ଟର ୪ • ରୁମ୍ ୧୦୪',
-      doctor: 'ଡାକ୍ତର ଦେବୀ ପ୍ରସାଦ ଜେନା, ଏମଡି',
+      counter: `${activeChamber} • କାଉଣ୍ଟର ${counterNumberOr}`,
+      doctor: getDoctorNameLocalized('or'),
       queuePos: 'ଧାଡ଼ିରେ ୩ୟ ସ୍ଥାନ',
       estWait: '~୧୦ ମିନିଟ୍',
       status: 'ଡାକ୍ତରଙ୍କ ପାଇଁ ଅପେକ୍ଷା',
@@ -70,11 +157,11 @@ export const QueueDetailsModal: React.FC<QueueDetailsModalProps> = ({
       step2: 'ନର୍ସଙ୍କ ଦ୍ୱାରା ରକ୍ତଚାପ ଓ ଭାଇଟାଲ୍ ଯାଞ୍ଚ ସମାପ୍ତ (୦୯:୩୦ AM)',
       step3Title: 'ଡାକ୍ତରୀ ପରାମର୍ଶ',
       step3Badge: 'ସକ୍ରିୟ',
-      step3: 'ଡାକ୍ତରୀ ପରାମର୍ଶ (ରୁମ୍ ୧୦୪ ବାହାରେ ଅପେକ୍ଷା)',
+      step3: `ଡାକ୍ତରୀ ପରାମର୍ଶ (${activeChamber} ବାହାରେ ଅପେକ୍ଷା)`,
       step4Title: 'ଔଷଧ ଓ କେୟାର୍ ୱାଲେଟ୍',
       step4: 'ଔଷଧ ପ୍ରଦାନ ଓ ୱାଲେଟ୍ ସମାପ୍ତି',
       assignedOfficer: 'ଦାୟିତ୍ୱରେ ଥିବା ଡାକ୍ତର',
-      doctorSpecialty: 'ଜେନେରାଲ୍ ମେଡିସିନ୍ ଓପିଡି ବିଶେଷଜ୍ଞ',
+      doctorSpecialty: getSpecialtyLocalized('or'),
       journeyTitle: 'ଚିକିତ୍ସା ଅଗ୍ରଗତି ବିବରଣୀ',
       closeBtn: 'ବନ୍ଦ କରନ୍ତୁ',
     },
@@ -83,8 +170,8 @@ export const QueueDetailsModal: React.FC<QueueDetailsModalProps> = ({
       hospital: 'जिला अस्पताल, केंद्रपाड़ा',
       token: `टोकन #${tokenNumber}`,
       dept: department === 'General Medicine' ? 'जनरल मेडिसिन' : department,
-      counter: 'ओपीडी काउंटर 4 • कक्ष 104',
-      doctor: 'डॉ. देबी प्रसाद जेना, एमडी',
+      counter: `${activeChamber} • काउंटर ${counterNumber}`,
+      doctor: getDoctorNameLocalized('hi'),
       queuePos: 'कतार में तीसरा स्थान',
       estWait: '~10 मिनट',
       status: 'डॉक्टर परामर्श प्रतीक्षारत',
@@ -94,11 +181,11 @@ export const QueueDetailsModal: React.FC<QueueDetailsModalProps> = ({
       step2: 'नर्स द्वारा वाइटल्स रिकॉर्ड पूर्ण (09:30 AM)',
       step3Title: 'डॉक्टर परामर्श',
       step3Badge: 'सक्रिय',
-      step3: 'डॉक्टर परामर्श (कक्ष 104 के बाहर प्रतीक्षा)',
+      step3: `डॉक्टर परामर्श (${activeChamber} के बाहर प्रतीक्षा)`,
       step4Title: 'दवा वितरण व केयर वॉलेट',
       step4: 'दवा वितरण व वॉलेट समाप्ति',
       assignedOfficer: 'प्रभारी चिकित्सा अधिकारी',
-      doctorSpecialty: 'जनरल मेडिसिन ओपीडी विशेषज्ञ',
+      doctorSpecialty: getSpecialtyLocalized('hi'),
       journeyTitle: 'उपचार प्रगति विवरण',
       closeBtn: 'बंद करें',
     },
@@ -107,8 +194,8 @@ export const QueueDetailsModal: React.FC<QueueDetailsModalProps> = ({
     hospital: 'District Hospital, Kendrapara',
     token: `Token #${tokenNumber}`,
     dept: department,
-    counter: 'OPD Counter 4 • Room 104',
-    doctor: 'Dr. Debi Prasad Jena, MD',
+    counter: `${activeChamber} • Counter ${counterNumber}`,
+    doctor: getDoctorNameLocalized('en'),
     queuePos: '3rd in Line',
     estWait: '~10 minutes',
     status: 'Waiting for Doctor',
@@ -118,11 +205,11 @@ export const QueueDetailsModal: React.FC<QueueDetailsModalProps> = ({
     step2: 'Nurse Station & Vitals Recorded (09:30 AM)',
     step3Title: 'Doctor Consultation',
     step3Badge: 'Active',
-    step3: 'Doctor Consultation (Waiting outside Room 104)',
+    step3: `Doctor Consultation (Waiting outside ${activeChamber})`,
     step4Title: 'Pharmacy & Care Wallet',
     step4: 'Prescription & Pharmacy Dispense',
     assignedOfficer: 'Assigned Medical Officer',
-    doctorSpecialty: 'General Medicine OPD Specialist',
+    doctorSpecialty: getSpecialtyLocalized('en'),
     journeyTitle: 'Visit Journey Progress',
     closeBtn: 'Close',
   };

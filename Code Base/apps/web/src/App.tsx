@@ -73,6 +73,9 @@ function MainApp() {
   const [isVitalsModalOpen, setIsVitalsModalOpen] = useState(false);
   const [activeTokenNumber, setActiveTokenNumber] = useState(24);
 
+  // Reactive Queue Version to force re-render across component tree on clinicalStore changes
+  const [queueVersion, setQueueVersion] = useState<number>(0);
+
   // Active Patient State (Anil Pradhan - starts without active OPD visit until patient checks in)
   const [activePatient, setActivePatient] = useState<Partial<PatientProfile>>({
     id: 'MED-GM-024',
@@ -128,14 +131,27 @@ function MainApp() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  // Listen to cross-tab clinical synchronization events
+  // Listen to cross-tab clinical synchronization events & update queueVersion
   useEffect(() => {
     const unsubscribe = clinicalStore.subscribe((event) => {
-      if (event.type === 'PATIENT_CALLED' && event.payload.tokenNumber === activePatient.tokenNumber) {
-        alert(`🔔 Announcement: Token #${activePatient.tokenNumber}, please proceed to ${event.payload.roomNumber}!`);
+      setQueueVersion((v) => v + 1);
+      if (event.type === 'PATIENT_CALLED' && event.payload?.tokenNumber === activePatient.tokenNumber) {
+        const ch = event.payload.roomNumber || event.payload.chamber || 'OPD Chamber';
+        alert(`🔔 Announcement: Token #${activePatient.tokenNumber}, please proceed to ${ch}!`);
       }
     });
-    return unsubscribe;
+
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === 'acumed_live_queue_v1' || e.key === 'acumed_current_calling_token_v1') {
+        setQueueVersion((v) => v + 1);
+      }
+    };
+    window.addEventListener('storage', handleStorage);
+
+    return () => {
+      unsubscribe();
+      window.removeEventListener('storage', handleStorage);
+    };
   }, [activePatient.tokenNumber]);
 
   const handleSwitchToStaff = () => {
@@ -610,14 +626,16 @@ function MainApp() {
             {patientStep === 'QUEUE' && (() => {
               const patientToken = activePatient.tokenNumber || activeTokenNumber || 24;
               const currentQItem = clinicalStore.getQueue().find(q => q.tokenNumber === patientToken);
+              const callingToken = clinicalStore.getCurrentCallingToken();
               return (
                 <PatientQueueStatus
+                  key={`queue-status-${patientToken}-${queueVersion}`}
                   language={currentLanguage}
                   tokenNumber={patientToken}
-                  patientName={activePatient.fullName || 'Anil Pradhan'}
+                  patientName={activePatient.fullName || currentQItem?.name || 'Anil Pradhan'}
                   tier={currentQItem?.tier || (isEmergencyVisit || painScore >= 8 ? 'RED' : painScore >= 5 ? 'YELLOW' : 'GREEN')}
                   estimatedWaitMinutes={currentQItem?.tier === 'RED' ? 2 : currentQItem?.tier === 'ORANGE' ? 5 : currentQItem?.tier === 'YELLOW' ? 12 : 25}
-                  currentCallingToken={activeTokenNumber}
+                  currentCallingToken={callingToken || activeTokenNumber}
                   assignedChamber={currentQItem?.assignedChamber || 'Chamber 3 (Dr. Jena)'}
                   assignedDoctorName={currentQItem?.assignedDoctorName || 'Dr. Debi Prasad Jena, MD'}
                   onConditionDeteriorated={() => {

@@ -224,41 +224,52 @@ export const HealthOverviewCard: React.FC<HealthOverviewCardProps> = ({
         {/* ================================================================== */}
         <div
           onClick={() => setSelectedVital('BP')}
-          className={`rounded-2xl p-2 sm:p-2.5 flex flex-col justify-between overflow-hidden cursor-pointer transition-all relative select-none min-h-[148px] sm:min-h-[154px] ${
+          className={`rounded-2xl p-2 sm:p-2.5 flex flex-col justify-between overflow-hidden cursor-pointer transition-all relative select-none min-h-[156px] sm:min-h-[162px] ${
             selectedVital === 'BP'
               ? 'bg-[#F0F7FF] border-2 border-[#2878C7] shadow-xs ring-2 ring-[#2878C7]/15'
               : 'bg-[#F0F7FF]/70 border border-[#BFDBFE]/70 hover:bg-[#F0F7FF] hover:border-[#2878C7]/50'
           }`}
         >
-          {/* Slot 1: Header Row (Icon + Concise Metric Title + Status Badge) */}
-          <div className="flex items-center justify-between gap-1 h-5">
-            <div className="flex items-center gap-1 min-w-0">
-              <div className="w-4.5 h-4.5 rounded-md bg-blue-100 text-[#2878C7] flex items-center justify-center shrink-0">
-                <Heart size={11} className="fill-[#2878C7]" />
+          {/* Top Section: Header, Value, and Dedicated Status Pill */}
+          <div className="space-y-1">
+            {/* Slot 1: Header Row (Icon + Metric Title + Active Beacon Dot) */}
+            <div className="flex items-center justify-between gap-1">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <div className="w-5 h-5 rounded-md bg-blue-100 text-[#2878C7] flex items-center justify-center shrink-0">
+                  <Heart size={11} className="fill-[#2878C7]" />
+                </div>
+                <span className="text-[12px] font-black text-[#172B45] tracking-tight truncate" title={t.bp}>
+                  {t.bpShort}
+                </span>
               </div>
-              <span className="text-[11px] font-black text-[#172B45] tracking-tight truncate" title={t.bp}>
-                {t.bpShort}
+              <span className="flex h-2 w-2 relative shrink-0">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
               </span>
             </div>
-            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-[#ECFDF5] text-[#15803D] border border-[#A7F3D0] text-[8.5px] font-extrabold shrink-0 leading-none">
-              <CheckCircle2 size={7.5} />
-              <span>{t.normal}</span>
-            </span>
-          </div>
 
-          {/* Slot 2: Numerical Value & Unit */}
-          <div className="pt-1.5 pb-0.5">
-            <div className="flex items-baseline gap-0.5">
-              <span className="text-[18px] sm:text-[20px] font-black text-[#172B45] tracking-tight leading-none">
-                {bpSystolic}/{bpDiastolic}
-              </span>
-              <span className="text-[9px] text-[#64748B] font-bold uppercase ml-0.5">
-                mmHg
+            {/* Slot 2: Numerical Value & Unit */}
+            <div className="pt-0.5">
+              <div className="flex items-baseline gap-1">
+                <span className="text-[19px] sm:text-[21px] font-black text-[#172B45] tracking-tight leading-none">
+                  {bpSystolic}/{bpDiastolic}
+                </span>
+                <span className="text-[9.5px] font-bold text-[#64748B] lowercase leading-none">
+                  mmHg
+                </span>
+              </div>
+            </div>
+
+            {/* Slot 3: Dedicated Clinical Status Pill (Full Width, Zero Collision) */}
+            <div>
+              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#ECFDF5] text-[#15803D] border border-[#A7F3D0] text-[8.5px] font-extrabold leading-none">
+                <CheckCircle2 size={8} />
+                <span>{t.normal}</span>
               </span>
             </div>
           </div>
 
-          {/* Slot 3: Domain-Specific Visualization (Systolic/Diastolic Ratio Bar) */}
+          {/* Slot 4: Domain-Specific Visualization (Systolic/Diastolic Ratio Bar) */}
           <div className="space-y-1 py-1">
             <div className="flex justify-between items-center text-[8.5px] font-bold text-[#64748B] leading-none">
               <span>SYS {bpSystolic}</span>
@@ -276,15 +287,14 @@ export const HealthOverviewCard: React.FC<HealthOverviewCardProps> = ({
             </div>
           </div>
 
-          {/* Slot 4: Bottom Metadata Row (Single Line, Never Wraps) */}
-          <div className="flex items-center justify-between text-[9.5px] pt-1.5 border-t border-blue-200/60 leading-none">
+          {/* Slot 5: Bottom Metadata Row (Single Line, Never Wraps) */}
+          <div className="flex items-center justify-between text-[9px] pt-1.5 border-t border-blue-200/60 leading-none">
             <span className="flex items-center gap-1 text-[#64748B] font-medium truncate">
-              <Heart size={9} className="text-[#E11D48] fill-[#E11D48] shrink-0" />
+              <Heart size={8.5} className="text-[#E11D48] fill-[#E11D48] shrink-0" />
               <span>{t.pulseLabel}:</span>
+              <span className="font-extrabold text-[#172B45]">{pulse}</span>
             </span>
-            <span className="font-extrabold text-[#172B45] shrink-0 ml-1">
-              {pulse} <span className="text-[8px] font-normal text-[#64748B]">{t.bpm}</span>
-            </span>
+            <span className="text-[8px] font-bold text-[#64748B]">{t.bpm}</span>
           </div>
         </div>
 
@@ -293,47 +303,58 @@ export const HealthOverviewCard: React.FC<HealthOverviewCardProps> = ({
         {/* ================================================================== */}
         <div
           onClick={() => setSelectedVital('SUGAR')}
-          className={`rounded-2xl p-2 sm:p-2.5 flex flex-col justify-between overflow-hidden cursor-pointer transition-all relative select-none min-h-[148px] sm:min-h-[154px] ${
+          className={`rounded-2xl p-2 sm:p-2.5 flex flex-col justify-between overflow-hidden cursor-pointer transition-all relative select-none min-h-[156px] sm:min-h-[162px] ${
             selectedVital === 'SUGAR'
               ? 'bg-[#FFFBEB] border-2 border-[#F59E0B] shadow-xs ring-2 ring-[#F59E0B]/15'
               : 'bg-[#FFFBEB]/70 border border-[#FDE68A]/70 hover:bg-[#FFFBEB] hover:border-[#F59E0B]/50'
           }`}
         >
-          {/* Slot 1: Header Row (Icon + Metric Title + Status Badge) */}
-          <div className="flex items-center justify-between gap-1 h-5">
-            <div className="flex items-center gap-1 min-w-0">
-              <div className="w-4.5 h-4.5 rounded-md bg-amber-100 text-[#F59E0B] flex items-center justify-center shrink-0">
-                <Droplet size={11} className="fill-[#F59E0B]" />
+          {/* Top Section: Header, Value, and Dedicated Status Pill */}
+          <div className="space-y-1">
+            {/* Slot 1: Header Row (Icon + Metric Title + Active Beacon Dot) */}
+            <div className="flex items-center justify-between gap-1">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <div className="w-5 h-5 rounded-md bg-amber-100 text-[#F59E0B] flex items-center justify-center shrink-0">
+                  <Droplet size={11} className="fill-[#F59E0B]" />
+                </div>
+                <span className="text-[12px] font-black text-[#172B45] tracking-tight truncate" title={t.sugar}>
+                  {t.sugarShort}
+                </span>
               </div>
-              <span className="text-[11px] font-black text-[#172B45] tracking-tight truncate" title={t.sugar}>
-                {t.sugarShort}
+              <span className="flex h-2 w-2 relative shrink-0">
+                <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${bloodSugar <= 140 ? 'bg-emerald-400' : 'bg-amber-400'}`} />
+                <span className={`relative inline-flex rounded-full h-2 w-2 ${bloodSugar <= 140 ? 'bg-emerald-500' : 'bg-amber-500'}`} />
               </span>
             </div>
-            <span
-              className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[8.5px] font-extrabold shrink-0 leading-none ${
-                bloodSugar <= 140
-                  ? 'bg-[#ECFDF5] text-[#15803D] border border-[#A7F3D0]'
-                  : 'bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]'
-              }`}
-            >
-              {bloodSugar <= 140 ? <CheckCircle2 size={7.5} /> : <AlertTriangle size={7.5} />}
-              <span>{bloodSugar <= 140 ? t.normal : t.borderline}</span>
-            </span>
-          </div>
 
-          {/* Slot 2: Numerical Value & Unit */}
-          <div className="pt-1.5 pb-0.5">
-            <div className="flex items-baseline gap-0.5">
-              <span className="text-[18px] sm:text-[20px] font-black text-[#172B45] tracking-tight leading-none">
-                {bloodSugar}
-              </span>
-              <span className="text-[9px] text-[#64748B] font-bold ml-0.5">
-                mg/dL
+            {/* Slot 2: Numerical Value & Unit */}
+            <div className="pt-0.5">
+              <div className="flex items-baseline gap-1">
+                <span className="text-[19px] sm:text-[21px] font-black text-[#172B45] tracking-tight leading-none">
+                  {bloodSugar}
+                </span>
+                <span className="text-[9.5px] font-bold text-[#64748B] leading-none">
+                  mg/dL
+                </span>
+              </div>
+            </div>
+
+            {/* Slot 3: Dedicated Clinical Status Pill (Full Width, Zero Collision) */}
+            <div>
+              <span
+                className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[8.5px] font-extrabold leading-none ${
+                  bloodSugar <= 140
+                    ? 'bg-[#ECFDF5] text-[#15803D] border border-[#A7F3D0]'
+                    : 'bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]'
+                }`}
+              >
+                {bloodSugar <= 140 ? <CheckCircle2 size={8} /> : <AlertTriangle size={8} />}
+                <span>{bloodSugar <= 140 ? t.normal : t.borderline}</span>
               </span>
             </div>
           </div>
 
-          {/* Slot 3: Domain-Specific Visualization (Refined Range Slider, ZERO Overlap) */}
+          {/* Slot 4: Domain-Specific Visualization (Refined Range Slider, ZERO Overlap) */}
           <div className="space-y-1 py-1">
             <div className="flex justify-between items-center text-[8.5px] font-bold leading-none">
               <span className="text-[#64748B]">{t.targetSugarShort}</span>
@@ -341,9 +362,9 @@ export const HealthOverviewCard: React.FC<HealthOverviewCardProps> = ({
             </div>
             {/* Range Track with Clean Embedded Reference Tick & Pointer */}
             <div className="w-full h-1.5 rounded-full bg-gradient-to-r from-emerald-300 via-amber-300 to-rose-400 relative shadow-2xs">
-              {/* Subtle reference target marker at 140 mg/dL */}
+              {/* Reference target line at 140 mg/dL */}
               <div
-                className="absolute top-0 bottom-0 w-0.5 bg-emerald-800/50"
+                className="absolute -top-0.5 bottom-0 w-0.5 h-2.5 bg-slate-600/50 rounded-full"
                 style={{ left: '54%' }}
                 title="Target: 140 mg/dL"
               />
@@ -355,10 +376,10 @@ export const HealthOverviewCard: React.FC<HealthOverviewCardProps> = ({
             </div>
           </div>
 
-          {/* Slot 4: Bottom Metadata Row (Single Line, Never Wraps) */}
-          <div className="flex items-center justify-between text-[9.5px] pt-1.5 border-t border-amber-200/60 leading-none">
+          {/* Slot 5: Bottom Metadata Row (Single Line, Never Wraps) */}
+          <div className="flex items-center justify-between text-[9px] pt-1.5 border-t border-amber-200/60 leading-none">
             <span className="text-[#64748B] font-medium truncate">{t.postMeal}</span>
-            <span className="font-extrabold text-[#172B45] shrink-0 ml-1">
+            <span className="font-extrabold text-[#172B45] shrink-0">
               &lt; 140
             </span>
           </div>
@@ -369,41 +390,52 @@ export const HealthOverviewCard: React.FC<HealthOverviewCardProps> = ({
         {/* ================================================================== */}
         <div
           onClick={() => setSelectedVital('SPO2')}
-          className={`rounded-2xl p-2 sm:p-2.5 flex flex-col justify-between overflow-hidden cursor-pointer transition-all relative select-none min-h-[148px] sm:min-h-[154px] ${
+          className={`rounded-2xl p-2 sm:p-2.5 flex flex-col justify-between overflow-hidden cursor-pointer transition-all relative select-none min-h-[156px] sm:min-h-[162px] ${
             selectedVital === 'SPO2'
               ? 'bg-[#ECFEFF] border-2 border-[#06B6D4] shadow-xs ring-2 ring-[#06B6D4]/15'
               : 'bg-[#ECFEFF]/70 border border-[#A5F3FC]/70 hover:bg-[#ECFEFF] hover:border-[#06B6D4]/50'
           }`}
         >
-          {/* Slot 1: Header Row (Icon + Metric Title + Status Badge) */}
-          <div className="flex items-center justify-between gap-1 h-5">
-            <div className="flex items-center gap-1 min-w-0">
-              <div className="w-4.5 h-4.5 rounded-md bg-cyan-100 text-[#06B6D4] flex items-center justify-center shrink-0">
-                <Wind size={11} />
+          {/* Top Section: Header, Value, and Dedicated Status Pill */}
+          <div className="space-y-1">
+            {/* Slot 1: Header Row (Icon + Metric Title + Active Beacon Dot) */}
+            <div className="flex items-center justify-between gap-1">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <div className="w-5 h-5 rounded-md bg-cyan-100 text-[#06B6D4] flex items-center justify-center shrink-0">
+                  <Wind size={11} />
+                </div>
+                <span className="text-[12px] font-black text-[#172B45] tracking-tight truncate" title={t.spo2}>
+                  {t.spo2Short}
+                </span>
               </div>
-              <span className="text-[11px] font-black text-[#172B45] tracking-tight truncate" title={t.spo2}>
-                {t.spo2Short}
+              <span className="flex h-2 w-2 relative shrink-0">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-cyan-500" />
               </span>
             </div>
-            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-[#ECFDF5] text-[#15803D] border border-[#A7F3D0] text-[8.5px] font-extrabold shrink-0 leading-none">
-              <CheckCircle2 size={7.5} />
-              <span>{t.optimal}</span>
-            </span>
-          </div>
 
-          {/* Slot 2: Numerical Value & Unit */}
-          <div className="pt-1.5 pb-0.5">
-            <div className="flex items-baseline gap-0.5">
-              <span className="text-[18px] sm:text-[20px] font-black text-[#172B45] tracking-tight leading-none">
-                {oxygenSaturation}%
-              </span>
-              <span className="text-[9px] text-[#64748B] font-bold ml-0.5">
-                SpO₂
+            {/* Slot 2: Numerical Value & Unit */}
+            <div className="pt-0.5">
+              <div className="flex items-baseline gap-0.5">
+                <span className="text-[19px] sm:text-[21px] font-black text-[#172B45] tracking-tight leading-none">
+                  {oxygenSaturation}
+                </span>
+                <span className="text-[12px] font-black text-[#172B45] leading-none">
+                  %
+                </span>
+              </div>
+            </div>
+
+            {/* Slot 3: Dedicated Clinical Status Pill (Full Width, Zero Collision) */}
+            <div>
+              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#ECFDF5] text-[#15803D] border border-[#A7F3D0] text-[8.5px] font-extrabold leading-none">
+                <CheckCircle2 size={8} />
+                <span>{t.optimal}</span>
               </span>
             </div>
           </div>
 
-          {/* Slot 3: Domain-Specific Visualization (Refined Plethysmograph Wave) */}
+          {/* Slot 4: Domain-Specific Visualization (Refined Plethysmograph Wave) */}
           <div className="space-y-1 py-1">
             <div className="w-full h-3.5 sm:h-4 relative flex items-center overflow-hidden">
               <svg viewBox="0 0 100 20" className="w-full h-full" fill="none">
@@ -418,10 +450,10 @@ export const HealthOverviewCard: React.FC<HealthOverviewCardProps> = ({
             </div>
           </div>
 
-          {/* Slot 4: Bottom Metadata Row (Single Line, Never Wraps) */}
-          <div className="flex items-center justify-between text-[9.5px] pt-1.5 border-t border-cyan-200/60 leading-none">
+          {/* Slot 5: Bottom Metadata Row (Single Line, Never Wraps) */}
+          <div className="flex items-center justify-between text-[9px] pt-1.5 border-t border-cyan-200/60 leading-none">
             <span className="text-[#64748B] font-medium truncate">{t.roomAir}</span>
-            <span className="font-extrabold text-[#172B45] shrink-0 ml-1">
+            <span className="font-extrabold text-[#172B45] shrink-0">
               ≥ 95%
             </span>
           </div>
@@ -431,12 +463,12 @@ export const HealthOverviewCard: React.FC<HealthOverviewCardProps> = ({
       {/* ==================================================================== */}
       {/* 3. INLINE EXPANDED CLINICAL INSIGHT TRAY (PROFESSIONAL & CLEAN)       */}
       {/* ==================================================================== */}
-      <div className="rounded-2xl p-3 bg-gradient-to-r from-slate-50 to-[#F5F7FB] border border-[#E4EAF2] space-y-2">
+      <div className="rounded-2xl p-3 sm:p-3.5 bg-gradient-to-r from-slate-50 via-blue-50/20 to-slate-50 border border-[#E4EAF2] space-y-2.5">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0">
             {/* Visual Icon Badge */}
             <div
-              className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 shadow-2xs ${
+              className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 shadow-2xs ${
                 selectedVital === 'BP'
                   ? 'bg-blue-100 text-[#2878C7]'
                   : selectedVital === 'SUGAR'
@@ -444,19 +476,19 @@ export const HealthOverviewCard: React.FC<HealthOverviewCardProps> = ({
                   : 'bg-cyan-100 text-[#06B6D4]'
               }`}
             >
-              {selectedVital === 'BP' && <Heart size={14} className="fill-current" />}
-              {selectedVital === 'SUGAR' && <Droplet size={14} className="fill-current" />}
-              {selectedVital === 'SPO2' && <Wind size={14} />}
+              {selectedVital === 'BP' && <Heart size={15} className="fill-current" />}
+              {selectedVital === 'SUGAR' && <Droplet size={15} className="fill-current" />}
+              {selectedVital === 'SPO2' && <Wind size={15} />}
             </div>
 
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <h4 className="text-[12px] font-bold text-[#172B45] leading-tight truncate">
-                  {selectedVital === 'BP' && t.bpDetailTitle}
-                  {selectedVital === 'SUGAR' && t.sugarDetailTitle}
-                  {selectedVital === 'SPO2' && t.spo2DetailTitle}
-                </h4>
-                <span className="px-1.5 py-0.2 rounded-md bg-white border border-[#E4EAF2] text-[9.5px] font-bold text-[#64748B] leading-none shrink-0">
+              <h4 className="text-[13px] font-bold text-[#172B45] leading-tight truncate">
+                {selectedVital === 'BP' && t.bpDetailTitle}
+                {selectedVital === 'SUGAR' && t.sugarDetailTitle}
+                {selectedVital === 'SPO2' && t.spo2DetailTitle}
+              </h4>
+              <div className="flex items-center gap-1.5 mt-0.5">
+                <span className="px-1.5 py-0.5 rounded-md bg-white border border-[#E4EAF2] text-[9.5px] font-bold text-[#64748B] leading-none shrink-0 shadow-2xs">
                   {selectedVital === 'BP' && `${t.targetBp} mmHg`}
                   {selectedVital === 'SUGAR' && `${t.targetSugar} mg/dL`}
                   {selectedVital === 'SPO2' && t.targetSpo2}
@@ -473,27 +505,27 @@ export const HealthOverviewCard: React.FC<HealthOverviewCardProps> = ({
               if (onLogClick) onLogClick();
               else if (onCardClick) onCardClick();
             }}
-            className="px-2.5 py-1 rounded-xl bg-white border border-[#CBD5E1] hover:border-blue-400 text-[11px] font-bold text-[#172B45] hover:text-[#2878C7] transition-all active:scale-95 shadow-2xs shrink-0 flex items-center gap-1 cursor-pointer"
+            className="px-2.5 py-1.5 rounded-xl bg-white border border-[#CBD5E1] hover:border-blue-400 text-[11px] font-bold text-[#172B45] hover:text-[#2878C7] transition-all active:scale-95 shadow-2xs shrink-0 flex items-center gap-1 cursor-pointer"
           >
             <span>{t.updateBtn}</span>
             <ChevronRight size={12} strokeWidth={2.5} />
           </button>
         </div>
 
-        {/* Narrative Description */}
-        <p className="text-[11px] text-[#64748B] leading-relaxed pl-9">
+        {/* Narrative Description (Unconstrained, flows naturally across full width) */}
+        <p className="text-[11.5px] text-[#526582] leading-relaxed">
           {selectedVital === 'BP' && t.bpDetailDesc}
           {selectedVital === 'SUGAR' && t.sugarDetailDesc}
           {selectedVital === 'SPO2' && t.spo2DetailDesc}
         </p>
 
         {/* Verification Footer Note (Single Line Guarantee) */}
-        <div className="pt-2 border-t border-slate-200/60 flex items-center justify-between text-[10px] text-[#64748B] gap-2">
-          <span className="flex items-center gap-1 truncate font-medium">
-            <ShieldCheck size={12} className="text-emerald-600 shrink-0" />
+        <div className="pt-2 border-t border-slate-200/70 flex items-center justify-between text-[10px] text-[#64748B] gap-2">
+          <span className="flex items-center gap-1.5 truncate font-medium">
+            <ShieldCheck size={13} className="text-emerald-600 shrink-0" />
             <span className="truncate">{t.nurseStation}</span>
           </span>
-          <span className="font-semibold text-[#172B45] shrink-0">{lastUpdated}</span>
+          <span className="font-bold text-[#172B45] shrink-0">{lastUpdated}</span>
         </div>
       </div>
     </div>

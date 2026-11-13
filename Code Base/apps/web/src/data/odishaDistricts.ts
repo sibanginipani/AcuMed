@@ -333,7 +333,7 @@ export const ODISHA_DISTRICTS: DistrictInfo[] = [
       { id: 'Pattamundai', nameEn: 'Pattamundai', nameOr: 'ପଟ୍ଟାମୁଣ୍ଡାଇ', nameHi: 'पट्टामुंडाई' },
       { id: 'Rajkanika', nameEn: 'Rajkanika', nameOr: 'ରାଜକନିକା', nameHi: 'राजकनिका' },
       { id: 'Aul', nameEn: 'Aul', nameOr: 'ଆଳି', nameHi: 'आल' },
-      { id: 'Marsaghai', nameEn: 'Marsaghai', nameOr: 'ମାର୍ଶାଘାଇ', nameHi: 'मारशाघाई' },
+      { id: 'Marshaghai', nameEn: 'Marshaghai', nameOr: 'ମାର୍ଶାଘାଇ', nameHi: 'मारशाघाई' },
       { id: 'Derabish', nameEn: 'Derabish', nameOr: 'ଡେରାବିଶ', nameHi: 'डेराबीश' },
       { id: 'Garadpur', nameEn: 'Garadpur', nameOr: 'ଗରଦପୁର', nameHi: 'गरदपुर' },
       { id: 'Mahakalapada', nameEn: 'Mahakalapada', nameOr: 'ମହାକାଳପଡ଼ା', nameHi: 'महाकालपड़ा' },
@@ -618,12 +618,34 @@ export function getDistrictOptions(language: string = 'en'): DistrictOption[] {
 }
 
 /**
+ * Common alternate romanizations and spellings for Odisha districts
+ */
+const DISTRICT_ALIASES: Record<string, string> = {
+  kendujhar: 'Keonjhar',
+  keonjhar: 'Keonjhar',
+  sonepur: 'Subarnapur',
+  subarnapur: 'Subarnapur',
+  baleswar: 'Balasore',
+  balasore: 'Balasore',
+  khurda: 'Khordha',
+  khordha: 'Khordha',
+  anugul: 'Angul',
+  angul: 'Angul',
+  bolangir: 'Balangir',
+  balangir: 'Balangir',
+  jagatsinghapur: 'Jagatsinghpur',
+  nawarangpur: 'Nabarangpur',
+  nabarangpur: 'Nabarangpur',
+};
+
+/**
  * Returns the list of administrative blocks for a given district.
- * Handles district ID, nameEn, or Odia script matching safely.
+ * Handles district ID, nameEn, alternate romanization aliases, or Odia script matching safely.
  */
 export function getBlocksForDistrict(districtId: string, language: string = 'en'): BlockOption[] {
   if (!districtId) return [];
-  const normalized = districtId.trim().toLowerCase();
+  const rawNormalized = districtId.trim().toLowerCase();
+  const normalized = DISTRICT_ALIASES[rawNormalized] ? DISTRICT_ALIASES[rawNormalized].toLowerCase() : rawNormalized;
 
   const district = ODISHA_DISTRICTS.find((d) => {
     return (
@@ -664,7 +686,9 @@ export function getBlocksForDistrict(districtId: string, language: string = 'en'
  */
 export function getDistrictById(districtId: string): DistrictInfo | undefined {
   if (!districtId) return undefined;
-  const normalized = districtId.trim().toLowerCase();
+  const rawNormalized = districtId.trim().toLowerCase();
+  const normalized = DISTRICT_ALIASES[rawNormalized] ? DISTRICT_ALIASES[rawNormalized].toLowerCase() : rawNormalized;
+
   return ODISHA_DISTRICTS.find(
     (d) =>
       d.id.toLowerCase() === normalized ||

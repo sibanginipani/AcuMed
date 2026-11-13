@@ -491,14 +491,37 @@ export const DoctorCockpit: React.FC<DoctorCockpitProps> = ({
                 <span>{ecgOrdered ? '✓ Stat ECG Dispatched' : 'Order Stat ECG ⚡'}</span>
               </button>
 
-              {/* Transfer to Emergency Button */}
+              {/* Transfer / Reassign Chamber Dropdown */}
+              <div className="flex items-center gap-1.5 bg-[#F6F7F3] border border-[#DCE5DE] rounded-xl px-3 h-11">
+                <ArrowLeftRight size={14} className="text-[#28665C]" />
+                <span className="text-[11px] font-bold text-[#657671]">Chamber:</span>
+                <select
+                  value={currentQueuePatient?.assignedChamber || selectedChamber || 'Chamber 3 (Dr. Jena)'}
+                  onChange={(e) => {
+                    const newChamber = e.target.value;
+                    let docName = 'Dr. Debi Prasad Jena, MD';
+                    if (newChamber.includes('Chamber 1')) docName = 'Duty Emergency Physician, MD';
+                    else if (newChamber.includes('Chamber 2')) docName = 'Dr. A. K. Mishra, MD';
+                    clinicalStore.assignChamber(activeToken, newChamber, docName);
+                    setConsultationSuccessToast(`Transferred Token #${activeToken} to ${newChamber} (${docName})`);
+                    setTimeout(() => setConsultationSuccessToast(null), 4000);
+                  }}
+                  className="bg-transparent text-xs font-bold text-[#203B38] focus:outline-none cursor-pointer"
+                >
+                  <option value="Chamber 1 (Emergency)">Chamber 1 • Emergency</option>
+                  <option value="Chamber 2 (Dr. Mishra)">Chamber 2 • Dr. Mishra (Chronic)</option>
+                  <option value="Chamber 3 (Dr. Jena)">Chamber 3 • Dr. Jena (General)</option>
+                </select>
+              </div>
+
+              {/* Transfer to Emergency Quick Button */}
               <button
                 type="button"
                 onClick={handleTransferToEmergency}
                 className="h-11 px-4 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-800 font-bold text-xs flex items-center gap-2 transition-all cursor-pointer"
               >
                 <ArrowLeftRight size={16} className="text-red-600" />
-                <span>Transfer to Chamber 1 (Emergency)</span>
+                <span>Emergency Desk</span>
               </button>
 
               {/* Open SOAP Note Studio */}

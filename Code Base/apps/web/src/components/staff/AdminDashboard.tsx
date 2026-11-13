@@ -284,7 +284,7 @@ export const AdminDashboard: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(false);
   const [simulating, setSimulating] = useState<boolean>(false);
   const [exporting, setExporting] = useState<boolean>(false);
-  const [lastSyncTime, setLastSyncTime] = useState<string>(
+  const [lastSyncTime, setLastSyncTime] = useState<string>(() =>
     new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' IST'
   );
 

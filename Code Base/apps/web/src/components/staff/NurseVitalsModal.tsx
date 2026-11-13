@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { QueueItem, VitalsData, TriageTier } from '../../types';
-import { Save, Siren, Clock, AlertCircle, ArrowUpRight, Check, X, ShieldAlert, Stethoscope, HeartPulse } from 'lucide-react';
+import { Save, Siren, X, Stethoscope, HeartPulse } from 'lucide-react';
 
 interface NurseVitalsModalProps {
   patient: QueueItem | null;
@@ -21,8 +21,6 @@ export const NurseVitalsModal: React.FC<NurseVitalsModalProps> = ({
   onClose,
   onSaveVitals,
 }) => {
-  if (!isOpen || !patient) return null;
-
   const [spo2, setSpo2] = useState<string>('96');
   const [pulse, setPulse] = useState<string>('88');
   const [respRate, setRespRate] = useState<string>('20');
@@ -56,26 +54,49 @@ export const NurseVitalsModal: React.FC<NurseVitalsModalProps> = ({
     }
   }, [patient]);
 
-  // Dynamic Manchester Triage rule calculation based on live inputs
-  const numSpo2 = Number(spo2) || 96;
-  const numSystolic = Number(systolic) || 120;
-  const isHypoxicRed = numSpo2 < 90;
-  const isHypoxicOrange = numSpo2 >= 90 && numSpo2 <= 93;
-  const isHypertensiveOrange = numSystolic >= 180;
+  if (!isOpen || !patient) return null;
 
-  // Re-evaluated tier cannot be lower than intake tier
+  // Safe numerical parsing preventing JavaScript falsy "0 || default" traps
+  const parseNum = (v: string, fallback: number): number => {
+    const val = parseFloat(v.trim());
+    return Number.isFinite(val) ? val : fallback;
+  };
+
+  const numSpo2 = parseNum(spo2, 96);
+  const numSystolic = parseNum(systolic, 120);
+  const numDiastolic = parseNum(diastolic, 80);
+  const numPulse = parseNum(pulse, 76);
+  const numGlucose = bloodSugar !== 'Not measured' ? parseNum(bloodSugar, 120) : null;
+  const numTemp = parseNum(temperature, 37.0);
+
+  // Full Clinical Manchester Triage System (MTS) Objective Rules
+  const isRedSpO2 = numSpo2 < 90;
+  const isRedBp = numSystolic >= 200 || numSystolic < 80;
+  const isRedPulse = numPulse >= 130 || numPulse < 40;
+  const isRedGlucose = numGlucose !== null && (numGlucose < 50 || numGlucose >= 400);
+
+  const isOrangeSpO2 = numSpo2 >= 90 && numSpo2 <= 93;
+  const isOrangeBp = (numSystolic >= 180 && numSystolic < 200) || (numSystolic >= 80 && numSystolic < 90) || numDiastolic >= 110;
+  const isOrangePulse = (numPulse >= 110 && numPulse < 130) || (numPulse >= 50 && numPulse < 60);
+  const isOrangeGlucose = numGlucose !== null && ((numGlucose >= 50 && numGlucose < 70) || (numGlucose >= 250 && numGlucose < 400));
+  const isOrangeTemp = numTemp >= 40.0 || numTemp < 35.0;
+
+  const tierRank = { GREEN: 1, YELLOW: 2, ORANGE: 3, RED: 4 };
   let calculatedTier: TriageTier = patient.tier;
-  if (isHypoxicRed) {
+
+  if (isRedSpO2 || isRedBp || isRedPulse || isRedGlucose) {
     calculatedTier = 'RED';
-  } else if (isHypoxicOrange || isHypertensiveOrange) {
-    if (calculatedTier !== 'RED') calculatedTier = 'ORANGE';
+  } else if (isOrangeSpO2 || isOrangeBp || isOrangePulse || isOrangeGlucose || isOrangeTemp) {
+    if (tierRank[calculatedTier] < tierRank.ORANGE) {
+      calculatedTier = 'ORANGE';
+    }
   }
 
   // Handle Chamber Auto-Recommendation on Vitals Change
   const handleSpo2Change = (val: string) => {
     setSpo2(val);
-    const n = Number(val);
-    if (n < 93 && !assignedChamber.includes('Chamber 1')) {
+    const n = parseFloat(val);
+    if (!isNaN(n) && n < 93 && !assignedChamber.includes('Chamber 1')) {
       setAssignedChamber('Chamber 1 (Emergency)');
     }
   };
@@ -88,13 +109,13 @@ export const NurseVitalsModal: React.FC<NurseVitalsModalProps> = ({
     onSaveVitals(
       patient.tokenNumber,
       {
-        spo2: Number(spo2) || 96,
-        heartRate: Number(pulse) || 88,
-        respirationRate: Number(respRate) || 20,
-        systolicBp: Number(systolic) || 130,
-        diastolicBp: Number(diastolic) || 84,
-        temperatureCelsius: Number(temperature) || 37.0,
-        bloodGlucoseMgDl: bloodSugar !== 'Not measured' ? Number(bloodSugar) : undefined,
+        spo2: parseNum(spo2, 96),
+        heartRate: parseNum(pulse, 88),
+        respirationRate: parseNum(respRate, 20),
+        systolicBp: parseNum(systolic, 130),
+        diastolicBp: parseNum(diastolic, 84),
+        temperatureCelsius: parseNum(temperature, 37.0),
+        bloodGlucoseMgDl: bloodSugar !== 'Not measured' ? parseNum(bloodSugar, 140) : undefined,
         recordedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' IST',
         recordedBy: 'Nurse Sunita Rout, RN (Triage Counter 1)',
       },

@@ -233,22 +233,63 @@ class ClinicalStoreService {
     try {
       const res = await apiFetchDepartmentQueue('General Medicine');
       if (res.data && res.data.length > 0) {
-        const mappedItems: QueueItem[] = res.data.map((item: any) => ({
-          tokenNumber: item.token_number,
-          patientId: item.patient_id,
-          name: item.patient_name,
-          age: item.age,
-          sex: item.biological_sex,
-          arrivedTime: new Date(item.arrived_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          waitMinutes: item.waiting_minutes,
-          tier: item.tier as TriageTier,
-          ruleId: 'FASTAPI_STAGE1',
-          ruleDescription: item.chief_complaint || 'General OPD',
-          chiefComplaint: item.chief_complaint || 'Consultation',
-          vitalsLogged: Boolean(item.vitals),
-          score: item.tier === 'RED' ? 100000 : item.tier === 'ORANGE' ? 1000 : 500,
-          isOverdue: item.waiting_minutes > (item.tier === 'ORANGE' ? 15 : item.tier === 'YELLOW' ? 60 : 120),
-        }));
+        const mappedItems: QueueItem[] = res.data.map((item: any) => {
+          const existing = this.queue.find((q) => q.tokenNumber === item.token_number);
+
+          // Resolve assigned chamber and doctor, prioritizing server > local existing > clinical tier routing
+          let chamber = item.assigned_chamber || item.chamber || existing?.assignedChamber;
+          let doc = item.assigned_doctor_name || item.doctor_name || existing?.assignedDoctorName;
+
+          if (!chamber) {
+            if (item.tier === 'RED' || item.tier === 'ORANGE') {
+              chamber = 'Chamber 1 (Emergency)';
+              doc = 'Duty Emergency Physician, MD';
+            } else {
+              chamber = 'Chamber 3 (Dr. Jena)';
+              doc = 'Dr. Debi Prasad Jena, MD';
+            }
+          } else if (!doc) {
+            if (chamber.includes('Chamber 1')) doc = 'Duty Emergency Physician, MD';
+            else if (chamber.includes('Chamber 2')) doc = 'Dr. A. K. Mishra, MD';
+            else doc = 'Dr. Debi Prasad Jena, MD';
+          }
+
+          // Map full clinical vitals from FastAPI response or retain local vitals
+          let vitals: VitalsData | undefined = existing?.vitals;
+          if (item.vitals) {
+            vitals = {
+              spo2: item.vitals.spo2_percent ?? existing?.vitals?.spo2 ?? 98,
+              heartRate: item.vitals.heart_rate_bpm ?? existing?.vitals?.heartRate ?? 76,
+              respirationRate: item.vitals.resp_rate_cpm ?? existing?.vitals?.respirationRate ?? 18,
+              systolicBp: item.vitals.systolic_bp ?? existing?.vitals?.systolicBp ?? 120,
+              diastolicBp: item.vitals.diastolic_bp ?? existing?.vitals?.diastolicBp ?? 80,
+              temperatureCelsius: item.vitals.temp_celsius ?? existing?.vitals?.temperatureCelsius ?? 37.0,
+              bloodGlucoseMgDl: item.vitals.blood_glucose_mg_dl ?? existing?.vitals?.bloodGlucoseMgDl,
+              recordedAt: item.vitals.recorded_at || existing?.vitals?.recordedAt || new Date(item.arrived_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' IST',
+              recordedBy: existing?.vitals?.recordedBy || 'Nurse Sunita Rout, RN (Triage Counter 1)',
+            };
+          }
+
+          return {
+            tokenNumber: item.token_number,
+            patientId: item.patient_id,
+            name: item.patient_name,
+            age: item.age,
+            sex: item.biological_sex,
+            arrivedTime: new Date(item.arrived_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            waitMinutes: item.waiting_minutes,
+            tier: item.tier as TriageTier,
+            ruleId: 'FASTAPI_STAGE1',
+            ruleDescription: item.chief_complaint || 'General OPD',
+            chiefComplaint: item.chief_complaint || 'Consultation',
+            vitalsLogged: Boolean(item.vitals || existing?.vitalsLogged),
+            vitals,
+            assignedChamber: chamber,
+            assignedDoctorName: doc,
+            score: item.tier === 'RED' ? 100000 : item.tier === 'ORANGE' ? 1000 : 500,
+            isOverdue: item.waiting_minutes > (item.tier === 'ORANGE' ? 15 : item.tier === 'YELLOW' ? 60 : 120),
+          };
+        });
         this.queue = mappedItems;
         this.persistQueue();
         this.notify({

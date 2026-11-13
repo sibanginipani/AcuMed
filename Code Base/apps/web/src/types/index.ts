@@ -91,6 +91,10 @@ export interface QueueItem {
   vitals?: VitalsData;
   score: number;
   isOverdue: boolean;
+  assignedChamber?: string; // 'Chamber 1 (Emergency)' | 'Chamber 2 (Dr. Mishra)' | 'Chamber 3 (Dr. Jena)'
+  assignedDoctorName?: string;
+  status?: 'WAITING_NURSE' | 'QUEUED_FOR_DOCTOR' | 'IN_CONSULTATION' | 'COMPLETED';
+  calledAt?: string;
 }
 
 export interface SoapNote {

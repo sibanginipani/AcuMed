@@ -2,13 +2,44 @@ import { QueueItem, SoapNote, AuditEntry, ClinicalFact } from '../types';
 
 export const MOCK_QUEUE_ITEMS: QueueItem[] = [
   {
+    tokenNumber: 24,
+    patientId: 'MED-GM-024',
+    name: 'Anil Pradhan',
+    age: 58,
+    sex: 'MALE',
+    arrivedTime: '17:22',
+    waitMinutes: 1,
+    tier: 'RED',
+    ruleId: 'RF_ACS_01',
+    ruleDescription: 'Acute Coronary Signs (Crushing retrosternal chest pain + diaphoresis)',
+    chiefComplaint: 'Severe retrosternal chest pain radiating to left arm (chhati batti, 2 days)',
+    vitalsLogged: true,
+    vitals: {
+      spo2: 91,
+      systolicBp: 154,
+      diastolicBp: 96,
+      heartRate: 104,
+      respirationRate: 24,
+      temperatureCelsius: 37.2,
+      bloodGlucoseMgDl: 198,
+      recordedAt: '17:24',
+      recordedBy: 'Nurse Sunita Rout, RN'
+    },
+    score: 100000,
+    isOverdue: false,
+    assignedChamber: 'Chamber 1 (Emergency)',
+    assignedDoctorName: 'Duty Emergency Physician, MD',
+    status: 'IN_CONSULTATION',
+    calledAt: '17:25'
+  },
+  {
     tokenNumber: 42,
     patientId: 'MED-9942-019',
     name: 'Ramesh Patel',
     age: 58,
     sex: 'MALE',
     arrivedTime: '17:16',
-    waitMinutes: 2,
+    waitMinutes: 7,
     tier: 'RED',
     ruleId: 'RF_ACS_01',
     ruleDescription: 'Acute Coronary Signs (Crushing chest pain radiating to arm/jaw + cold diaphoresis)',
@@ -26,7 +57,10 @@ export const MOCK_QUEUE_ITEMS: QueueItem[] = [
       recordedBy: 'Nurse Sunita Rout, RN'
     },
     score: 100000,
-    isOverdue: false
+    isOverdue: false,
+    assignedChamber: 'Chamber 1 (Emergency)',
+    assignedDoctorName: 'Duty Emergency Physician, MD',
+    status: 'QUEUED_FOR_DOCTOR'
   },
   {
     tokenNumber: 38,
@@ -35,7 +69,7 @@ export const MOCK_QUEUE_ITEMS: QueueItem[] = [
     age: 44,
     sex: 'FEMALE',
     arrivedTime: '17:10',
-    waitMinutes: 8,
+    waitMinutes: 13,
     tier: 'ORANGE',
     ruleId: 'RF_RESP_01',
     ruleDescription: 'Acute Dyspnea (SpO2 93% on room air, RR 26, breathless at rest)',
@@ -52,7 +86,10 @@ export const MOCK_QUEUE_ITEMS: QueueItem[] = [
       recordedBy: 'Nurse Sunita Rout, RN'
     },
     score: 1120,
-    isOverdue: false
+    isOverdue: false,
+    assignedChamber: 'Chamber 1 (Emergency)',
+    assignedDoctorName: 'Duty Emergency Physician, MD',
+    status: 'QUEUED_FOR_DOCTOR'
   },
   {
     tokenNumber: 35,
@@ -61,7 +98,7 @@ export const MOCK_QUEUE_ITEMS: QueueItem[] = [
     age: 62,
     sex: 'MALE',
     arrivedTime: '16:54',
-    waitMinutes: 24,
+    waitMinutes: 29,
     tier: 'YELLOW',
     ruleId: 'URG_JOINT_01',
     ruleDescription: 'Severe localized pain with mobility impairment',
@@ -78,7 +115,10 @@ export const MOCK_QUEUE_ITEMS: QueueItem[] = [
       recordedBy: 'Nurse Sunita Rout, RN'
     },
     score: 644,
-    isOverdue: false
+    isOverdue: false,
+    assignedChamber: 'Chamber 2 (Dr. Mishra)',
+    assignedDoctorName: 'Dr. A. K. Mishra, MD',
+    status: 'QUEUED_FOR_DOCTOR'
   },
   {
     tokenNumber: 31,
@@ -87,7 +127,7 @@ export const MOCK_QUEUE_ITEMS: QueueItem[] = [
     age: 26,
     sex: 'FEMALE',
     arrivedTime: '16:36',
-    waitMinutes: 42,
+    waitMinutes: 47,
     tier: 'GREEN',
     ruleId: 'STD_DERM_01',
     ruleDescription: 'Non-emergency localized dermatological condition',
@@ -104,7 +144,10 @@ export const MOCK_QUEUE_ITEMS: QueueItem[] = [
       recordedBy: 'Nurse Sunita Rout, RN'
     },
     score: 289,
-    isOverdue: false
+    isOverdue: false,
+    assignedChamber: 'Chamber 3 (Dr. Jena)',
+    assignedDoctorName: 'Dr. Debi Prasad Jena, MD',
+    status: 'QUEUED_FOR_DOCTOR'
   },
   {
     tokenNumber: 29,
@@ -113,24 +156,17 @@ export const MOCK_QUEUE_ITEMS: QueueItem[] = [
     age: 35,
     sex: 'MALE',
     arrivedTime: '16:30',
-    waitMinutes: 48,
+    waitMinutes: 53,
     tier: 'GREEN',
     ruleId: 'STD_ROUTINE_01',
     ruleDescription: 'Routine post-surgical suture removal',
     chiefComplaint: 'Routine dressing change and suture removal for finger laceration',
-    vitalsLogged: true,
-    vitals: {
-      spo2: 99,
-      systolicBp: 122,
-      diastolicBp: 78,
-      heartRate: 76,
-      respirationRate: 16,
-      temperatureCelsius: 36.6,
-      recordedAt: '16:35',
-      recordedBy: 'Nurse Sunita Rout, RN'
-    },
+    vitalsLogged: false,
     score: 316,
-    isOverdue: false
+    isOverdue: false,
+    assignedChamber: 'Chamber 3 (Dr. Jena)',
+    assignedDoctorName: 'Dr. Debi Prasad Jena, MD',
+    status: 'WAITING_NURSE'
   }
 ];
 

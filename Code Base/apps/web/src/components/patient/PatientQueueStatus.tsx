@@ -10,6 +10,8 @@ interface PatientQueueStatusProps {
   tier?: TriageTier;
   estimatedWaitMinutes?: number;
   currentCallingToken?: number;
+  assignedChamber?: string;
+  assignedDoctorName?: string;
   onConditionDeteriorated?: () => void;
   onGoHome?: () => void;
   onOpenWallet?: () => void;
@@ -24,11 +26,15 @@ export const PatientQueueStatus: React.FC<PatientQueueStatusProps> = ({
   patientName = 'Anil Pradhan',
   tier = 'GREEN',
   estimatedWaitMinutes = 10,
+  currentCallingToken,
+  assignedChamber = 'Chamber 3 (Dr. Jena)',
+  assignedDoctorName = 'Dr. Debi Prasad Jena, MD',
   onConditionDeteriorated,
   onGoHome,
   onOpenWallet,
 }) => {
   const tokenFormatted = `GM-${tokenNumber.toString().padStart(3, '0')}`;
+  const isBeingCalled = currentCallingToken === tokenNumber;
 
   const t = {
     en: {
@@ -134,10 +140,33 @@ export const PatientQueueStatus: React.FC<PatientQueueStatusProps> = ({
         </div>
 
         {/* Offline Ready Badge */}
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[11px] font-bold text-[#15803D]">
-          <WifiOff size={13} />
-          <span>{t.offlineBadge}</span>
+        <div className="flex items-center justify-between gap-2">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[11px] font-bold text-[#15803D]">
+            <WifiOff size={13} />
+            <span>{t.offlineBadge}</span>
+          </div>
+          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-[11px] font-bold text-blue-800">
+            <Stethoscope size={13} />
+            <span>{assignedChamber}</span>
+          </div>
         </div>
+
+        {/* Live Calling Alert (When Doctor presses "Call Patient" button) */}
+        {isBeingCalled && (
+          <div className="p-4 rounded-2xl bg-amber-500 text-white animate-bounce shadow-xl flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center shrink-0 text-xl font-bold">
+              🔔
+            </div>
+            <div>
+              <p className="text-xs font-black uppercase tracking-wider text-amber-100">
+                Doctor Calling Now!
+              </p>
+              <p className="text-base font-black">
+                Please proceed inside {assignedChamber} ({assignedDoctorName})
+              </p>
+            </div>
+          </div>
+        )}
 
         {/* Modern Kendrapara Token Display Card */}
         <div className="p-5 rounded-3xl bg-gradient-to-br from-[#2878C7] to-[#1C64B0] text-white shadow-lg shadow-blue-500/25 space-y-3 text-center relative overflow-hidden">
@@ -154,7 +183,10 @@ export const PatientQueueStatus: React.FC<PatientQueueStatusProps> = ({
               Token #{tokenNumber}
             </div>
             <p className="text-xs text-blue-100 font-semibold mt-1">
-              {tokenFormatted} • {t.dept}
+              {tokenFormatted} • {assignedChamber}
+            </p>
+            <p className="text-[11px] text-blue-200 font-medium">
+              Attending: {assignedDoctorName}
             </p>
           </div>
 

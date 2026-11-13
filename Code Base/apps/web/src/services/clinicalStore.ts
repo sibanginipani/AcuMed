@@ -356,11 +356,39 @@ class ClinicalStoreService {
   /**
    * Called by the Nurse Station when entering patient vitals (Stage 2 Triage)
    */
-  public saveNurseVitals(tokenNumber: number, vitals: VitalsData, newTier?: TriageTier) {
+  public saveNurseVitals(
+    tokenNumber: number,
+    vitals: VitalsData,
+    newTier?: TriageTier,
+    assignedChamber?: string,
+    doctorName?: string
+  ) {
     const existingIndex = this.queue.findIndex(q => q.tokenNumber === tokenNumber);
     if (existingIndex !== -1) {
       const current = this.queue[existingIndex];
       const assignedTier = newTier || (vitals.spo2 < 92 ? 'RED' : vitals.spo2 <= 94 ? 'ORANGE' : current.tier);
+
+      // Auto-routing logic if chamber not explicitly overridden
+      let chamber = assignedChamber || current.assignedChamber;
+      let doc = doctorName || current.assignedDoctorName;
+
+      if (!chamber) {
+        if (assignedTier === 'RED' || assignedTier === 'ORANGE') {
+          chamber = 'Chamber 1 (Emergency)';
+          doc = 'Duty Emergency Physician, MD';
+        } else {
+          // Load-balance between Chamber 2 and Chamber 3
+          const chamber2Count = this.queue.filter(q => q.assignedChamber?.includes('Chamber 2')).length;
+          const chamber3Count = this.queue.filter(q => q.assignedChamber?.includes('Chamber 3')).length;
+          if (chamber2Count < chamber3Count) {
+            chamber = 'Chamber 2 (Dr. Mishra)';
+            doc = 'Dr. A. K. Mishra, MD';
+          } else {
+            chamber = 'Chamber 3 (Dr. Jena)';
+            doc = 'Dr. Debi Prasad Jena, MD';
+          }
+        }
+      }
 
       this.queue[existingIndex] = {
         ...current,
@@ -368,6 +396,9 @@ class ClinicalStoreService {
         vitalsLogged: true,
         vitals,
         score: assignedTier === 'RED' ? 100000 : assignedTier === 'ORANGE' ? 1000 : current.score,
+        assignedChamber: chamber,
+        assignedDoctorName: doc,
+        status: 'QUEUED_FOR_DOCTOR',
       };
 
       this.persistQueue();
@@ -378,6 +409,8 @@ class ClinicalStoreService {
           tokenNumber,
           vitals,
           tier: assignedTier,
+          assignedChamber: chamber,
+          assignedDoctorName: doc,
         },
         timestamp: new Date().toISOString(),
       });
@@ -389,7 +422,7 @@ class ClinicalStoreService {
           vitals.recordedBy || 'Nurse Sunita Rout, RN',
           'NURSE',
           'STAGE2_VITALS_RECORDED',
-          `Token #${tokenNumber} SpO2: ${vitals.spo2}%, BP: ${vitals.systolicBp}/${vitals.diastolicBp}`
+          `Token #${tokenNumber} SpO2: ${vitals.spo2}%, BP: ${vitals.systolicBp}/${vitals.diastolicBp} routed to ${chamber}`
         );
       }
 
@@ -409,20 +442,69 @@ class ClinicalStoreService {
   }
 
   /**
+   * Assigns or transfers a patient to a specific doctor chamber
+   */
+  public assignChamber(tokenNumber: number, chamber: string, doctorName?: string) {
+    const existingIndex = this.queue.findIndex(q => q.tokenNumber === tokenNumber);
+    if (existingIndex !== -1) {
+      const current = this.queue[existingIndex];
+      let doc = doctorName;
+      if (!doc) {
+        if (chamber.includes('Chamber 1')) doc = 'Duty Emergency Physician, MD';
+        else if (chamber.includes('Chamber 2')) doc = 'Dr. A. K. Mishra, MD';
+        else if (chamber.includes('Chamber 3')) doc = 'Dr. Debi Prasad Jena, MD';
+      }
+
+      this.queue[existingIndex] = {
+        ...current,
+        assignedChamber: chamber,
+        assignedDoctorName: doc,
+        status: current.status === 'WAITING_NURSE' ? 'WAITING_NURSE' : 'QUEUED_FOR_DOCTOR',
+      };
+
+      this.persistQueue();
+
+      this.broadcast({
+        type: 'QUEUE_UPDATED',
+        payload: this.queue,
+        timestamp: new Date().toISOString(),
+      });
+    }
+  }
+
+  /**
    * Called by the Doctor or Nurse Station to summon a patient into a consultation room
    */
-  public callPatient(tokenNumber: number, roomNumber: string = 'OPD Room 3') {
+  public callPatient(
+    tokenNumber: number,
+    chamber: string = 'Chamber 3 (Dr. Jena)',
+    doctorName: string = 'Dr. Debi Prasad Jena, MD'
+  ) {
     try {
       localStorage.setItem(STORAGE_CALLING_TOKEN_KEY, String(tokenNumber));
     } catch {
       // ignore
     }
 
+    const existingIndex = this.queue.findIndex(q => q.tokenNumber === tokenNumber);
+    if (existingIndex !== -1) {
+      this.queue[existingIndex] = {
+        ...this.queue[existingIndex],
+        status: 'IN_CONSULTATION',
+        assignedChamber: chamber,
+        assignedDoctorName: doctorName,
+        calledAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      };
+      this.persistQueue();
+    }
+
     this.broadcast({
       type: 'PATIENT_CALLED',
       payload: {
         tokenNumber,
-        roomNumber,
+        chamber,
+        doctorName,
+        roomNumber: chamber,
         calledAt: new Date().toISOString(),
       },
       timestamp: new Date().toISOString(),
@@ -430,17 +512,50 @@ class ClinicalStoreService {
 
     if (isSupabaseConfigured) {
       recordAuditLog(
-        'Doctor / Triage Desk',
+        doctorName,
         'DOCTOR',
         'PATIENT_SUMMONED',
-        `Token #${tokenNumber} summoned to ${roomNumber}`
+        `Token #${tokenNumber} summoned to ${chamber}`
       );
+    }
+
+    // Audio chime notification if speech synthesis is available
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      try {
+        const announcement = new SpeechSynthesisUtterance(
+          `Token number ${tokenNumber}, please proceed to ${chamber}`
+        );
+        announcement.rate = 0.9;
+        window.speechSynthesis.speak(announcement);
+      } catch {
+        // Audio synthesis fallback
+      }
     }
 
     // FastAPI Backend Async Replication
     apiCallPatient(tokenNumber).catch(() => {
       // Non-blocking offline fallback
     });
+  }
+
+  /**
+   * Marks consultation as finished and archives or clears patient from active queue
+   */
+  public completeConsultation(tokenNumber: number) {
+    const existingIndex = this.queue.findIndex(q => q.tokenNumber === tokenNumber);
+    if (existingIndex !== -1) {
+      this.queue[existingIndex] = {
+        ...this.queue[existingIndex],
+        status: 'COMPLETED',
+      };
+      this.persistQueue();
+
+      this.broadcast({
+        type: 'QUEUE_UPDATED',
+        payload: this.queue,
+        timestamp: new Date().toISOString(),
+      });
+    }
   }
 
   /**

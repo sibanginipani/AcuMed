@@ -175,8 +175,14 @@ function MainApp() {
     setIsVitalsModalOpen(true);
   };
 
-  const handleSaveVitals = (tokenNumber: number, vitals: VitalsData, newTier?: TriageTier) => {
-    clinicalStore.saveNurseVitals(tokenNumber, vitals, newTier);
+  const handleSaveVitals = (
+    tokenNumber: number,
+    vitals: VitalsData,
+    newTier?: TriageTier,
+    assignedChamber?: string,
+    doctorName?: string
+  ) => {
+    clinicalStore.saveNurseVitals(tokenNumber, vitals, newTier, assignedChamber, doctorName);
   };
 
   const handleSelectPatientForDoctor = (tokenNumber: number) => {
@@ -310,6 +316,7 @@ function MainApp() {
               >
                 <DoctorCockpit
                   activeTokenNumber={activeTokenNumber}
+                  onSelectToken={(t) => setActiveTokenNumber(t)}
                   onOpenSoapEditor={() => setStaffTab('CLINICAL_NOTES')}
                   onOrderStatEcg={() => alert('Stat 12-lead ECG dispatched.')}
                 />
@@ -601,27 +608,32 @@ function MainApp() {
               />
             )}
 
-            {patientStep === 'QUEUE' && (
-              <PatientQueueStatus
-                language={currentLanguage}
-                tokenNumber={activePatient.tokenNumber || 24}
-                patientName={activePatient.fullName || 'Anil Pradhan'}
-                tier={isEmergencyVisit || painScore >= 8 ? 'RED' : painScore >= 5 ? 'YELLOW' : 'GREEN'}
-                estimatedWaitMinutes={isEmergencyVisit ? 2 : painScore >= 8 ? 5 : painScore >= 5 ? 12 : 25}
-                currentCallingToken={activeTokenNumber}
-                onConditionDeteriorated={() => {
-                  clinicalStore.publishAlert({
-                    tier: 'RED',
-                    tokenNumber: activePatient.tokenNumber || 24,
-                    message: `Patient deteriorated at Kiosk: ${complaintTitle || chiefComplaint}`,
-                    timestamp: new Date().toLocaleTimeString(),
-                  });
-                  alert('Emergency deterioration alert transmitted directly to Nurse Station.');
-                }}
-                onGoHome={() => setPatientStep('HOME')}
-                onOpenWallet={() => setPatientStep('WALLET')}
-              />
-            )}
+            {patientStep === 'QUEUE' && (() => {
+              const currentQItem = clinicalStore.getQueue().find(q => q.tokenNumber === (activePatient.tokenNumber || 24));
+              return (
+                <PatientQueueStatus
+                  language={currentLanguage}
+                  tokenNumber={activePatient.tokenNumber || 24}
+                  patientName={activePatient.fullName || 'Anil Pradhan'}
+                  tier={currentQItem?.tier || (isEmergencyVisit || painScore >= 8 ? 'RED' : painScore >= 5 ? 'YELLOW' : 'GREEN')}
+                  estimatedWaitMinutes={currentQItem?.tier === 'RED' ? 2 : currentQItem?.tier === 'ORANGE' ? 5 : currentQItem?.tier === 'YELLOW' ? 12 : 25}
+                  currentCallingToken={activeTokenNumber}
+                  assignedChamber={currentQItem?.assignedChamber || 'Chamber 3 (Dr. Jena)'}
+                  assignedDoctorName={currentQItem?.assignedDoctorName || 'Dr. Debi Prasad Jena, MD'}
+                  onConditionDeteriorated={() => {
+                    clinicalStore.publishAlert({
+                      tier: 'RED',
+                      tokenNumber: activePatient.tokenNumber || 24,
+                      message: `Patient deteriorated at Kiosk: ${complaintTitle || chiefComplaint}`,
+                      timestamp: new Date().toLocaleTimeString(),
+                    });
+                    alert('Emergency deterioration alert transmitted directly to Nurse Station.');
+                  }}
+                  onGoHome={() => setPatientStep('HOME')}
+                  onOpenWallet={() => setPatientStep('WALLET')}
+                />
+              );
+            })()}
 
             {patientStep === 'WALLET' && (
               <PatientWallet

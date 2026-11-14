@@ -501,7 +501,7 @@ export const DoctorCockpit: React.FC<DoctorCockpitProps> = ({
                   <h3 className="text-sm font-black text-[#203B38] flex items-center gap-2">
                     <span>Vernacular Voice & Audio Provenance</span>
                     <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-mono font-bold">
-                      Sarvam AI STT & Translation
+                      Sarvam AI Bulbul (v1) • Voice & Translation
                     </span>
                   </h3>
                   <p className="text-[11px] text-[#657671]">

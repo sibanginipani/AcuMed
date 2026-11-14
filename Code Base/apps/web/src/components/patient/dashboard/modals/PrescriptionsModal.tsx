@@ -3,6 +3,7 @@ import { X, FileText, CheckCircle2, Volume2, Printer, Pill, Stethoscope, Camera,
 import { Language } from '../../../../types';
 import { DocumentParseResponse } from '../../../../lib/apiClient';
 import { resolveMedicineProfile } from '../../../../services/clinicalMedicineResolver';
+import { synthesizeAndPlaySarvamVoice, stopSarvamVoice } from '../../../../lib/sarvamVoice';
 
 interface PrescriptionsModalProps {
   isOpen: boolean;
@@ -171,16 +172,21 @@ Investigations Ordered:
   ];
 
   const handleSpeak = (id: string, text: string) => {
-    if (!('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
-    setPlayingId(id);
+    if (playingId === id) {
+      stopSarvamVoice();
+      setPlayingId(null);
+      return;
+    }
 
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = language === 'hi' ? 'hi-IN' : language === 'or' ? 'en-IN' : 'en-IN';
-    utterance.rate = 0.9;
-    utterance.onend = () => setPlayingId(null);
-    utterance.onerror = () => setPlayingId(null);
-    window.speechSynthesis.speak(utterance);
+    setPlayingId(id);
+    synthesizeAndPlaySarvamVoice(text, {
+      language: language === 'hi' ? 'hi' : language === 'or' ? 'or' : 'en',
+      speaker: 'meera',
+      onStart: () => setPlayingId(id),
+      onEnd: () => setPlayingId(null),
+    }).catch(() => {
+      setPlayingId(null);
+    });
   };
 
   const handleCopyText = () => {

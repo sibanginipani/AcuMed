@@ -24,6 +24,7 @@ import {
   apiTranslateVernacular,
   VoiceSampleItem,
 } from '../../lib/apiClient';
+import { synthesizeAndPlaySarvamVoice, stopSarvamVoice } from '../../lib/sarvamVoice';
 
 interface VoiceStoryProps {
   language: Language;
@@ -236,38 +237,21 @@ export const VoiceStory: React.FC<VoiceStoryProps> = ({
 
   // Play audio sample or text synthesis read-back
   const handlePlayVoiceReadBack = async (textToSpeak: string) => {
-    if (isPlayingAudio && activeAudioRef.current) {
-      activeAudioRef.current.pause();
+    if (isPlayingAudio) {
+      stopSarvamVoice();
       setIsPlayingAudio(false);
       return;
     }
 
     setIsPlayingAudio(true);
-    try {
-      const res = await apiSynthesizeSpeech(textToSpeak, language);
-      if (res.data && res.data.audio_base64) {
-        const audioSrc = `data:${res.data.mime_type};base64,${res.data.audio_base64}`;
-        const audio = new Audio(audioSrc);
-        activeAudioRef.current = audio;
-        audio.onended = () => setIsPlayingAudio(false);
-        audio.onerror = () => setIsPlayingAudio(false);
-        await audio.play();
-      } else {
-        // Fallback: browser Web Speech API
-        if ('speechSynthesis' in window) {
-          const utterance = new SpeechSynthesisUtterance(textToSpeak);
-          utterance.lang = language === 'hi' ? 'hi-IN' : 'en-IN';
-          utterance.onend = () => setIsPlayingAudio(false);
-          utterance.onerror = () => setIsPlayingAudio(false);
-          window.speechSynthesis.speak(utterance);
-        } else {
-          setIsPlayingAudio(false);
-        }
-      }
-    } catch (err) {
-      console.warn('Speech synthesis error:', err);
+    synthesizeAndPlaySarvamVoice(textToSpeak, {
+      language: language === 'hi' ? 'hi' : language === 'or' ? 'or' : 'en',
+      speaker: 'meera',
+      onStart: () => setIsPlayingAudio(true),
+      onEnd: () => setIsPlayingAudio(false),
+    }).catch(() => {
       setIsPlayingAudio(false);
-    }
+    });
   };
 
   // One-Click Demo Sample Trigger

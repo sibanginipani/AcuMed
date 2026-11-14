@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Language } from '../../types';
 import { Wind, Hand, Check, HandHelping, Volume2 } from 'lucide-react';
+import { synthesizeAndPlaySarvamVoice } from '../../lib/sarvamVoice';
 
 interface ElderlyIntakeProps {
   language: Language;
@@ -65,12 +66,10 @@ export const ElderlyIntake: React.FC<ElderlyIntakeProps> = ({
   }[language];
 
   const handleSpeak = () => {
-    if ('speechSynthesis' in window) {
-      const utterance = new SpeechSynthesisUtterance(currentQ);
-      utterance.rate = 0.85; // slower speed for senior citizens
-      utterance.lang = language === 'or' ? 'or-IN' : language === 'hi' ? 'hi-IN' : 'en-IN';
-      window.speechSynthesis.speak(utterance);
-    }
+    synthesizeAndPlaySarvamVoice(currentQ, {
+      language: language === 'or' ? 'or' : language === 'hi' ? 'hi' : 'en',
+      speaker: 'meera',
+    }).catch(() => {});
   };
 
   const handleAnswer = (isYes: boolean) => {

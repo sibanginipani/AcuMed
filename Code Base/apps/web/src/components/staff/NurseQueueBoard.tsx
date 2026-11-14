@@ -7,6 +7,7 @@ import {
   playPatientAudio, 
   stopPatientAudio 
 } from '../../lib/vernacularAudio';
+import { synthesizeAndPlaySarvamVoice, broadcastQueueTokenAnnouncement } from '../../lib/sarvamVoice';
 import { 
   HeartPulse, 
   Siren, 
@@ -84,15 +85,13 @@ export const NurseQueueBoard: React.FC<NurseQueueBoardProps> = ({
           patientName: event.payload.patientName || 'Emergency Patient',
           rule: event.payload.rule || 'Severe Red-Flag Condition',
         });
-        if ('speechSynthesis' in window) {
-          try {
-            const u = new SpeechSynthesisUtterance(`Emergency Red Flag alert for Token number ${event.payload.tokenNumber}`);
-            u.rate = 0.95;
-            window.speechSynthesis.speak(u);
-          } catch {
-            // speech synthesis fallback
-          }
-        }
+        // Announce Red Flag Alert using Sarvam AI Neural Voice
+        synthesizeAndPlaySarvamVoice(`Emergency Red Flag alert for Token number ${event.payload.tokenNumber}`, {
+          language: 'en',
+          speaker: 'meera',
+        }).catch(() => {
+          // Voice fallback handled inside service
+        });
       }
     });
 
@@ -623,6 +622,9 @@ export const NurseQueueBoard: React.FC<NurseQueueBoardProps> = ({
                 </span>
                 <span className="text-[11px] text-emerald-300 font-mono">
                   • {getPatientVernacularVoice(activeAudioPatient).audioDuration} duration
+                </span>
+                <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-mono font-bold border border-emerald-500/30">
+                  Sarvam AI Bulbul Voice
                 </span>
                 {isPlayingAudio && (
                   <span className="flex items-center gap-1 text-[11px] text-emerald-400 font-bold animate-pulse">

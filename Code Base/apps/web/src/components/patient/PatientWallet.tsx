@@ -28,6 +28,7 @@ import {
   apiToggleMedicationTaken, 
   PatientWalletData 
 } from '../../lib/apiClient';
+import { synthesizeAndPlaySarvamVoice, stopSarvamVoice } from '../../lib/sarvamVoice';
 import { InsuranceModal } from './dashboard/modals/InsuranceModal';
 
 interface PatientWalletProps {
@@ -177,22 +178,27 @@ export const PatientWallet: React.FC<PatientWalletProps> = ({
   };
 
   const playVoicePrescription = (audioSummary?: { en: string; or: string; hi: string }) => {
-    if (!('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
+    if (isPlayingAudio) {
+      stopSarvamVoice();
+      setIsPlayingAudio(false);
+      return;
+    }
 
     const summaryText = audioSummary
       ? (language === 'or' ? audioSummary.or : language === 'hi' ? audioSummary.hi : audioSummary.en)
-      : 'Take Metformin twice daily with meals. Take Telmisartan at night. Report if chest pain recurs.';
-
-    const utterance = new SpeechSynthesisUtterance(summaryText);
-    utterance.lang = language === 'hi' ? 'hi-IN' : language === 'or' ? 'or-IN' : 'en-IN';
-    utterance.rate = 0.95;
+      : (language === 'or' 
+          ? 'ମେଟଫର୍ମିନ୍ ଦିନକୁ ଦୁଇଥର ଖାଦ୍ୟ ସହିତ ନିଅନ୍ତୁ। ଟେଲମିସାର୍ଟାନ୍ ରାତିରେ ନିଅନ୍ତୁ।' 
+          : 'Take Metformin twice daily with meals. Take Telmisartan at night. Report if chest pain recurs.');
 
     setIsPlayingAudio(true);
-    utterance.onend = () => setIsPlayingAudio(false);
-    utterance.onerror = () => setIsPlayingAudio(false);
-
-    window.speechSynthesis.speak(utterance);
+    synthesizeAndPlaySarvamVoice(summaryText, {
+      language: language === 'hi' ? 'hi' : language === 'or' ? 'or' : 'en',
+      speaker: 'meera',
+      onStart: () => setIsPlayingAudio(true),
+      onEnd: () => setIsPlayingAudio(false),
+    }).catch(() => {
+      setIsPlayingAudio(false);
+    });
   };
 
   const medicines = walletData?.today_medicines || [

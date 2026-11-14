@@ -2,6 +2,7 @@ import React from 'react';
 import { Language } from '../../types';
 import { Volume2, Check, ArrowRight, Languages, HeartHandshake } from 'lucide-react';
 import { SpokenPromptBanner } from './SpokenPromptBanner';
+import { synthesizeAndPlaySarvamVoice } from '../../lib/sarvamVoice';
 
 interface WelcomeLanguageProps {
   currentLanguage: Language;
@@ -40,13 +41,10 @@ export const WelcomeLanguage: React.FC<WelcomeLanguageProps> = ({
 
   const handleSpeakerClick = (e: React.MouseEvent, speech: string, langCode: Language) => {
     e.stopPropagation();
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(speech);
-      utterance.lang = langCode === 'or' ? 'en-IN' : langCode === 'hi' ? 'hi-IN' : 'en-IN';
-      utterance.rate = 0.9;
-      window.speechSynthesis.speak(utterance);
-    }
+    synthesizeAndPlaySarvamVoice(speech, {
+      language: langCode === 'or' ? 'or' : langCode === 'hi' ? 'hi' : 'en',
+      speaker: 'meera',
+    }).catch(() => {});
   };
 
   return (

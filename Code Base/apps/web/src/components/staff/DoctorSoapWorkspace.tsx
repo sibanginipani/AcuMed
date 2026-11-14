@@ -30,6 +30,7 @@ import {
   apiGetContradictions,
   apiGetEncounterFacts,
 } from '../../lib/apiClient';
+import { synthesizeAndPlaySarvamVoice, stopSarvamVoice } from '../../lib/sarvamVoice';
 
 interface DoctorSoapWorkspaceProps {
   activeTokenNumber?: number;
@@ -184,14 +185,21 @@ export const DoctorSoapWorkspace: React.FC<DoctorSoapWorkspaceProps> = ({
       .catch(() => {});
   }, [plan]);
 
-  // Audio Playback
+  // Sarvam AI Neural Voice Playback
   const handlePlayVoice = () => {
-    setIsPlayingAudio(!isPlayingAudio);
-    if ('speechSynthesis' in window && !isPlayingAudio) {
-      const u = new SpeechSynthesisUtterance('Mo chhati re deidina helani betha heuchi');
-      u.lang = 'or-IN';
-      u.onend = () => setIsPlayingAudio(false);
-      window.speechSynthesis.speak(u);
+    if (isPlayingAudio) {
+      stopSarvamVoice();
+      setIsPlayingAudio(false);
+    } else {
+      setIsPlayingAudio(true);
+      synthesizeAndPlaySarvamVoice('ମୋ ଛାତିରେ ଦୁଇଦିନ ହେଲାଣି ବ୍ୟଥା ହେଉଛି', {
+        language: 'or',
+        speaker: 'meera',
+        onStart: () => setIsPlayingAudio(true),
+        onEnd: () => setIsPlayingAudio(false),
+      }).catch(() => {
+        setIsPlayingAudio(false);
+      });
     }
   };
 

@@ -3,6 +3,7 @@ import { Pill, Sun, Moon, Sunrise, ChevronRight, Check, Clock, Volume2, CheckCir
 import { Language } from '../../../types';
 import { DocumentParseResponse } from '../../../lib/apiClient';
 import { resolveMedicineProfile } from '../../../services/clinicalMedicineResolver';
+import { synthesizeAndPlaySarvamVoice, stopSarvamVoice } from '../../../lib/sarvamVoice';
 
 export interface MedicineItem {
   id: string;
@@ -226,11 +227,15 @@ export const TodayMedicinesCard: React.FC<TodayMedicinesCardProps> = ({
     );
   };
 
-  // Speak speech synthesis audio instructions per medicine
+  // Speak instructions using Sarvam AI Bulbul Voice Model
   const handleSpeak = (e: React.MouseEvent, item: MedicineItem) => {
     e.stopPropagation();
-    if (!('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
+    if (playingId === item.id) {
+      stopSarvamVoice();
+      setPlayingId(null);
+      return;
+    }
+
     setPlayingId(item.id);
 
     const resolved = resolveMedicineProfile(
@@ -242,12 +247,14 @@ export const TodayMedicinesCard: React.FC<TodayMedicinesCardProps> = ({
     );
 
     const speechText = resolved.instructions[language] || resolved.instructions.en || item.instructions[language] || item.instructions.en;
-    const utterance = new SpeechSynthesisUtterance(speechText);
-    utterance.lang = language === 'hi' ? 'hi-IN' : language === 'or' ? 'en-IN' : 'en-IN';
-    utterance.rate = 0.9;
-    utterance.onend = () => setPlayingId(null);
-    utterance.onerror = () => setPlayingId(null);
-    window.speechSynthesis.speak(utterance);
+    synthesizeAndPlaySarvamVoice(speechText, {
+      language: language === 'hi' ? 'hi' : language === 'or' ? 'or' : 'en',
+      speaker: 'meera',
+      onStart: () => setPlayingId(item.id),
+      onEnd: () => setPlayingId(null),
+    }).catch(() => {
+      setPlayingId(null);
+    });
   };
 
   return (

@@ -212,77 +212,45 @@ function getMedicationsByCategory(category: string): string[] {
 }
 
 /**
- * Interactive Speech Player using Web Speech API with audio feedback
+ * Interactive Speech Player powered by Sarvam AI Neural Voice (bulbul:v1)
  */
-let activeUtterance: SpeechSynthesisUtterance | null = null;
+import { playPatientVernacularVoice, stopSarvamVoice } from './sarvamVoice';
 
 export function playPatientAudio(
   text: string,
   onStart?: () => void,
   onEnd?: () => void
 ): () => void {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-    onStart?.();
-    const timeout = setTimeout(() => onEnd?.(), 3000);
-    return () => clearTimeout(timeout);
-  }
+  let cancelled = false;
+  let activeStopFn: (() => void) | null = null;
 
-  try {
-    window.speechSynthesis.cancel();
-
-    const utterance = new SpeechSynthesisUtterance(text);
-    activeUtterance = utterance;
-    utterance.rate = 0.88;
-    utterance.pitch = 1.0;
-
-    const voices = window.speechSynthesis.getVoices();
-    // Prefer Indian English or Hindi or Odia if installed
-    const preferredVoice = voices.find(
-      (v) =>
-        v.lang.startsWith('or') ||
-        v.lang.startsWith('hi') ||
-        v.lang.includes('IN') ||
-        v.name.toLowerCase().includes('india')
-    );
-    if (preferredVoice) {
-      utterance.voice = preferredVoice;
+  playPatientVernacularVoice(
+    text,
+    () => {
+      if (!cancelled) onStart?.();
+    },
+    () => {
+      if (!cancelled) onEnd?.();
     }
+  ).then((stopFn) => {
+    if (cancelled) {
+      stopFn();
+    } else {
+      activeStopFn = stopFn;
+    }
+  });
 
-    utterance.onstart = () => {
-      onStart?.();
-    };
-
-    utterance.onend = () => {
-      activeUtterance = null;
-      onEnd?.();
-    };
-
-    utterance.onerror = () => {
-      activeUtterance = null;
-      onEnd?.();
-    };
-
-    window.speechSynthesis.speak(utterance);
-
-    return () => {
-      window.speechSynthesis.cancel();
-      activeUtterance = null;
-      onEnd?.();
-    };
-  } catch {
-    onStart?.();
-    const timeout = setTimeout(() => onEnd?.(), 3000);
-    return () => clearTimeout(timeout);
-  }
+  return () => {
+    cancelled = true;
+    if (activeStopFn) {
+      activeStopFn();
+    } else {
+      stopSarvamVoice();
+    }
+    onEnd?.();
+  };
 }
 
 export function stopPatientAudio() {
-  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-    try {
-      window.speechSynthesis.cancel();
-      activeUtterance = null;
-    } catch {
-      // ignore
-    }
-  }
+  stopSarvamVoice();
 }

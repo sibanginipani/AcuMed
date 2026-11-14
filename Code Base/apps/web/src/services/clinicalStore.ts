@@ -31,6 +31,7 @@ import {
   apiFetchDepartmentQueue,
   connectClinicalWebSocket,
 } from '../lib/apiClient';
+import { broadcastQueueTokenAnnouncement } from '../lib/sarvamVoice';
 
 export type ClinicalEventType = 
   | 'PATIENT_INTAKE_SUBMITTED'
@@ -820,18 +821,10 @@ class ClinicalStoreService {
       );
     }
 
-    // Audio chime notification if speech synthesis is available
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      try {
-        const announcement = new SpeechSynthesisUtterance(
-          `Token number ${tokenNumber}, please proceed to ${chamber}`
-        );
-        announcement.rate = 0.9;
-        window.speechSynthesis.speak(announcement);
-      } catch {
-        // Audio synthesis fallback
-      }
-    }
+    // Hospital PA Queue Token Announcement using Sarvam AI Bulbul Neural Voice
+    broadcastQueueTokenAnnouncement(tokenNumber, targetChamber).catch(() => {
+      // Non-blocking voice fallback
+    });
 
     // FastAPI Backend Async Replication
     apiCallPatient(tokenNumber).catch(() => {

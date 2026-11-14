@@ -22,6 +22,7 @@ import {
   Download,
 } from 'lucide-react';
 import { Language, PatientProfile } from '../../../../types';
+import { synthesizeAndPlaySarvamVoice, stopSarvamVoice } from '../../../../lib/sarvamVoice';
 import {
   apiGetPatientInsurance,
   apiVerifyInsuranceEligibility,
@@ -334,14 +335,12 @@ export const InsuranceModal: React.FC<InsuranceModalProps> = ({
     }
   };
 
-  // Text-to-Speech audio guide
+  // Sarvam AI Neural Voice Audio Guide
   const speakHelp = (text: string) => {
-    if (!('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = language === 'hi' ? 'hi-IN' : language === 'or' ? 'en-IN' : 'en-IN';
-    utterance.rate = 0.9;
-    window.speechSynthesis.speak(utterance);
+    synthesizeAndPlaySarvamVoice(text, {
+      language: language === 'hi' ? 'hi' : language === 'or' ? 'or' : 'en',
+      speaker: 'meera',
+    }).catch(() => {});
   };
 
   return (

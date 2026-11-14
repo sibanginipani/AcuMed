@@ -473,10 +473,17 @@ class SarvamVoiceProvider(BaseVoiceProvider):
             "Content-Type": "application/json",
         }
 
+        clean_text = (text or "").strip()[:480]
+        if not clean_text:
+            clean_text = "Token announcement."
+
+        # Valid Sarvam Bulbul speakers: meera, pavithra, maitreyi, arvind, amartya
+        valid_speaker = speaker if speaker in ["meera", "pavithra", "maitreyi", "arvind", "amartya"] else "meera"
+
         payload = {
-            "inputs": [text],
+            "inputs": [clean_text],
             "target_language_code": sarvam_lang,
-            "speaker": speaker,
+            "speaker": valid_speaker,
             "pitch": 0,
             "pace": 1.0,
             "loudness": 1.5,

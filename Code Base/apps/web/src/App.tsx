@@ -95,6 +95,7 @@ function MainApp() {
   const [complaintTitle, setComplaintTitle] = useState<string>('Chest discomfort');
   const [complaintDuration, setComplaintDuration] = useState<'TODAY' | 'DAYS' | 'WEEKS'>('DAYS');
   const [voiceTranscript, setVoiceTranscript] = useState<string>('Patient described pressure across chest, sweating, and shortness of breath.');
+  const [voiceEnglishTranslation, setVoiceEnglishTranslation] = useState<string>('I have had chest pain and pressure radiating to my throat for 2 days.');
   const [isEmergencyVisit, setIsEmergencyVisit] = useState<boolean>(false);
 
   // Helper: Default authorized tab by role
@@ -567,9 +568,11 @@ function MainApp() {
                 language={currentLanguage}
                 initialDuration={complaintDuration}
                 initialTranscript={voiceTranscript}
-                onVoiceRecorded={(_facts, transcript, duration) => {
+                initialTranslation={voiceEnglishTranslation}
+                onVoiceRecorded={(_facts, transcript, duration, englishTranslation) => {
                   setComplaintDuration(duration);
                   setVoiceTranscript(transcript);
+                  if (englishTranslation) setVoiceEnglishTranslation(englishTranslation);
                   setPatientStep('DOCUMENT');
                 }}
                 onBack={() => setPatientStep('PAIN_SCALE')}
@@ -605,6 +608,7 @@ function MainApp() {
                 complaintTitle={complaintTitle}
                 duration={complaintDuration}
                 voiceTranscript={voiceTranscript}
+                voiceEnglishTranslation={voiceEnglishTranslation}
                 painScore={painScore}
                 isEmergency={isEmergencyVisit}
                 onConfirm={() => {

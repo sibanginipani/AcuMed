@@ -54,6 +54,217 @@ export interface PrescriptionItem {
   instruction: string;
 }
 
+export interface DoctorChamberInfo {
+  chamberId: 'CHAMBER_1' | 'CHAMBER_2' | 'CHAMBER_3' | 'CHAMBER_4';
+  chamberName: string;
+  doctorName: string;
+  specialty: string;
+  roomNumber: string;
+  description: string;
+}
+
+export const CLINICAL_CHAMBERS: Record<string, DoctorChamberInfo> = {
+  CHAMBER_1: {
+    chamberId: 'CHAMBER_1',
+    chamberName: 'Chamber 1 (Emergency)',
+    doctorName: 'Dr. Subhashree Dash, MD',
+    specialty: 'Emergency Medicine & Resuscitation',
+    roomNumber: 'Chamber 1 (Emergency)',
+    description: 'Acuity RED/ORANGE, severe chest pain, dyspnea, trauma & critical collapse',
+  },
+  CHAMBER_2: {
+    chamberId: 'CHAMBER_2',
+    chamberName: 'Chamber 2 (Chronic Care & Geriatrics)',
+    doctorName: 'Dr. A. K. Mishra, MD',
+    specialty: 'Chronic Care & Geriatric Medicine',
+    roomNumber: 'Chamber 2 (Chronic Care & Geriatrics)',
+    description: 'Age >= 50 or Diabetes, Hypertension, Arthritis, CKD, and chronic NCD complaints',
+  },
+  CHAMBER_3: {
+    chamberId: 'CHAMBER_3',
+    chamberName: 'Chamber 3 (General Medicine)',
+    doctorName: 'Dr. Debi Prasad Jena, MD',
+    specialty: 'General Medicine & Infectious Diseases',
+    roomNumber: 'Chamber 3 (General Medicine)',
+    description: 'Fever, pyrexia, infectious illnesses, gastrointestinal & acute routine complaints',
+  },
+  CHAMBER_4: {
+    chamberId: 'CHAMBER_4',
+    chamberName: 'Chamber 4 (Pediatrics & Family Medicine)',
+    doctorName: 'Dr. Priyadarshini Mohanty, MD',
+    specialty: 'Pediatrics & Maternal/Family Care',
+    roomNumber: 'Chamber 4 (Pediatrics & Family Medicine)',
+    description: 'Age <= 14, neonates, pediatric diarrhea/fever, maternal & antenatal cases',
+  },
+};
+
+export interface AutoAssignInput {
+  age?: number;
+  sex?: string;
+  tier?: TriageTier | string;
+  chiefComplaint?: string;
+  ruleDescription?: string;
+  ruleId?: string;
+  vitals?: Partial<VitalsData>;
+  isChild?: boolean;
+  isElderly?: boolean;
+}
+
+export interface AutoAssignResult {
+  chamber: string;
+  doctorName: string;
+  specialty: string;
+  assignmentReason: string;
+}
+
+/**
+ * Intelligent Multi-Specialty Automatic Doctor & Chamber Assignment Engine
+ * 
+ * Rules:
+ * 1. Chamber 1 (Emergency): Dr. Subhashree Dash, MD / Duty Emergency Physician, MD
+ *    - Acuity RED or ORANGE, severe chest pain, dyspnea/hypoxia (SpO2 < 92%), trauma, stroke, shock
+ * 2. Chamber 4 (Pediatrics & Family Medicine): Dr. Priyadarshini Mohanty, MD
+ *    - Age <= 14, neonates, pediatric diarrhea/fever, maternal/antenatal/ANC cases
+ * 3. Chamber 2 (Chronic Care & Geriatrics): Dr. A. K. Mishra, MD
+ *    - Age >= 50 or Diabetes, Hypertension, Arthritis, CKD, chronic complaints, BSKY NCD refill
+ * 4. Chamber 3 (General Medicine): Dr. Debi Prasad Jena, MD
+ *    - Fever, infectious, gastro, routine acute complaints
+ * 5. Intelligent load-balancing:
+ *    - Standard visits balanced so patients do not bottleneck Dr. Jena when Chamber 3 queue is elevated.
+ */
+export function autoAssignDoctorAndChamber(
+  input: AutoAssignInput,
+  currentQueue: QueueItem[] = []
+): AutoAssignResult {
+  const { age, tier, chiefComplaint = '', ruleDescription = '', ruleId = '', vitals } = input;
+  const text = `${chiefComplaint} ${ruleDescription} ${ruleId}`.toLowerCase();
+  const normalizedTier = (tier || '').toUpperCase();
+
+  // 1. Emergency / Resuscitation -> Chamber 1 (Dr. Subhashree Dash, MD)
+  const isEmergencyAcuity = normalizedTier === 'RED';
+  const hasSevereHypoxiaOrInstability = Boolean(
+    vitals && (
+      (vitals.spo2 && vitals.spo2 < 92) ||
+      (vitals.systolicBp && (vitals.systolicBp >= 180 || vitals.systolicBp < 85)) ||
+      (vitals.diastolicBp && vitals.diastolicBp >= 115) ||
+      (vitals.heartRate && (vitals.heartRate >= 130 || vitals.heartRate < 45)) ||
+      (vitals.respirationRate && vitals.respirationRate >= 30)
+    )
+  );
+
+  const emergencyKeywords = [
+    'chest pain', 'chhati batti', 'coronary', 'stemi', 'nstemi', 'infarction', 'angina',
+    'dyspnea', 'breathless', 'stridor', 'cyanosis', 'respiratory fail',
+    'stroke', 'hemiparesis', 'facial droop', 'unconscious', 'seizure', 'convulsion', 'fits',
+    'trauma', 'hemorrhage', 'profuse bleeding', 'snakebite', 'poison', 'toxic', 'anaphylaxis',
+    'rf_acs', 'rf_resp', 'rf_stroke', 'rf_bleed', 'rf_poison', 'rf_seizure'
+  ];
+  const hasEmergencyKeywords = emergencyKeywords.some(kw => text.includes(kw));
+
+  if (isEmergencyAcuity || hasSevereHypoxiaOrInstability || (normalizedTier === 'ORANGE' && hasEmergencyKeywords) || text.includes('rf_acs')) {
+    return {
+      chamber: CLINICAL_CHAMBERS.CHAMBER_1.chamberName,
+      doctorName: CLINICAL_CHAMBERS.CHAMBER_1.doctorName,
+      specialty: CLINICAL_CHAMBERS.CHAMBER_1.specialty,
+      assignmentReason: 'Critical/Emergency acuity (RED/ORANGE, severe ACS, hypoxia or trauma)',
+    };
+  }
+
+  // 2. Pediatrics & Maternal Care -> Chamber 4 (Dr. Priyadarshini Mohanty, MD)
+  const isPediatricAge = age !== undefined && age <= 14;
+  const pediatricKeywords = [
+    'child', 'infant', 'neonate', 'baby', 'pediatric', 'ped_', 'immunization', 'mr booster',
+    'teething', 'diaper rash', 'growth faltering', 'malnutrition'
+  ];
+  const maternalKeywords = [
+    'pregnant', 'pregnancy', 'antenatal', 'anc', 'gravida', 'maternal', 'trimester', 'postpartum', 'lactation'
+  ];
+  const hasPediatricKeywords = pediatricKeywords.some(kw => text.includes(kw));
+  const hasMaternalKeywords = maternalKeywords.some(kw => text.includes(kw));
+
+  if (isPediatricAge || input.isChild || hasPediatricKeywords || hasMaternalKeywords) {
+    return {
+      chamber: CLINICAL_CHAMBERS.CHAMBER_4.chamberName,
+      doctorName: CLINICAL_CHAMBERS.CHAMBER_4.doctorName,
+      specialty: CLINICAL_CHAMBERS.CHAMBER_4.specialty,
+      assignmentReason: isPediatricAge ? `Pediatric patient (Age ${age} <= 14)` : 'Pediatric / Maternal Family Medicine presentation',
+    };
+  }
+
+  // 3. Chronic Care & Geriatrics -> Chamber 2 (Dr. A. K. Mishra, MD)
+  const isGeriatricAge = age !== undefined && age >= 50;
+  const chronicKeywords = [
+    'diabetes', 'diabetic', 'hyperglycemia', 'hba1c', 'sugar',
+    'hypertension', 'high bp', 'blood pressure', 'htn',
+    'arthritis', 'osteoarthritis', 'knee swelling', 'joint pain', 'rheumatoid',
+    'ckd', 'kidney disease', 'renal', 'creatinine', 'pedal edema',
+    'copd', 'chronic bronchitis', 'neuropathy', 'ncd', 'niramaya refill', 'bsky refill', 'chronic'
+  ];
+  const hasChronicKeywords = chronicKeywords.some(kw => text.includes(kw));
+
+  if (isGeriatricAge || input.isElderly || hasChronicKeywords) {
+    return {
+      chamber: CLINICAL_CHAMBERS.CHAMBER_2.chamberName,
+      doctorName: CLINICAL_CHAMBERS.CHAMBER_2.doctorName,
+      specialty: CLINICAL_CHAMBERS.CHAMBER_2.specialty,
+      assignmentReason: isGeriatricAge ? `Geriatric / Chronic Care (Age ${age} >= 50)` : 'Chronic disease / NCD management profile',
+    };
+  }
+
+  // 4. General Medicine & Intelligent Load Balancing
+  // Calculate queue depths of non-completed patients in each chamber
+  const chamber2Count = currentQueue.filter(q => q.status !== 'COMPLETED' && q.assignedChamber?.includes('Chamber 2')).length;
+  const chamber3Count = currentQueue.filter(q => q.status !== 'COMPLETED' && q.assignedChamber?.includes('Chamber 3')).length;
+  const chamber4Count = currentQueue.filter(q => q.status !== 'COMPLETED' && q.assignedChamber?.includes('Chamber 4')).length;
+
+  // Load balancing: if Chamber 3 is loaded and patient is adult (>= 35) or standard routine issue, balance to Chamber 2
+  if (chamber3Count >= chamber2Count + 2 && (age === undefined || age >= 35)) {
+    return {
+      chamber: CLINICAL_CHAMBERS.CHAMBER_2.chamberName,
+      doctorName: CLINICAL_CHAMBERS.CHAMBER_2.doctorName,
+      specialty: CLINICAL_CHAMBERS.CHAMBER_2.specialty,
+      assignmentReason: `Intelligent load-balancing: Chamber 3 depth (${chamber3Count}) > Chamber 2 (${chamber2Count})`,
+    };
+  }
+
+  // If Chamber 3 is loaded and patient is adolescent/young adult (age 15-21) with family health / routine issue, balance to Chamber 4
+  if (chamber3Count >= chamber4Count + 3 && age !== undefined && age <= 21 && chamber4Count <= 2) {
+    return {
+      chamber: CLINICAL_CHAMBERS.CHAMBER_4.chamberName,
+      doctorName: CLINICAL_CHAMBERS.CHAMBER_4.doctorName,
+      specialty: CLINICAL_CHAMBERS.CHAMBER_4.specialty,
+      assignmentReason: `Intelligent load-balancing to Family Medicine (Chamber 3 depth ${chamber3Count})`,
+    };
+  }
+
+  return {
+    chamber: CLINICAL_CHAMBERS.CHAMBER_3.chamberName,
+    doctorName: CLINICAL_CHAMBERS.CHAMBER_3.doctorName,
+    specialty: CLINICAL_CHAMBERS.CHAMBER_3.specialty,
+    assignmentReason: 'General Medicine / Acute triage routing (Dr. Debi Prasad Jena, MD)',
+  };
+}
+
+/**
+ * Resolves doctor name for a given chamber string, avoiding Dr. Jena fallback for Chambers 1, 2, 4
+ */
+export function resolveDoctorNameForChamber(chamberStr?: string, existingDoc?: string): string {
+  if (existingDoc && existingDoc.trim().length > 0 && existingDoc !== 'Dr. Debi Prasad Jena, MD') {
+    return existingDoc;
+  }
+  if (!chamberStr) return CLINICAL_CHAMBERS.CHAMBER_3.doctorName;
+  if (chamberStr.includes('Chamber 1') || chamberStr.toLowerCase().includes('emergency')) {
+    return CLINICAL_CHAMBERS.CHAMBER_1.doctorName;
+  }
+  if (chamberStr.includes('Chamber 2') || chamberStr.toLowerCase().includes('mishra') || chamberStr.toLowerCase().includes('chronic')) {
+    return CLINICAL_CHAMBERS.CHAMBER_2.doctorName;
+  }
+  if (chamberStr.includes('Chamber 4') || chamberStr.toLowerCase().includes('mohanty') || chamberStr.toLowerCase().includes('pediatric')) {
+    return CLINICAL_CHAMBERS.CHAMBER_4.doctorName;
+  }
+  return CLINICAL_CHAMBERS.CHAMBER_3.doctorName;
+}
+
 const STORAGE_QUEUE_KEY = 'acumed_live_queue_v1';
 const STORAGE_WALLET_KEY = 'acumed_wallet_cache_v1';
 const STORAGE_CALLING_TOKEN_KEY = 'acumed_current_calling_token_v1';
@@ -75,7 +286,14 @@ class ClinicalStoreService {
     try {
       const storedQueue = localStorage.getItem(STORAGE_QUEUE_KEY);
       if (storedQueue) {
-        this.queue = JSON.parse(storedQueue);
+        const parsed = JSON.parse(storedQueue);
+        // Automatically upgrade to rich seed data if cached queue is from older small dataset
+        if (Array.isArray(parsed) && parsed.length >= 18) {
+          this.queue = parsed;
+        } else {
+          this.queue = [...MOCK_QUEUE_ITEMS];
+          this.persistQueue();
+        }
       } else {
         this.queue = [...MOCK_QUEUE_ITEMS];
         this.persistQueue();
@@ -170,12 +388,14 @@ class ClinicalStoreService {
         } else if (e.key === STORAGE_CALLING_TOKEN_KEY && e.newValue) {
           const calledToken = parseInt(e.newValue, 10);
           const found = this.queue.find((q) => q.tokenNumber === calledToken);
+          const ch = found?.assignedChamber || CLINICAL_CHAMBERS.CHAMBER_3.chamberName;
+          const doc = resolveDoctorNameForChamber(ch, found?.assignedDoctorName);
           this.notify({
             type: 'PATIENT_CALLED',
             payload: {
               tokenNumber: calledToken,
-              chamber: found?.assignedChamber || 'Chamber 3 (Dr. Jena)',
-              doctorName: found?.assignedDoctorName || 'Dr. Debi Prasad Jena, MD',
+              chamber: ch,
+              doctorName: doc,
             },
             timestamp: new Date().toISOString(),
           });
@@ -236,22 +456,30 @@ class ClinicalStoreService {
         const mappedItems: QueueItem[] = res.data.map((item: any) => {
           const existing = this.queue.find((q) => q.tokenNumber === item.token_number);
 
-          // Resolve assigned chamber and doctor, prioritizing server > local existing > clinical tier routing
-          let chamber = item.assigned_chamber || item.chamber || existing?.assignedChamber;
-          let doc = item.assigned_doctor_name || item.doctor_name || existing?.assignedDoctorName;
+          // Resolve assigned chamber and doctor, prioritizing server > intelligent multi-specialty auto-routing
+          let chamber = item.assigned_chamber || item.chamber;
+          let doc = item.assigned_doctor_name || item.doctor_name;
 
-          if (!chamber) {
-            if (item.tier === 'RED' || item.tier === 'ORANGE') {
-              chamber = 'Chamber 1 (Emergency)';
-              doc = 'Duty Emergency Physician, MD';
-            } else {
-              chamber = 'Chamber 3 (Dr. Jena)';
-              doc = 'Dr. Debi Prasad Jena, MD';
-            }
-          } else if (!doc) {
-            if (chamber.includes('Chamber 1')) doc = 'Duty Emergency Physician, MD';
-            else if (chamber.includes('Chamber 2')) doc = 'Dr. A. K. Mishra, MD';
-            else doc = 'Dr. Debi Prasad Jena, MD';
+          if (!chamber || !doc) {
+            const assignment = autoAssignDoctorAndChamber({
+              age: item.age,
+              sex: item.biological_sex,
+              tier: item.tier as TriageTier,
+              chiefComplaint: item.chief_complaint,
+              ruleDescription: item.chief_complaint,
+              vitals: item.vitals ? {
+                spo2: item.vitals.spo2_percent,
+                heartRate: item.vitals.heart_rate_bpm,
+                respirationRate: item.vitals.resp_rate_cpm,
+                systolicBp: item.vitals.systolic_bp,
+                diastolicBp: item.vitals.diastolic_bp,
+                temperatureCelsius: item.vitals.temp_celsius,
+                bloodGlucoseMgDl: item.vitals.blood_glucose_mg_dl,
+              } : existing?.vitals,
+            }, this.queue);
+
+            chamber = chamber || existing?.assignedChamber || assignment.chamber;
+            doc = doc || existing?.assignedDoctorName || assignment.doctorName;
           }
 
           // Map full clinical vitals from FastAPI response or retain local vitals
@@ -320,12 +548,26 @@ class ClinicalStoreService {
     const tier: TriageTier = isEmergency ? 'RED' : painScore >= 8 ? 'ORANGE' : 'YELLOW';
     const tokenNumber = patient.tokenNumber || Math.floor(20 + Math.random() * 80);
 
+    // Multi-specialty automatic doctor and chamber routing
+    const assignment = autoAssignDoctorAndChamber({
+      age: patient.age,
+      sex: patient.sex,
+      tier,
+      chiefComplaint,
+      ruleDescription: emergencyRule || `${chiefComplaint} (Pain score: ${painScore}/10)`,
+      isChild: patient.isChild,
+      isElderly: patient.isElderly,
+    }, this.queue);
+
     const newQueueItem: QueueItem = {
       tokenNumber,
       patientId: patient.id || `PAT-${tokenNumber}`,
       name: patient.fullName || 'Anonymous Patient',
       age: patient.age || 45,
       sex: patient.sex || 'MALE',
+      district: patient.district || 'Kendrapara',
+      block: patient.block || 'Kendrapara Sadar',
+      patientPhone: patient.phone || '9876543210',
       arrivedTime: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       waitMinutes: 0,
       tier,
@@ -335,6 +577,9 @@ class ClinicalStoreService {
       vitalsLogged: false,
       score: tier === 'RED' ? 100000 : tier === 'ORANGE' ? 1000 : 500,
       isOverdue: false,
+      assignedChamber: assignment.chamber,
+      assignedDoctorName: assignment.doctorName,
+      status: 'WAITING_NURSE',
     };
 
     // Prepend to queue so new patients appear at top of incoming queue
@@ -421,25 +666,28 @@ class ClinicalStoreService {
       const current = this.queue[existingIndex];
       const assignedTier = newTier || (vitals.spo2 < 92 ? 'RED' : vitals.spo2 <= 94 ? 'ORANGE' : current.tier);
 
-      // Auto-routing logic if chamber not explicitly overridden
-      let chamber = assignedChamber || current.assignedChamber;
-      let doc = doctorName || current.assignedDoctorName;
+      // Intelligent auto-routing if chamber not explicitly overridden
+      let chamber = assignedChamber;
+      let doc = doctorName;
 
-      if (!chamber) {
-        if (assignedTier === 'RED' || assignedTier === 'ORANGE') {
-          chamber = 'Chamber 1 (Emergency)';
-          doc = 'Duty Emergency Physician, MD';
-        } else {
-          // Load-balance between Chamber 2 and Chamber 3
-          const chamber2Count = this.queue.filter(q => q.assignedChamber?.includes('Chamber 2')).length;
-          const chamber3Count = this.queue.filter(q => q.assignedChamber?.includes('Chamber 3')).length;
-          if (chamber2Count < chamber3Count) {
-            chamber = 'Chamber 2 (Dr. Mishra)';
-            doc = 'Dr. A. K. Mishra, MD';
-          } else {
-            chamber = 'Chamber 3 (Dr. Jena)';
-            doc = 'Dr. Debi Prasad Jena, MD';
-          }
+      if (!chamber || !doc) {
+        const assignment = autoAssignDoctorAndChamber({
+          age: current.age,
+          sex: current.sex,
+          tier: assignedTier,
+          chiefComplaint: current.chiefComplaint,
+          ruleDescription: current.ruleDescription,
+          ruleId: current.ruleId,
+          vitals,
+        }, this.queue);
+
+        chamber = chamber || current.assignedChamber || assignment.chamber;
+        doc = doc || current.assignedDoctorName || assignment.doctorName;
+
+        // If tier escalated to RED or vitals severely hypoxic/unstable, override chamber to Emergency
+        if ((assignedTier === 'RED' || vitals.spo2 < 92) && !chamber?.includes('Chamber 1')) {
+          chamber = CLINICAL_CHAMBERS.CHAMBER_1.chamberName;
+          doc = CLINICAL_CHAMBERS.CHAMBER_1.doctorName;
         }
       }
 
@@ -501,12 +749,7 @@ class ClinicalStoreService {
     const existingIndex = this.queue.findIndex(q => q.tokenNumber === tokenNumber);
     if (existingIndex !== -1) {
       const current = this.queue[existingIndex];
-      let doc = doctorName;
-      if (!doc) {
-        if (chamber.includes('Chamber 1')) doc = 'Duty Emergency Physician, MD';
-        else if (chamber.includes('Chamber 2')) doc = 'Dr. A. K. Mishra, MD';
-        else if (chamber.includes('Chamber 3')) doc = 'Dr. Debi Prasad Jena, MD';
-      }
+      const doc = doctorName || resolveDoctorNameForChamber(chamber, current.assignedDoctorName);
 
       this.queue[existingIndex] = {
         ...current,
@@ -530,7 +773,7 @@ class ClinicalStoreService {
    */
   public callPatient(
     tokenNumber: number,
-    chamber: string = 'Chamber 3 (Dr. Jena)',
+    chamber?: string,
     doctorName?: string
   ) {
     try {
@@ -539,19 +782,17 @@ class ClinicalStoreService {
       // ignore
     }
 
-    let doc = doctorName;
-    if (!doc || (doc === 'Dr. Debi Prasad Jena, MD' && !chamber.includes('Chamber 3'))) {
-      if (chamber.includes('Chamber 1')) doc = 'Duty Emergency Physician, MD';
-      else if (chamber.includes('Chamber 2')) doc = 'Dr. A. K. Mishra, MD';
-      else doc = 'Dr. Debi Prasad Jena, MD';
-    }
-
     const existingIndex = this.queue.findIndex(q => q.tokenNumber === tokenNumber);
+    const existing = existingIndex !== -1 ? this.queue[existingIndex] : null;
+
+    const targetChamber = chamber || existing?.assignedChamber || CLINICAL_CHAMBERS.CHAMBER_3.chamberName;
+    const doc = doctorName || resolveDoctorNameForChamber(targetChamber, existing?.assignedDoctorName);
+
     if (existingIndex !== -1) {
       this.queue[existingIndex] = {
         ...this.queue[existingIndex],
         status: 'IN_CONSULTATION',
-        assignedChamber: chamber,
+        assignedChamber: targetChamber,
         assignedDoctorName: doc,
         calledAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       };
@@ -562,9 +803,9 @@ class ClinicalStoreService {
       type: 'PATIENT_CALLED',
       payload: {
         tokenNumber,
-        chamber,
+        chamber: targetChamber,
         doctorName: doc,
-        roomNumber: chamber,
+        roomNumber: targetChamber,
         calledAt: new Date().toISOString(),
       },
       timestamp: new Date().toISOString(),

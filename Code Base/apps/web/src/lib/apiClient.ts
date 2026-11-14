@@ -1003,6 +1003,7 @@ export interface VoiceTranscribeResult {
   model: string;
   language: string;
   transcript: string;
+  english_translation: string;
   duration_mode: 'TODAY' | 'DAYS' | 'WEEKS';
   is_red_flag: boolean;
   extracted_facts: Array<{
@@ -1082,6 +1083,43 @@ export async function apiSynthesizeSpeech(
   return request<VoiceSynthesizeResult>('/voice/synthesize', {
     method: 'POST',
     body: JSON.stringify({ text, language, speaker }),
+  });
+}
+
+export interface VoiceTranslateResult {
+  status: string;
+  provider: string;
+  model: string;
+  source_language: string;
+  target_language: string;
+  original_text: string;
+  english_translation: string;
+}
+
+export async function apiTranslateVernacular(
+  text: string,
+  language: string = 'or'
+): Promise<{ data: VoiceTranslateResult | null; error: string | null }> {
+  return request<VoiceTranslateResult>('/voice/translate', {
+    method: 'POST',
+    body: JSON.stringify({ text, language }),
+  });
+}
+
+export async function apiTranscribeAudioJson(
+  audioBase64: string,
+  language: string = 'or',
+  filename: string = 'audio.wav',
+  encounterId?: string
+): Promise<{ data: VoiceTranscribeResult | null; error: string | null }> {
+  return request<VoiceTranscribeResult>('/voice/transcribe-json', {
+    method: 'POST',
+    body: JSON.stringify({
+      audio_base64: audioBase64,
+      language,
+      filename,
+      encounter_id: encounterId,
+    }),
   });
 }
 

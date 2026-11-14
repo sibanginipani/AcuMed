@@ -39,6 +39,11 @@ class VoiceTranscribeJsonRequest(BaseModel):
     encounter_id: Optional[str] = Field(default=None, description="Optional active encounter ID to link clinical fact")
 
 
+class VoiceTranslateRequest(BaseModel):
+    text: str = Field(..., description="Vernacular Indic text to translate into clinical English")
+    language: str = Field(default="or", description="Source language: 'or' (Odia), 'hi' (Hindi), 'en' (English)")
+
+
 @router.post("/transcribe")
 async def transcribe_audio_file(
     file: Optional[UploadFile] = File(None),
@@ -102,6 +107,21 @@ async def synthesize_speech_endpoint(
         text=payload.text,
         target_language=payload.language,
         speaker=payload.speaker,
+    )
+    return result
+
+
+@router.post("/translate")
+async def translate_vernacular_endpoint(
+    payload: VoiceTranslateRequest,
+):
+    """
+    Translates patient vernacular speech or text into clinical English for doctor review
+    using Sarvam AI Mayura (mayura:v1) or Kendrapara offline medical translator.
+    """
+    result = await voice_pipeline.translate_text(
+        text=payload.text,
+        source_language=payload.language,
     )
     return result
 

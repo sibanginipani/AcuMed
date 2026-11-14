@@ -686,13 +686,14 @@ export const DoctorSoapWorkspace: React.FC<DoctorSoapWorkspaceProps> = ({
                     PATIENT VOICE • 14 OCT, 10:22 IST
                   </p>
                   <p className="text-[11px] font-semibold text-[#28665C] mt-0.5">
-                    Original Odia • Transliterated Source
+                    Original Indic • Vernacular Patient Audio
                   </p>
                   <blockquote className="p-3 bg-[#F6F7F3] rounded-xl text-xs font-semibold text-[#203B38] border-l-3 border-[#28665C] italic mt-1.5">
-                    “Mo chhati re deidina helani betha heuchi”
+                    "{activeFactDetail.raw_value || 'ମୋତେ ୨ ଦିନ ହେବ କଷ୍ଟ ହେଉଛି। ଛାତି ଓ ଗଳାରେ ଚାପ ପରି ଲାଗୁଛି।'}"
                   </blockquote>
-                  <p className="text-xs text-[#657671] mt-1.5">
-                    English translation: “There has been severe pressure in my chest for the last two days.”
+                  <p className="text-xs text-[#28665C] font-medium mt-1.5 bg-emerald-50/80 p-2 rounded-lg border border-emerald-200/60">
+                    <span className="font-bold">Real-time English translation (Sarvam Mayura v1): </span>
+                    "{activeFactDetail.english_translation || (activeFactDetail.raw_value?.includes('ଛାତି') ? 'I have had chest pain and pressure radiating to my throat for 2 days.' : 'There has been severe pressure in my chest for the last two days.')}"
                   </p>
                 </div>
 

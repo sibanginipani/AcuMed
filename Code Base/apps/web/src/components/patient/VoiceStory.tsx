@@ -14,12 +14,14 @@ import {
   RotateCcw,
   CheckCircle2,
   Radio,
+  Globe,
 } from 'lucide-react';
 import { SpokenPromptBanner } from './SpokenPromptBanner';
 import {
   apiTranscribeAudio,
   apiSynthesizeSpeech,
   apiGetVoiceSamples,
+  apiTranslateVernacular,
   VoiceSampleItem,
 } from '../../lib/apiClient';
 
@@ -27,7 +29,13 @@ interface VoiceStoryProps {
   language: Language;
   initialDuration?: 'TODAY' | 'DAYS' | 'WEEKS';
   initialTranscript?: string;
-  onVoiceRecorded: (facts: ClinicalFact[], transcript: string, duration: 'TODAY' | 'DAYS' | 'WEEKS') => void;
+  initialTranslation?: string;
+  onVoiceRecorded: (
+    facts: ClinicalFact[],
+    transcript: string,
+    duration: 'TODAY' | 'DAYS' | 'WEEKS',
+    englishTranslation?: string
+  ) => void;
   onBack: () => void;
 }
 
@@ -44,6 +52,7 @@ export const VoiceStory: React.FC<VoiceStoryProps> = ({
   language,
   initialDuration = 'DAYS',
   initialTranscript,
+  initialTranslation,
   onVoiceRecorded,
 }) => {
   const [durationMode, setDurationMode] = useState<'TODAY' | 'DAYS' | 'WEEKS'>(initialDuration);
@@ -57,14 +66,23 @@ export const VoiceStory: React.FC<VoiceStoryProps> = ({
   const [activeAudioSource, setActiveAudioSource] = useState<string | null>(null);
   const [micVolumeLevels, setMicVolumeLevels] = useState<number[]>([15, 25, 45, 60, 40, 20, 35, 50, 65, 30, 20, 10]);
 
-  // Default transcripts
+  // Default transcripts & translations
   const defaultTranscriptOr = 'ମୋତେ ୨ ଦିନ ହେବ କଷ୍ଟ ହେଉଛି। ଛାତି ଓ ଗଳାରେ ଚାପ ପରି ଲାଗୁଛି।';
   const defaultTranscriptHi = 'मुझे 2 दिनों से तकलीफ़ है। सीने में भारीपन व बेचैनी महसूस हो रही है।';
   const defaultTranscriptEn = 'I have had severe retrosternal chest tightness radiating to the left arm for 2 days.';
 
+  const defaultTransOr = 'I have had chest pain and pressure radiating to my throat for 2 days.';
+  const defaultTransHi = 'I have had trouble for 2 days with chest heaviness and restlessness.';
+  const defaultTransEn = 'I have had severe retrosternal chest tightness radiating to the left arm for 2 days.';
+
   const [transcript, setTranscript] = useState(
     initialTranscript ||
       (language === 'or' ? defaultTranscriptOr : language === 'hi' ? defaultTranscriptHi : defaultTranscriptEn)
+  );
+
+  const [englishTranslation, setEnglishTranslation] = useState<string>(
+    initialTranslation ||
+      (language === 'or' ? defaultTransOr : language === 'hi' ? defaultTransHi : defaultTransEn)
   );
 
   // Audio recording refs
@@ -189,6 +207,9 @@ export const VoiceStory: React.FC<VoiceStoryProps> = ({
       const res = await apiTranscribeAudio(blob, language);
       if (res.data) {
         setTranscript(res.data.transcript);
+        if (res.data.english_translation) {
+          setEnglishTranslation(res.data.english_translation);
+        }
         setDurationMode(res.data.duration_mode);
         setDetectedRedFlag(res.data.is_red_flag);
 
@@ -202,6 +223,7 @@ export const VoiceStory: React.FC<VoiceStoryProps> = ({
           isRedFlag: ef.is_red_flag,
           confidence: ef.confidence,
           provenanceQuote: ef.raw_value,
+          englishTranslation: res.data?.english_translation,
         }));
         setExtractedFacts(facts);
       }
@@ -251,6 +273,9 @@ export const VoiceStory: React.FC<VoiceStoryProps> = ({
   // One-Click Demo Sample Trigger
   const handleSelectDemoSample = (sample: VoiceSampleItem) => {
     setTranscript(sample.transcript);
+    if (sample.english_translation) {
+      setEnglishTranslation(sample.english_translation);
+    }
     setDurationMode(sample.duration_mode);
     setDetectedRedFlag(sample.is_red_flag);
     setActiveAudioSource(sample.id);
@@ -283,10 +308,11 @@ export const VoiceStory: React.FC<VoiceStoryProps> = ({
             confidence: 0.95,
             provenanceQuote: transcript,
             audioClipDuration: `00:${seconds < 10 ? '0' + seconds : seconds}`,
+            englishTranslation,
           },
         ];
 
-    onVoiceRecorded(finalFacts, transcript, durationMode);
+    onVoiceRecorded(finalFacts, transcript, durationMode, englishTranslation);
   };
 
   return (
@@ -471,6 +497,28 @@ export const VoiceStory: React.FC<VoiceStoryProps> = ({
               }
             />
           </div>
+
+          {/* Real-time English Translation for Doctor Understanding */}
+          {englishTranslation && (
+            <div className="p-3 rounded-xl bg-teal-50/80 border border-teal-200/90 flex items-start gap-2.5 text-xs text-teal-950 shadow-2xs">
+              <div className="w-6 h-6 rounded-lg bg-teal-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+                <Globe size={13} />
+              </div>
+              <div className="flex-1 space-y-0.5">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-[10px] uppercase tracking-wider text-teal-900">
+                    {language === 'or' ? 'ଡାକ୍ତରଙ୍କ ପାଇଁ ଇଂରାଜୀ ଅନୁବାଦ' : language === 'hi' ? 'चिकित्सक हेतु अंग्रेजी अनुवाद' : 'Real-time English Translation for Doctor'}
+                  </span>
+                  <span className="text-[9px] px-2 py-0.5 rounded-full font-bold bg-teal-100 text-teal-800 border border-teal-300">
+                    Sarvam Mayura v1 / Offline
+                  </span>
+                </div>
+                <p className="text-xs text-slate-800 font-medium italic leading-relaxed">
+                  "{englishTranslation}"
+                </p>
+              </div>
+            </div>
+          )}
 
           {/* Red Flag Urgency Alert Badge */}
           {detectedRedFlag && (

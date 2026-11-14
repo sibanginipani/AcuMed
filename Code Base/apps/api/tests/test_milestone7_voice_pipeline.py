@@ -24,6 +24,7 @@ from app.engine.voice_pipeline import (
     extract_clinical_facts_from_transcript,
     generate_synthesized_wav_bytes,
     normalize_sarvam_lang,
+    offline_medical_translate,
 )
 
 
@@ -84,6 +85,31 @@ def test_synthesized_wav_bytes_format():
         assert wf.getnframes() == 16000
 
 
+def test_offline_medical_translation_odia_and_hindi():
+    """Verify offline medical translation engine converts vernacular transcripts to English."""
+    # Odia clinical vignette
+    odia_text = "ମୋତେ ୨ ଦିନ ହେବ କଷ୍ଟ ହେଉଛି। ଛାତି ଓ ଗଳାରେ ଚାପ ପରି ଲାଗୁଛି।"
+    odia_trans = offline_medical_translate(odia_text, "or")
+    assert "chest pain" in odia_trans.lower() or "pressure" in odia_trans.lower()
+    assert "2 days" in odia_trans
+
+    # Hindi clinical vignette
+    hindi_text = "मुझे 2 दिनों से तकलीफ़ है। सीने में भारीपन व बेचैनी महसूस हो रही है।"
+    hindi_trans = offline_medical_translate(hindi_text, "hi")
+    assert "chest heaviness" in hindi_trans.lower() or "restlessness" in hindi_trans.lower()
+    assert "2 days" in hindi_trans
+
+    # English pass-through
+    en_text = "I have had severe retrosternal chest tightness radiating to the left arm for 2 days."
+    en_trans = offline_medical_translate(en_text, "en")
+    assert en_trans == en_text
+
+    # Dynamic vernacular pattern translation
+    dyn_odia = "ମୋତେ ୩ ଦିନ ହେବ ପ୍ରବଳ ଜ୍ୱର ଓ ଥଣ୍ଡା ଲାଗୁଛି"
+    dyn_trans = offline_medical_translate(dyn_odia, "or")
+    assert "fever" in dyn_trans.lower() or "chills" in dyn_trans.lower()
+
+
 @pytest.mark.asyncio
 async def test_offline_kendrapara_provider_transcribe_and_synthesize():
     """Verify offline provider operates deterministically without cloud internet."""
@@ -95,6 +121,8 @@ async def test_offline_kendrapara_provider_transcribe_and_synthesize():
     assert res["status"] == "SUCCESS"
     assert res["provider"] == "offline_kendrapara"
     assert "ଛାତି" in res["transcript"]
+    assert "english_translation" in res
+    assert "chest" in res["english_translation"].lower()
     assert res["is_red_flag"] is True
 
     # 2. Synthesize
@@ -205,6 +233,8 @@ async def test_api_voice_transcribe_with_encounter_persists_fact_and_audit():
         v_data = voice_res.json()
         assert v_data["status"] == "SUCCESS"
         assert "ଛାତି" in v_data["transcript"]
+        assert "english_translation" in v_data
+        assert "chest" in v_data["english_translation"].lower() or "pressure" in v_data["english_translation"].lower()
         assert v_data["is_red_flag"] is True
 
         # 3. Doctor Login & Verify Voice Fact Surfaces in Doctor Cockpit
@@ -235,4 +265,30 @@ async def test_api_voice_transcribe_with_encounter_persists_fact_and_audit():
         chain_res = await client.get("/api/v1/audit/verify-chain", headers=it_headers)
         assert chain_res.status_code == 200
         assert chain_res.json()["is_valid"] is True
+
+
+@pytest.mark.asyncio
+async def test_api_voice_translate_endpoint():
+    """Verify POST /api/v1/voice/translate translates vernacular text to English."""
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        # Odia translation
+        res_or = await client.post(
+            "/api/v1/voice/translate",
+            json={"text": "ମୋତେ ୨ ଦିନ ହେବ କଷ୍ଟ ହେଉଛି। ଛାତି ଓ ଗଳାରେ ଚାପ ପରି ଲାଗୁଛି।", "language": "or"},
+        )
+        assert res_or.status_code == 200
+        data_or = res_or.json()
+        assert data_or["status"] == "SUCCESS"
+        assert "chest pain" in data_or["english_translation"].lower() or "pressure" in data_or["english_translation"].lower()
+
+        # Hindi translation
+        res_hi = await client.post(
+            "/api/v1/voice/translate",
+            json={"text": "मुझे 2 दिनों से तकलीफ़ है। सीने में भारीपन व बेचैनी महसूस हो रही है।", "language": "hi"},
+        )
+        assert res_hi.status_code == 200
+        data_hi = res_hi.json()
+        assert data_hi["status"] == "SUCCESS"
+        assert "chest heaviness" in data_hi["english_translation"].lower() or "restlessness" in data_hi["english_translation"].lower()
 

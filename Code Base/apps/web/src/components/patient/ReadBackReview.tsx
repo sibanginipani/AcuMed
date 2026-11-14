@@ -10,6 +10,7 @@ interface ReadBackReviewProps {
   complaintTitle?: string;
   duration?: 'TODAY' | 'DAYS' | 'WEEKS';
   voiceTranscript?: string;
+  voiceEnglishTranslation?: string;
   painScore: number;
   isEmergency?: boolean;
   onConfirm: () => void;
@@ -26,6 +27,7 @@ export const ReadBackReview: React.FC<ReadBackReviewProps> = ({
   complaintTitle,
   duration = 'DAYS',
   voiceTranscript,
+  voiceEnglishTranslation,
   painScore,
   isEmergency = false,
   onConfirm,
@@ -180,6 +182,11 @@ export const ReadBackReview: React.FC<ReadBackReviewProps> = ({
                       : 'Patient described recent onset symptoms'
                   )}
                 </p>
+                {voiceEnglishTranslation && voiceEnglishTranslation !== voiceTranscript && (
+                  <p className="text-[11px] text-teal-700 italic line-clamp-1 font-medium mt-0.5">
+                    Doc: "{voiceEnglishTranslation}"
+                  </p>
+                )}
               </div>
             </div>
             <button

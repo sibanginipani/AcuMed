@@ -23,8 +23,11 @@ const formatChamberDisplay = (chamberStr: string): string => {
   if (chamberStr.includes('Chamber 1') || chamberStr.toLowerCase().includes('emergency')) {
     return 'Chamber 1 Emergency';
   }
-  if (chamberStr.includes('Chamber 2') || chamberStr.toLowerCase().includes('mishra')) {
+  if (chamberStr.includes('Chamber 2') || chamberStr.toLowerCase().includes('mishra') || chamberStr.toLowerCase().includes('chronic')) {
     return 'Chamber 2 Dr. Mishra';
+  }
+  if (chamberStr.includes('Chamber 4') || chamberStr.toLowerCase().includes('mohanty') || chamberStr.toLowerCase().includes('pediatric')) {
+    return 'Chamber 4 Dr. Mohanty';
   }
   if (chamberStr.includes('Chamber 3') || chamberStr.toLowerCase().includes('jena')) {
     return 'Chamber 3 Dr. Jena';
@@ -34,19 +37,23 @@ const formatChamberDisplay = (chamberStr: string): string => {
 
 const formatDoctorDisplay = (docStr?: string, chamberStr?: string): string => {
   if (docStr && docStr.trim().length > 0) {
-    if (docStr.includes('Emergency') || (chamberStr && chamberStr.includes('Chamber 1'))) {
-      return 'Emergency Duty Physician, MD';
+    if (docStr.includes('Dash') || docStr.includes('Emergency') || (chamberStr && chamberStr.includes('Chamber 1'))) {
+      return 'Dr. Subhashree Dash, MD';
     }
     if (docStr.includes('Mishra') || (chamberStr && chamberStr.includes('Chamber 2'))) {
       return 'Dr. A. K. Mishra, MD';
+    }
+    if (docStr.includes('Mohanty') || docStr.includes('Priyadarshini') || (chamberStr && chamberStr.includes('Chamber 4'))) {
+      return 'Dr. Priyadarshini Mohanty, MD';
     }
     if (docStr.includes('Jena') || (chamberStr && chamberStr.includes('Chamber 3'))) {
       return 'Dr. Debi Prasad Jena, MD';
     }
     return docStr;
   }
-  if (chamberStr?.includes('Chamber 1')) return 'Emergency Duty Physician, MD';
+  if (chamberStr?.includes('Chamber 1')) return 'Dr. Subhashree Dash, MD';
   if (chamberStr?.includes('Chamber 2')) return 'Dr. A. K. Mishra, MD';
+  if (chamberStr?.includes('Chamber 4')) return 'Dr. Priyadarshini Mohanty, MD';
   return 'Dr. Debi Prasad Jena, MD';
 };
 
@@ -286,6 +293,8 @@ export const PatientQueueStatus: React.FC<PatientQueueStatusProps> = ({
               ? 'bg-red-50 border-red-200 text-red-800'
               : liveChamber.includes('Chamber 2')
               ? 'bg-amber-50 border-amber-200 text-amber-800'
+              : liveChamber.includes('Chamber 4')
+              ? 'bg-purple-50 border-purple-200 text-purple-800'
               : 'bg-blue-50 border-blue-200 text-blue-800'
           }`}>
             <Stethoscope size={13} />

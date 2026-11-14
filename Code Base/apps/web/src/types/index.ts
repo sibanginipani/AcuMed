@@ -90,6 +90,19 @@ export interface ClinicalFact {
   provenanceQuote?: string;
   audioClipDuration?: string;
   hasPrescriptionCrop?: boolean;
+  englishTranslation?: string;
+}
+
+export interface VoiceTranscribeData {
+  status: string;
+  provider: string;
+  model: string;
+  language: string;
+  transcript: string;
+  english_translation: string;
+  duration_mode: 'TODAY' | 'DAYS' | 'WEEKS';
+  is_red_flag: boolean;
+  extracted_facts: ClinicalFact[];
 }
 
 export interface QueueItem {
@@ -98,17 +111,26 @@ export interface QueueItem {
   name: string;
   age: number;
   sex: string;
+  district?: string;
+  block?: string;
+  patientPhone?: string;
   arrivedTime: string;
   waitMinutes: number;
   tier: TriageTier;
   ruleId: string;
   ruleDescription: string;
   chiefComplaint: string;
+  vernacularQuote?: string;
+  englishTranslation?: string;
+  audioDuration?: string;
+  audioClipDuration?: string;
+  audioUrl?: string;
+  medications?: string[];
   vitalsLogged: boolean;
   vitals?: VitalsData;
   score: number;
   isOverdue: boolean;
-  assignedChamber?: string; // 'Chamber 1 (Emergency)' | 'Chamber 2 (Dr. Mishra)' | 'Chamber 3 (Dr. Jena)'
+  assignedChamber?: string; // 'Chamber 1 (Emergency)' | 'Chamber 2 (Dr. Mishra)' | 'Chamber 3 (Dr. Jena)' | 'Chamber 4 (Dr. Priyadarshini Mohanty)'
   assignedDoctorName?: string;
   status?: 'WAITING_NURSE' | 'QUEUED_FOR_DOCTOR' | 'IN_CONSULTATION' | 'COMPLETED';
   calledAt?: string;
